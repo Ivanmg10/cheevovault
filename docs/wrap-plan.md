@@ -1,0 +1,168 @@
+# The annual wrap — build plan (#172)
+
+Status (2026-11-21): **plan, nothing built.** Design approved: v5.1 on the
+[wrap canvas](https://claude.ai/artifact/P4EH6b81mF7NUKNytkUc4o#page-v5) (boards `V5`, `V5-pagina`, `V5-movil`,
+`V5-pagina-movil`, `V5-imagen`; every round in `docs/designs.md`). The owner's answers and decisions are on #172.
+Wanted live on **25 December 2026**. Built in slices by agents, reviewed between slices.
+
+## What it is
+
+One CheevoVault wrap of the player's year, **1 January to 24 December**, never one per platform.
+
+- **The first visit is a story** (one screen at a time, tap, swipe or arrow keys; the welcome's curtain between acts).
+  Whether it was seen is kept **with the account** (across devices). Every later visit opens **the page**: the whole
+  year top to bottom.
+- **It lives** at `/wrap/2026`. From 25 December to 6 January (**in the browser's zone**) the home shows a banner and
+  the **top bar** shows the wrap's entry with a frame in **the year's colour**, a new colour each year. After 6 January
+  it stays reachable from the profile; the banner and the top bar entry go.
+- **Private by default.** Only the player sees their wrap. The share image carries only what the player picks.
+- **No Xbox** for anyone but admins (counted for an admin's own wrap only, never in comparisons).
+
+### The screens (from the v5.1 board, in story order)
+
+| Act | Screens |
+|---|---|
+| Intro | "Tu año en CheevoVault" (or "Tu primer resumen" for a player who joined this year) |
+| Tu año | achievements this year (the big count), then after a rule and "Tus juegos": games played and games new this year |
+| Tus juegos | game of the year **by hours** (from `playtime_days`), game of the year by achievements, "Terminados del todo" (every 100 % of the year: masteries, completions, platinums, perfect Steam games; top to bottom in a box that scrolls with a fade) |
+| Tu ritmo | the months (bars), your best day, the longest streak (in its tier colour), when you play (by hour), the first and the last achievement of the year, the rarest of the year (badge) |
+| Cada plataforma | a chapter per linked platform in its colour (the curtain between them). RA: "Con más logros", hardcore or softcore, the most valuable achievement, your consoles. Steam: "Más jugados" by hours, rarity. PSN: "Más jugados" by hours, by grade, PS4 or PS5 |
+| Tu sitio | comparisons with CheevoVault ("más que el N % de los jugadores"), Vault Points of the year, **the archetype** |
+| End | "Compartir tu año" and "Ver tu año entero"; "Hasta 2027" |
+
+The page stacks the same blocks. Art: a badge for an achievement subject, a cover for a game subject, covers at their
+natural ratio (`GameHeroCover` rules). A player with little data gets a short wrap, never an empty one: a screen whose
+data is missing is skipped, never drawn empty (the canvas's `nuevo` and `tranquilo` states show which).
+
+## Data: a snapshot built ahead, never on a read
+
+**The page reads only the snapshot.** It is built by a job, per player, from what the server already keeps or can read
+with the player's own credentials:
+
+| Source | What | Where |
+|---|---|---|
+| RA | the year's unlocks, raw | `src/lib/raYear.ts` (the player's own key through `readRaKey`; cached, 3 calls at once) |
+| Steam | the year's unlocks | `steam_unlocks` (kept by the score refresh, which reads every played game) |
+| PSN | the year's trophies | `psn_player_trophies` + `psn_trophies` (grade, rarity), store only, **no Sony call** |
+| Hours | minutes per game in the year | `playtime_days` + `minutesInRange` (#208: **only from 21-22 November 2026**, see Watch out) |
+| 100 % of the year | completion dates | `src/utils/completionDates.ts` (the one rule per platform), never `lastPlayed` |
+| Vault Points of the year | the year's months | `score_periods` (`kind = 'm'`), through `vaultGate` (only verified PSN) |
+| Names, art | games and achievements | what each platform's store or cache already holds; RA through `raAssets` |
+
+Hidden games and hidden consoles never count (`notHidden`, the console visibility preference read on the server).
+
+### Days in the player's zone, comparisons in UTC
+
+The server keeps no time zone. So the snapshot keeps **the year's unlocks themselves**, compact (time, platform, game
+key, achievement key: about 2,000 rows for a heavy player, a few tens of KB of JSON), plus everything that does not
+depend on the day (games, hours, 100 %, rarest, points, comparisons). **The page derives day-based figures** (best day,
+streak, months, by hour, first and last) **from those unlocks in the browser's zone** with the shared helpers
+(`unlockDay`, `dayOf`, `streaks.ts`): a pure util `src/utils/wrapYear.ts`, tested. This is reading stored data, not
+computing on a read against a platform.
+
+Comparisons compare people, so they are computed **ahead, in UTC** (`utcDay`), over every snapshot, and only for a
+figure with **at least 20 players** (else the screen is skipped). Never naming anyone.
+
+### When it is built
+
+- **The year closes at 24 December 23:59 in the player's zone**, which the server does not know. The first zones reach
+  25 December at **24 December 10:00 UTC** (UTC+14). So:
+  - **pass 1, 24 December 10:00 UTC**: every player with a linked platform; the snapshot cuts unlocks at 25 December
+    00:00 UTC+14;
+  - **pass 2, 25 December 12:00 UTC** (when the last zone, UTC−12, has reached the 25th): rebuilds the snapshots of
+    players **who have not opened their wrap yet**, with unlocks up to 25 December 00:00 UTC−12; the page then drops
+    the unlocks after 24 December in the player's own zone. A player who opened it early keeps what they saw.
+  - `ponytail:` two fixed passes; a per-player zone stored with the account would allow one exact pass if this ever
+    matters.
+- Comparisons: a third step after each pass, over all snapshots of the year.
+- The job is a cron route (`src/app/api/cron/wrap/route.ts`, `CRON_SECRET` like the others), resumable (a player at a
+  time, a `built_at` per row), so a timeout picks up where it stopped. RA reads stay at the raYear pace.
+- **An admin "build now"** for one player (the owner tests on pre long before 24 December) and for everyone (a dry run
+  on pre with real data).
+
+### Tables (`migrations/051_wrap.sql`, additive)
+
+```sql
+CREATE TABLE IF NOT EXISTS wrap_snapshots (
+  user_id    INTEGER  NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  year       SMALLINT NOT NULL,
+  data       JSONB    NOT NULL,     -- the snapshot (shape: src/types/wrap.ts, with its own version number)
+  built_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  story_seen_at TIMESTAMPTZ,        -- the story was seen: later visits open the page
+  PRIMARY KEY (user_id, year)
+);
+```
+
+One row per player and year: a natural cap. Gone with the account. `/privacy` says it (nine languages).
+
+## The archetype
+
+A short closed list, each with a rule over the snapshot, checked in order, the first that holds wins; a fallback that
+always holds. Names gender-neutral in the nine languages (a noun for the style, never "cazador/cazadora"):
+
+| Archetype (es) | Rule (draft, tune on real data in slice 1) |
+|---|---|
+| Coleccionismo de platinos | 3+ completions this year and completions ≥ 15 % of games played |
+| Alma retro | ≥ 70 % of the year's unlocks on RA |
+| Exploración | 25+ games played and completions < 5 % of them |
+| Madrugada | ≥ 40 % of unlocks between 00:00 and 06:00 (local: computed in the browser) |
+| Constancia | longest streak ≥ 60 days |
+| Fidelidad | one game ≥ 40 % of the year's hours or unlocks |
+| Todoterreno | three platforms each with ≥ 15 % of the unlocks |
+| A tu ritmo (fallback) | always |
+
+The night one depends on the zone, so the archetype is chosen in the browser from the snapshot (pure,
+`src/utils/wrapArchetype.ts`, tested). The share image may carry it.
+
+## The year's colour and the top bar entry
+
+`WRAP_YEARS` in `src/utils/wrap.ts`: per year, its colour as a token pair (ink and ground) that **passes WCAG AA in
+every theme** (`themes.test.ts` grows a case), and the window (25 December to 6 January). The top bar entry and the
+banner read it; next year is one new row. **The top bar entry and the banner are new UI in built components: a canvas
+round first** (the owner's rule), before slice 5.
+
+## The share image
+
+`next/og` (`ImageResponse`, bundled with Next), 1080×1920 as `V5-imagen`, from the snapshot plus the picks (query
+params validated against a closed list). The route checks the session: only the owner of the wrap can make it.
+Fonts: the app's display font loaded as a file for `ImageResponse`. Nothing private ("achievements to get") is in the
+snapshot at all.
+
+## Slices (one agent each, Sonnet; reviewed with screenshots between slices)
+
+1. **Snapshot and job.** `src/types/wrap.ts`, `migrations/051`, the builder per platform (pure transforms in
+   `src/utils/wrap*.ts`, the reads in `src/lib/wrapBuild.ts`), the cron route with both passes, the comparisons step,
+   the admin "build now". `/privacy`. Tests: the builder per platform with fixtures, hidden games, Xbox for non-admins,
+   a player with one platform, a player who joined in November. **No UI.** Ends with the owner's own snapshot built on
+   pre and checked against the canvas's figures (2,102 unlocks to 20 November; RA 1,613, PSN 379, Steam 110).
+2. **The page** (`/wrap/[year]`, lazy route, outside the year's other pages' bundles): every block of the page board
+   from the snapshot, `wrapYear.ts` and `wrapArchetype.ts`, its composed skeleton, entrances (`.enter-rise` /
+   `EnterOnView`), 390 / 1280 / 1440 / 2560 and the handhelds, nine languages. Read route
+   `GET /api/wrap/[year]` (`requireSession`, the snapshot only, 404 `wrap-not-ready` before it exists).
+3. **The story**: the same blocks one screen at a time, the curtain between acts (`lookTransition` rules; Framer only
+   where the welcome uses it), keyboard, swipe, reduced motion (a fade), checked in Firefox; `story_seen_at` written on
+   the last screen or "skip", `POST /api/wrap/[year]/seen`.
+4. **The share image**: the picks dialog (`Modal`, `Checkbox`), the `next/og` route, the download and the Web Share
+   API where the browser has it.
+5. **The way in** (after its canvas round): the home banner and the top bar entry with the year's frame, both by date
+   in the browser's zone; the profile link after 6 January.
+
+Slices 1 → 2 → 3 in order; 4 after 2; 5 after its canvas round. Aim: slices 1-2 by 5 December, 3-4 by 15 December,
+5 by 20 December, a full run on pre with real data by 22 December.
+
+## Watch out
+
+- **Hours start on the day #208 reaches production.** The 2026 wrap's "por horas" screens cover about the last month.
+  Say it on screen in plain words ("Desde el 21 de noviembre", from the first row's date) rather than hide it; skip a
+  "Más jugados" with fewer than 3 games with hours.
+- RA reads for every player in one night: the job reads one player at a time at raYear's pace and reuses its cache.
+  Measure on pre (`scripts/measure-api-calls.js`).
+- PSN: store only. An unverified PSN still shows in the player's own wrap (it is their data) but never in comparisons
+  or Vault Points (`vaultGate`).
+- The snapshot carries no username, ids or keys beyond the user's own row key, and nothing from "achievements to get".
+- A change to the snapshot's shape bumps its version; the page refuses an older version and the job rebuilds it.
+
+## Left to decide
+
+- Whether the archetype's thresholds hold on real data (slice 1 prints the distribution on pre).
+- The year's colour for 2026 (in the top bar canvas round).

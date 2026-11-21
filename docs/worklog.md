@@ -33,6 +33,20 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-21 — The annual wrap's build plan (`feat/172-annual-wrap`)
+
+**Did** — `docs/wrap-plan.md`: the wrap (#172, design v5.1) as five slices for agents: snapshot and job, the page,
+the story, the share image, the way in (home banner and top bar entry). Indexed in `docs/README.md`.
+**Decisions** (the owner's, 2026-11-21, also on #172) — `/wrap/2026`, a home banner and a top bar entry framed in the
+year's colour (new each year) from 25 December to 6 January in the browser's zone, reachable from the profile after;
+RA "Con más logros" may repeat games; the archetype is in. Mine, in the plan: the snapshot keeps the year's unlocks so
+day figures are derived in the browser's zone (the server keeps none), comparisons ahead in UTC with 20 players at
+least, two build passes (24 Dec 10:00 UTC and 25 Dec 12:00 UTC).
+**Open** — the top bar entry and banner need a canvas round before slice 5; the archetype's thresholds are checked on
+real data in slice 1; hours exist only from the day #208 reaches production.
+
+---
+
 ## 2026-11-21 — Release v1.8.0 to production (`chore/merge-main-into-develop-4`)
 
 **Did** — Merged `main` (v1.7.0) into `develop` (no file changes, it only records the link) and bumped to 1.8.0 for the
