@@ -1,6 +1,6 @@
 # The annual wrap — build plan (#172)
 
-Status (2026-11-21): **slice 1 built** (snapshot, job, comparisons, admin build; no UI; `migrations/051` applied to pre and production on 2026-11-21); slices 2 to 5 not started. Design approved: v5.1 on the
+Status (2026-11-21): **slices 1 and 2 built** (slice 1: snapshot, job, comparisons, admin build, `migrations/051` applied to pre and production on 2026-11-21; slice 2: the page `/wrap/[year]` and `GET /api/wrap/[year]`, to be checked on screen); slices 3 to 5 not started. Design approved: v5.1 on the
 [wrap canvas](https://claude.ai/artifact/P4EH6b81mF7NUKNytkUc4o#page-v5) (boards `V5`, `V5-pagina`, `V5-movil`,
 `V5-pagina-movil`, `V5-imagen`; every round in `docs/designs.md`). The owner's answers and decisions are on #172.
 Wanted live on **25 December 2026**. Built in slices by agents, reviewed between slices.
@@ -125,9 +125,9 @@ and [v5.1 en Hielo](https://claude.ai/artifact/P4EH6b81mF7NUKNytkUc4o#page-hielo
 
   | Year | Name | Pair | Ink on dark | Ink on light |
   |---|---|---|---|---|
-  | 2026 | Hielo | `#6ff0de` → `#a9b6ff` | `#8ff3e5` | `#1f7a78` |
+  | 2026 | Hielo | `#6ff0de` → `#a9b6ff` | `#8ff3e5` | `#1d706e` (was `#1f7a78`) |
   | 2027 | Aurora | `#ff6fae` → `#ffb070` | `#ff8fbf` | `#b8336f` |
-  | 2028 | Oro | `#f3d58c` → `#d4a24a` | `#f3d58c` | `#8a6116` |
+  | 2028 | Oro | `#f3d58c` → `#d4a24a` | `#f3d58c` | `#865e15` (was `#8a6116`) |
   | 2029 | Atardecer | `#ffc46b` → `#e86bff` | `#ffc46b` | `#8a4fa0` |
   | 2030 | Lima | `#d6f56b` → `#6bf0b4` | `#d6f56b` | `#4d6b12` |
   | 2031 | Sandía | `#ff8a80` → `#7cf0b8` | `#ff9d94` | `#a8362c` |
@@ -182,6 +182,14 @@ Slices 1 → 2 → 3 in order; 4 after 2; 5 after its canvas round. Aim: slices 
   or Vault Points (`vaultGate`).
 - The snapshot carries no username, ids or keys beyond the user's own row key, and nothing from "achievements to get".
 - A change to the snapshot's shape bumps its version; the page refuses an older version and the job rebuilds it.
+
+## Slice 2 notes (2026-11-21)
+
+- **The light inks of 2026 and 2028 are a step darker** than first measured (`#1f7a78` → `#1d706e`, `#8a6116` → `#865e15`): the plan's ratios were taken on white, and on the light themes' ground (`#e5e7eb`) they were 4.12 and 4.46. `themes.test.ts` now holds every year's ink to AA on every theme.
+- **The page's acts follow the plan's table**: your year, your games, your pace (best day and months, streak, by hour, the calendar, the first and the last, the rarest), each platform, your place (comparisons, Vault Points, the archetype), then the end. The canvas's page board put the first and the last and the rarest in other acts; the plan's table was followed.
+- **The first and the last** show their game (cover, name, day), not the achievement: the snapshot keeps an unlock as a game and a key, with no title or badge. Showing the achievement needs the builder to keep the title and badge of those two (a version bump).
+- **Not in the snapshot, so not on the page**: RA's RetroRatio and true points, Steam's average rarity and perfect count, each platform's own streak (the canvas drew them).
+- The wrap root takes the year's ink as its accent (`.wrap-root`), so the library's pieces wear it; see `docs/design-system.md` → The annual wrap's year colour.
 
 ## Left to decide
 

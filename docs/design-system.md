@@ -139,7 +139,7 @@ One set of CSS classes in `globals.css` for the whole site (issue #61; families 
   these classes the first time it comes into view. It is never hidden before the script has run and seen it wholly below the screen
   (`.enter-on-view.enter-wait`), so the server's HTML and a browser without JavaScript show everything; one already on screen or
   passed plays nothing. A page with `data-motion="still"` (the landing's stop button) shows it at once. This is the one exception to
-  "no scroll triggers" below, and only for whole sections under a first screen (the landing).
+  "no scroll triggers" below, and only for whole sections under a first screen (the landing, and the annual wrap's acts: `/wrap/[year]`, #172).
 - **Only for what appears on its own.** A list that is mounted with its skeleton inside would play on the skeleton: keep the skeleton outside. What opens on a click may stay in Framer (dialogs, toasts, the library's swaps and opened rows); the guard in `uiGuard.test.ts` lists those. No `whileInView`: entrances are not scroll-triggered, but for `EnterOnView` above.
 - The home's left card (`ViewEntrance`) and profile column (`MainPageProfile.module.css`) came first and keep their own keyframes (the user confirmed it on 2026-10-31). The welcome keeps its own too (`WelcomePage.module.css`): they are timed to its curtain.
 
@@ -296,7 +296,7 @@ flag is read from the database, never the session).
   what opens on a click may stay in Framer), and never hide an element until a frame, idle callback or observer.
 - A block that waits for a fetch holds its exact room, measured, or the same element unseen: the account page's level
   and rankings switch did not, and the page jumped 118 px when they landed. `useVaultMe`'s `isLoading` covers the session read.
-- Entrance-only: no scroll triggers (but `EnterOnView`, the sections under the landing's first screen), no loops. The home keeps its own keyframes: do not fold
+- Entrance-only: no scroll triggers (but `EnterOnView`, the sections under the landing's first screen and the acts of the wrap page), no loops. The home keeps its own keyframes: do not fold
   them into the general families.
 
 ### The library's pieces (`src/components/ui`, 2026-10-24)
@@ -461,3 +461,15 @@ theme's colour and glows (only a finished bar glows; upright, square ends in sla
 did not like it. Do not paint a bar in a platform's colour; those stay only in
 charts that compare platforms (CompletionDistribution, the line
 chart).
+
+### The annual wrap's year colour (#172, 2026-11-21)
+
+Each wrap year has a colour pair and two inks (`WRAP_YEARS`, `src/utils/wrap.ts`: the one place they are written as hexes, listed in
+the guard's `OWN_COLOURS`). `wrapStyle(year)` sets `--wrap-a`, `--wrap-b`, `--wrap-ink-dark`, `--wrap-ink-light` and the two hover steps on the wrap's
+root, which carries `.wrap-root` (`globals.css`). There `--wrap-ink` is the dark ink, or the light one inside a light theme (the seven light
+themes are listed in that rule), and **the root takes the ink as its accent** (`--accent`, `--accent-hover`, `--progress`): kickers, the mark
+(`Facts`), `DataBar`, the focus ring and a primary button inside the wrap wear the year's colour with no change to the library. Tokens for the rest:
+`text-wrap-ink` (text in it, a "97 %" highlighted) and `bg-wrap-gradient` (a strip or a frame in the pair). Platform and streak colours stay their own.
+`themes.test.ts` holds every year's ink to AA on every theme's page and card, and the hover on the page's ground; **a failing value is fixed in
+`WRAP_YEARS`, never in the test** (the 2026 and 2028 light inks are a step darker than the plan's for that reason: 4.12 and 4.46 on the light
+themes' ground, where the plan measured on white). `Figure` has a `display` look (a page-sized number in the display italic) for the wrap's second-level figures.

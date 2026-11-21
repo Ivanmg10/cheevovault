@@ -33,6 +33,36 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-21 — Annual wrap, slice 2: the page (`feat/172-annual-wrap`)
+
+**Did** — `/wrap/[year]` (#172, `docs/wrap-plan.md` slice 2), no story and no share yet. `GET /api/wrap/[year]` (`requireSession`, the
+signed-in player's own row only, `404 wrap-not-ready` for none or an older version, `400 invalid-year`, never cached; `readWrapSnapshot` in
+`wrapStore.ts`), `useWrap` (through `useRetryingRead`; 404 is "not ready", not retried), the page and its skeleton under
+`src/components/wrap-page/` (a hero, five acts, the end; every block its own folder), and the pure side: `utils/wrap.ts` (`WRAP_YEARS`, the pair
+and inks per year as custom properties), `utils/wrapYear.ts` (the unlocks cut to 1 January to 24 December in the browser's zone, months, best day and
+week, streak through `streaks.ts`, hours of the day, first and last, the calendar, the games' lists), `utils/wrapArchetype.ts`, `utils/wrapView.ts` (everything the page
+draws, a block with no data is null and skipped), `utils/wrapText.ts`. `hourIn` in `utils/dates.ts`. Nine languages (`T.wrap`), the archetype names
+as in the plan (es: Coleccionismo de platinos, Alma retro, Exploración, Madrugada, Constancia, Fidelidad, Todoterreno, A tu ritmo), each with a short line.
+Test helper `src/test-utils/wrapFixtures.ts`: the owner's year (2,102 unlocks, 64 games, RA 1,613, PSN 379, Steam 110), deterministic.
+**Why** — The page every visit after the first opens, and the base the story (slice 3) and the share image (slice 4) reuse.
+**Decisions** — (1) **The wrap root takes the year's ink as its accent** (`.wrap-root` re-points `--accent`, `--accent-hover`, `--progress`), so kickers, the mark,
+`DataBar`, the focus ring and buttons wear the year's colour with no change to the library; `text-wrap-ink` and `bg-wrap-gradient` are the explicit tokens.
+(2) **The light inks of 2026 and 2028 are a step darker than the plan's** (`#1d706e`, `#865e15`): the plan measured on white, and on the light themes' ground they
+were 4.12 and 4.46, so `themes.test.ts` (new case: every year's ink on every theme's page and card, and the hover) failed. The values moved, the rule did not.
+(3) `utils/wrap.ts` is on the guard's `OWN_COLOURS` (the year's hexes live there, like a tier's); nothing was added to `uiGuard.pending.json`.
+(4) `Figure` got a `display` look (a page-sized number in the display italic) instead of a hand-made one. (5) **`EnterOnView` widened** (docs and nothing in the
+guard, which never listed it): the landing and the wrap's acts, each entering as it is scrolled to; the first screen (the hero) uses the load entrances. (6) The acts follow the
+plan's table (the canvas's page board put "first and last" and "rarest" in other acts). (7) No share or story button: nothing stands in for slices 3 and 4, a comment marks the place in the hero and the end.
+(8) A comparison shows whatever percentage the snapshot has (the copy is positive-only: "more than N %"); a low one reads oddly, so a floor may be wanted.
+**Open** — To look at on screen (390, 1280, 1440, 2560, the handhelds with touch): the covers (RA box art comes one `raArt` call per game, kept in localStorage, so the first visit of a
+heavy player makes about 30), the big figures' sizes at 2560, the chapters' strips. **First and last** show their game (cover, name, day), not the achievement: the snapshot keeps an unlock as a game and a key,
+with no title or badge; showing them needs the builder to keep those two (a `WRAP_VERSION` bump). Not in the snapshot, so not drawn: RA's RetroRatio and true points, Steam's average rarity
+and perfect count, each platform's own streak (the canvas had them).
+**Watch out** — The snapshot's unlocks reach every zone's year; `deriveYear` trims them to the player's own, so `games[].unlocks` (counted by the builder) can differ by the few unlocks of
+the 25th in a far zone. `T.wrap` for Polish and Russian avoids a case after a number ("w {n} dniach"): the sentences are built to read without declension.
+
+---
+
 ## 2026-11-21 — Annual wrap, slice 1: the snapshot and its job (`feat/172-annual-wrap`)
 
 **Did** — The wrap's data side, no UI (#172, `docs/wrap-plan.md` slice 1). `src/types/wrap.ts` (`WrapSnapshot`, versioned),
