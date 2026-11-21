@@ -64,7 +64,7 @@ wraps `GameCover` (its Steam fallback is a ~120 px logo in a box with no width):
 quiet square with a 16 px platform logo inside the same clipped box. (3) The "Fully finished" box lost its stray "In order of date" line (kept as part of the box's accessible name). (4) The "When you play"
 bars span the card. (5) The page column is capped at 1760 px from 2560 (1500 below) and the `uhd:` size boosts are gone from the wrap and `Figure`'s display look; the bar charts, the figures row and the rarest list no longer have a max width, so a wide card has no empty half.
 (6) Blocks are top-aligned (no centring), and the streak card holds each platform's own streak (`streakBySource`) and the days with an achievement, like the best-day card beside it. (7) A badge that fails to load is
-the same-size square, never the browser's icon. Not matched: the canvas wraps its cover strip (`flex-wrap`, centred) rather than fitting one row.
+the same-size square, never the browser's icon. (8) Covers are shown whole at their own ratio (#203, as `GameHeroCover`): `WrapCover` holds the expected shape (`coverRatio`) until its picture's `naturalWidth`/`naturalHeight` is known, then takes it (no `object-cover`), and `WrapCoverStrip` collects those ratios so `useFitAcross` recounts what fits. Not matched: the canvas wraps its cover strip (`flex-wrap`, centred) rather than fitting one row.
 **Watch out** — The snapshot's unlocks reach every zone's year; `deriveYear` trims them to the player's own, so `games[].unlocks` (counted by the builder) can differ by the few unlocks of
 the 25th in a far zone. `T.wrap` for Polish and Russian avoids a case after a number ("w {n} dniach"): the sentences are built to read without declension.
 

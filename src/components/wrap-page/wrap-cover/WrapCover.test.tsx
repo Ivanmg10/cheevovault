@@ -52,3 +52,28 @@ test('when every picture fails, or there is none, a placeholder fills the same b
   expect(none.container.querySelector('img')).toBeNull()
   expect(none.container.querySelector('svg')).toBeInTheDocument()
 })
+
+function loadAt(img: Element, w: number, h: number) {
+  Object.defineProperty(img, 'naturalWidth', { value: w, configurable: true })
+  Object.defineProperty(img, 'naturalHeight', { value: h, configurable: true })
+  fireEvent.load(img)
+}
+
+test('a loaded cover takes its own ratio, whole: never cropped, never letterboxed', () => {
+  const onRatio = jest.fn()
+  const { container } = render(<WrapCover game={{ source: 'ra', id: 1, console: 'PlayStation 2', art: 'https://ra/box.png' }} onRatio={onRatio} />)
+  // The expected shape first (a PS2 box), then the picture's real one: 229 x 320.
+  expect(ratio(container.firstElementChild)).toBe('0.71')
+  loadAt(container.querySelector('img')!, 229, 320)
+  expect(Number(ratio(container.firstElementChild))).toBeCloseTo(229 / 320)
+  expect(onRatio).toHaveBeenCalledWith(229 / 320)
+  expect(container.querySelector('img')).not.toHaveClass('object-cover')
+})
+
+test('a picture that fails reports nothing and the box keeps its expected shape', () => {
+  const onRatio = jest.fn()
+  const { container } = render(<WrapCover game={{ source: 'psn', id: 4, console: 'PS4', art: 'https://img/p.png' }} onRatio={onRatio} />)
+  fireEvent.error(container.querySelector('img')!)
+  expect(onRatio).not.toHaveBeenCalled()
+  expect(ratio(container.firstElementChild)).toBe('0.75')
+})

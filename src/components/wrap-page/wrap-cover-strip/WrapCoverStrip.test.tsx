@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render } from '@testing-library/react'
 import type { WrapArt } from '@/utils/wrapYear'
 import WrapCoverStrip from './WrapCoverStrip'
 
@@ -41,4 +41,18 @@ test('is decorative, and the row sits where it is told', () => {
   const { container } = render(<WrapCoverStrip games={games.slice(0, 2)} height="h-24" justify="justify-end" />)
   expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true')
   expect(container.firstElementChild).toHaveClass('justify-end')
+})
+
+test('the real ratio of a loaded cover is what the row fits: wider pictures make room for fewer covers', () => {
+  const restore = widths(100, 390)
+  const { container } = render(<WrapCoverStrip games={games} height="h-24" />)
+  expect(container.querySelectorAll('li')).toHaveLength(5)
+  // Each real picture is 1:1 (100 px wide at 100 px tall): 100 * n + 10 * (n - 1) <= 390 leaves three.
+  for (const img of container.querySelectorAll('img')) {
+    Object.defineProperty(img, 'naturalWidth', { value: 300, configurable: true })
+    Object.defineProperty(img, 'naturalHeight', { value: 300, configurable: true })
+    fireEvent.load(img)
+  }
+  expect(container.querySelectorAll('li')).toHaveLength(3)
+  restore()
 })
