@@ -44,6 +44,26 @@ day figures are derived in the browser's zone (the server keeps none), compariso
 least, two build passes (24 Dec 10:00 UTC and 25 Dec 12:00 UTC).
 **Open** — the top bar entry and banner need a canvas round before slice 5; the archetype's thresholds are checked on
 real data in slice 1; hours exist only from the day #208 reaches production.
+## 2026-11-21 — Hours played per game and day (`feat/208-playtime-history`)
+
+**Did** — `migrations/050_playtime_days.sql` (`playtime_days`: user, source steam|psn, game key, UTC day, minutes) and
+`src/lib/playtimeDays.ts`: `recordPlaytime` writes today's row for each game whose total rose (a game's first row is
+its baseline), `forgetPlaytime`, `loadPlaytimeRows`, a 20,000-row cap per person and platform. `src/utils/playtime.ts`
+`minutesInRange(rows, from, to)` reads it. Hooks: Steam's `withLastPlayed` (every owned-list read, every game, no new call),
+PSN's `enrich` phase in `psnSync.ts` (from `Enrichment.played`, per played title, so a collection counts once).
+Unlinking clears the rows (`forgetUnlocks` for Steam, `unlinkPlatform` for PSN; account deletion cascades). `T.privacy`
+(nine languages) says it in the Steam and PlayStation paragraphs. Docs: steam.md, psn.md, architecture.md, releases.md.
+**Why** — #208: the annual wrap (#172) and trajectory (#170) need hours in a period; platforms give only lifetime totals
+and they cannot be recovered backwards.
+**Decisions** — The day is the UTC day of the read (no stored time zone; comparisons use `utcDay`), so a rise is dated
+when the app saw it, not when it was played. No PSN return-shape change: `fetchPsnEnrichment` already returned `played`.
+`minutesInRange` leaves games with 0 minutes out of the map. The cap drops the oldest days, which can drop an old
+baseline (only past 20,000 rows). Everything is best effort: a failed write is logged, the read goes on.
+**Open** — `migrations/050` applied to pre and production on 2026-11-21. The 2026 wrap
+has hours only from the day this ships; the 2027 wrap is the first whole year. No route reads it yet: #172 and #170 add theirs.
+**Watch out** — The Steam hook lives in `withLastPlayed`, not `observePlaytime`: the latter only sees the games Steam
+leaves undated, and the API key owner's are all dated, so a hook there kept nothing for that account (caught in review).
+`recordPlaytime` runs alongside the dating queries and is awaited; it never throws.
 
 ---
 

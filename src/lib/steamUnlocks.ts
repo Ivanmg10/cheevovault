@@ -1,4 +1,5 @@
 import pool from '@/lib/db'
+import { forgetPlaytime } from '@/lib/playtimeDays'
 import { TWO_WEEKS_S } from '@/utils/steamMappers'
 import type { SteamOwnedGame, SteamPlayerAchievement } from '@/types/steam'
 
@@ -136,7 +137,7 @@ export async function observePlaytime(
   }
 }
 
-/** Drops a user's kept unlocks and hours, when they unlink Steam. Best effort, like the cache. */
+/** Drops a user's kept unlocks, hours and hours per day, when they unlink Steam. Best effort, like the cache. */
 export async function forgetUnlocks(userId: string): Promise<void> {
   for (const table of ['steam_unlocks', 'steam_playtime']) {
     try {
@@ -145,4 +146,5 @@ export async function forgetUnlocks(userId: string): Promise<void> {
       console.error('[steamUnlocks] forget', table, userId, err)
     }
   }
+  await forgetPlaytime(userId, 'steam')
 }

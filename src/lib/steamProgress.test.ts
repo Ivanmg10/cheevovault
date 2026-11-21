@@ -1,4 +1,5 @@
 jest.mock('@/lib/db', () => ({ __esModule: true, default: { query: jest.fn() } }))
+jest.mock('@/lib/playtimeDays', () => ({ recordPlaytime: jest.fn(async () => {}) }))
 jest.mock('@/lib/steamCache', () => ({
   ...jest.requireActual('@/lib/steamCache'),
   withSteamCache: jest.fn(),
@@ -35,6 +36,7 @@ import {
   withLastPlayed,
 } from './steamProgress'
 import pool from '@/lib/db'
+import { recordPlaytime } from '@/lib/playtimeDays'
 import { toSteamGameProgress } from '@/utils/steamMappers'
 
 const AUTH = { id: '7', steamid: '765', apiKey: 'key' }
@@ -469,6 +471,8 @@ describe('withLastPlayed (#113)', () => {
     ] } }
     expect(await withLastPlayed(AUTH, data, now)).toBe(data)
     expect(query).not.toHaveBeenCalled()
+    // The hours per day are kept for the key's owner too (#208).
+    expect(recordPlaytime).toHaveBeenCalledWith('7', 'steam', [{ gameKey: '1', minutes: 50 }, { gameKey: '2', minutes: 0 }], now)
   })
 
   test('anyone else gets the newest of their kept unlock and kept hours, and the new hours are kept', async () => {
