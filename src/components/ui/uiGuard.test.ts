@@ -219,6 +219,8 @@ const OWN_COLOURS = [
   'components/welcome-page/welcome-page-ra-guide/WelcomePageRaGuide.tsx',
   'components/welcome-curtain/WelcomeCurtain.tsx',
   'lib/siteUrl.ts',
+  // The wrap's year colours, the one place they are written (docs/wrap-plan.md): the components read them as tokens.
+  'utils/wrap.ts',
 ]
 
 test('no label in capitals: a kicker, a figure\'s label and a table head are in sentence case (identity B, #127)', () => {

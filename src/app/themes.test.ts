@@ -1,6 +1,7 @@
 import { THEMES, type Theme } from '@/types/types'
 import { themeAccent } from '@/utils/themeIcon'
 import { STREAK_TIERS } from '@/utils/streakTier'
+import { WRAP_YEARS, hexTriplet, wrapStyle } from '@/utils/wrap'
 import { contrast, luminance, mixOklab, tint } from './themeContrast'
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -31,6 +32,12 @@ test('each theme\'s favicon starts from its own accent, but for Venom\'s purple 
   expect(toHex(tokens('venom')['--accent'])).toBe('#ece8f2')
 })
 
+test('the wrap root takes the light ink in exactly the light themes', () => {
+  const block = css.match(/:is\(((?:\[data-theme="[^"]+"\],?\s*)+)\) \.wrap-root \{\s*--wrap-ink: var\(--wrap-ink-light\);/)
+  expect(block?.[1].match(/data-theme="([^"]+)"/g)?.map((m) => m.slice(12, -1)).sort()).toEqual([...LIGHT_THEMES].sort())
+  expect(css).toMatch(/\.wrap-root \{\s*--wrap-ink: var\(--wrap-ink-dark\);/)
+})
+
 test('venom keeps to the dark: every surface stays close to black', () => {
   const t = tokens('venom')
   expect(toHex(t['--bg-main'])).toBe('#0b090a')
@@ -45,6 +52,7 @@ test('steam retro takes the old client\'s own colours', () => {
   expect(toHex(t['--accent'])).toBe('#e3d25d')
 })
 
+const LIGHT_THEMES = ['light', 'light-red', 'light-green', 'light-blue', 'light-black', 'sakura', 'arctic']
 const SURFACES = ['--bg-main', '--bg-card', '--bg-tertiary']
 // A tint as the components draw it: `bg-danger/10` in a Notice, `bg-accent/15` on a chosen pill, a tier's 16 % behind a streak tag.
 const NOTICE_TINT = 0.1
@@ -95,6 +103,15 @@ describe.each(THEMES)('%s reads', (theme) => {
     expect(contrast(ink, tint(tier.color, STREAK_TINT, card))).toBeGreaterThanOrEqual(AA)
   })
 
+  // The wrap's text in its year's colour (kickers, the "[X] %"): the dark ink on a dark theme, the light ink on a light one (`.wrap-root`, globals.css).
+  test.each(WRAP_YEARS)('the wrap ink of $year on the page and on a card', (year) => {
+    const ink = LIGHT_THEMES.includes(theme) ? year.inkLight : year.inkDark
+    for (const surface of ['--bg-main', '--bg-card']) expect(contrast(hexTriplet(ink), t[surface])).toBeGreaterThanOrEqual(AA)
+    // The root takes the ink as its accent, so a primary button wears it and its hover: the page's ground reads on both.
+    const hover = (wrapStyle(year) as Record<string, string>)[LIGHT_THEMES.includes(theme) ? '--wrap-hover-light' : '--wrap-hover-dark']
+    expect(contrast(t['--bg-main'], hover)).toBeGreaterThanOrEqual(AA)
+  })
+
   test('the accent does not take the place of a colour with a meaning', () => {
     for (const meaning of ['--success', '--danger', '--info']) expect(t[meaning]).not.toBe(t['--accent'])
   })
@@ -106,8 +123,7 @@ describe.each(THEMES)('%s tells the browser its colour scheme', (theme) => {
   const isLight = light.test(css)
 
   test('light themes say light, every other one inherits the dark base', () => {
-    const lightThemes = ['light', 'light-red', 'light-green', 'light-blue', 'light-black', 'sakura', 'arctic']
-    expect(isLight).toBe(lightThemes.includes(theme))
+    expect(isLight).toBe(LIGHT_THEMES.includes(theme))
     expect(css).toMatch(/:root,\n\[data-theme\] \{[^}]*color-scheme: dark;/)
   })
 })
