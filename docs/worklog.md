@@ -33,6 +33,14 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-21 — The feats' canvas rounds, part 2 (`docs/design-rounds-5`)
+
+**Did** — recorded collection v4 ("Por mes" top to bottom, the mode remembered, an Ideas board), trayectoria v5 (Cuaderno at the reference's card scale, scroll-in entrance, "Volver arriba") and the wrap v5 ("Tu año" figures, "Terminados" vertical and scrolling, top games per platform) in `docs/designs.md`.
+
+**Watch out** — the owner felt the designs decay across stacked rounds: each canvas now opens on one clean page with the current design and keeps the rest on "Historia"; keep it that way, and rebuild a round cleanly rather than patch on top.
+
+---
+
 ## 2026-11-21 — The feats' canvas rounds of 21 November (`docs/design-rounds-4`)
 
 **Did** — recorded in `docs/designs.md`: collection v3 (b: group all games by year or month, a hover on the growth chart, the hero photo fading into the text), trayectoria v4 (Cuaderno chosen: the 2026-10-23 diary reference beside it, real badges per day, days raw with an optional grouping switch), the annual wrap v4 (texts through antislop, games played and new, game of the year by hours as [por calcular] pending #208, badges for achievements and covers for games, a chapter per platform, DLC and Steam library sections removed).
