@@ -1,4 +1,5 @@
 import { withSteamCache, readCacheMany, writeCache, TTL } from '@/lib/steamCache'
+import { recordPlaytime } from '@/lib/playtimeDays'
 import { latestUnlocks, observePlaytime, recordUnlocks } from '@/lib/steamUnlocks'
 import { getGlobalAchievementPercentages, getOwnedGames, getPlayerAchievements, getSchemaForGame, getTopAchievementsForGames } from '@/lib/steamClient'
 import { countUnlocks, toGlobalPctMap, withUnlockCounts } from '@/utils/steamMappers'
@@ -60,7 +61,8 @@ export function loadOwnedGames(auth: SteamAuth): Promise<SteamOwnedGamesResponse
  * Dates the played games Steam leaves undated (every account but the API key's
  * owner, #113) with `last_played_at`: the newest of their kept unlocks and of
  * the rises in hours seen so far, which this read also records. The key owner's
- * games keep Steam's own date and cost no query.
+ * games keep Steam's own date. Every read also keeps the hours per day (#208), for
+ * every game, the key owner's too.
  */
 export async function withLastPlayed(
   auth: SteamAuth,
@@ -69,10 +71,15 @@ export async function withLastPlayed(
 ): Promise<SteamOwnedGamesResponse> {
   const games = data?.response?.games
   const undated = games?.filter((g) => !g.rtime_last_played && g.playtime_forever > 0) ?? []
-  if (!games || undated.length === 0) return data
+  const history = recordPlaytime(auth.id, 'steam', (games ?? []).map((g) => ({ gameKey: String(g.appid), minutes: g.playtime_forever })), now)
+  if (!games || undated.length === 0) {
+    await history
+    return data
+  }
   const [unlocks, seen] = await Promise.all([
     latestUnlocks(auth.id, auth.steamid),
     observePlaytime(auth.id, auth.steamid, undated, now),
+    history,
   ])
   const dated = games.map((g) => {
     const at = g.rtime_last_played ? 0 : Math.max(unlocks.get(g.appid) ?? 0, seen.get(g.appid) ?? 0)

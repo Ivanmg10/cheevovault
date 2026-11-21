@@ -1,5 +1,5 @@
 import pool from '@/lib/db'
-import { forgetPlaytime, recordPlaytime } from '@/lib/playtimeDays'
+import { forgetPlaytime } from '@/lib/playtimeDays'
 import { TWO_WEEKS_S } from '@/utils/steamMappers'
 import type { SteamOwnedGame, SteamPlayerAchievement } from '@/types/steam'
 
@@ -108,8 +108,6 @@ export async function observePlaytime(
   now = Date.now(),
 ): Promise<Map<number, number>> {
   if (games.length === 0) return new Map()
-  // The day-by-day history rides on the same read: best effort inside, so it never delays or breaks the dates below.
-  const history = recordPlaytime(userId, 'steam', games.map((g) => ({ gameKey: String(g.appid), minutes: g.playtime_forever })), now)
   try {
     const { rows } = await pool.query(
       `SELECT appid, minutes, extract(epoch FROM played_at)::bigint AS played
@@ -132,10 +130,8 @@ export async function observePlaytime(
       )
       for (const c of changes) kept.set(c.appid, c)
     }
-    await history
     return new Map([...kept.values()].filter((k) => k.played !== null).map((k) => [k.appid, k.played!]))
   } catch (err) {
-    await history
     console.error('[steamUnlocks] playtime', err)
     return new Map()
   }
