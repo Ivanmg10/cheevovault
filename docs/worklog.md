@@ -39,14 +39,17 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 `develop` → `main` PR (51 PRs since v1.7.0: the antislop plan, the canvas reworks, the new landing, PSN epic #174, the
 screen reviews). Milestone added to `docs/releases.md`.
 **Decisions** — 1.8.0, a minor: new sections and big reworks, no new platform. Migrations `045`–`049` were already in
-production, so nothing is applied at release time. The privacy text of #217 (PR #218) goes in if it is merged into
-`develop` before the release PR.
+production, so nothing is applied at release time. The privacy text of #217 (PR #218) is merged into this branch, so
+the owner merges two PRs (this one, then the release).
 **Open** — After the merge to `main`: check `www.cheevovault.com` (sign in, a PSN profile, the admin PlayStation tab);
 then archive this file's entries older than v1.8.0 to `archive/worklog-2026-11-to-v1.8.md`, as the header says.
 Carried over from PSN (owner's, not code): renew pre's PSN-1, add PSN-4/5 with staggered expiries, the per-account vs
 per-IP 429 check, the Pro crons, drop `psn_credentials` one release after this.
 **Watch out** — Merge this PR with **"Create a merge commit"**, never squash: a squash drops the link to `main`.
 Production needs `PSN_SECRET_KEY` (the same value as Preview, never changed) and `PSN_STATUS_TOKEN`; Telegram is optional.
+
+---
+
 ## 2026-11-21 — Privacy policy: the PlayStation accounts and the stored data (`fix/217-psn-privacy`)
 
 **Did** — `T.privacy` (all nine files in `src/translations/`): the PlayStation paragraph no longer says trophies are read "with the site's own PlayStation account" into "a cache that expires on its own". It now says they are read with several PlayStation accounts that belong to the site (never the user's own login), that what Sony says about a linked account (profile summary, trophy list, earned trophies, and play time and art when the history is public) is stored in the database so pages never call Sony and is refreshed in the background, that it is deleted when no CheevoVault account has that PlayStation account linked (daily sweep), and that what is the same for everyone (a game's trophy definitions, rarity) is stored once per game. `privacy.updated` is now 21 November 2026 in every language. #217, epic #174.
