@@ -47,6 +47,12 @@ Carried over from PSN (owner's, not code): renew pre's PSN-1, add PSN-4/5 with s
 per-IP 429 check, the Pro crons, drop `psn_credentials` one release after this.
 **Watch out** — Merge this PR with **"Create a merge commit"**, never squash: a squash drops the link to `main`.
 Production needs `PSN_SECRET_KEY` (the same value as Preview, never changed) and `PSN_STATUS_TOKEN`; Telegram is optional.
+## 2026-11-21 — Privacy policy: the PlayStation accounts and the stored data (`fix/217-psn-privacy`)
+
+**Did** — `T.privacy` (all nine files in `src/translations/`): the PlayStation paragraph no longer says trophies are read "with the site's own PlayStation account" into "a cache that expires on its own". It now says they are read with several PlayStation accounts that belong to the site (never the user's own login), that what Sony says about a linked account (profile summary, trophy list, earned trophies, and play time and art when the history is public) is stored in the database so pages never call Sony and is refreshed in the background, that it is deleted when no CheevoVault account has that PlayStation account linked (daily sweep), and that what is the same for everyone (a game's trophy definitions, rarity) is stored once per game. `privacy.updated` is now 21 November 2026 in every language. #217, epic #174.
+**Why** — the text described the pre-pool, cache-only PSN (#178, #179); the policy has to match what is kept.
+**Decisions** — `T.terms` says nothing about how PSN data is read or kept, so it is untouched. The Xbox paragraph still says "cache that expires on its own"; it is still true for Xbox. No jargon in the text (no NPSSO, pool, token, snapshot, cache).
+**Watch out** — `src/translations/load.test.ts` ("English is at hand...") fails on a clean `develop` too when jest also scans a stale agent copy under `.claude/worktrees/`; run `npx jest --testPathIgnorePatterns=.claude` here (982 suites, all pass).
 
 ---
 
