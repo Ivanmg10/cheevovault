@@ -100,11 +100,13 @@ test('every platform failing is a retryable 503', async () => {
   const res = await ask('2026')
   expect(res.status).toBe(503)
   expect(bodyOf(res)).toEqual({ error: 'wrap-unavailable', retryable: true, failed: ['ra'] })
+  expect(release).toHaveBeenCalled()
 })
 
-test('an unexpected failure is a retryable 500', async () => {
+test('an unexpected failure is a retryable 500 that does not spend a try', async () => {
   ;(buildWrap as jest.Mock).mockRejectedValue(new Error('db down'))
   const res = await ask('2026')
   expect(res.status).toBe(500)
   expect(bodyOf(res)).toEqual({ error: 'upstream', retryable: true })
+  expect(release).toHaveBeenCalled()
 })

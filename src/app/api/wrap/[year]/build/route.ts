@@ -40,6 +40,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ year: 
     }
     return NextResponse.json({ saved: true, counts: { unlocks: snapshot.unlocks.length, games: snapshot.gamesPlayed, completed: snapshot.completed.length, platforms: snapshot.platforms, failed: snapshot.failed } })
   } catch (err) {
+    // A failure on our side or the platforms' never spends one of the player's tries.
+    await attempt.release()
     if (err instanceof WrapUnavailable) return NextResponse.json({ error: 'wrap-unavailable', retryable: true, failed: err.failed }, { status: 503 })
     console.error('[wrap build]', err)
     return NextResponse.json({ error: 'upstream', retryable: true }, { status: 500 })
