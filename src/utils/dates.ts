@@ -54,6 +54,19 @@ export function dayIn(d: Date | number, timeZone?: string): string {
   return `${part.year}-${part.month}-${part.day}`
 }
 
+const HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>()
+
+/** The hour (0 to 23) of a moment on a person's own clock: `timeZone` on the server and in tests, the browser's own without it. */
+export function hourIn(d: Date | number, timeZone?: string): number {
+  const key = timeZone ?? ''
+  let format = HOUR_FORMATS.get(key)
+  if (!format) {
+    format = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', ...(timeZone ? { timeZone } : {}) })
+    HOUR_FORMATS.set(key, format)
+  }
+  return Number(format.format(new Date(d)))
+}
+
 /** The day of a platform date (its zone-less UTC string, or one with a zone) on a person's calendar; '' when unreadable. */
 export function unlockDay(s: string | null | undefined, timeZone?: string): string {
   const t = parseUnlockTime(s)
