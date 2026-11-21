@@ -48,7 +48,7 @@ and they cannot be recovered backwards.
 when the app saw it, not when it was played. No PSN return-shape change: `fetchPsnEnrichment` already returned `played`.
 `minutesInRange` leaves games with 0 minutes out of the map. The cap drops the oldest days, which can drop an old
 baseline (only past 20,000 rows). Everything is best effort: a failed write is logged, the read goes on.
-**Open** — Apply `migrations/050` to pre, then production, before this ships (it only logs without it). The 2026 wrap
+**Open** — `migrations/050` applied to pre and production on 2026-11-21. The 2026 wrap
 has hours only from the day this ships; the 2027 wrap is the first whole year. No route reads it yet: #172 and #170 add theirs.
 **Watch out** — The Steam hook lives in `withLastPlayed`, not `observePlaytime`: the latter only sees the games Steam
 leaves undated, and the API key owner's are all dated, so a hook there kept nothing for that account (caught in review).
