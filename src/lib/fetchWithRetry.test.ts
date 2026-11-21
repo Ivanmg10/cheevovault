@@ -75,6 +75,13 @@ describe('fetchWithRetry', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
+  test('the body of a 4xx rides on the error, null when it is not JSON', async () => {
+    ;(fetch as jest.Mock).mockResolvedValue(reply(404, { error: 'wrap-not-ready', preview: true }))
+    expect(((await settle(fetchWithRetry('/api/b1'))).e as { body: unknown }).body).toEqual({ error: 'wrap-not-ready', preview: true })
+    ;(fetch as jest.Mock).mockResolvedValue({ ok: false, status: 404, json: () => Promise.reject(new Error('not json')) })
+    expect(((await settle(fetchWithRetry('/api/b2'))).e as { body: unknown }).body).toBeNull()
+  })
+
   test('gives up with the last error after the attempts run out', async () => {
     ;(fetch as jest.Mock).mockResolvedValue(reply(500))
     const { e } = await settle(fetchWithRetry('/api/x', 3))

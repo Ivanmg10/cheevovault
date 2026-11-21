@@ -18,10 +18,24 @@ test('a snapshot is written for its player and year, and one the player has seen
   expect(await saveWrapSnapshot(4, { year: 2026, pass: 1 } as WrapSnapshot)).toBe(true)
   const [sql, params] = query.mock.calls[0]
   expect(sql).toContain('ON CONFLICT (user_id, year) DO UPDATE')
-  expect(sql).toContain('WHERE wrap_snapshots.story_seen_at IS NULL')
+  expect(sql).toContain("WHERE (wrap_snapshots.story_seen_at IS NULL OR (wrap_snapshots.data->>'pass')::int = 0)")
   expect(params).toEqual([4, 2026, JSON.stringify({ year: 2026, pass: 1 })])
   query.mockResolvedValue({ rowCount: 0, rows: [] })
   expect(await saveWrapSnapshot(4, { year: 2026, pass: 2 } as WrapSnapshot)).toBe(false)
+})
+
+test('a real snapshot over a preview resets the seen mark, so the real story shows once', async () => {
+  await saveWrapSnapshot(4, { year: 2026, pass: 1 } as WrapSnapshot)
+  expect(query.mock.calls[0][0]).toContain("story_seen_at = CASE WHEN (wrap_snapshots.data->>'pass')::int = 0 THEN NULL ELSE wrap_snapshots.story_seen_at END")
+})
+
+test('a preview replaces only another preview, never a real snapshot (seen or not)', async () => {
+  expect(await saveWrapSnapshot(4, { year: 2026, pass: 0 } as WrapSnapshot)).toBe(true)
+  const sql = query.mock.calls[0][0]
+  expect(sql).toContain("WHERE (wrap_snapshots.data->>'pass')::int = 0")
+  expect(sql).not.toContain('story_seen_at IS NULL OR')
+  query.mockResolvedValue({ rowCount: 0, rows: [] })
+  expect(await saveWrapSnapshot(4, { year: 2026, pass: 0 } as WrapSnapshot)).toBe(false)
 })
 
 test('the next player is one with a platform linked and no current snapshot for the pass, skipping those already tried', async () => {
@@ -30,6 +44,8 @@ test('the next player is one with a platform linked and no current snapshot for 
   const [sql, params] = rows.mock.calls[0]
   expect(sql).toContain('u.xboxxuid IS NOT NULL AND u.admin')
   expect(sql).toContain('w.story_seen_at IS NOT NULL OR')
+  // A preview (pass 0) is never current, seen or not: both real passes rebuild it.
+  expect(sql).toContain("(w.data->>'pass')::int >= 1")
   expect(params).toEqual([2026, WRAP_VERSION, 2, [3, 4]])
   expect(await nextWrapPlayer(2026, 2, [])).toBeNull()
 })

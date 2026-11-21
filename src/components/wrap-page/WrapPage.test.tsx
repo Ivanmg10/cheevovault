@@ -31,6 +31,12 @@ describe('its states', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  test('with the preview on, the not-ready state offers to build it now', () => {
+    mockWrap.mockReturnValue(read({ notReady: true, preview: true }))
+    render(<WrapPage year={2026} />)
+    expect(screen.getByRole('button', { name: 'Prepare my wrap now' })).toBeInTheDocument()
+  })
+
   test('a failed read says so, with a retry that asks again', () => {
     const refetch = jest.fn()
     mockWrap.mockReturnValue(read({ error: true, refetch }))
@@ -49,6 +55,15 @@ describe('its states', () => {
 
 describe('the owner\'s year', () => {
   beforeEach(() => mockWrap.mockReturnValue(loaded(wrapSnapshot())))
+
+  test('a real wrap carries no preview notice; a preview says up to which day it holds and that the real one is on 24 December', () => {
+    const { unmount } = render(<WrapPage year={2026} />)
+    expect(screen.queryByText(/^Preview with your data/)).not.toBeInTheDocument()
+    unmount()
+    mockWrap.mockReturnValue(loaded(wrapSnapshot({ pass: 0, builtAt: '2026-11-22T12:00:00.000Z' })))
+    render(<WrapPage year={2026} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Preview with your data up to Nov 22. The real wrap is made on 24 December.')
+  })
 
   test('opens with the year\'s title, who sees it, and the platforms', () => {
     render(<WrapPage year={2026} />)

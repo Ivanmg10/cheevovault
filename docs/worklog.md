@@ -33,6 +33,25 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — Annual wrap: snapshot version 2 and a preview (`feat/172-annual-wrap`)
+
+**Did** — (A) `WRAP_VERSION` 2: the snapshot keeps `named` (title and badge of the first and last five unlocks), RA's `truePoints` and
+`retroRatio`, Steam's `avgRarity` and `perfect`; the page shows the achievement itself in "The first and the last", a "Points and
+RetroRatio" block in the RA chapter and an "In numbers" block in the Steam chapter (`wrap-ra-ratio`, `wrap-steam-figures`). Steam's
+rarity read became `steamRarity` (rarest and average from one read) and `steamNamedEnds` names the ends from the schema.
+(B) Preview mode: `WRAP_PREVIEW` (`lib/wrapMode.ts`), `POST /api/wrap/[year]/build` (pass 0, cut at now, `reserveAttempt('wrap-build')` 3 an
+hour), `preview: true` on the GET's 404, `useWrapBuild`, `wrapError`, the not-ready state with its button (`wrap-not-ready`) and a notice on a
+preview wrap (`wrap-preview-notice`); texts in nine languages. Docs: `wrap-plan.md` (Slice 2b), `architecture.md`, README and `.env.example`.
+**Why** — the first page could not draw some of the approved design, and the owner wants to see their wrap before 24 December.
+**Decisions** — `pass` is now 0 | 1 | 2 in the snapshot (0 = preview). A pass-0 row is never "current" for `nextWrapPlayer`, a real save over it resets
+`story_seen_at`, and a preview replaces only a preview. RetroRatio counts hardcore unlocks only (softcore earns no true points). A 4xx's body rides on
+`fetchWithRetry`'s error (`body`, `useRetryingRead.errorBody`) so the page can read the 404's `preview` flag, instead of a second request.
+**Open** — to use it: set `WRAP_PREVIEW=true` in the environment (pre, or a local `.env.local` by hand), open `/wrap/2026`, press "Prepare my wrap
+now". Needs migration 051 applied in that database. Slices 3-5 are still not built.
+**Watch out** — a version 1 snapshot is "not ready" until rebuilt; the preview button also rebuilds it. Keep `WRAP_PREVIEW` off in production.
+
+---
+
 ## 2026-11-21 — Annual wrap, slice 2: the page (`feat/172-annual-wrap`)
 
 **Did** — `/wrap/[year]` (#172, `docs/wrap-plan.md` slice 2), no story and no share yet. `GET /api/wrap/[year]` (`requireSession`, the

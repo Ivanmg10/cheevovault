@@ -45,6 +45,15 @@ test('says "not ready" when there is no snapshot, or one of an older shape (the 
   expect(bodyOf(res)).toEqual({ error: 'wrap-not-ready', retryable: false })
 })
 
+test('with the preview on, the "not ready" says the player may build it now', async () => {
+  process.env.WRAP_PREVIEW = 'true'
+  ;(readWrapSnapshot as jest.Mock).mockResolvedValue(null)
+  const res = await ask('2026')
+  expect(res.status).toBe(404)
+  expect(bodyOf(res)).toEqual({ error: 'wrap-not-ready', retryable: false, preview: true })
+  delete process.env.WRAP_PREVIEW
+})
+
 test.each(['abc', '2026.5', '1999', '2040', ''])('a year that is none (%s) is a 400 and reads nothing', async (year) => {
   const res = await ask(year)
   expect(res.status).toBe(400)

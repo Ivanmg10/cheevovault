@@ -11,7 +11,9 @@ async function runWithRetry(url: string, maxAttempts: number): Promise<unknown> 
       const res = await fetch(url, { signal: controller.signal })
       clearTimeout(timer)
       if (res.status >= 400 && res.status < 500) {
-        throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status })
+        // The body of a 4xx rides along (`body`, null when it is not JSON): a code or a flag the caller may need.
+        const body = await Promise.resolve().then(() => res.json()).catch(() => null)
+        throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status, body })
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       return await res.json()

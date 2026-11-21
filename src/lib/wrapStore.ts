@@ -8,14 +8,19 @@ import type { WrapPass } from '@/utils/wrapWindow'
 const CHUNK = 500
 
 /**
- * Keeps a player's snapshot of a year (migrations/051). One already seen by the player is never replaced: what
- * they saw stays what they have. True when a row was written.
+ * Keeps a player's snapshot of a year (migrations/051). A real one (pass 1 or 2) replaces a preview (pass 0) and
+ * resets `story_seen_at`, so the real story shows once; one already seen by the player is never replaced: what they
+ * saw stays what they have. A preview replaces only another preview, never a real snapshot. True when a row was written.
  */
 export async function saveWrapSnapshot(userId: number, snapshot: WrapSnapshot): Promise<boolean> {
+  const replaceable = snapshot.pass === 0
+    ? `(wrap_snapshots.data->>'pass')::int = 0`
+    : `(wrap_snapshots.story_seen_at IS NULL OR (wrap_snapshots.data->>'pass')::int = 0)`
   const { rowCount } = await pool.query(
     `INSERT INTO wrap_snapshots (user_id, year, data, built_at) VALUES ($1, $2, $3, now())
-     ON CONFLICT (user_id, year) DO UPDATE SET data = EXCLUDED.data, built_at = now()
-       WHERE wrap_snapshots.story_seen_at IS NULL`,
+     ON CONFLICT (user_id, year) DO UPDATE SET data = EXCLUDED.data, built_at = now(),
+       story_seen_at = CASE WHEN (wrap_snapshots.data->>'pass')::int = 0 THEN NULL ELSE wrap_snapshots.story_seen_at END
+       WHERE ${replaceable}`,
     [userId, snapshot.year, JSON.stringify(snapshot)],
   )
   return (rowCount ?? 0) > 0
@@ -23,7 +28,7 @@ export async function saveWrapSnapshot(userId: number, snapshot: WrapSnapshot): 
 
 /**
  * The next player whose snapshot of `year` is not current for `pass`: none yet, an older shape, or (pass 2 only)
- * one built by pass 1 whose story has not been seen. Only players with something linked (Xbox counts for admins).
+ * one built by pass 1 whose story has not been seen. A preview (pass 0) is never current: both passes rebuild it. Only players with something linked (Xbox counts for admins).
  * `tried` are the ones this run already attempted, so a player that fails does not hold up the rest.
  */
 export async function nextWrapPlayer(year: number, pass: WrapPass, tried: number[]): Promise<number | null> {
@@ -35,6 +40,7 @@ export async function nextWrapPlayer(year: number, pass: WrapPass, tried: number
         AND NOT EXISTS (
           SELECT 1 FROM wrap_snapshots w
            WHERE w.user_id = u.id AND w.year = $1 AND (w.data->>'version')::int = $2
+             AND (w.data->>'pass')::int >= 1
              AND (w.story_seen_at IS NOT NULL OR (w.data->>'pass')::int >= $3))
       ORDER BY u.id LIMIT 1`,
     [year, WRAP_VERSION, pass, tried],

@@ -14,6 +14,7 @@ import WrapHours from '../wrap-hours/WrapHours'
 import WrapMonths from '../wrap-months/WrapMonths'
 import WrapPageAct from '../wrap-page-act/WrapPageAct'
 import WrapPageHero from '../wrap-page-hero/WrapPageHero'
+import WrapPreviewNotice from '../wrap-preview-notice/WrapPreviewNotice'
 import WrapPlace from '../wrap-place/WrapPlace'
 import WrapPlatform from '../wrap-platform/WrapPlatform'
 import WrapPoints from '../wrap-points/WrapPoints'
@@ -58,6 +59,7 @@ export default function WrapPageBody({ snapshot }: { snapshot: WrapSnapshot }) {
 
   return (
     <div className={WRAP_PAGE}>
+      {snapshot.pass === 0 && <WrapPreviewNotice builtAt={snapshot.builtAt} />}
       <WrapPageHero view={view} />
       {shown.map(([name, blocks], i) => (
         <WrapPageAct key={name} n={i + 1} name={name}>

@@ -14,7 +14,8 @@ function asWrap(raw: unknown): WrapRead | null {
 
 /**
  * The signed-in player's own wrap of a year (`GET /api/wrap/[year]`): the snapshot the job built ahead. `notReady` is
- * the 404 (nothing built yet: say so, do not retry), `error` any other failure, with `refetch` to ask again.
+ * the 404 (nothing built yet: say so, do not retry), `preview` that 404's flag that the player may build it now
+ * (`WRAP_PREVIEW`), `error` any other failure, with `refetch` to ask again.
  */
 export function useWrap(year: number) {
   const { data: session, status } = useAuthSession()
@@ -25,6 +26,7 @@ export function useWrap(year: number) {
     wrap: read.data,
     isLoading: status === 'loading' || read.isLoading,
     notReady,
+    preview: Boolean(notReady && (read.errorBody as { preview?: unknown } | null | undefined)?.preview === true),
     error: read.error && !notReady,
     refetch: read.refetch,
   }

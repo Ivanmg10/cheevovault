@@ -67,3 +67,9 @@ export function psnVerifyError(code: unknown, T: Translations): string {
   const { errors } = T.psn.verification
   return byCode(errors, code, errors.failed)
 }
+
+/** `POST /api/wrap/[year]/build` failures (`too-many`, `nothing-linked`, `wrap-unavailable`, `wrap-already-built`); any other code is the generic one. */
+export function wrapError(code: unknown, T: Translations): string {
+  const { errors } = T.wrap.preview
+  return byCode(errors, code, errors.failed)
+}

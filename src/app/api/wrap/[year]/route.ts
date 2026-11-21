@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { requireSession } from '@/lib/apiAuth'
+import { wrapPreviewOn } from '@/lib/wrapMode'
 import { readWrapSnapshot } from '@/lib/wrapStore'
 import { wrapYear } from '@/utils/wrap'
 
@@ -18,7 +19,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ year: s
 
   try {
     const stored = await readWrapSnapshot(Number(auth.id), year)
-    if (!stored) return NextResponse.json({ error: 'wrap-not-ready', retryable: false }, { status: 404 })
+    // `preview`: the page may offer to build it now (`POST /api/wrap/[year]/build`).
+    if (!stored) return NextResponse.json({ error: 'wrap-not-ready', retryable: false, ...(wrapPreviewOn() && { preview: true }) }, { status: 404 })
     return NextResponse.json(stored, { headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie' } })
   } catch (err) {
     console.error('[wrap]', err)

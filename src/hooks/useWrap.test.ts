@@ -35,6 +35,18 @@ test('a 404 is "not ready", not an error to retry', async () => {
   expect(result.current).toMatchObject({ wrap: null, notReady: true, error: false })
 })
 
+test('the 404 of a server with the preview on says the player may build it now; otherwise not', async () => {
+  mockFetch.mockRejectedValue(Object.assign(new Error('HTTP 404'), { status: 404, body: { error: 'wrap-not-ready', preview: true } }))
+  const { result } = renderHook(() => useWrap(2026))
+  await waitFor(() => expect(result.current.notReady).toBe(true))
+  expect(result.current.preview).toBe(true)
+  mockSession.mockReturnValue(signedIn())
+  mockFetch.mockRejectedValue(Object.assign(new Error('HTTP 404'), { status: 404, body: { error: 'wrap-not-ready' } }))
+  const off = renderHook(() => useWrap(2026))
+  await waitFor(() => expect(off.result.current.notReady).toBe(true))
+  expect(off.result.current.preview).toBe(false)
+})
+
 test('any other failure is an error, and refetch asks again', async () => {
   mockFetch.mockRejectedValue(Object.assign(new Error('HTTP 500'), { status: 500 }))
   const { result } = renderHook(() => useWrap(2026))

@@ -187,9 +187,33 @@ Slices 1 → 2 → 3 in order; 4 after 2; 5 after its canvas round. Aim: slices 
 
 - **The light inks of 2026 and 2028 are a step darker** than first measured (`#1f7a78` → `#1d706e`, `#8a6116` → `#865e15`): the plan's ratios were taken on white, and on the light themes' ground (`#e5e7eb`) they were 4.12 and 4.46. `themes.test.ts` now holds every year's ink to AA on every theme.
 - **The page's acts follow the plan's table**: your year, your games, your pace (best day and months, streak, by hour, the calendar, the first and the last, the rarest), each platform, your place (comparisons, Vault Points, the archetype), then the end. The canvas's page board put the first and the last and the rarest in other acts; the plan's table was followed.
-- **The first and the last** show their game (cover, name, day), not the achievement: the snapshot keeps an unlock as a game and a key, with no title or badge. Showing the achievement needs the builder to keep the title and badge of those two (a version bump).
-- **Not in the snapshot, so not on the page**: RA's RetroRatio and true points, Steam's average rarity and perfect count, each platform's own streak (the canvas drew them).
+- **The first and the last** showed their game (cover, name, day) in version 1; version 2 keeps the achievement's title and badge (Slice 2b).
+- **Not in the snapshot, so not on the page**: each platform's own streak (the canvas drew it). RA's RetroRatio and true points and Steam's average rarity and perfect count arrived with version 2 (Slice 2b).
 - The wrap root takes the year's ink as its accent (`.wrap-root`), so the library's pieces wear it; see `docs/design-system.md` → The annual wrap's year colour.
+
+## Slice 2b: a richer snapshot and a preview (2026-11-22)
+
+- **`WRAP_VERSION` 2.** The snapshot now keeps what the first design drew and version 1 could not: `named` (title and badge of the
+  first and last five unlocks of the window, keyed `unlockName` = `source:gameId:key`; the page picks its own first and last after
+  its zone trim and falls back to the game when a name is missing; Steam's names come from its schema, the other platforms already
+  have them), `ra.truePoints` and `ra.retroRatio` (hardcore points, the true points they weigh, and the ratio: RA's own measure of
+  difficulty; softcore earns no true points), `steam.avgRarity` (mean global % over the year's unlocks whose % is known, read for
+  the 30 busiest games, the same bound as the rarest) and `steam.perfect` (Steam games made perfect in the year). The page shows
+  them: the first and the last with the achievement's badge and title, "Points and RetroRatio" in the RA chapter, "In numbers"
+  in the Steam chapter. Version 1 rows are refused as not ready and the job rebuilds them.
+- **Preview mode (`WRAP_PREVIEW=true`)**, to try the page before 24 December. Off unless set (`src/lib/wrapMode.ts`); keep it off in
+  production until December. While on: `GET /api/wrap/[year]` adds `preview: true` to its `404 wrap-not-ready`, and the page's
+  not-ready state offers "Prepare my wrap now"; `POST /api/wrap/[year]/build` (`requireSession`, the session's own account only)
+  builds the snapshot with the cut at **now** as **pass 0** and keeps it, answering counts. Errors are codes: `403 wrap-preview-off`,
+  `400 invalid-year`, `429 too-many` (`reserveAttempt('wrap-build')`, 3 an hour; a refusal, `nothing-linked` and a real snapshot
+  already kept do not count), `409 nothing-linked`, `409 wrap-already-built`, `503 wrap-unavailable` (every platform failed, retryable).
+  A pass-0 snapshot shows a notice at the top ("Preview with your data up to <day>, the real one is made on 24 December").
+- **A preview never blocks the real ones** (`wrapStore.ts`): `nextWrapPlayer` never counts a pass-0 row as current, so pass 1 and pass 2
+  rebuild it even if its story was seen; a real save over a pass-0 row resets `story_seen_at` to NULL (the real story shows once
+  in December); the "never overwrite a seen story" guard applies only to rows of pass 1 or 2; a preview replaces only another
+  preview, never a real snapshot.
+- `fetchWithRetry` now carries a 4xx's JSON body on the error (`body`) and `useRetryingRead` exposes it (`errorBody`): that is how
+  the page learns the 404's `preview` flag.
 
 ## Left to decide
 
