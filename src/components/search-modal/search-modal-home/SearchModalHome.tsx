@@ -1,16 +1,19 @@
-import { IconFlame, IconTrophy, IconUser } from '@tabler/icons-react'
+import { IconFlame, IconTrophy } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useRecentFeed } from '@/hooks/useRecentFeed'
-import { useStreakData } from '@/hooks/useStreakData'
+import { useStreakSummary } from '@/hooks/useStreakSummary'
 import { useVaultMe } from '@/hooks/useVaultMe'
 import type { RecentUser } from '@/hooks/useRecentUsers'
 import { homeHeroOf } from '@/utils/homeHero'
 import { gameHref } from '@/utils/gameRef'
-import { plural, relativeTime } from '@/utils/utils'
+import { plural } from '@/utils/utils'
 import { pillClass } from '@/components/ui/Pill'
 import { FadeImage } from '@/components/ui/FadeImage'
 import SearchModalGroup from '../search-modal-group/SearchModalGroup'
 import SearchModalRow from '../search-modal-row/SearchModalRow'
+import { relativeTime } from '@/utils/dates'
+import Avatar from '@/components/ui/Avatar'
+import Facts from '@/components/ui/Facts'
 
 const SHOWN_GAMES = 2
 
@@ -37,7 +40,7 @@ export default function SearchModalHome({
 }) {
   const { T, lang } = useLanguage()
   const { feed } = useRecentFeed(SHOWN_GAMES)
-  const { activeStreak } = useStreakData()
+  const { streak } = useStreakSummary()
   const { me } = useVaultMe()
   const games = feed.map(homeHeroOf).filter((g): g is NonNullable<typeof g> => g !== null).slice(0, SHOWN_GAMES)
 
@@ -51,7 +54,7 @@ export default function SearchModalHome({
                 <SearchModalRow
                   media={g.icon ? <FadeImage src={g.icon} alt="" width={40} height={40} className="w-full h-full" unoptimized /> : null}
                   title={g.title}
-                  sub={[g.console, g.total > 0 ? `${g.earned} / ${g.total}` : null, g.lastPlayed ? relativeTime(g.lastPlayed, lang) : null].filter(Boolean).join(' · ')}
+                  sub={<Facts items={[g.console, g.total > 0 && `${g.earned}/${g.total}`, g.lastPlayed && relativeTime(g.lastPlayed, lang)]} />}
                   onSelect={() => onGo(gameHref(g.source, g.id))}
                 />
               </li>
@@ -64,7 +67,7 @@ export default function SearchModalHome({
         <SearchModalGroup
           title={T.search.recentSearches}
           aside={
-            <button type="button" onClick={onClearSearches} className="text-xs text-text-secondary hover:text-text-main rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70">
+            <button type="button" onClick={onClearSearches} className="text-xs text-text-secondary hover:text-text-main rounded focus-ring">
               {T.search.clearRecent}
             </button>
           }
@@ -85,7 +88,7 @@ export default function SearchModalHome({
             {recentUsers.map((u) => (
               <li key={u.username}>
                 <SearchModalRow
-                  media={u.avatar ? <img src={u.avatar} alt="" className="w-full h-full object-cover rounded-full" /> : <IconUser className="w-4 h-4 text-text-secondary" aria-hidden="true" />}
+                  media={<Avatar src={u.avatar} name={u.username} size={40} fallback="icon" />}
                   title={u.username}
                   onSelect={() => onPickUser(u)}
                 />
@@ -109,7 +112,7 @@ export default function SearchModalHome({
             <SearchModalRow
               media={<IconFlame className="w-[1.125rem] h-[1.125rem] text-text-main" aria-hidden="true" />}
               title={T.streak.title}
-              right={<span className="text-[0.8125rem] text-text-secondary shrink-0">{plural(activeStreak?.days ?? 0, T.plurals.days, lang)}</span>}
+              right={streak === null ? null : <span className="text-[0.8125rem] text-text-secondary shrink-0">{plural(streak, T.plurals.days, lang)}</span>}
               onSelect={() => onGo('/racha')}
             />
           </li>

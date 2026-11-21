@@ -8,7 +8,7 @@ import { useId } from 'react'
 export function choiceClass(selected: boolean, className = '') {
   return (
     'relative flex items-start gap-2.5 p-3 rounded-control text-left cursor-pointer ring-1 transition-colors duration-(--motion-hover) ' +
-    'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 disabled:opacity-50 ' +
+    'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/70 focus-ring disabled:opacity-50 ' +
     (selected ? 'ring-2 ring-accent bg-accent/10 ' : 'ring-ink/10 bg-bg-main hover:ring-accent/50 ') +
     className
   )
@@ -39,14 +39,15 @@ export default function ChoiceCards<V>({
   value: V
   onChange: (value: V) => void
   options: Choice<V>[]
-  columns?: 2 | 3 | 4
+  columns?: 2 | 3 | 4 | 7
   className?: string
 }) {
   const name = useId()
-  const grid = { 2: 'grid-cols-2', 3: 'grid-cols-2 sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4' }[columns]
+  const grid = { 2: 'grid-cols-2', 3: 'grid-cols-2 sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4', 7: 'grid-cols-3 @lg:grid-cols-4 @5xl:grid-cols-7' }[columns]
 
   return (
-    <fieldset className={`flex flex-col gap-2 ${className}`}>
+    // Seven in a row only where the group itself has the room (a wide dialog, not the welcome's narrow step).
+    <fieldset className={`flex flex-col gap-2 ${columns === 7 ? '@container' : ''} ${className}`}>
       <legend className="text-xs font-semibold text-text-secondary mb-2">{legend}</legend>
       <div className={`grid ${grid} gap-2`}>
         {options.map((o, i) => {

@@ -57,12 +57,14 @@ test('loading draws the same grid, so nothing moves when it fills', () => {
   expect(cells()).toHaveLength(loading.length)
 })
 
-test('counts the unlocks it was given', () => {
-  render(<MainPageHeatmap achievements={[unlock(today(), 'A'), unlock(today(1), 'B')]} />)
-  expect(screen.getByText('2')).toBeInTheDocument()
+test('counts the unlocks it was given, with the word for them', () => {
+  const { rerender } = render(<MainPageHeatmap achievements={[unlock(today(), 'A'), unlock(today(1), 'B')]} />)
+  expect(screen.getByText('2 achievements')).toBeInTheDocument()
+  rerender(<MainPageHeatmap achievements={[unlock(today(), 'A')]} />)
+  expect(screen.getByText('1 achievement')).toBeInTheDocument()
 })
 
-test('a day with unlocks opens that day, an empty one does nothing', () => {
+test('a day with unlocks opens that day, an empty one does nothing', async () => {
   render(<MainPageHeatmap achievements={[unlock(today(), 'Win')]} />)
 
   const withUnlocks = document.querySelector(`[data-date="${today()}"]`) as HTMLElement
@@ -72,7 +74,7 @@ test('a day with unlocks opens that day, an empty one does nothing', () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
   fireEvent.click(withUnlocks)
-  expect(screen.getByText('Win')).toBeInTheDocument()
+  expect(await screen.findByText('Win')).toBeInTheDocument()
 })
 
 test('draws nothing at all until the card has been measured', () => {
@@ -163,4 +165,57 @@ test('while loading, the empty grid carries the wave, each cell placed on the di
   expect(cell).not.toHaveClass('heat-cell')
   expect(cell.style.getPropertyValue('--col')).toBe('1')
   expect(cell.style.getPropertyValue('--row')).toBe('1')
+})
+
+describe('the days are reachable without a mouse (F3)', () => {
+  const dayButtons = () => screen.getAllByRole('button').filter((b) => b.hasAttribute('data-date'))
+
+  test('a day with unlocks is a button named by its date and count; an empty one is only paint', () => {
+    render(<MainPageHeatmap achievements={[unlock(today(), 'Win'), unlock(today(), 'Win 2'), unlock(today(2), 'One')]} />)
+    expect(dayButtons()).toHaveLength(2)
+    const busy = document.querySelector(`[data-date="${today()}"]`) as HTMLElement
+    expect(busy.tagName).toBe('BUTTON')
+    expect(busy).toHaveAttribute('aria-label', expect.stringMatching(/: 2 achievements$/))
+    expect(document.querySelector(`[data-date="${today(2)}"]`)).toHaveAttribute('aria-label', expect.stringMatching(/: 1 achievement$/))
+    const empty = document.querySelector(`[data-date="${today(5)}"]`) as HTMLElement
+    expect(empty.tagName).toBe('DIV')
+    expect(empty).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  test('Enter on a focused day opens it', async () => {
+    render(<MainPageHeatmap achievements={[unlock(today(), 'Win')]} />)
+    const day = dayButtons()[0]
+    day.focus()
+    fireEvent.click(day)
+    expect(await screen.findByText('Win')).toBeInTheDocument()
+  })
+
+  test('arrows, Home and End move between the days with unlocks in calendar order', () => {
+    render(<MainPageHeatmap achievements={[unlock(today(), 'a'), unlock(today(2), 'b'), unlock(today(4), 'c')]} />)
+    const [oldest, middle, newest] = dayButtons()
+    oldest.focus()
+    fireEvent.keyDown(oldest, { key: 'ArrowRight' })
+    expect(middle).toHaveFocus()
+    fireEvent.keyDown(middle, { key: 'ArrowDown' })
+    expect(newest).toHaveFocus()
+    fireEvent.keyDown(newest, { key: 'ArrowRight' })
+    expect(newest).toHaveFocus()
+    fireEvent.keyDown(newest, { key: 'ArrowLeft' })
+    expect(middle).toHaveFocus()
+    fireEvent.keyDown(middle, { key: 'Home' })
+    expect(oldest).toHaveFocus()
+    fireEvent.keyDown(oldest, { key: 'End' })
+    expect(newest).toHaveFocus()
+  })
+
+  test('focusing a day shows its tooltip, leaving hides it', () => {
+    render(<MainPageHeatmap achievements={[unlock(today(), 'Win')]} />)
+    const day = dayButtons()[0]
+    fireEvent.focus(day)
+    const tooltip = document.querySelector('[aria-hidden="true"].pointer-events-none') as HTMLElement
+    expect(tooltip.style.display).toBe('block')
+    expect(tooltip.textContent).toMatch(/1 achievement/i)
+    fireEvent.blur(day)
+    expect(tooltip.style.display).toBe('none')
+  })
 })

@@ -53,7 +53,7 @@ export default function UserPreferencesGeneral({
     <div className="flex flex-col divide-y divide-ink/[0.06] [&>*]:py-2">
       <ProfileField label={T.userTheme.theme} icon={<IconPalette size={18} />} onEdit={onOpenTheme}>
         <span className="flex items-center gap-2 min-w-0">
-          <span aria-hidden="true" className="w-3.5 h-3.5 rounded-box-sm bg-accent shrink-0 skew-x-(--slant-pill)" />
+          <span aria-hidden="true" className="w-3.5 h-3.5 rounded-box-sm bg-accent shrink-0" />
           <span className="text-[0.9375rem] font-bold truncate">{T.userTheme[`name_${theme}`]}</span>
         </span>
       </ProfileField>
@@ -117,7 +117,7 @@ export default function UserPreferencesGeneral({
       <ProfileField
         label={T.userPage.hiddenGames}
         icon={<IconEyeOff size={18} />}
-        value={hidden.length > 0 ? T.userPage.hiddenCount.replace('{n}', String(hidden.length)) : null}
+        value={hidden.length > 0 ? hidden.length.toLocaleString(lang) : null}
         empty={T.userPage.hiddenNone}
         onEdit={onOpenHidden}
       />

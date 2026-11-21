@@ -5,6 +5,7 @@ import { IconArrowLeft, IconTrophy } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { vaultGuideText } from '@/translations/vaultGuide'
 import FaqList from '@/components/faq-list/FaqList'
+import GhostIcon from '@/components/ui/GhostIcon'
 import VaultLevelBadge from '@/components/vault-level-badge/VaultLevelBadge'
 import { TIERS, pointsForLevel } from '@/utils/vaultLevel'
 import { difficultyMultiplier, rarityMultiplier } from '@/utils/vaultScore'
@@ -19,7 +20,8 @@ const REACHES = [1, 0.5, 0.25, 0.1]
 /**
  * "How Vault Points work", for users: why platforms are not simply added up,
  * what makes an achievement and a game worth more, what does not count, the
- * levels, and when points change. Every number shown is worked out from the
+ * levels, and when points change. "Beta" is said once, in the question that
+ * explains what may change (the small tag stays on /rankings). Every number shown is worked out from the
  * real formula, so the page cannot say one thing while the code does another.
  */
 export default function RankingsGuide() {
@@ -34,20 +36,18 @@ export default function RankingsGuide() {
         className="relative overflow-hidden rounded-card ring-1 ring-inset ring-ink/[0.06] p-6 sm:p-10 flex flex-col gap-4 enter-rows"
         style={{ background: 'radial-gradient(ellipse at top left, rgb(var(--accent) / 0.22), transparent 60%), rgb(var(--bg-card))' }}
       >
-        <IconTrophy aria-hidden="true" size={240} stroke={1} className="hidden sm:block absolute -right-8 -bottom-10 text-accent/[0.08] pointer-events-none" />
+        <GhostIcon icon={IconTrophy} />
         <Link
           href="/rankings"
-          className="relative self-start inline-flex items-center gap-1.5 text-sm font-semibold text-text-secondary hover:text-text-main rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+          className="relative self-start inline-flex items-center gap-1.5 text-sm font-semibold text-text-secondary hover:text-text-main rounded focus-ring"
         >
           <IconArrowLeft size={15} aria-hidden="true" />
           {g.back}
         </Link>
         <h1 className="relative flex items-center gap-3 flex-wrap font-display italic font-extrabold text-5xl sm:text-[4.5rem] leading-[0.9] pr-2">
           {g.heading}
-          <span className="not-italic font-sans inline-flex items-center h-[1.375rem] px-2 rounded-tag text-xs font-bold bg-accent/15 text-accent">{T.rankings.beta}</span>
         </h1>
         <p className="relative max-w-2xl text-base sm:text-lg text-text-main/85 leading-relaxed">{g.intro}</p>
-        <p className="relative self-start max-w-2xl text-[0.8125rem] text-text-secondary bg-black/25 rounded-tile px-3.5 py-2.5">{T.rankings.betaNote}</p>
       </header>
 
       <RankingsGuideBlock index={1} {...g.bag} />
@@ -80,7 +80,7 @@ export default function RankingsGuide() {
         <div className="bg-bg-main/60 ring-1 ring-inset ring-ink/[0.06] rounded-pane overflow-x-auto">
           <table className="w-full text-sm border-collapse">
             <thead>
-              <tr className="border-b border-ink/[0.1] text-[0.6875rem] uppercase tracking-[0.08em] text-text-secondary">
+              <tr className="border-b border-ink/[0.1] text-[0.8125rem] font-semibold text-text-secondary">
                 <th scope="col" className="px-4 py-2.5 text-left font-bold">{g.levels.colTier}</th>
                 <th scope="col" className="px-4 py-2.5 text-left font-bold">{g.levels.colLevels}</th>
                 <th scope="col" className="px-4 py-2.5 text-right font-bold">{g.levels.colFrom}</th>

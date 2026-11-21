@@ -5,7 +5,7 @@ import type { UserSearchResult } from '@/hooks/useUserSearch'
 import type { RecentUser } from '@/hooks/useRecentUsers'
 import UserSummary from '@/components/user-summary/UserSummary'
 import SearchModalGroup from '../search-modal-group/SearchModalGroup'
-import { SEARCH_ROW } from '../search-modal-row/SearchModalRow'
+import { LIST_ROW } from '@/components/ui/ListRow'
 import { Skeleton } from '@/components/ui/Skeleton'
 
 /**
@@ -24,10 +24,8 @@ export default function SearchModalUserResults({
   const { T } = useLanguage()
   if (!users.active) return null
 
-  const title = users.isLoading || users.error ? T.search.people : `${T.search.people} · ${users.results.length}`
-
   return (
-    <SearchModalGroup title={title}>
+    <SearchModalGroup title={T.search.people} count={users.isLoading || users.error ? undefined : users.results.length}>
       {users.isLoading ? (
         <div aria-busy="true" className="flex flex-col">
           {[0, 1].map((i) => (
@@ -48,7 +46,7 @@ export default function SearchModalUserResults({
         <ul aria-label={T.userSearch.resultsLabel}>
           {users.results.map((u) => (
             <li key={u.username}>
-              <button type="button" data-search-option className={SEARCH_ROW} onClick={() => onSelect(u)}>
+              <button type="button" data-search-option className={LIST_ROW} onClick={() => onSelect(u)}>
                 <UserSummary user={u} />
               </button>
             </li>

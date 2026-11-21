@@ -1,37 +1,41 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import Image from 'next/image'
 import { IconExternalLink } from '@tabler/icons-react'
 import PlaystationLogo from '@/components/playstation-logo/PlaystationLogo'
 import { useLanguage } from '@/context/LanguageContext'
-import GameIcon from '@/components/game-icon/GameIcon'
 import PsnTrophyCounts from '@/components/psn/psn-trophy-counts/PsnTrophyCounts'
 import { PinToggleButton } from '@/components/pin-toggle-button/PinToggleButton'
 import HideGameButton from '@/components/hide-game-button/HideGameButton'
-import { psnPlatformChip } from '@/utils/psnTitles'
+import { psnPlatformTone } from '@/utils/psnTitles'
 import { formatPlaytime } from '@/utils/steamFeed'
 import type { PsnGameProgress } from '@/types/psn'
-import type { IgdbDetails } from '@/lib/igdbClient'
+import type { PsnGameDetails } from '@/hooks/usePsnGameDetails'
 import { buttonClass } from '@/components/ui/Button'
 import GameHero, { HERO_TOGGLE } from '@/components/game-hero/GameHero'
+import { IGDB_COVER, PORTRAIT } from '@/utils/coverRatio'
 import GameHeroChip from '@/components/game-hero/game-hero-chip/GameHeroChip'
 import GameHeroProgress from '@/components/game-hero/game-hero-progress/GameHeroProgress'
 import GameHeroMedia from '@/components/game-hero/game-hero-media/GameHeroMedia'
+import { formatDate, formatDay } from '@/utils/dates'
 
 /**
  * The top of a PSN game page, on the shared `GameHero` as RA's and Steam's.
  * PSN adds the trophies by grade under the progress, and "Perfect" becomes the
  * platinum when there is one. Summary, studios, genres and screenshots come
- * from IGDB (`details`, null until loaded or when it has none, and in English).
+ * from IGDB (`details`, null until loaded or when it has none, and in English),
+ * and so does the cover of a game the Store gave none (`details.coverUrl`).
  */
 export default function PsnGameInfoHeader({
   game,
   details = null,
+  detailsLoading = false,
   actions,
 }: {
   game: PsnGameProgress
-  details?: IgdbDetails | null
+  details?: PsnGameDetails | null
+  /** IGDB has not answered yet: a game with no Store cover waits for its cover there. */
+  detailsLoading?: boolean
   /** The AI export, first among the buttons. */
   actions?: ReactNode
 }) {
@@ -41,22 +45,22 @@ export default function PsnGameInfoHeader({
   const inProgress = game.numAwarded > 0 && !isComplete
   const hasPlatinum = game.defined.platinum > 0
 
-  const date = (iso: string | null, utc = false) =>
-    iso ? new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric', ...(utc && { timeZone: 'UTC' }) }) : null
+  // A release date is a calendar day, not a moment: read as the day it says, whatever the viewer's zone.
+  const date = (iso: string | null, day = false) => (iso ? (day ? formatDay(iso.slice(0, 10), lang) : formatDate(iso, lang)) : null)
 
   return (
     <GameHero
-      cover={
-        game.coverUrl ? (
-          <Image src={game.coverUrl} alt={game.title} width={216} height={324} className="block w-full aspect-2/3 object-cover" unoptimized />
-        ) : (
-          <GameIcon source="psn" id={game.id} imageUrl={game.imageIcon} size={216} className="block w-full aspect-square" />
-        )
-      }
+      cover={{
+        sources: [game.coverUrl, details?.coverUrl, game.imageIcon],
+        alt: game.title,
+        // The Store's portrait is 2:3; without one the cover is IGDB's, 3:4.
+        ratio: game.coverUrl ? PORTRAIT : IGDB_COVER,
+        pending: !game.coverUrl && detailsLoading,
+      }}
       title={game.title}
       chips={
         <>
-          <GameHeroChip tone="custom" className={psnPlatformChip(game.consoleName)}>
+          <GameHeroChip tone={psnPlatformTone(game.consoleName)}>
             <PlaystationLogo size={14} aria-hidden="true" />
             {game.consoleName}
           </GameHeroChip>
@@ -103,12 +107,12 @@ export default function PsnGameInfoHeader({
       tiles={[
         { label: T.psn.trophies, value: game.numAwarded, of: game.maxPossible, done: isComplete },
         ...(game.playtimeMinutes !== null
-          ? [{ label: T.steam.playtime, value: formatPlaytime(game.playtimeMinutes, { minutes: T.steam.minutesShort, hours: T.steam.hoursShort }, lang) }]
+          ? [{ label: T.steam.playtime, value: formatPlaytime(game.playtimeMinutes, T.steam, lang) }]
           : hasPlatinum
             ? [{ label: T.psn.platinum, value: game.earned.platinum > 0 ? T.psn.earned : T.psn.locked, done: game.earned.platinum > 0 }]
             : []),
       ]}
-      media={details && <GameHeroMedia shots={details.screenshots.map((s, i) => ({ src: s.thumb, full: s.full, caption: `${T.steam.screenshot} ${i + 1}` }))} />}
+      media={details && <GameHeroMedia shots={details.screenshots.map((s, i) => ({ src: s.thumb, full: s.full, alt: `${T.steam.screenshot} ${i + 1}` }))} />}
     >
       <PsnTrophyCounts earned={game.earned} of={game.defined} className="text-sm" />
     </GameHero>

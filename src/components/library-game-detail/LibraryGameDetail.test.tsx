@@ -36,6 +36,15 @@ test('playing: the unlocks chart, the next targets easiest first, and what is le
   expect(screen.getByTestId('grid')).toBeInTheDocument()
 })
 
+test('playing: the story achievements are counted in words, and a beaten game says so', () => {
+  const story = [a('s1', { earned: true, earnedAt: daysAgo(3), kind: 'progression' }), a('s2', { kind: 'win_condition' })]
+  const { unmount } = render(<LibraryGameDetail {...base} category="playing" items={story} />)
+  expect(screen.getByText(L.beaten).nextSibling).toHaveTextContent('1 of 2')
+  unmount()
+  render(<LibraryGameDetail {...base} category="playing" items={[story[0], { ...story[1], earned: true, earnedAt: daysAgo(1) }, a('extra')]} />)
+  expect(screen.getByText(L.beaten).nextSibling).toHaveTextContent(L.storyDone)
+})
+
 test('completed: the rarest earned, when it was finished and how long it took', () => {
   const done = inProgress.slice(0, 3)
   render(<LibraryGameDetail {...base} category="completed" items={done} completedAt={daysAgo(2)} ring={{ ...base.ring, earned: 3 }} />)
@@ -69,6 +78,24 @@ test('the platform\'s own figures come first', () => {
   const labels = screen.getAllByRole('term').map((t) => t.textContent)
   expect(labels[0]).toBe('Playtime')
   expect(labels.length).toBeGreaterThan(1)
+})
+
+test('the figures are one row of bare figures that spreads over the width (#169 B2)', () => {
+  render(<LibraryGameDetail {...base} category="playing" items={inProgress} facts={[{ label: 'Playtime', value: '12 h' }]} />)
+  const row = screen.getByText('Playtime').closest('dl')!
+  expect(row.className).toContain('sm:flex-wrap')
+  // Each figure grows to share the row instead of sitting in a small box at its start.
+  expect(screen.getByText('Playtime').parentElement).toHaveClass('flex-1')
+})
+
+test('Xbox gamerscore is a figure, as RA points are: the total for a game not started, else earned of total', () => {
+  const xbox = [a('x', { gamerscore: 10, earned: true }), a('y', { gamerscore: 1000 })]
+  const { unmount } = render(<LibraryGameDetail {...base} category="playing" items={xbox} />)
+  expect(screen.getByText(en.xbox.gamerscore).nextSibling).toHaveTextContent('10 / 1,010 G')
+  unmount()
+  render(<LibraryGameDetail {...base} category="wantToPlay" items={xbox.map((x) => ({ ...x, earned: false }))} />)
+  expect(screen.getByText(en.xbox.gamerscore).nextSibling).toHaveTextContent(/^1,010 G$/)
+  expect(screen.queryByText(en.gameExpanded.points)).not.toBeInTheDocument()
 })
 
 test('while loading it shows placeholders, and neither the grid nor computed figures', () => {

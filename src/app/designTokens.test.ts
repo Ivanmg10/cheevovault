@@ -5,8 +5,7 @@ const css: string = require('fs').readFileSync(require('path').join(__dirname, '
 
 const DESIGN_TOKENS = [
   '--hardcore', '--softcore',
-  '--slant-button', '--slant-pill', '--slant-line', '--slant-mark', '--slant-cut',
-  '--clip-3', '--clip-4', '--clip-5', '--clip-6', '--clip-8', '--clip-14', '--clip-fill', '--bar-radius',
+  '--slant', '--mark', '--figure-mark', '--bar-radius',
   '--r-chip', '--r-control', '--r-field', '--r-card',
   '--r-button', '--r-tag', '--r-pane', '--r-tile', '--r-track', '--r-knob', '--knob-w', '--knob-h', '--knob-shift',
   '--r-sheet', '--r-area', '--r-icon', '--r-box', '--r-box-md', '--r-box-sm', '--r-tag-sm', '--r-badge', '--r-cell', '--r-nav', '--button-inset', '--area-resize',
@@ -14,15 +13,35 @@ const DESIGN_TOKENS = [
   '--motion-hover', '--motion-open', '--motion-indicator', '--ease-spring',
 ]
 
-/** The block every theme inherits from (`:root, [data-theme] { … }`). */
-function baseBlock() {
+/** The colours every theme inherits from (`:root, [data-theme] { … }`). */
+function coloursBlock() {
   const start = css.indexOf(':root,\n[data-theme] {')
   return css.slice(start, css.indexOf('}', start))
 }
 
+/** The colours plus the design (`:root { … }`): everything a theme inherits. */
+function baseBlock() {
+  const design = css.indexOf('\n:root {')
+  return coloursBlock() + css.slice(design, css.indexOf('}', design))
+}
+
+test('the shapes are on :root only, so a theme preview inside a round page stays round (AP-06)', () => {
+  for (const token of SHAPE_TOKEN_NAMES) expect(coloursBlock()).not.toContain(`${token}:`)
+})
+
+const SHAPE_TOKEN_NAMES = ['--slant', '--mark', '--r-card', '--r-button', '--r-box', '--bar-radius']
+
 test('a font preview shows its font: it takes the family, and Barlow can undo a page in another font', () => {
   for (const font of ['barlow', 'sofia', 'fira']) expect(css).toContain(`[data-font="${font}"]:not(html)`)
   expect(css).toMatch(/\[data-font\]:not\(html\) \{\s+@apply font-sans;/)
+})
+
+test('a recently played row never shrinks below its content, except the open card, which scrolls inside (#164)', () => {
+  const rules = css.match(/[^\n}]*\.home-fit-scroll > [^{]*\{ flex: 1 0 auto !important; \}/g) ?? []
+  expect(rules).toHaveLength(2)
+  for (const rule of rules) expect(rule).toContain('.home-fit-scroll > :not(:has([aria-expanded="true"]))')
+  // Whatever stats section is open: the open list stops counting toward the row, so the profile column sets its height.
+  expect(css).toMatch(/@media \(min-width: 1024px\) \{\s+\.home-fit-scroll:has\(\[aria-expanded="true"\]\) \{ contain: size;/)
 })
 
 test('the home keeps one height for the profile through its platform tabs', () => {
@@ -47,7 +66,7 @@ function designBlock(name: 'slanted' | 'round') {
   const start = css.indexOf(`[data-shape="${name}"] {`)
   return css.slice(start, css.indexOf('}', start))
 }
-const SHAPE_TOKENS = DESIGN_TOKENS.filter((t) => /^--(slant|clip|bar-radius|button-inset|area-resize|r-nav|r-sheet|r-area|r-icon|r-box|r-box-md|r-box-sm|r-tag-sm|r-badge|r-cell|r-control|r-chip|r-button|r-tag|r-pane|r-tile|r-field|r-card|r-track|r-knob|knob)/.test(t))
+const SHAPE_TOKENS = DESIGN_TOKENS.filter((t) => /^--(slant|mark|bar-radius|button-inset|area-resize|r-nav|r-sheet|r-area|r-icon|r-box|r-box-md|r-box-sm|r-tag-sm|r-badge|r-cell|r-control|r-chip|r-button|r-tag|r-pane|r-tile|r-field|r-card|r-track|r-knob|knob)/.test(t))
 const valueIn = (block: string, token: string) => block.match(new RegExp(`${token}: ([^;]+);`))?.[1]
 
 test('no theme overrides the shapes: only the two designs do, for all themes at once', () => {
@@ -64,10 +83,20 @@ test('the slanted design restates the base exactly, so a specimen stays slanted 
   for (const token of SHAPE_TOKENS) expect(valueIn(slanted, token)).toBe(valueIn(base, token))
 })
 
-test('the round design takes the slant out of every slanted token and rounds the controls', () => {
+test('the slanted design leans on one angle, 12°, and marks with a slash (identity B, #127)', () => {
+  const slanted = designBlock('slanted')
+  expect(valueIn(slanted, '--slant')).toBe('-12deg')
+  expect(valueIn(slanted, '--mark')).toBe('"/"')
+  expect(valueIn(slanted, '--figure-mark')).toBe('"/"')
+  expect(css).not.toMatch(/--slant-|--clip-\d/)
+})
+
+test('the round design takes the slant out and rounds the controls', () => {
   const round = designBlock('round')
-  for (const token of ['--slant-button', '--slant-pill', '--slant-line', '--slant-mark', '--slant-cut']) expect(round).toContain(`${token}: 0deg`)
-  for (const token of ['--clip-3', '--clip-4', '--clip-5', '--clip-6', '--clip-8', '--clip-14', '--clip-fill']) expect(round).toContain(`${token}: none`)
+  expect(valueIn(round, '--slant')).toBe('0deg')
+  expect(valueIn(round, '--mark')).toBe('"\\2022"')
+  // No mark between bare figures in the round design (the owner, #164); Tabs and Facts keep their dot.
+  expect(valueIn(round, '--figure-mark')).toBe('none')
   // A one-line control is a pill; what holds several lines keeps soft corners, or it would look deformed.
   for (const token of ['--r-chip', '--r-tag', '--r-tag-sm', '--r-badge', '--r-icon', '--r-nav', '--r-track', '--r-knob', '--r-button', '--r-field']) expect(round).toContain(`${token}: 9999px`)
   for (const token of ['--r-area', '--r-control', '--r-card', '--r-sheet']) expect(valueIn(round, token)).not.toBe('9999px')
@@ -129,16 +158,21 @@ test('a list plays its first 12 rows, 40 ms apart', () => {
   expect(css).toContain('.enter-cards:not([data-entered]) > :nth-child(-n + 12)')
 })
 
-test('the shelves keep their cascade on the same tokens, so reduced motion reaches it too', () => {
-  for (const name of ['enter-shelf-title', 'enter-shelf-card', 'enter-shelf-end']) {
-    const frame = css.slice(css.indexOf(`@keyframes ${name} {`), css.indexOf('}\n}', css.indexOf(`@keyframes ${name} {`)))
-    expect(frame).toContain('var(--enter-rise)')
-  }
-  expect(css).toContain('.enter-shelves > :nth-child(5) { --shelf: 4; }')
-})
-
 test('Tailwind sees the colours and radii', () => {
   for (const name of ['--color-hardcore', '--color-softcore', '--radius-chip', '--radius-control', '--radius-field', '--radius-card', '--radius-button', '--radius-tag', '--radius-pane', '--radius-tile']) {
     expect(css).toContain(`${name}:`)
   }
+})
+
+test('country flags: a self-hosted flag-only font comes first in the stacks and only covers the regional indicators (F2)', () => {
+  const face = css.match(/@font-face \{\s*font-family: "Twemoji Country Flags";([^}]*)\}/)![1]
+  expect(face).toContain('/fonts/TwemojiCountryFlags.woff2')
+  expect(face).toContain('font-display: swap')
+  // The flags' letters (U+1F1E6-1F1FF) and the black flag with its tags, nothing a sentence is written with.
+  const ranges = face.match(/unicode-range:([^;]*);/)![1].split(',').map((r) => r.trim())
+  for (const r of ranges) expect(r).toMatch(/^U\+(1F1E6-1F1FF|1F3F4|E00[0-7][0-9A-F](-E00[0-7][0-9A-F])?)$/)
+  expect(css).toMatch(/--font-sans: "Twemoji Country Flags", var\(--font-face\)/)
+  expect(css).toMatch(/--font-display: "Twemoji Country Flags", var\(--font-face-display\)/)
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  expect(require('fs').existsSync(require('path').join(__dirname, '../../public/fonts/TwemojiCountryFlags.woff2'))).toBe(true)
 })

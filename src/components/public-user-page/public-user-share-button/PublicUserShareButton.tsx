@@ -22,7 +22,7 @@ export default function PublicUserShareButton() {
     <button
       type="button"
       onClick={copy}
-      className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-tile bg-bg-main text-text-secondary hover:text-text-main transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+      className="relative tap-target flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-tile bg-bg-main text-text-secondary hover:text-text-main transition-colors focus-ring"
     >
       <IconLink size={13} aria-hidden="true" />
       {T.userProfile.copyLink}

@@ -4,6 +4,8 @@ import type { PsnGameProgress, PsnTrophy, PsnTrophyGroup } from '@/types/psn'
 import type { XboxAchievement, XboxGameProgress } from '@/types/xbox'
 import type { IgdbDetails } from '@/lib/igdbClient'
 import { BASE_GROUP } from '@/utils/psnTitles'
+import type { GameSource } from '@/types/game'
+import { raAchievementList } from '@/utils/gameAchievements'
 
 /**
  * A game's achievements as a file for a chat AI (ChatGPT, Claude, Gemini…),
@@ -16,8 +18,6 @@ import { BASE_GROUP } from '@/utils/psnTitles'
  * asking for the answer in the player's language. Nothing about the account
  * goes in: no username, no ids — only the game and its achievements.
  */
-
-type Platform = 'ra' | 'steam' | 'psn' | 'xbox'
 
 /** One achievement, the same for every platform; platform-only fields are left out when absent. */
 export type AiAchievement = {
@@ -35,14 +35,12 @@ export type AiAchievement = {
   /** PSN */
   grade?: 'platinum' | 'gold' | 'silver' | 'bronze'
   dlc?: string
-  /** Steam */
-  mayNeedOnline?: boolean
   /** Xbox */
   gamerscore?: number
 }
 
 export type AiExportSource = {
-  platform: Platform
+  platform: GameSource
   game: {
     title: string
     console: string
@@ -62,8 +60,8 @@ export type AiExportSource = {
   gamerscore?: { earned: number; total: number }
 }
 
-const PLATFORM_NAME: Record<Platform, string> = { ra: 'RetroAchievements', steam: 'Steam', psn: 'PlayStation Network', xbox: 'Xbox' }
-const NOUN: Record<Platform, string> = { ra: 'achievements', steam: 'achievements', psn: 'trophies', xbox: 'achievements' }
+const PLATFORM_NAME: Record<GameSource, string> = { ra: 'RetroAchievements', steam: 'Steam', psn: 'PlayStation Network', xbox: 'Xbox' }
+const NOUN: Record<GameSource, string> = { ra: 'achievements', steam: 'achievements', psn: 'trophies', xbox: 'achievements' }
 
 const round1 = (n: number) => Math.round(n * 10) / 10
 /** Drops empty fields so the file holds only what is known. */
@@ -79,8 +77,7 @@ const RA_TYPES = new Set(['progression', 'win_condition', 'missable'])
 
 export function raAiSource(game: RetroAchievementsGameWithAchievements): AiExportSource {
   const players = game.NumDistinctPlayers ?? 0
-  const achievements = Object.values(game.Achievements ?? {})
-    .filter((a) => !!a)
+  const achievements = raAchievementList(game)
     .sort((a, b) => a.DisplayOrder - b.DisplayOrder)
     .map(
       (a): AiAchievement => ({
@@ -146,7 +143,6 @@ export function steamAiSource({
         earnedAt: a.dateEarned,
         rarityPercent: a.globalPct !== null ? round1(a.globalPct) : null,
         hidden: a.hidden,
-        mayNeedOnline: a.likelyOnline,
       })),
   }
 }
@@ -244,7 +240,7 @@ function platformNotes(source: AiExportSource): string[] {
     return [
       'These are the game\'s Steam achievements. "nameEnglish" is the official English name when the player\'s list is in another language; guides and wikis use it.',
       '"hidden": true marks a secret achievement. Steam does not reveal a hidden achievement\'s description until it is unlocked, so "description" may be missing: identify it by its name, and say so if you cannot.',
-      '"mayNeedOnline": true is only a guess made from the description (Steam has no such flag), so it can be wrong either way. For online or multiplayer achievements, say whether the official servers are likely still up (or not, if you know they were shut down), whether they need other players, and any offline or private-match alternative.',
+      'Steam does not mark which achievements need online play. When you know one does, say whether the official servers are likely still up (or not, if you know they were shut down), whether it needs other players, and any offline or private-match alternative.',
       '"playtimeHours" is how long the player has played the game, a hint of how far they are.',
     ]
   }
@@ -345,7 +341,6 @@ export function buildAiExport(source: AiExportSource, { lang, question = '', now
         dlc: a.dlc,
         gamerscore: a.gamerscore,
         hidden: a.hidden,
-        mayNeedOnline: a.mayNeedOnline,
       }),
     )
   const total = all.length
@@ -383,7 +378,7 @@ export function aiExportText(file: AiExport): string {
 }
 
 /** "call-of-duty-black-ops-ii-psn-ai.json". */
-export function aiExportFileName(title: string, platform: Platform): string {
+export function aiExportFileName(title: string, platform: GameSource): string {
   const slug = title
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')

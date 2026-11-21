@@ -1,13 +1,16 @@
-import type { RecentAchievement } from '@/types/types'
-import type { GameSource, SteamGameProgress } from '@/types/steam'
-import type { PsnGameProgress } from '@/types/psn'
-import type { XboxGameProgress } from '@/types/xbox'
+import { localDay, parseUnlockTime, unlockDay } from '@/utils/dates'
+import type { RecentAchievement, RetroAchievementsGameCompleted } from '@/types/types'
+import type { SteamGameProgress, SteamRecentAchievement } from '@/types/steam'
+import type { PsnGameProgress, PsnRecentTrophy } from '@/types/psn'
+import type { XboxGameProgress, XboxRecentAchievement } from '@/types/xbox'
 import type { UserSearchResult } from '@/hooks/useUserSearch'
-import type { LibraryGame } from '@/utils/library'
+import { profileLibrary, type LibraryGame } from '@/utils/library'
 import { achievementBadgeUrl, achievementGameIconUrl } from '@/utils/utils'
 import { steamAssetUrl } from '@/lib/steamAssets'
-
-type SavedGame = { id: number; title: string; imageIcon: string } | null
+import { toRecentAchievement } from '@/utils/steamMappers'
+import { psnToRecentAchievement } from '@/utils/psnMappers'
+import { xboxToRecentAchievement } from '@/utils/xboxMappers'
+import type { GameSource, SavedGame } from '@/types/game'
 
 export type FriendPin = {
   source: GameSource
@@ -63,21 +66,20 @@ export type FriendStats = {
 export type StatKey = 'week' | 'activeDays' | 'streak' | 'completed'
 
 const DAY = 86400000
-const dayKey = (t: number) => new Date(t).toISOString().slice(0, 10)
 
 export function friendStats(recent: RecentAchievement[], games: LibraryGame[], now: number = Date.now()): FriendStats {
   const days = new Set<string>()
   let week = 0
   for (const a of recent) {
-    const t = Date.parse(a.Date.replace(' ', 'T'))
+    const t = parseUnlockTime(a.Date)
     if (Number.isNaN(t)) continue
     if (t >= now - 7 * DAY) week++
-    if (t >= now - ACTIVITY_DAYS * DAY) days.add(a.Date.slice(0, 10))
+    if (t >= now - ACTIVITY_DAYS * DAY) days.add(unlockDay(a.Date))
   }
-  // A streak still counts when today has nothing yet: it runs up to yesterday.
-  let start = days.has(dayKey(now)) ? now : now - DAY
+  // A streak still counts when today has nothing yet: it runs up to yesterday. Days on the viewer's calendar.
+  let start = days.has(localDay(now)) ? now : now - DAY
   let streak = 0
-  while (streak < ACTIVITY_DAYS && days.has(dayKey(start))) {
+  while (streak < ACTIVITY_DAYS && days.has(localDay(start))) {
     streak++
     start -= DAY
   }
@@ -96,33 +98,6 @@ export type LeaderRow = { username: string; avatar: string | null; online?: bool
 /** Best first on the chosen measure; ties go to the longer streak, then by name. */
 export function rankBy(rows: LeaderRow[], key: StatKey): LeaderRow[] {
   return [...rows].sort((a, b) => b.stats[key] - a.stats[key] || b.stats.streak - a.stats.streak || a.username.localeCompare(b.username))
-}
-
-export type FriendGames = { username: string; avatar: string | null; online?: boolean; games: LibraryGame[] }
-export type SharedGameRow = { game: LibraryGame; friends: { username: string; avatar: string | null; online?: boolean; pct: number }[] }
-
-const unfinished = (row: SharedGameRow) => row.game.pct < 100 || row.friends.some((f) => f.pct < 100)
-
-/** Your games that people you follow also play, the most shared first. */
-export function sharedWithFriends(mine: LibraryGame[], friends: FriendGames[], limit = 12): SharedGameRow[] {
-  const byKey = new Map(friends.map((f) => [f.username, new Map(f.games.map((g) => [g.key, g.pct]))]))
-  return mine
-    .map((game) => ({
-      game,
-      friends: friends
-        .filter((f) => byKey.get(f.username)!.has(game.key))
-        .map((f) => ({ username: f.username, avatar: f.avatar, online: f.online, pct: byKey.get(f.username)!.get(game.key)! })),
-    }))
-    .filter((row) => row.friends.length > 0)
-    // Most shared first; then the ones somebody has still to finish, where there is a race to follow.
-    .sort(
-      (a, b) =>
-        b.friends.length - a.friends.length ||
-        Number(unfinished(b)) - Number(unfinished(a)) ||
-        b.game.pct - a.game.pct ||
-        a.game.title.localeCompare(b.game.title),
-    )
-    .slice(0, limit)
 }
 
 export type FeedItem = { username: string; avatar: string | null; achievement: RecentAchievement }
@@ -144,7 +119,7 @@ export function filterFollowing<U extends UserSearchResult>(users: U[], query: s
 /** The game someone played last, with art for a backdrop: wide art (a store header) or an icon, to be blurred. */
 export type LastPlayed = { source: GameSource; id: number; title: string; at: string; image: string | null; wide: boolean }
 
-const playedAt = (s: string) => Date.parse(s.includes('T') ? s : s.replace(' ', 'T'))
+const playedAt = parseUnlockTime
 
 /**
  * The most recently played game across platforms. Steam, PSN and Xbox say when
@@ -184,4 +159,49 @@ export function presenceOf(friend: { online?: boolean; lastSeenAt?: string | nul
   const at = Date.parse(friend.lastSeenAt)
   if (Number.isNaN(at)) return null
   return now - at > SEEN_LONG_AGO_MS ? { kind: 'longAgo' } : { kind: 'seen', at: friend.lastSeenAt }
+}
+
+/** How many friends get their activity and games read: the newest follows. Each costs a few cached platform calls. */
+export const DETAIL_LIMIT = 10
+/** RA's own system "consoles" (events, hubs) are not games. */
+const RA_SYSTEM_CONSOLES = new Set([100, 101])
+
+export type FriendDetails = {
+  recent: RecentAchievement[]
+  games: LibraryGame[]
+  lastPlayed: LastPlayed | null
+  /** Something could not be read (a private profile, a platform down): the numbers may be short. */
+  partial: boolean
+}
+
+/** What a friend's card is built from: the lists their profile's routes answer (empty when not linked or not read). */
+export type FriendLists = {
+  raRecent: RecentAchievement[]
+  steamRecent: SteamRecentAchievement[]
+  psnRecent: PsnRecentTrophy[]
+  xboxRecent: XboxRecentAchievement[]
+  raGames: RetroAchievementsGameCompleted[]
+  steamGames: SteamGameProgress[]
+  psnGames: PsnGameProgress[]
+  xboxGames: XboxGameProgress[]
+}
+
+/** A friend's card data from their lists: unlocks of every platform newest first, their visible library, the game played last. */
+export function friendDetails(friend: FriendOverview, lists: FriendLists, partial: boolean): FriendDetails {
+  const recent = [
+    ...lists.raRecent,
+    ...lists.steamRecent.map(toRecentAchievement),
+    ...lists.psnRecent.map(psnToRecentAchievement),
+    ...lists.xboxRecent.map(xboxToRecentAchievement),
+  ].sort((a, b) => b.Date.localeCompare(a.Date))
+  const games = profileLibrary(
+    lists.raGames.filter((g) => !RA_SYSTEM_CONSOLES.has(g.ConsoleID)),
+    lists.steamGames,
+    lists.psnGames,
+    friend.hiddenGames ?? [],
+    friend.username,
+    lists.xboxGames,
+  )
+  const lastPlayed = lastPlayedGame(lists.raRecent, lists.steamGames, lists.psnGames, lists.xboxGames)
+  return { recent, games, lastPlayed, partial }
 }

@@ -10,12 +10,14 @@ import { gameHref } from '@/utils/gameRef'
 import { psnTrophyAnchor } from '@/utils/psnTitles'
 import { xboxAchievementAnchor } from '@/utils/xboxTitles'
 import { useLanguage } from '@/context/LanguageContext'
-import { achievementAnchor } from '@/components/steam/steam-achievement-grid/SteamAchievementGrid'
+import { steamAchievementAnchor } from '@/utils/steamTitles'
 import { GameListRow } from '@/components/ui/GameListRow'
 import { SkeletonGameList } from '@/components/ui/SkeletonList'
 import EmptyState from '@/components/empty-state/EmptyState'
 import { useSubject } from '@/context/SubjectContext'
 import { decimal } from '@/utils/utils'
+import { raBadgeUrl } from '@/utils/raAssets'
+import Kicker from '@/components/ui/Kicker'
 
 const SHOWN = 6
 
@@ -49,18 +51,18 @@ export default function MainPageRarest({
       .map((a) => ({
         key: `ra:${a.AchievementID}`,
         href: a.GameID ? gameHref('ra', a.GameID, subject) : '#',
-        imageUrl: `https://media.retroachievements.org/Badge/${a.BadgeName}.png`,
+        imageUrl: raBadgeUrl(a.BadgeName),
         title: a.Title,
         subtitle: a.GameTitle,
         stat: String(a.TrueRatio),
-        statLabel: T.cards.trueRatio,
+        statLabel: T.profileStats.truePoints,
       }))
     const steam: Row[] = steamAchievements
       .filter((a): a is SteamRecentAchievement & { globalPct: number } => typeof a.globalPct === 'number')
       .sort((a, b) => a.globalPct - b.globalPct)
       .map((a) => ({
         key: `steam:${a.appId}:${a.apiname}`,
-        href: `${gameHref('steam', a.appId, subject)}#${achievementAnchor(a.apiname)}`,
+        href: `${gameHref('steam', a.appId, subject)}#${steamAchievementAnchor(a.apiname)}`,
         imageUrl: a.badgeUrl || undefined,
         title: a.title,
         subtitle: a.gameTitle,
@@ -104,7 +106,7 @@ export default function MainPageRarest({
   if (rows.length === 0) {
     return (
       <div className="flex flex-col gap-2 h-full">
-        <p className="text-[10px] uppercase tracking-widest text-text-secondary">{T.cards.rarestUnlocks}</p>
+        <Kicker>{T.cards.rarestUnlocks}</Kicker>
         <EmptyState
           icon={<IconSparkles className="w-6 h-6" />}
           title={T.cards.noRarityData}
@@ -118,7 +120,7 @@ export default function MainPageRarest({
 
   return (
     <div className="flex flex-col gap-2 flex-1">
-      <p className="text-[10px] uppercase tracking-widest text-text-secondary">{T.cards.rarestUnlocks}</p>
+      <Kicker>{T.cards.rarestUnlocks}</Kicker>
       <div className="flex flex-col gap-2 flex-1 enter-rows">
         {rows.map(({ key, ...row }) => (
           <GameListRow key={key} {...row} statClassName="text-hardcore" />

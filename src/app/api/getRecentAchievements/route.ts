@@ -5,15 +5,17 @@ import { withCache } from '@/lib/raCache'
 import { cachedJson } from '@/lib/httpCache'
 import { getUserRecentAchievements } from '@/lib/raClient'
 import { visibleGamesForUser } from '@/lib/gameVisibility'
+import { slimUnlock } from '@/lib/raYear'
 import type { RecentAchievement } from '@/types/types'
+import { parseUnlockTime } from '@/utils/dates'
 
 const TTL = 60 * 1000
 
 function sortDesc(arr: RecentAchievement[]) {
   return [...arr].sort(
     (a, b) =>
-      new Date(b.Date.replace(' ', 'T')).getTime() -
-      new Date(a.Date.replace(' ', 'T')).getTime(),
+      parseUnlockTime(b.Date) -
+      parseUnlockTime(a.Date),
   )
 }
 
@@ -48,7 +50,7 @@ export async function GET(req?: Request) {
       { refreshable: true },
     )
     const visible = await visibleGamesForUser(id, data, 'ra', (achievement) => achievement.GameID)
-    return cachedJson(visible, 0)
+    return cachedJson(visible.map(slimUnlock), 0)
   } catch (err) {
     return raUnavailable(err)
   }

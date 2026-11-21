@@ -2,18 +2,14 @@
 
 import { useId, useState } from 'react'
 import Image from 'next/image'
-import { IconChevronDown, IconLink, IconPhotoUp, IconUser, IconX } from '@tabler/icons-react'
-import CommonModal from '@/components/common-modal/CommonModal'
-import Spinner from '@/components/main-spinner/Spinner'
+import { IconChevronDown, IconLink, IconPhotoUp, IconUser } from '@tabler/icons-react'
+import Modal from '@/components/ui/Modal'
 import { useAvatarUpload } from '@/hooks/useAvatarUpload'
 import { useSaveProfileField } from '@/hooks/useSaveProfileField'
 import { useLanguage } from '@/context/LanguageContext'
-import { buttonClass } from '@/components/ui/Button'
+import Button from '@/components/ui/Button'
 import { fieldClass } from '@/components/ui/Input'
-
-const BUTTON = 'flex-1'
-const PRIMARY = buttonClass('primary', 'md', BUTTON)
-const SECONDARY = buttonClass('secondary', 'md', `${BUTTON} cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent/70`)
+import Notice from '@/components/ui/Notice'
 
 /**
  * The profile picture, on its own: the picture as it will look, big and
@@ -55,22 +51,7 @@ export default function AvatarModal({ isOpen, onClose, current }: { isOpen: bool
   }
 
   return (
-    <CommonModal isOpen={isOpen} onClose={close}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-xl font-bold">{t.avatarTitle}</h2>
-          <p className="text-sm text-text-secondary">{t.avatarHint}</p>
-        </div>
-        <button
-          type="button"
-          onClick={close}
-          aria-label={t.close}
-          className="w-9 h-9 -mr-1 -mt-1 shrink-0 rounded-tile flex items-center justify-center text-text-secondary hover:text-text-main hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
-        >
-          <IconX size={18} aria-hidden="true" />
-        </button>
-      </div>
-
+    <Modal isOpen={isOpen} onClose={close} size="md" icon={<IconUser size={20} />} title={t.avatarTitle} hint={t.avatarHint}>
       <label
         htmlFor={inputId}
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
@@ -123,20 +104,13 @@ export default function AvatarModal({ isOpen, onClose, current }: { isOpen: bool
       </label>
 
       {error && (
-        <p role="alert" className="text-sm text-danger bg-danger/10 ring-1 ring-inset ring-danger/30 rounded-control px-4 py-2">
-          {error}
-        </p>
+        <Notice tone="danger">{error}</Notice>
       )}
 
       {upload.picked && (
         <div className="flex gap-2.5">
-          <button type="button" onClick={saveUpload} disabled={upload.busy} className={PRIMARY}>
-            {upload.busy && <Spinner size={16} />}
-            {upload.busy ? t.saving : t.uploadSave}
-          </button>
-          <button type="button" onClick={upload.reset} disabled={upload.busy} className={SECONDARY}>
-            {t.cancel}
-          </button>
+          <Button onClick={saveUpload} loading={upload.busy} className="flex-1">{t.uploadSave}</Button>
+          <Button variant="secondary" onClick={upload.reset} disabled={upload.busy} className="flex-1">{t.cancel}</Button>
         </div>
       )}
 
@@ -147,7 +121,7 @@ export default function AvatarModal({ isOpen, onClose, current }: { isOpen: bool
             onClick={() => setLinkOpen((o) => !o)}
             aria-expanded={linkOpen}
             aria-controls={`${inputId}-link`}
-            className="flex items-center gap-3 text-xs text-text-secondary hover:text-text-main transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+            className="flex items-center gap-3 text-xs text-text-secondary hover:text-text-main transition-colors rounded focus-ring"
           >
             <span aria-hidden="true" className="h-px flex-1 bg-ink/10" />
             <IconLink size={14} aria-hidden="true" />
@@ -168,14 +142,12 @@ export default function AvatarModal({ isOpen, onClose, current }: { isOpen: bool
                   onChange={(e) => { setUrl(e.target.value); setLinkBroken(false); link.clearError() }}
                   className={fieldClass({ size: 'sm' }, 'flex-1 min-w-0')}
                 />
-                <button type="submit" disabled={!linkValid || linkBroken || link.saving} className={`${PRIMARY} flex-none`}>
-                  {link.saving ? t.saving : t.avatarLinkSave}
-                </button>
+                <Button type="submit" disabled={!linkValid || linkBroken} loading={link.saving} className="flex-none">{t.avatarLinkSave}</Button>
               </div>
             </form>
           )}
         </div>
       )}
-    </CommonModal>
+    </Modal>
   )
 }

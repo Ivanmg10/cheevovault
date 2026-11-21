@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { IconStar, IconCheck } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { UserAward } from '@/types/types'
+import { raImageUrl } from '@/utils/raAssets'
 
 interface Props {
   award: UserAward
@@ -18,12 +19,12 @@ export default function StreakCompletionCard({ award }: Props) {
   return (
     <Link
       href={`/gameInfo/${award.AwardData}`}
-      className="flex items-center gap-3 p-3 rounded-tile bg-bg-main hover:bg-ink/5 transition-colors group ring-1 ring-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+      className="flex items-center gap-3 p-3 rounded-tile bg-bg-main hover:bg-ink/5 transition-colors group ring-1 ring-ink/5 focus-ring"
     >
       <div className="relative shrink-0">
         {award.ImageIcon ? (
           <Image
-            src={`https://retroachievements.org${award.ImageIcon}`}
+            src={raImageUrl(award.ImageIcon)!}
             alt={award.Title}
             width={40}
             height={40}
@@ -53,7 +54,7 @@ export default function StreakCompletionCard({ award }: Props) {
           {isMastery ? T.streak.mastery : T.streak.beaten}
         </span>
         {isHardcore && (
-          <span className="text-[10px] text-warning font-semibold">HC</span>
+          <span className="text-[10px] text-warning font-semibold">{T.achievement.hardcoreShort}</span>
         )}
       </div>
     </Link>

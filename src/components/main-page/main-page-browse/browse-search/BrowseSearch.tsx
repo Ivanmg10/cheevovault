@@ -6,10 +6,13 @@ import Link from 'next/link'
 import { IconSearch } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useXboxEnabled } from '@/hooks/useXboxEnabled'
-import { filterLibrary, LibraryFilter, LibraryGame, LibraryStatus } from '@/utils/library'
-import type { GameSource } from '@/types/steam'
+import { filterLibrary, LibraryFilter, LibraryGame } from '@/utils/library'
 import BrowseSearchChips from '../browse-search-chips/BrowseSearchChips'
 import { fieldClass } from '@/components/ui/Input'
+import type { GameSource } from '@/types/game'
+import type { GameStatus } from '@/types/game'
+import { kickerClass } from '@/components/ui/Kicker'
+import Facts from '@/components/ui/Facts'
 
 const SHOWN = 4
 
@@ -26,7 +29,7 @@ export default function BrowseSearch({ library }: { library: LibraryGame[] }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <label htmlFor={inputId} className="text-[10px] uppercase tracking-widest text-text-secondary">
+      <label htmlFor={inputId} className={kickerClass()}>
         {T.cards.searchTitle}
       </label>
       <div className="relative">
@@ -53,7 +56,7 @@ export default function BrowseSearch({ library }: { library: LibraryGame[] }) {
             ...(xboxEnabled ? [{ value: 'xbox' as const, label: 'Xbox' }] : []),
           ]}
         />
-        <BrowseSearchChips<LibraryStatus | 'all'>
+        <BrowseSearchChips<GameStatus | 'all'>
           label={T.cards.filterStatus}
           value={filter.status}
           onChange={(status) => setFilter((f) => ({ ...f, status }))}
@@ -74,7 +77,7 @@ export default function BrowseSearch({ library }: { library: LibraryGame[] }) {
             <li key={g.key}>
               <Link
                 href={g.href}
-                className="flex items-center gap-2.5 rounded-tile bg-bg-main p-2 hover:bg-ink/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 min-w-0"
+                className="flex items-center gap-2.5 rounded-tile bg-bg-main p-2 hover:bg-ink/5 transition-colors focus-ring min-w-0"
               >
                 {g.iconUrl ? (
                   <Image src={g.iconUrl} alt="" width={32} height={32} unoptimized className="w-8 h-8 rounded-box-md object-cover shrink-0" />
@@ -84,7 +87,7 @@ export default function BrowseSearch({ library }: { library: LibraryGame[] }) {
                 <span className="flex flex-col min-w-0 flex-1">
                   <span className="text-xs font-semibold truncate">{g.title}</span>
                   <span className="text-[10px] text-text-secondary truncate">
-                    {g.subtitle} · {T.categories[g.status]}
+                    <Facts items={[g.subtitle, T.categories[g.status]]} />
                   </span>
                 </span>
                 <span className="text-[11px] tabular-nums text-text-secondary shrink-0">{g.pct}%</span>

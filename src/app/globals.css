@@ -1,14 +1,29 @@
 @import "tailwindcss";
 
 /*
+   Country flags: Windows has no flag emoji (Chrome and Edge draw "ES" for the Spanish one), so a flag-only font
+   comes first in the stacks below. `unicode-range` is the regional indicators (and the black flag with its tags),
+   so it never touches another character and the file (78 KB) only downloads when a flag is on screen.
+   Twemoji Country Flags, Twemoji graphics under CC BY 4.0: the credit is in the README. docs/performance.md.
+*/
+@font-face {
+  font-family: "Twemoji Country Flags";
+  src: url("/fonts/TwemojiCountryFlags.woff2") format("woff2");
+  unicode-range: U+1F1E6-1F1FF, U+1F3F4, U+E0062-E0063, U+E0065, U+E0067, U+E006C, U+E006E, U+E0073-E0074, U+E0077, U+E007F;
+  font-display: swap;
+}
+
+/*
    Tokens que Tailwind convierte en utilidades. Inline: cada utilidad lleva
    rgb(var(--x)) dentro, así que un elemento con su propio data-theme (la vista
    previa del selector) se pinta con los colores de ese tema.
 */
 
 @theme inline {
-  --font-sans: var(--font-face), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-face-display), var(--font-face), ui-sans-serif, system-ui, sans-serif;
+  /* The 2560 px screen the owner works on: a breakpoint of its own, so it sorts after xl (an arbitrary min-[2560px] sorts before it and loses). */
+  --breakpoint-uhd: 160rem;
+  --font-sans: "Twemoji Country Flags", var(--font-face), ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Twemoji Country Flags", var(--font-face-display), var(--font-face), ui-sans-serif, system-ui, sans-serif;
 
   --color-bg-main: rgb(var(--bg-main));
   --color-bg-header: rgb(var(--bg-header));
@@ -25,7 +40,6 @@
 
   --color-accent: rgb(var(--accent));
   --color-accent-hover: rgb(var(--accent-hover));
-  --color-accent-muted: rgb(var(--accent-muted));
 
   --color-success: rgb(var(--success));
   --color-warning: rgb(var(--warning));
@@ -61,7 +75,121 @@
   --radius-badge: var(--r-badge);
   --radius-cell: var(--r-cell);
   --radius-nav: var(--r-nav);
+
+  /* A line between two parts, drawn as an inset shadow so it never moves the layout: a table's head and a section's edge, then a row's. */
+  --color-hairline: rgb(var(--ink) / 0.1);
+  --shadow-hairline-t: inset 0 1px 0 rgb(var(--ink) / 0.1);
+  --shadow-hairline-b: inset 0 -1px 0 rgb(var(--ink) / 0.1);
+  --shadow-hairline-b-soft: inset 0 -1px 0 rgb(var(--ink) / 0.05);
+  --shadow-hairline-l: inset 1px 0 0 rgb(var(--ink) / 0.1);
+  /* What you type into sits below the card. */
+  --shadow-sunken: inset 0 2px 4px rgb(0 0 0 / 0.22);
+  /* The one glow: a finished bar or ring (`drop-shadow-done`). */
+  --drop-shadow-done: 0 0 6px rgb(var(--progress) / 0.6);
+
+  /*
+     The platforms' own colours, the same in every theme: their logos, their marks and the charts that
+     compare them, never a bar's progress. `steam-perfect` is Steam's green for a game at 100 %,
+     `platinum` PlayStation's top trophy.
+  */
+  --color-ra: #2a80c7;
+  --color-ra-gold: #e5b53f;
+  --color-steam: #66c0f4;
+  --color-steam-dark: #1b2838;
+  --color-steam-perfect: #a4d007;
+  --color-psn: #0070d1;
+  --color-psn-dark: #003791;
+  --color-xbox: #107c10;
+  --color-platinum: rgb(125 211 252);
+
+  /*
+     The hues that are not a theme's: PlayStation's other trophy grades and the medals' inks, the status
+     badges (playing, want to play, done), the consoles' own tints (RetroAchievements' lists), the hash
+     databases and the best-period purple. The same in every theme, in the values the palette gave them.
+  */
+  --color-silver: oklch(70.5% 0.015 286.067);
+  --color-silver-light: oklch(96.7% 0.001 286.375);
+  --color-silver-ink: oklch(21% 0.006 285.885);
+  --color-gold-ink: oklch(27.9% 0.077 45.635);
+  --color-bronze-ink: oklch(26.6% 0.079 36.259);
+  --color-hardcore-deep: oklch(42.1% 0.095 57.708);
+  --color-offline: oklch(55.1% 0.027 264.364);
+  --color-status-playing: oklch(80.9% 0.105 251.813);
+  --color-status-playing-bg: oklch(37.9% 0.146 265.522);
+  --color-status-want: oklch(82.7% 0.119 306.383);
+  --color-status-want-bg: oklch(38.1% 0.176 304.987);
+  --color-status-done-bg: oklch(39.3% 0.095 152.535);
+  --color-redump: oklch(62.3% 0.214 259.815);
+  --color-redump-ink: oklch(80.9% 0.105 251.813);
+  --color-tosec: oklch(62.7% 0.265 303.9);
+  --color-tosec-ink: oklch(82.7% 0.119 306.383);
+  --color-best-period: oklch(71.4% 0.203 305.504);
+  --color-best-period-soft: oklch(62.7% 0.265 303.9);
+  --color-console-ps1: oklch(37.9% 0.146 265.522);
+  --color-console-ps1-ink: oklch(80.9% 0.105 251.813);
+  --color-console-ps2: oklch(35.9% 0.144 278.697);
+  --color-console-ps2-ink: oklch(78.5% 0.115 274.713);
+  --color-console-psp: oklch(38% 0.189 293.745);
+  --color-console-psp-ink: oklch(81.1% 0.111 293.571);
+  --color-console-gb: oklch(37.2% 0.044 257.287);
+  --color-console-gb-ink: oklch(86.9% 0.022 252.894);
+  --color-console-gbc: oklch(38.6% 0.063 188.416);
+  --color-console-gbc-ink: oklch(85.5% 0.138 181.071);
+  --color-console-gba: oklch(38.1% 0.176 304.987);
+  --color-console-gba-ink: oklch(82.7% 0.119 306.383);
+  --color-console-nds: oklch(40.8% 0.123 38.172);
+  --color-console-gamecube: oklch(43.2% 0.232 292.759);
+  --color-console-gamecube-ink: oklch(89.4% 0.057 293.283);
+  --color-console-wii: oklch(39.1% 0.09 240.876);
+  --color-console-wii-ink: oklch(82.8% 0.111 230.318);
+  --color-console-megadrive: oklch(37% 0.013 285.805);
+  --color-console-megadrive-ink: oklch(87.1% 0.006 286.286);
+  --color-console-n64: oklch(42.1% 0.095 57.708);
+  --color-console-snes: oklch(41% 0.159 10.272);
+  --color-console-snes-ink: oklch(81% 0.117 11.638);
+  --color-console-dreamcast: oklch(39.8% 0.07 227.392);
+  --color-console-dreamcast-ink: oklch(86.5% 0.127 207.078);
+  /* RetroAchievements' awards, and Steam's own sign-in button and the platforms' darker ends. The welcome's gradients end in the pink and the cyan. */
+  --color-award-mastered: #d97706;
+  --color-award-completed: #2563eb;
+  --color-award-beaten-hardcore: #15803d;
+  --color-award-beaten-softcore: #9333ea;
+  --color-steam-button: #171a21;
+  --color-steam-slate: #2a475e;
+  --color-steam-night: #0e1726;
+  --color-steam-sky: #2f7fae;
+  --color-psn-night: #00246b;
+  --color-psn-light: #4da3ff;
+  --color-xbox-dark: #0b4d0b;
+  --color-art-pink: #f0abfc;
+  --color-art-cyan: #67e8f9;
 }
+
+/* The library's focus ring: every control, link and card that takes the keyboard. */
+@utility focus-ring {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70;
+}
+
+/*
+   A small control on a touch screen (the Steam Deck, the AYN Thor, a phone) is tapped through
+   44 × 44 px however small it is drawn (#115): its ::after reaches out around it, unseen. With a
+   mouse alone nothing changes. The control must be positioned (relative or absolute), and the box it
+   sits in must not clip it (an overflow strip does: size the control there instead).
+*/
+@utility tap-target {
+  @media (any-pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc((100% - 2.75rem) / 2));
+    }
+  }
+}
+
+/* A screen held sideways, at most 500 px tall: the AYN Thor (~760 × 360 to 800 × 450), a phone on its side (#115). */
+@custom-variant short (@media (max-height: 31.25rem));
+/* A desktop screen tall enough for the home's Overview to fit one screen (the .home-fit block below): its spacing is tighter there (#164). */
+@custom-variant fit (@media (min-width: 1024px) and (min-height: 1000px));
 
 /* ============================================
    VARIABLES BASE — fallback
@@ -69,6 +197,9 @@
 
 :root,
 [data-theme] {
+  /* Native scrollbars, date pickers and form controls follow the theme (light below): a dark page never gets a white scrollbar. */
+  color-scheme: dark;
+  scrollbar-color: rgb(var(--ink) / 0.3) transparent;
   --ink: 255 255 255;
   --bg-main: 15 16 20;
   --bg-header: 10 10 14;
@@ -81,12 +212,11 @@
   /* Violet, a step lighter than the light theme's so it stands out on a dark surface. */
   --accent: 167 139 250;
   --accent-hover: 196 181 253;
-  --accent-muted: 167 139 250;
 
   --success: 34 197 94;
   --warning: 245 158 11;
   --info: 96 165 250;
-  --danger: 239 68 68;
+  --danger: 248 113 113;
   --chart-2: 245 158 11;
 
   /* Resolved on each element, so it follows the theme that element is in. */
@@ -95,22 +225,24 @@
   --hardcore: 250 204 21;
   --softcore: 96 165 250;
 
-  /*
-     The design: shapes, sizes and motion the components read. Every theme
-     shares them; a future site-wide design is another set of these values.
-  */
-  --slant-button: -12deg;
-  --slant-pill: -14deg;
-  --slant-line: -30deg;
-  --slant-mark: -20deg;
-  --slant-cut: -12deg;
-  --clip-3: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
-  --clip-4: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
-  --clip-5: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
-  --clip-6: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-  --clip-8: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  --clip-14: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  --clip-fill: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  /* How much of a streak tier's hue its ink keeps (the rest is the text colour): a light theme keeps less, so the hue still reads. */
+  --streak-hue: 72%;
+}
+
+/*
+   The design: shapes, sizes and motion the components read. Every theme
+   shares them; a future site-wide design is another set of these values.
+   On `:root` only, never on `[data-theme]`: an element that carries a theme
+   (the theme chooser's preview) must inherit the page's design, not restate
+   the slanted one inside a round page.
+*/
+:root {
+  /* The one angle (12°): only the big gestures and the player's own marks lean on it, never data. */
+  --slant: -12deg;
+  /* The signature: in front of the tab you are on, between the facts of a line, between figures. */
+  --mark: "/";
+  /* The mark between bare figures: the slanted design only (the owner, 2026-11-13, #164). */
+  --figure-mark: "/";
   --bar-radius: 0;
   --r-chip: 0.5rem;
   --r-button: 0.75rem;
@@ -245,18 +377,9 @@ html[data-font="fira"],
    slanted specimen stays slanted inside a round page.
 */
 [data-shape="slanted"] {
-  --slant-button: -12deg;
-  --slant-pill: -14deg;
-  --slant-line: -30deg;
-  --slant-mark: -20deg;
-  --slant-cut: -12deg;
-  --clip-3: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
-  --clip-4: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
-  --clip-5: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
-  --clip-6: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-  --clip-8: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  --clip-14: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  --clip-fill: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  --slant: -12deg;
+  --mark: "/";
+  --figure-mark: "/";
   --bar-radius: 0;
   --r-chip: 0.5rem;
   --r-button: 0.75rem;
@@ -285,20 +408,11 @@ html[data-font="fira"],
   --knob-shift: 1.125rem;
 }
 
-/* The round design: no slant anywhere, bars rounded at the ends, soft surfaces a step rounder than the slanted design's, and every one-line control (button, field, tag, chip, icon button) a pill or a circle. */
+/* The round design: no slant anywhere, a dot for the mark, bars rounded at the ends, soft surfaces a step rounder than the slanted design's, and every one-line control (button, field, tag, chip, icon button) a pill or a circle. */
 [data-shape="round"] {
-  --slant-button: 0deg;
-  --slant-pill: 0deg;
-  --slant-line: 0deg;
-  --slant-mark: 0deg;
-  --slant-cut: 0deg;
-  --clip-3: none;
-  --clip-4: none;
-  --clip-5: none;
-  --clip-6: none;
-  --clip-8: none;
-  --clip-14: none;
-  --clip-fill: none;
+  --slant: 0deg;
+  --mark: "\2022";
+  --figure-mark: none;
   --bar-radius: 0.75rem;
   --r-chip: 9999px;
   --r-button: 9999px;
@@ -327,7 +441,7 @@ html[data-font="fira"],
   --knob-shift: 1.25rem;
 }
 
-/* Light surfaces: the RA marks a step darker, so they still read. */
+/* Light surfaces: the RA marks a step darker and a streak keeps less of its hue, so they still read. */
 [data-theme="light"],
 [data-theme="light-red"],
 [data-theme="light-green"],
@@ -335,8 +449,10 @@ html[data-font="fira"],
 [data-theme="light-black"],
 [data-theme="sakura"],
 [data-theme="arctic"] {
+  color-scheme: light;
   --hardcore: 161 98 7;
   --softcore: 29 78 216;
+  --streak-hue: 42%;
 }
 
 /* ============================================
@@ -358,12 +474,11 @@ html[data-font="fira"],
   /* Violet, a step lighter than the light theme's so it stands out on a dark surface. */
   --accent: 167 139 250;
   --accent-hover: 196 181 253;
-  --accent-muted: 167 139 250;
 
   --success: 34 197 94;
   --warning: 245 158 11;
   --info: 96 165 250;
-  --danger: 239 68 68;
+  --danger: 248 113 113;
   --chart-2: 245 158 11;
 }
 
@@ -384,9 +499,8 @@ html[data-font="fira"],
   --text-main: 32 34 40;
   --text-secondary: 88 92 102;
 
-  --accent: 124 58 237;
+  --accent: 118 55 225;
   --accent-hover: 109 40 217;
-  --accent-muted: 124 58 237;
 
   --success: 22 101 52;
   --warning: 146 64 14;
@@ -405,105 +519,58 @@ html[data-font="fira"],
 [data-theme="dark-red"] {
   --accent: 248 113 113;
   --accent-hover: 252 165 165;
-  --accent-muted: 248 113 113;
   --danger: 251 146 60;
 }
 [data-theme="dark-green"] {
   --accent: 74 222 128;
   --accent-hover: 134 239 172;
-  --accent-muted: 74 222 128;
   --success: 45 212 191;
 }
 [data-theme="light-red"] {
   --accent: 185 28 28;
   --accent-hover: 153 27 27;
-  --accent-muted: 185 28 28;
   --danger: 154 52 18;
 }
 [data-theme="light-green"] {
   --accent: 22 101 52;
   --accent-hover: 20 83 45;
-  --accent-muted: 22 101 52;
-  --success: 15 118 110;
+  --success: 15 116 108;
 }
 [data-theme="dark-blue"] {
   --accent: 123 150 255;
   --accent-hover: 165 180 252;
-  --accent-muted: 123 150 255;
   --info: 34 211 238;
 }
 [data-theme="dark-white"] {
   --accent: 240 241 245;
   --accent-hover: 255 255 255;
-  --accent-muted: 240 241 245;
 }
 [data-theme="light-blue"] {
   --accent: 29 78 216;
   --accent-hover: 30 64 175;
-  --accent-muted: 29 78 216;
-  --info: 15 118 110;
+  --info: 15 116 108;
 }
 [data-theme="light-black"] {
   --accent: 23 24 30;
   --accent-hover: 60 62 72;
-  --accent-muted: 23 24 30;
 }
 
 /*
-   Light themes: the fixed palette colours in the code (hardcore gold, ratio
-   green, error red...) are tuned for dark surfaces. On a light one, the same
-   classes take a darker shade so they still pass AA. Text only: bars and tints
-   keep their colour.
+   Light themes: the palette hues still in the code (tier and platform
+   colours) are tuned for dark surfaces. On a light one, the same classes take
+   a darker shade so they still pass AA. Text only: bars and tints keep their
+   colour. A hue the code starts using as text gets its rule here.
 */
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-red-200 { @apply text-red-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-red-300 { @apply text-red-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-red-400 { @apply text-red-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-yellow-200 { @apply text-yellow-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-yellow-300 { @apply text-yellow-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-yellow-400 { @apply text-yellow-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-green-200 { @apply text-green-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-green-300 { @apply text-green-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-green-400 { @apply text-green-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-amber-200 { @apply text-amber-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-amber-300 { @apply text-amber-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-amber-400 { @apply text-amber-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-orange-200 { @apply text-orange-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-orange-300 { @apply text-orange-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-orange-400 { @apply text-orange-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-purple-200 { @apply text-purple-700; }
 :is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-purple-300 { @apply text-purple-700; }
 :is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-purple-400 { @apply text-purple-700; }
 :is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-violet-200 { @apply text-violet-700; }
 :is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-violet-300 { @apply text-violet-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-violet-400 { @apply text-violet-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-blue-200 { @apply text-blue-700; }
 :is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-blue-300 { @apply text-blue-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-blue-400 { @apply text-blue-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-sky-200 { @apply text-sky-700; }
 :is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-sky-300 { @apply text-sky-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-sky-400 { @apply text-sky-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-teal-200 { @apply text-teal-700; }
 :is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-teal-300 { @apply text-teal-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-teal-400 { @apply text-teal-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-rose-200 { @apply text-rose-700; }
 :is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-rose-300 { @apply text-rose-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-rose-400 { @apply text-rose-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-pink-200 { @apply text-pink-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-pink-300 { @apply text-pink-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-pink-400 { @apply text-pink-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-indigo-200 { @apply text-indigo-700; }
 :is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-indigo-300 { @apply text-indigo-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-indigo-400 { @apply text-indigo-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-cyan-200 { @apply text-cyan-700; }
 :is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-cyan-300 { @apply text-cyan-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-cyan-400 { @apply text-cyan-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-lime-200 { @apply text-lime-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-lime-300 { @apply text-lime-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-lime-400 { @apply text-lime-700; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-gray-200 { @apply text-gray-600; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-gray-300 { @apply text-gray-600; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-gray-400 { @apply text-gray-600; }
-:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .text-gray-500 { @apply text-gray-600; }
 
 /* ============================================
    BLUE
@@ -515,17 +582,16 @@ html[data-font="fira"],
   --bg-tertiary: 30 40 60;
 
   --text-main: 220 228 240;
-  --text-secondary: 128 142 168;
+  --text-secondary: 131 145 170;
 
   /* Cobalt, not sky: sky blue is Steam and True points. */
-  --accent: 96 125 255;
-  --accent-hover: 124 148 255;
-  --accent-muted: 96 125 255;
+  --accent: 115 141 255;
+  --accent-hover: 140 162 255;
 
   --success: 34 197 94;
   --warning: 245 158 11;
   --info: 34 211 238;
-  --danger: 239 68 68;
+  --danger: 248 113 113;
   --chart-2: 245 158 11;
 }
 
@@ -541,9 +607,8 @@ html[data-font="fira"],
   --text-main: 228 222 242;
   --text-secondary: 158 150 186;
 
-  --accent: 150 110 250;
-  --accent-hover: 172 140 252;
-  --accent-muted: 150 110 250;
+  --accent: 162 126 251;
+  --accent-hover: 184 156 253;
 
   --success: 52 211 153;
   --warning: 251 191 36;
@@ -566,7 +631,6 @@ html[data-font="fira"],
 
   --accent: 132 184 80;
   --accent-hover: 152 204 100;
-  --accent-muted: 132 184 80;
 
   /* Teal, so "completed" is not mistaken for the accent. */
   --success: 45 212 191;
@@ -588,9 +652,8 @@ html[data-font="fira"],
   --text-main: 248 232 232;
   --text-secondary: 185 155 158;
 
-  --accent: 236 84 102;
-  --accent-hover: 246 104 120;
-  --accent-muted: 236 84 102;
+  --accent: 238 101 117;
+  --accent-hover: 247 128 142;
 
   --success: 52 211 153;
   --warning: 251 191 36;
@@ -614,7 +677,6 @@ html[data-font="fira"],
 
   --accent: 190 24 93;
   --accent-hover: 157 23 77;
-  --accent-muted: 190 24 93;
 
   --success: 22 101 52;
   --warning: 146 64 14;
@@ -636,9 +698,8 @@ html[data-font="fira"],
   --text-main: 20 34 46;
   --text-secondary: 76 98 114;
 
-  --accent: 15 118 110;
+  --accent: 14 112 105;
   --accent-hover: 17 94 89;
-  --accent-muted: 15 118 110;
 
   --success: 22 101 52;
   --warning: 146 64 14;
@@ -661,7 +722,6 @@ html[data-font="fira"],
 
   --accent: 255 102 0;
   --accent-hover: 255 133 51;
-  --accent-muted: 255 102 0;
 
   --success: 34 197 94;
   --warning: 250 204 21;
@@ -680,11 +740,10 @@ html[data-font="fira"],
   --bg-tertiary: 50 60 127;
 
   --text-main: 225 225 225;
-  --text-secondary: 172 203 241;
+  --text-secondary: 158 187 222;
 
   --accent: 226 192 99;
   --accent-hover: 240 214 140;
-  --accent-muted: 226 192 99;
 
   --success: 34 197 94;
   --warning: 251 146 60;
@@ -703,11 +762,10 @@ html[data-font="fira"],
   --bg-tertiary: 104 15 17;
 
   --text-main: 240 228 222;
-  --text-secondary: 232 201 192;
+  --text-secondary: 193 167 159;
 
   --accent: 226 192 99;
   --accent-hover: 240 214 140;
-  --accent-muted: 226 192 99;
 
   --success: 52 211 153;
   --warning: 253 230 138;
@@ -730,7 +788,6 @@ html[data-font="fira"],
 
   --accent: 201 180 88;
   --accent-hover: 220 200 110;
-  --accent-muted: 201 180 88;
 
   --success: 132 204 22;
   --warning: 251 146 60;
@@ -753,7 +810,6 @@ html[data-font="fira"],
 
   --accent: 236 232 242;
   --accent-hover: 255 255 255;
-  --accent-muted: 236 232 242;
 
   --success: 52 211 153;
   --warning: 251 191 36;
@@ -772,18 +828,22 @@ html[data-font="fira"],
   --bg-card: 62 70 55;
   --bg-tertiary: 76 88 68;
 
-  --text-main: 216 222 211;
+  --text-main: 230 234 227;
   --text-secondary: 194 205 183;
 
-  --accent: 196 181 80;
+  --accent: 227 210 93;
   --accent-hover: 227 228 31;
-  --accent-muted: 196 181 80;
 
   --success: 74 222 128;
   --warning: 253 186 116;
-  --info: 147 197 253;
-  --danger: 252 165 165;
+  --info: 150 199 253;
+  --danger: 254 202 202;
   --chart-2: 147 197 253;
+
+  /* A lighter blue than the default, so RA's softcore reads on the olive card. */
+  --softcore: 147 197 253;
+  /* The olive card is light for a dark theme: a streak keeps less of its hue to read on it. */
+  --streak-hue: 44%;
 }
 
 /* ============================================
@@ -799,34 +859,6 @@ html[data-font="fira"],
 }
 
 /*
-   Spotlight surface: a soft glow in the theme's accent that follows the
-   pointer (useSpotlight sets --spot-x/--spot-y). Hover devices only.
-*/
-.spotlight {
-  position: relative;
-  isolation: isolate;
-}
-.spotlight::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  background: radial-gradient(
-    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgb(var(--accent) / 0.12),
-    transparent 60%
-  );
-}
-@media (hover: hover) {
-  .spotlight:hover::after {
-    opacity: 1;
-  }
-}
-
-/*
    Home on a tall desktop screen, Overview open: exactly one screen. Stats
    keeps its size; Recently played and the profile share what is left, and
    Recently played scrolls inside if it runs short. Other sections, shorter
@@ -838,26 +870,34 @@ html[data-font="fira"],
   .home-fit:has([data-stats-section="overview"]) > .home-fit-top { grid-template-rows: minmax(auto, 1fr); }
   .home-fit:has([data-stats-section="overview"]) .home-fit-side { min-height: auto; }
   /* With tabs, the column keeps the room of the tallest platform's profile: it sets the trim, so a shorter one changed the charts and the heatmap's size on every switch. */
-  .home-fit:has([data-stats-section="overview"]) .home-fit-side:has([role="tablist"]) { min-height: 48.25rem; }
+  .home-fit:has([data-stats-section="overview"]) .home-fit-side:has([role="tablist"]) { min-height: 46.125rem; }
   .home-fit:has([data-stats-section="overview"]) .home-fit-side > section { overflow-y: visible; }
   .home-fit:has([data-stats-section="overview"]) .home-fit-side > * { flex: 1 1 0%; }
   .home-fit:has([data-stats-section="overview"]) .home-fit-scroll { overflow-y: auto; }
   /* The daily chart sets the height of the charts row (the heatmap follows its box): scaled to the screen here. */
   /* Less what the box would run past the screen (--home-fit-trim, set by homeFit), so the stats end where the screen does. */
   /* Portada already has its hero above the home: trimming this chart made its heatmap cells smaller than Classic's. */
-  .home-fit:not(:has(.home-cover)):has([data-stats-section="overview"]) .home-fit-chart { height: max(160px, clamp(160px, 20dvh, 260px) - var(--home-fit-trim, 0px)); }
-  /* The rows carry flex: 1 1 0 inline (ROW_STYLE). Here they may grow to share spare height but never shrink: short of room, the list scrolls. */
-  .home-fit:has([data-stats-section="overview"]) .home-fit-scroll > * { flex: 1 0 auto !important; }
-  /* A row taller than its content keeps the content in the middle, not stuck to the top. */
-  .home-fit:has([data-stats-section="overview"]) .home-fit-scroll > * > * { justify-content: center; }
+  .home-fit:not(:has(.home-cover)):has([data-stats-section="overview"]) .home-fit-chart { height: max(160px, clamp(160px, 15dvh, 260px) - var(--home-fit-trim, 0px)); }
+  /* The rows carry flex: 1 1 0 inline (ROW_STYLE). Here they may grow to share spare height but never shrink: short of room, the list scrolls.
+     An open card is exempt: it takes the column's height, never more, and its panel scrolls inside (#164). */
+  .home-fit:has([data-stats-section="overview"]) .home-fit-scroll > :not(:has([aria-expanded="true"])) { flex: 1 0 auto !important; }
+}
+
+/*
+   An open recently played card takes the column's height, never more (#164):
+   the list stops counting toward the row's height (contain: size), so the
+   profile beside it sets it, and the card's panel scrolls inside. Any section
+   below, the pinned view and a user's profile alike. From lg only: on one
+   column nothing beside it gives a height, and the card grows with the page.
+*/
+@media (min-width: 1024px) {
+  .home-fit-scroll:has([aria-expanded="true"]) { contain: size; min-height: 24rem; }
 }
 
 /* A skeleton draws every variant; <html> says which ones show, before the first frame (LOOK_SCRIPT, then ShapeSync). */
 [data-home-layout="cover"] .home-if-classic,
 :root:not([data-home-layout="cover"]) .home-if-cover,
-[data-library-layout="list"] .if-library-shelves,
-[data-library-layout="cards"] .if-library-shelves,
-:root:not([data-library-layout="list"]) .if-library-list,
+[data-library-layout="cards"] .if-library-list,
 :root:not([data-library-layout="cards"]) .if-library-cards,
 [data-session] .if-signed-out,
 :root:not([data-session]) .if-signed-in,
@@ -911,6 +951,44 @@ html[data-font="fira"],
   .marquee-column {
     animation: none !important;
   }
+}
+
+/*
+   The landing's title screen (#136): one blurred picture of the art wall drifting slowly
+   (.title-drift: there and back, so it never shows a seam), and the closing band's two rows of covers
+   going opposite ways (.cover-reel-row: its covers doubled, so -50% lands on the same frame).
+   The landing's stop button ([data-motion="still"]) and reduced motion hold both still.
+*/
+@keyframes title-drift {
+  from { transform: translate3d(0, -4%, 0); }
+  to { transform: translate3d(-27%, -12%, 0); }
+}
+@keyframes reel-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes reel-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.title-drift { animation: title-drift 48s ease-in-out infinite alternate; will-change: transform; }
+/* The title screen's way down: its arrow bobs. */
+@keyframes hint-bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(0.375rem); }
+}
+.hint-bounce { animation: hint-bounce 0.9s ease-in-out infinite alternate; }
+.cover-reel-row { animation: reel-left 60s linear infinite; will-change: transform; }
+.cover-reel-row.cover-reel-back { animation-name: reel-right; animation-duration: 80s; }
+[data-motion="still"] :is(.title-drift, .cover-reel-row, .hint-bounce) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .title-drift,
+  .cover-reel-row,
+  .hint-bounce { animation: none; }
+}
+/* Scan lines over the title screen's art, as on a game's start screen; in the page's own ground, so a light theme keeps them light. */
+.scanlines {
+  background-image: repeating-linear-gradient(0deg, rgb(var(--bg-main) / 0.24) 0 1px, transparent 1px 3px);
 }
 
 /* A ring that fills from empty when it appears (CircularProgress animateIn; --ring-from is its full length). */
@@ -987,44 +1065,26 @@ html[data-font="fira"],
 :is(.enter-rows, .enter-cards) > :nth-child(10) { --i: 9; }
 :is(.enter-rows, .enter-cards) > :nth-child(11) { --i: 10; }
 :is(.enter-rows, .enter-cards) > :nth-child(12) { --i: 11; }
+/*
+   ui/FoldList: the rows a "show the other N" brings in rise like a list's, only while it unfolds (a later sort or filter
+   does not replay them); folded, the last row fades out towards the button (its height: --fold-fade).
+*/
+[data-unfolding] [data-fold-new] {
+  animation: enter-rise var(--enter-duration) var(--enter-ease) calc(var(--i, 0) * var(--enter-stagger)) backwards;
+}
+.fold-fade {
+  mask-image: linear-gradient(to bottom, black calc(100% - var(--fold-fade, 4.5rem)), transparent);
+}
+
 /* A hero's title comes first, with whatever sits above it; its facts follow. */
 .enter-rows > :is(h1, :has(h1)):nth-child(n) { --i: 0; }
 
 /*
-   The library's shelves keep their own, livelier cascade (the user's call, 2026-10-31):
-   shelf after shelf, each one's title slides in, its cards lift and settle with a
-   bounce, and "see all" closes it. The next shelf is already arriving while the cards
-   above settle. Built on the same tokens, so reduced motion makes it a plain fade too.
+   A block that enters when it is scrolled to (useEnterOnView, ui/EnterOnView): hidden only after the script has seen
+   it below the screen, so the server's HTML always shows it. A page that stopped its motion shows it at once.
 */
-@keyframes enter-shelf-title {
-  from { opacity: 0; transform: translateX(calc(var(--enter-rise) * -5 / 3)); }
-}
-@keyframes enter-shelf-card {
-  from { opacity: 0; transform: translateY(calc(var(--enter-rise) * 3)) scale(calc(1 - (1 - var(--enter-scale)) * 5)); }
-}
-@keyframes enter-shelf-end {
-  from { opacity: 0; transform: translateY(calc(var(--enter-rise) * 2)); }
-}
-.enter-shelves > * { --shelf-at: calc(var(--shelf, 0) * 4 * var(--enter-stagger)); }
-.enter-shelves > :nth-child(2) { --shelf: 1; }
-.enter-shelves > :nth-child(3) { --shelf: 2; }
-.enter-shelves > :nth-child(4) { --shelf: 3; }
-.enter-shelves > :nth-child(5) { --shelf: 4; }
-.enter-shelves .enter-rise,
-.enter-shelves .enter-cards:not([data-entered]) > :nth-child(-n + 12) {
-  animation-duration: calc(var(--enter-duration) * 4 / 3);
-  animation-timing-function: var(--ease-spring);
-}
-.enter-shelves .enter-rise {
-  --enter-name: enter-shelf-title;
-  animation-delay: var(--shelf-at);
-}
-.enter-shelves .enter-cards:not([data-entered]) > :nth-child(-n + 12) {
-  --enter-name: enter-shelf-card;
-  animation-delay: calc(var(--shelf-at) + (var(--i, 0) + 1) * 1.375 * var(--enter-stagger));
-}
-.enter-shelves > .enter-rise { --enter-name: enter-shelf-end; }
-.enter-shelves .enter-cards:not([data-entered]) > :nth-child(-n + 12) [data-fill] { animation: none; }
+.enter-on-view.enter-wait { opacity: 0; }
+[data-motion="still"] .enter-on-view { opacity: 1; animation: none; }
 
 /* The top line while a page is on its way (NavigationProgress): fills fast, then slows down and waits. */
 @keyframes nav-progress {
@@ -1045,7 +1105,7 @@ html[data-font="fira"],
 /*
    A user's profile, Overview: Recently played sits beside their platform
    profile, as tall as that column. Its rows (flex: 1 1 0 inline, ROW_STYLE)
-   may grow to share the spare height but never shrink below their content.
+   may grow to share the spare height but never shrink below their content;
+   an open card takes the column's height and scrolls inside (#164).
 */
-.profile-recent .home-fit-scroll > * { flex: 1 0 auto !important; }
-.profile-recent .home-fit-scroll > * > * { justify-content: center; }
+.profile-recent .home-fit-scroll > :not(:has([aria-expanded="true"])) { flex: 1 0 auto !important; }

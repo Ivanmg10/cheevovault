@@ -3,20 +3,25 @@
 import type { VaultMe } from '@/app/api/rankings/me/route'
 import { useLanguage } from '@/context/LanguageContext'
 import { useVaultFillState } from '@/context/VaultFillContext'
+import { usePsnUnverified } from '@/hooks/usePsnUnverified'
 import { CircularProgress } from '@/components/ui/CircularProgress'
 import { CountUp } from '@/components/ui/CountUp'
 import VaultLevelBadge from '@/components/vault-level-badge/VaultLevelBadge'
 import VaultFillProgress from '@/components/vault-fill-progress/VaultFillProgress'
 import VaultWeeksChart from '@/components/vault-weeks-chart/VaultWeeksChart'
-import VaultPlatformSplit, { PLATFORM_FILL, PLATFORM_NAMES, PLATFORM_ORDER } from '@/components/vault-platform-split/VaultPlatformSplit'
+import VaultPlatformSplit, { PLATFORM_FILL, PLATFORM_NAMES } from '@/components/vault-platform-split/VaultPlatformSplit'
 import { levelProgress } from '@/utils/vaultLevel'
+import { GAME_SOURCES } from '@/utils/gameRef'
+import Kicker from '@/components/ui/Kicker'
+import Tag from '@/components/ui/Tag'
+import PsnUnverifiedLine from '@/components/psn-unverified-line/PsnUnverifiedLine'
 
 /** A card of the rankings' side column. */
 export const CARD = 'bg-bg-card rounded-card ring-1 ring-inset ring-ink/[0.06] p-5 flex flex-col gap-3'
 
 /**
- * Your own level beside the rankings: the ring to the next level, your tier,
- * your global place and the next tier, this week and this month, and, in a
+ * Your own level beside the rankings: the ring to the next level (the level
+ * in big, said once), your tier, your global place and the next tier, this week and this month, and, in a
  * card of its own, how your points split across platforms. Says so while some
  * games still count provisionally, or before anything is scored.
  */
@@ -26,6 +31,7 @@ export default function RankingsPageLevelPanel({ me }: { me: VaultMe }) {
   const p = levelProgress(me.points)
   const total = Object.values(me.split).reduce((s, x) => s + (x ?? 0), 0)
   const fill = useVaultFillState()
+  const psnUnverified = usePsnUnverified()
 
   return (
     <>
@@ -70,17 +76,17 @@ export default function RankingsPageLevelPanel({ me }: { me: VaultMe }) {
                 ariaLabel={T.rankings.toLevel.replace('{n}', n(p.span - p.into)).replace('{level}', String(p.level + 1))}
                 center={
                   <span className="flex flex-col items-center">
-                    <span className="text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-text-secondary">{T.rankings.colLevel}</span>
+                    <Kicker as="span" size="sm">{T.rankings.colLevel}</Kicker>
                     <CountUp value={p.level} locale={lang} delay={0.25} className="font-display italic font-extrabold text-[3.875rem] leading-[0.85]" />
                   </span>
                 }
               />
               <span className="flex flex-wrap justify-center items-center gap-1.5">
-                <VaultLevelBadge points={me.points} />
+                <VaultLevelBadge points={me.points} tierOnly />
                 {me.rank > 0 && (
-                  <span className="inline-flex items-center h-[1.375rem] px-2 rounded-tag text-xs font-bold bg-ink/[0.06]">
+                  <Tag>
                     {T.rankings.statRank} #{n(me.rank)}
-                  </span>
+                  </Tag>
                 )}
               </span>
               <p className="text-[0.8125rem] text-text-secondary text-center">
@@ -109,6 +115,7 @@ export default function RankingsPageLevelPanel({ me }: { me: VaultMe }) {
         {/* A platform that failed (a private profile, a refused key) says so after the fill too. */}
         {!fill?.active && <VaultFillProgress />}
         {!fill?.active && me.provisional > 0 && <p className="text-xs text-text-secondary">{T.rankings.provisional}</p>}
+        {psnUnverified && <PsnUnverifiedLine action className="self-stretch text-left" />}
       </section>
 
       {!fill?.active && total > 0 && (
@@ -116,7 +123,7 @@ export default function RankingsPageLevelPanel({ me }: { me: VaultMe }) {
           <h2 id="rankings-sources-title" className="font-bold">{T.rankings.sources}</h2>
           <VaultPlatformSplit split={me.split} className="h-2.5" />
           <dl className="grid grid-cols-[1fr_auto_auto] gap-x-2.5 gap-y-1 text-sm">
-            {PLATFORM_ORDER.filter((s) => (me.split[s] ?? 0) > 0).map((s) => (
+            {GAME_SOURCES.filter((s) => (me.split[s] ?? 0) > 0).map((s) => (
               <div key={s} className="contents">
                 <dt className="flex items-center gap-2">
                   <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-cell ${PLATFORM_FILL[s]}`} />

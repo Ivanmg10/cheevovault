@@ -3,32 +3,41 @@
 import type { ReactNode } from 'react'
 import XboxLogo from '@/components/xbox-logo/XboxLogo'
 import { useLanguage } from '@/context/LanguageContext'
-import GameIcon from '@/components/game-icon/GameIcon'
 import { PinToggleButton } from '@/components/pin-toggle-button/PinToggleButton'
 import HideGameButton from '@/components/hide-game-button/HideGameButton'
-import { xboxPlatformChip } from '@/utils/xboxTitles'
+import { xboxPlatformTone } from '@/utils/xboxTitles'
 import { formatPlaytime } from '@/utils/steamFeed'
 import { plural } from '@/utils/utils'
 import type { XboxGameProgress } from '@/types/xbox'
-import type { IgdbDetails } from '@/lib/igdbClient'
+import type { XboxGameDetails } from '@/hooks/useXboxGameDetails'
+import { https } from '@/utils/xboxMappers'
 import GameHero, { HERO_TOGGLE } from '@/components/game-hero/GameHero'
+import { IGDB_COVER } from '@/utils/coverRatio'
 import GameHeroChip from '@/components/game-hero/game-hero-chip/GameHeroChip'
 import GameHeroProgress from '@/components/game-hero/game-hero-progress/GameHeroProgress'
 import GameHeroMedia from '@/components/game-hero/game-hero-media/GameHeroMedia'
+import { formatDate, formatDay } from '@/utils/dates'
 
 /**
  * The top of an Xbox game page, on the shared `GameHero` as the others: the
  * gamerscore is a tile beside the achievements. Summary, studios, genres,
  * release date and screenshots come from IGDB (`details`, null until loaded or
- * when it has none, and in English), since Xbox's library has none of them.
+ * when it has none, and in English), since Xbox's library has none of them, and
+ * so does the box art (`details.coverUrl`): the title's square tile until then, or without one.
  */
 export default function XboxGameInfoHeader({
   game,
   details = null,
+  detailsLoading = false,
+  lastUnlock = null,
   actions,
 }: {
   game: XboxGameProgress
-  details?: IgdbDetails | null
+  details?: XboxGameDetails | null
+  /** IGDB has not answered yet: the cover waits for its box art. */
+  detailsLoading?: boolean
+  /** The newest unlock in the achievement list. */
+  lastUnlock?: string | null
   /** The AI export, first among the buttons. */
   actions?: ReactNode
 }) {
@@ -37,16 +46,16 @@ export default function XboxGameInfoHeader({
   const isComplete = game.pctWon >= 100
   const inProgress = game.numAwarded > 0 && !isComplete
 
-  const date = (iso: string | null, utc = false) =>
-    iso ? new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric', ...(utc && { timeZone: 'UTC' }) }) : null
+  // A release date is a calendar day, not a moment: read as the day it says, whatever the viewer's zone.
+  const date = (iso: string | null, day = false) => (iso ? (day ? formatDay(iso.slice(0, 10), lang) : formatDate(iso, lang)) : null)
 
   return (
     <GameHero
-      cover={<GameIcon source="xbox" id={game.id} imageUrl={game.imageIcon} size={216} className="block w-full aspect-square" />}
+      cover={{ sources: [https(details?.coverUrl), https(game.imageIcon)], alt: game.title, ratio: IGDB_COVER, pending: detailsLoading }}
       title={game.title}
       chips={
         <>
-          <GameHeroChip tone="custom" className={xboxPlatformChip(game.consoleName)}>
+          <GameHeroChip tone={xboxPlatformTone(game.consoleName)}>
             <XboxLogo size={14} aria-hidden="true" />
             {game.consoleName}
           </GameHeroChip>
@@ -74,6 +83,7 @@ export default function XboxGameInfoHeader({
         { label: T.gameInfoPage.publisher, value: details?.publishers.join(', ') },
         { label: T.gameInfoPage.genre, value: details?.genres.join(', ') },
         { label: T.steam.lastPlayed, value: date(game.lastPlayed) },
+        { label: T.gameInfoPage.lastAchievement, value: date(lastUnlock) },
       ]}
       actions={actions}
       toggles={
@@ -86,10 +96,10 @@ export default function XboxGameInfoHeader({
         { label: T.xbox.achievements, value: game.numAwarded, ...(game.totalKnown ? { of: game.maxPossible } : {}), done: isComplete },
         { label: T.xbox.gamerscore, value: game.earnedGamerscore, of: game.totalGamerscore, done: isComplete },
         ...(game.playtimeMinutes !== null
-          ? [{ label: T.steam.playtime, value: formatPlaytime(game.playtimeMinutes, { minutes: T.steam.minutesShort, hours: T.steam.hoursShort }, lang) }]
+          ? [{ label: T.steam.playtime, value: formatPlaytime(game.playtimeMinutes, T.steam, lang) }]
           : []),
       ]}
-      media={details && <GameHeroMedia shots={details.screenshots.map((s, i) => ({ src: s.thumb, full: s.full, caption: `${T.steam.screenshot} ${i + 1}` }))} />}
+      media={details && <GameHeroMedia shots={details.screenshots.map((s, i) => ({ src: s.thumb, full: s.full, alt: `${T.steam.screenshot} ${i + 1}` }))} />}
     />
   )
 }

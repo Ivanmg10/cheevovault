@@ -30,6 +30,12 @@ beforeEach(() => {
   ;(streaksOf as jest.Mock).mockResolvedValue(new Map([[1, { current: 2, best: 4 }], [3, { current: 6, best: 6 }]]))
 })
 
+test('the most active this week are the first ten of the weekly list', async () => {
+  ;(loadRanking as jest.Mock).mockResolvedValue(Array.from({ length: 12 }, (_, i) => entry(i + 1, i + 1, 1000 - i)))
+  const res = await get()
+  expect((res.data.hot as { username: string }[]).map((r) => r.username)).toEqual(Array.from({ length: 10 }, (_, i) => `u${i + 1}`))
+})
+
 test('signed out: the global list, with arrows, no presence and no ids', async () => {
   const res = await get()
   expect(res.status).toBe(200)
@@ -107,4 +113,11 @@ test('a failure is a 500', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {})
   ;(loadRanking as jest.Mock).mockRejectedValue(new Error('db'))
   expect((await get()).status).toBe(500)
+})
+
+test('equal points share a place and every holder of it says so (the page writes "3=")', async () => {
+  ;(loadRanking as jest.Mock).mockResolvedValue([entry(1, 1, 900), entry(2, 2, 500), entry(3, 3, 100), entry(4, 3, 100), entry(5, 5, 50), entry(6, 1, 900, false)])
+  const res = await get()
+  const rows = res.data.rows as { username: string; rank: number; tied: boolean }[]
+  expect(rows.map((r) => [r.username, r.rank, r.tied])).toEqual([['u1', 1, false], ['u2', 2, false], ['u3', 3, true], ['u4', 3, true], ['u5', 5, false]])
 })

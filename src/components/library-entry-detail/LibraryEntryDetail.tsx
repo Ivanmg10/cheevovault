@@ -12,8 +12,9 @@ import RaLibraryDetail from '@/components/ra-library-detail/RaLibraryDetail'
 import SteamLibraryDetail from '@/components/steam/steam-library-detail/SteamLibraryDetail'
 import PsnLibraryDetail from '@/components/psn/psn-library-detail/PsnLibraryDetail'
 import XboxLibraryDetail from '@/components/xbox/xbox-library-detail/XboxLibraryDetail'
-import { entryHref, entryId } from '@/utils/libraryShelves'
+import { entryHref, entryId } from '@/utils/libraryEntries'
 import type { LibraryEntry } from '@/utils/libraryInsights'
+import { detailCategory } from '@/utils/libraryCategory'
 
 type Of<K extends LibraryEntry['kind']> = Extract<LibraryEntry, { kind: K }>
 
@@ -39,7 +40,9 @@ function RaBody({ entry, category }: { entry: Of<'ra'>; category: string }) {
  * hide, and then the same detail the cards open to. Mounted per game, so each
  * one is asked for when it is shown, not for the whole list.
  */
-export default function LibraryEntryDetail({ entry, category }: { entry: LibraryEntry; category: string }) {
+export default function LibraryEntryDetail({ entry, category: page }: { entry: LibraryEntry; category: string }) {
+  // On "all games" a game opens as its own status: a finished one shows its trophy room, not a game in progress.
+  const category = detailCategory(page, entry.status)
   const { T } = useLanguage()
   const id = entryId(entry)
 
@@ -51,7 +54,7 @@ export default function LibraryEntryDetail({ entry, category }: { entry: Library
           <Link
             href={entryHref(entry)}
             title={T.libraryLayout.openGame}
-            className="min-w-0 text-2xl sm:text-[2rem] font-extrabold leading-none truncate hover:underline decoration-ink/50 underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+            className="min-w-0 text-2xl sm:text-[2rem] font-extrabold leading-none truncate hover:underline decoration-ink/50 underline-offset-2 rounded focus-ring"
           >
             {entry.title}
           </Link>

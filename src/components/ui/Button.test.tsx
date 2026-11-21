@@ -46,9 +46,10 @@ describe('Button', () => {
     expect(buttonClass().split(' ')).toEqual(expect.arrayContaining(['isolate', 'before:-z-10', 'before:rounded-button']))
   })
 
-  it('slants the shape, not the text', () => {
-    expect(buttonClass()).toContain('before:skew-x-(--slant-button)')
+  it('leans only the primary, and only its shape, on the one angle', () => {
+    expect(buttonClass()).toContain('before:skew-x-(--slant)')
     expect(buttonClass()).not.toMatch(/(^|\s)skew-x/)
+    for (const v of ['secondary', 'quiet', 'danger'] as const) expect(buttonClass(v)).not.toContain('skew')
   })
 
   it('adds layout classes', () => {
@@ -66,5 +67,14 @@ describe('IconButton', () => {
   it('shows a pressed state', () => {
     render(<IconButton aria-label="Pin" aria-pressed="true"><svg aria-hidden="true" /></IconButton>)
     expect(screen.getByRole('button', { name: 'Pin' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
+describe('Button xl', () => {
+  it('is a title screen\'s ways in: long rather than tall, one width for both, smaller on a phone', () => {
+    const cls = buttonClass('primary', 'xl')
+    expect(cls).toContain('min-h-12')
+    expect(cls).toContain('sm:min-h-[3.25rem]')
+    expect(cls).toContain('sm:min-w-[13.5rem]')
   })
 })

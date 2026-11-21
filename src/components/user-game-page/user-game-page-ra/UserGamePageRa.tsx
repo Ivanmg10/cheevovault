@@ -1,25 +1,19 @@
 'use client'
 
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useGameProgression } from '@/hooks/useGameProgression'
-import { raCompareList, type CompareAchievement } from '@/utils/gameCompare'
+import { raCompareList } from '@/utils/gameCompare'
 import GameInfoSkeleton from '@/components/game-info-skeleton/GameInfoSkeleton'
+import { raBoxRatio } from '@/utils/coverRatio'
 import GameInfoHeroBackground from '@/components/game-info-hero-background/GameInfoHeroBackground'
 import GameInfoHeader from '@/components/game-info-header/GameInfoHeader'
 import GameCompareTable from '@/components/game-compare-table/GameCompareTable'
-import { buttonClass } from '@/components/ui/Button'
-
-export type UserGamePlatformProps = {
-  /** The game as its URL has it. */
-  id: string
-  username: string
-  banner: ReactNode
-  comparing: boolean
-  mine: CompareAchievement[] | null
-  mineLoading: boolean
-  notice?: ReactNode
-}
+import Button from '@/components/ui/Button'
+import { SURFACE } from '@/components/ui/surface'
+import UserGameCompareBody from '@/components/user-game-page/user-game-compare-body/UserGameCompareBody'
+import { GAME_SECTION_WIDTH } from '@/components/game-page-states/gameSectionWidth'
+import type { UserGamePlatformProps } from '@/types/userGamePage'
 
 /** An RA game as a user has it (read inside SubjectProviders): the RA page's header, then the comparison table. */
 export default function UserGamePageRa({ id, username, banner, comparing, mine, mineLoading, notice }: UserGamePlatformProps) {
@@ -32,28 +26,26 @@ export default function UserGamePageRa({ id, username, banner, comparing, mine, 
     return (
       <>
         {banner}
-        <section className="bg-bg-card rounded-card ring-1 ring-ink/[0.06] p-6 w-[calc(100%-2rem)] sm:w-[calc(100%-4rem)] lg:w-[calc(100%-7rem)] mt-7 flex flex-col items-center gap-2 text-center">
+        <section className={`${SURFACE} p-6 ${GAME_SECTION_WIDTH} mt-7 flex flex-col items-center gap-2 text-center`}>
           <p role="alert" className="text-danger">{T.userGame.loadError.replace('{u}', username)}</p>
-          <button onClick={refetch} className={buttonClass('secondary', 'sm')}>
+          <Button variant="secondary" size="sm" onClick={refetch}>
             {T.publicProfile.retry}
-          </button>
+          </Button>
         </section>
       </>
     )
   }
 
-  if (!current) return <GameInfoSkeleton />
+  if (!current) return <GameInfoSkeleton ratio={raBoxRatio(null)} />
 
   return (
-    <>
-      <GameInfoHeroBackground imagePath={current.ImageTitle ?? current.ImageIngame ?? null} />
-      {banner}
-      <div className="relative w-full flex flex-col items-center">
-        <GameInfoHeader gameData={current} />
-        <div className="w-[calc(100%-2rem)] sm:w-[calc(100%-4rem)] lg:w-[calc(100%-7rem)] mt-7 mb-7">
-          <GameCompareTable theirs={theirs} mine={mine} username={username} comparing={comparing} mineLoading={mineLoading} notice={notice} />
-        </div>
-      </div>
-    </>
+    <UserGameCompareBody
+      background={<GameInfoHeroBackground imagePath={current.ImageTitle ?? current.ImageIngame ?? null} />}
+      banner={banner}
+      header={<GameInfoHeader gameData={current} />}
+      username={username}
+    >
+      <GameCompareTable theirs={theirs} mine={mine} username={username} comparing={comparing} mineLoading={mineLoading} notice={notice} />
+    </UserGameCompareBody>
   )
 }

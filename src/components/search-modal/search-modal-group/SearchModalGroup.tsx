@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
+import Kicker from '@/components/ui/Kicker'
+import Facts from '@/components/ui/Facts'
 
-/** A group of the search panel: a small title (and, beside it, an action such as "clear"), then its rows. */
-export default function SearchModalGroup({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
+/** A group of the search panel: a small title with how many it holds when it says so (joined by the site's mark), and, beside it, an action such as "clear"; then its rows. */
+export default function SearchModalGroup({ title, count, aside, children }: { title: string; count?: number; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-label={title} className="px-2.5 pt-3 pb-1.5">
+    <section aria-label={count === undefined ? title : `${title}, ${count}`} className="px-2.5 pt-3 pb-1.5">
       <div className="flex items-center justify-between mx-2 mb-1.5">
-        <p className="text-[0.6875rem] font-bold tracking-[0.1em] uppercase text-text-secondary">{title}</p>
+        <Kicker size="sm"><Facts items={[title, count]} /></Kicker>
         {aside}
       </div>
       {children}

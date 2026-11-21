@@ -1,5 +1,6 @@
 import { withSteamCache } from '@/lib/steamCache'
 import { isWideEnough } from '@/utils/homeHero'
+import { utcDay } from '@/utils/dates'
 
 const TIMEOUT_MS = 8_000
 
@@ -233,6 +234,14 @@ export async function igdbArt(title: string, consoleName: string): Promise<IgdbA
   return artOn(title, igdbPlatforms(consoleName))
 }
 
+/**
+ * The cover of a PS4/PS5 game the Store gave none (GTA: San Andreas), for its own page only (#167): never for the
+ * whole library. Same lookup and cache as PS3/Vita art, on every PlayStation it is on.
+ */
+export async function igdbPsnArt(title: string, consoleName: string): Promise<IgdbArt | null> {
+  return artOn(title, igdbPsnPlatforms(consoleName))
+}
+
 /** The same lookup for an Xbox game: its cover, backdrop and release year, which Xbox's library has none of. */
 export async function igdbXboxArt(title: string, consoleName: string): Promise<IgdbArt | null> {
   return artOn(title, igdbXboxPlatforms(consoleName))
@@ -266,7 +275,7 @@ export function toIgdbDetails(title: string, games: IgdbGame[]): IgdbDetails | n
     developers: companies('developer'),
     publishers: companies('publisher'),
     genres: (game.genres ?? []).map((g) => g.name),
-    releaseDate: game.first_release_date ? new Date(game.first_release_date * 1000).toISOString().slice(0, 10) : null,
+    releaseDate: game.first_release_date ? utcDay(game.first_release_date * 1000) : null,
     screenshots: (game.screenshots ?? []).map((s) => ({
       thumb: `${IMAGE_URL}/t_screenshot_med/${s.image_id}.jpg`,
       full: `${IMAGE_URL}/t_1080p/${s.image_id}.jpg`,

@@ -23,7 +23,9 @@ Live at [www.cheevovault.com](https://www.cheevovault.com) · pre-production at
 - **Three platforms, linked by the user**
   - *RetroAchievements* — with the user's own Web API key (never a shared one).
   - *Steam* — by signing in on Steam (proves the account is yours; game details must be public).
-  - *PlayStation* — by online ID, read through one app PSN account; PS3/Vita art from IGDB.
+  - *PlayStation* — by online ID, read through a pool of the app's own PSN accounts (added and renewed in the admin panel); PS3/Vita art from IGDB. Anyone sees the
+    trophies, but **PSN counts in Vault Points only once the account is verified** (a code pasted in its About Me;
+    one verified owner per account). Needs `migrations/046`.
 - **Library** — recently played, playing, want to play, completed, all games;
   filters by console/platform, hidden games, pinned games.
 - **Game pages** for each platform — achievement/trophy grid with rarity,
@@ -45,8 +47,8 @@ Live at [www.cheevovault.com](https://www.cheevovault.com) · pre-production at
 - **Public pages** — honest comparisons (vs Exophase, vs PSNProfiles) and
   how-tos at `/compare/*` and `/track/*`, plus a FAQ on the landing, for
   visitors and for what search engines and chat AIs read.
-- **Personalization** — 22 themes (`THEMES` in `src/types/types.ts`), with a
-  favicon in the theme's colour, 9 UI
+- **Personalization** — 22 themes (`THEMES` in `src/types/types.ts`), picked as a
+  base and an option under it, with a favicon in the theme's colour, 9 UI
   languages (en, es, de, fr, it, ja, pl, pt, ru), taken from the browser until
   the user picks one, country with flag.
 
@@ -60,7 +62,7 @@ Live at [www.cheevovault.com](https://www.cheevovault.com) · pre-production at
 | Database | PostgreSQL on Neon, via a `pg` pool (`src/lib/db.js`) |
 | Data | RetroAchievements API, Steam Web API, `psn-api`, IGDB |
 | Email | Resend (REST, no SDK) |
-| Hosting | Vercel, functions in `fra1`, two daily crons (`vercel.json`) |
+| Hosting | Vercel, functions in `fra1`, daily crons (`vercel.json`) |
 | Tests | Jest + Testing Library |
 
 ## Getting started
@@ -79,13 +81,41 @@ missing:
 | Without | What stops working |
 |---|---|
 | `STEAM_API_KEY` | Steam linking and data |
-| `PSN_NPSSO` | PSN linking answers `not-configured` |
+| `PSN_NPSSO` | Nothing once the PSN pool has an account (add them in the admin panel's PlayStation tab); with an empty pool, PSN linking answers `not-configured` |
+| `PSN_SECRET_KEY` | The pool's NPSSOs and tokens are sealed from `NEXTAUTH_SECRET`, as before #178 |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | No Telegram alerts about the PSN pool; expiring sign-ins are mailed to the admins instead |
+| `PSN_STATUS_TOKEN` | `GET /api/ops/psn/status` (the pool's state for the owner's agent) is a 404 |
+| `PSN_MODE` | Nothing: `live`. `queue` reads only the core, `stale` never calls Sony (pages serve what is stored); the runbook in `docs/platforms/psn.md` says when |
+| `PSN_POOL_ENABLED` | Nothing: the pool is on. `false` makes the oldest active PSN account do everything, no failover |
 | `OPENXBL_API_KEY` | Xbox (admin-only for now) answers `not-configured` |
 | `TWITCH_CLIENT_ID` / `_SECRET` | PS3/Vita games keep their trophy icon, no IGDB details |
-| `RESEND_API_KEY` (+ `EMAIL_FROM`) | Password recovery and verification mail — see `CLAUDE.md` → Email |
+| `RESEND_API_KEY` (+ `EMAIL_FROM`) | Password recovery and verification mail — see `docs/accounts.md` → Email |
 | `CRON_SECRET` | The cron routes refuse to run |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | `/privacy` has no contact address (required before going public) |
 | `NEXT_PUBLIC_GA_ID` | No analytics and no cookie banner (that is fine) |
+
+### PSN accounts, alerts and the status route
+
+PSN is read through the app's own PlayStation accounts (never a user's, never a daily-use one), managed in the
+admin panel's **PlayStation** tab: *Add account* or *Renew* walks through signing in by hand in a private window,
+opening Sony's NPSSO page and pasting the value, which is tested before it is kept. Details: `docs/platforms/psn.md`
+→ Service-account pool.
+
+PSN pages read what a background sync stored in Postgres (`migrations/048`), never Sony: a just-linked profile shows its
+skeleton for a minute or two, then the data. The sync runs after PSN traffic and from the daily `/api/cron/psn-worker`
+(make it `* * * * *` on a Vercel Pro plan). No new variable. Details: `docs/platforms/psn.md` → Snapshots and sync queue.
+
+- **Telegram** (optional): set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` to the owner's existing bot (the one
+  Hermes uses) and chat, in every Vercel environment. Only production sends: production's pool tagged `[PRO]`, and
+  pre's tagged `[PRE]` when `PREVIEW_DATABASE_URL` is also set in Production. The app only calls `sendMessage`.
+- **Status for an agent**: set `PSN_STATUS_TOKEN`, then
+
+  ```bash
+  curl -s -H "Authorization: Bearer $PSN_STATUS_TOKEN" https://www.cheevovault.com/api/ops/psn/status
+  curl -s -H "Authorization: Bearer $PSN_STATUS_TOKEN" https://dev.cheevovault.com/api/ops/psn/status   # pre
+  ```
+
+  Labels, states, days left, calls, 429s, canary and cooldowns only; 30 reads per 15 minutes per address.
 
 ### Database
 
@@ -136,13 +166,17 @@ Short version — the full rules are in [`CLAUDE.md`](CLAUDE.md) → Git:
 - `npm test`, `npm run lint` and `npm run build` pass before a PR.
 - New user-facing strings go in every file under `src/translations/`.
 - **Write down what you did** in [`docs/worklog.md`](docs/worklog.md), and
-  update `CLAUDE.md` when a rule or invariant changes.
+  update its area doc in `docs/` (and `CLAUDE.md`, if every task must obey it) when a rule or invariant changes.
+
+## Credits
+
+- **Country flags** are drawn by the "Twemoji Country Flags" font (`public/fonts/TwemojiCountryFlags.woff2`, from the `country-flag-emoji-polyfill` package, MIT), because Windows has no flag emoji. The flag artwork is [Twemoji](https://github.com/twitter/twemoji), © Twitter, Inc. and other contributors, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It only loads when a flag is on screen (`docs/performance.md`).
 
 ## Documentation
 
 | File | For |
 |---|---|
-| [`CLAUDE.md`](CLAUDE.md) | Rules and invariants: auth, email, admin, each platform, git. Read before touching any of them. |
+| [`CLAUDE.md`](CLAUDE.md) | The rules every task obeys, with a link to each area's doc in `docs/` (accounts, platforms, performance, social, releases…). |
 | [`docs/README.md`](docs/README.md) | Index of internal docs |
 | [`docs/architecture.md`](docs/architecture.md) | How the code is laid out and how data flows |
 | [`docs/worklog.md`](docs/worklog.md) | What each session did, why, and what it left open |

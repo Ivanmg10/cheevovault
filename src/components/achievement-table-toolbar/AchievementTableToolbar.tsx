@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useLanguage } from '@/context/LanguageContext'
-import { tabClass, TAB_ROW } from '@/components/ui/Tabs'
+import { useScrollFade } from '@/hooks/useScrollFade'
+import { TabMark, tabClass, TAB_ROW } from '@/components/ui/Tabs'
 import SearchInput from '@/components/ui/SearchInput'
 import Select from '@/components/ui/Select'
 
@@ -10,6 +11,7 @@ import Select from '@/components/ui/Select'
  */
 export default function AchievementTableToolbar<F extends string, S extends string>({
   label,
+  searchPlaceholder,
   tabs,
   filter,
   onFilter,
@@ -22,6 +24,8 @@ export default function AchievementTableToolbar<F extends string, S extends stri
 }: {
   /** The tabs' accessible name. */
   label: string
+  /** In the platform's word ("Search a trophy"). */
+  searchPlaceholder: string
   tabs: { value: F; label: string; count: number }[]
   filter: F
   onFilter: (f: F) => void
@@ -34,11 +38,13 @@ export default function AchievementTableToolbar<F extends string, S extends stri
   extra?: ReactNode
 }) {
   const { T } = useLanguage()
+  const { ref, fade } = useScrollFade()
   return (
     <div className="flex flex-col lg:flex-row lg:items-end gap-3 lg:gap-4 w-full">
-      <div className={`${TAB_ROW} flex-1`} role="group" aria-label={label}>
+      <div ref={ref} className={`${TAB_ROW} ${fade} flex-1`} role="group" aria-label={label}>
         {tabs.map((t) => (
           <button key={t.value} type="button" onClick={() => onFilter(t.value)} aria-pressed={filter === t.value} className={tabClass(filter === t.value)}>
+            <TabMark on={filter === t.value} />
             {t.label}
             <span className="text-xs font-bold tabular-nums text-text-secondary">{t.count}</span>
           </button>
@@ -47,11 +53,11 @@ export default function AchievementTableToolbar<F extends string, S extends stri
       <div className="flex flex-wrap items-center gap-2.5 lg:pb-1.5">
         {extra}
         <SearchInput
-          aria-label={T.gameInfoTable.searchPlaceholder}
-          placeholder={T.gameInfoTable.searchPlaceholder}
+          aria-label={searchPlaceholder}
+          placeholder={searchPlaceholder}
           value={query}
           onChange={(e) => onQuery(e.target.value)}
-          className="flex-1 lg:w-[16.25rem] lg:flex-none"
+          className="max-sm:order-first max-sm:basis-full flex-1 lg:w-[16.25rem] lg:flex-none"
         />
         <Select<S> look="button" size="sm" aria-label={T.gameInfoTable.sortLabel} value={sort} onChange={onSort} options={sortOptions} />
       </div>

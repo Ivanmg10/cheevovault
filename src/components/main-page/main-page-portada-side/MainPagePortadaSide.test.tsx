@@ -4,10 +4,12 @@ import MainPagePortadaSideStreak from './main-page-portada-side-streak/MainPageP
 import MainPagePortadaSideRecent from './main-page-portada-side-recent/MainPagePortadaSideRecent'
 import { useVaultMe } from '@/hooks/useVaultMe'
 import { useStreakData } from '@/hooks/useStreakData'
+import { usePsnUnverified } from '@/hooks/usePsnUnverified'
 import { en } from '@/translations/en'
 
 jest.mock('@/hooks/useVaultMe', () => ({ useVaultMe: jest.fn() }))
 jest.mock('@/hooks/useStreakData', () => ({ useStreakData: jest.fn() }))
+jest.mock('@/hooks/usePsnUnverified', () => ({ usePsnUnverified: jest.fn(() => false) }))
 
 const NOW = new Date('2026-10-25T10:00:00').getTime()
 const unlock = (date: string, title: string, points = 5) => ({
@@ -32,10 +34,48 @@ describe('level', () => {
     expect(screen.getByText(/#19/)).toBeInTheDocument()
   })
 
+  test('the level is said once, in the ring; beside it the tier alone; the week in the text colour, each bar over its day', () => {
+    ;(useVaultMe as jest.Mock).mockReturnValue({ me: { points: 116671, week: 461, rank: 19, rankDelta: 3, days: [10, 0, 20, 30, 0, 40, 50].map((points, i) => ({ start: `2026-10-${19 + i}`, points })) } })
+    const { container } = render(<MainPagePortadaSideLevel />)
+    // Only the screen reader hears "Lv." on the badge: the ring shows the number.
+    expect(container.querySelectorAll('.sr-only')).toHaveLength(1)
+    expect(screen.getByText('+461')).not.toHaveClass('text-success')
+    // 2026-10-19 was a Monday: M T W T F S S.
+    const initials = [...screen.getByRole('img', { name: /Points per day/ }).querySelectorAll('.text-center')].map((el) => el.textContent)
+    expect(initials).toEqual(['M', 'T', 'W', 'T', 'F', 'S', 'S'])
+  })
+
   test('nothing before anything is scored', () => {
     ;(useVaultMe as jest.Mock).mockReturnValue({ me: { points: 0, week: 0, rank: 0 } })
     const { container } = render(<MainPagePortadaSideLevel />)
     expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('level, PlayStation not verified (#176)', () => {
+  const days = [10, 0, 20, 30, 0, 40, 50].map((points, i) => ({ start: `2026-10-${19 + i}`, points }))
+
+  test('under the figures it says what is missing, as text inside the card that opens the rankings', () => {
+    ;(usePsnUnverified as jest.Mock).mockReturnValue(true)
+    ;(useVaultMe as jest.Mock).mockReturnValue({ me: { points: 5000, week: 1, rank: 2, days } })
+    render(<MainPagePortadaSideLevel />)
+    expect(screen.getByText(en.psn.verification.vaultLine)).toBeInTheDocument()
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+  })
+
+  test('with no points at all the card still says it, so the reason is not hidden', () => {
+    ;(usePsnUnverified as jest.Mock).mockReturnValue(true)
+    ;(useVaultMe as jest.Mock).mockReturnValue({ me: { points: 0, week: 0, rank: 0 } })
+    render(<MainPagePortadaSideLevel />)
+    expect(screen.getByRole('link')).toHaveAttribute('href', '/rankings')
+    expect(screen.getByText(en.psn.verification.vaultLine)).toBeInTheDocument()
+  })
+
+  test('verified, or no PlayStation: nothing about it', () => {
+    ;(usePsnUnverified as jest.Mock).mockReturnValue(false)
+    ;(useVaultMe as jest.Mock).mockReturnValue({ me: { points: 5000, week: 1, rank: 2, days } })
+    render(<MainPagePortadaSideLevel />)
+    expect(screen.queryByText(en.psn.verification.vaultLine)).not.toBeInTheDocument()
   })
 })
 
@@ -52,8 +92,15 @@ describe('streak', () => {
   test('with something today, says how many; no record mark below the best', () => {
     ;(useStreakData as jest.Mock).mockReturnValue(streak([unlock('2026-10-25', 'A'), unlock('2026-10-25', 'B')], 10, 46))
     render(<MainPagePortadaSideStreak />)
-    expect(screen.getByText('2 so far today.')).toBeInTheDocument()
+    expect(screen.getByText('2 achievements so far today.')).toBeInTheDocument()
     expect(screen.queryByText(en.streak.newRecord)).not.toBeInTheDocument()
+  })
+
+  test('while any platform is still on its way, the skeleton: not the streak of the ones that landed', () => {
+    ;(useStreakData as jest.Mock).mockReturnValue({ ...streak([unlock('2026-10-24', 'Yesterday')], 3, 46), isLoading: true })
+    const { container } = render(<MainPagePortadaSideStreak />)
+    expect(container.querySelector('[aria-hidden="true"]')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
   test('nothing without a streak', () => {

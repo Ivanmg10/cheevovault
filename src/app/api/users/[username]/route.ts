@@ -1,13 +1,11 @@
 import { NextResponse } from 'next/server'
-import { dataOwner } from '@/lib/apiAuth'
+import { requireSession } from '@/lib/apiAuth'
 import { findPublicUser, hiddenGameKeys } from '@/lib/publicUser'
 import { listGroups } from '@/lib/groupList'
 import pool from '@/lib/db'
 import { canUseXbox } from '@/utils/xboxAccess'
 import { vaultTotalsOrNone } from '@/lib/rankings'
-import type { GameSource } from '@/types/steam'
-
-type SavedGame = { id: number; title: string; imageIcon: string } | null
+import type { GameSource, SavedGame } from '@/types/game'
 
 /**
  * A CheevoVault user's public profile: who they are, which platforms they
@@ -17,8 +15,9 @@ type SavedGame = { id: number; title: string; imageIcon: string } | null
  * they chose to show it.
  */
 export async function GET(_req: Request, { params }: { params: Promise<{ username: string }> }) {
-  const viewer = await dataOwner()
-  if (!viewer) return NextResponse.json({ message: 'No autorizado' }, { status: 401 })
+  const auth = await requireSession()
+  if (!auth.ok) return auth.response
+  const viewer = auth.user
 
   try {
     const { username } = await params
@@ -51,6 +50,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ usernam
       xbox: xbox && Boolean(user.xboxxuid),
       steamName: user.steamid ? user.steamusername : null,
       psnName: user.psnaccountid ? user.psnusername : null,
+      psnVerified: Boolean(user.psnaccountid && user.psnVerified),
       xboxName: xbox && user.xboxxuid ? user.xboxgamertag : null,
       isSelf: String(user.id) === String(viewer.id),
       theme: user.theme,

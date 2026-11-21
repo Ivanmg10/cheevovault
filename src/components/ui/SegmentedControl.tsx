@@ -32,7 +32,7 @@ export default function SegmentedControl<V extends string>({
   className?: string
 }) {
   const index = Math.max(0, options.findIndex((o) => o.value === value))
-  const height = size === 'lg' ? 'h-11 text-sm px-2' : size === 'xs' ? 'h-7 text-xs px-2.5' : size === 'md' ? 'h-[2.125rem] text-[0.8125rem] px-4 min-w-20 sm:min-w-24' : 'h-8 text-[0.8125rem] px-3'
+  const height = size === 'lg' ? 'h-11 text-sm px-2' : size === 'xs' ? 'h-7 text-xs px-2.5' : size === 'md' ? 'h-[2.375rem] text-[0.8125rem] px-4 sm:min-w-24' : 'h-8 text-[0.8125rem] px-3'
 
   return (
     <div
@@ -45,7 +45,7 @@ export default function SegmentedControl<V extends string>({
         className="absolute top-[3px] bottom-[3px] left-[3px] -z-10 transition-transform duration-(--motion-indicator) ease-(--ease-spring) motion-reduce:transition-none"
         style={{ width: `calc((100% - 6px) / ${options.length})`, transform: `translateX(${index * 100}%)` }}
       >
-        <span className={`absolute inset-y-0 inset-x-[3px] rounded-chip skew-x-(--slant-pill) ${tone === 'outline' ? 'bg-accent/15 ring-2 ring-inset ring-accent' : 'bg-accent'}`} />
+        <span className={`absolute inset-y-0 inset-x-[3px] rounded-chip skew-x-(--slant) ${tone === 'outline' ? 'bg-accent/15 ring-2 ring-inset ring-accent' : 'bg-accent'}`} />
       </span>
       {options.map(({ value: v, label: text, icon: Icon, compact, iconOnly }) => {
         const on = v === value
@@ -54,8 +54,10 @@ export default function SegmentedControl<V extends string>({
             key={v}
             type="button"
             aria-pressed={on}
+            // An option drawn as an icon alone says its name on hover too, not only to a screen reader.
+            title={iconOnly && typeof text === 'string' ? text : undefined}
             onClick={() => onChange(v)}
-            className={`flex items-center justify-center gap-1.5 whitespace-nowrap font-semibold rounded-chip transition-colors duration-(--motion-hover) cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 ${height} ${
+            className={`relative tap-target flex items-center justify-center gap-1.5 whitespace-nowrap font-semibold rounded-chip transition-colors duration-(--motion-hover) cursor-pointer focus-ring ${height} ${
               on ? (tone === 'outline' ? 'text-text-main' : 'text-bg-main') : 'text-text-secondary hover:text-text-main'
             }`}
           >

@@ -16,7 +16,7 @@ export default function MainPageProfileActions({
 }: {
   href: string
   linkLabel: string
-  /** Tailwind focus-ring colour of the platform, e.g. `focus:ring-[#66c0f4]`. */
+  /** Tailwind focus-ring colour of the platform, e.g. `focus:ring-steam`. */
   ringClass: string
   onRefresh?: () => void | Promise<void>
 }) {
@@ -29,7 +29,7 @@ export default function MainPageProfileActions({
         rel="noopener noreferrer"
         aria-label={linkLabel}
         title={linkLabel}
-        className={`w-8 h-8 inline-flex items-center justify-center rounded-icon text-text-secondary hover:text-text-main hover:bg-ink/[0.08] transition-colors focus:outline-none focus:ring-2 ${ringClass}`}
+        className={`relative tap-target w-8 h-8 inline-flex items-center justify-center rounded-icon text-text-secondary hover:text-text-main hover:bg-ink/[0.08] transition-colors focus:outline-none focus:ring-2 ${ringClass}`}
       >
         <IconExternalLink className="w-4 h-4" aria-hidden="true" />
       </a>

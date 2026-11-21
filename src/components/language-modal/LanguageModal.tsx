@@ -1,7 +1,11 @@
 'use client'
 
-import CommonModal from '../common-modal/CommonModal'
+import { useState } from 'react'
+import Modal from '@/components/ui/Modal'
+import ChoiceCards from '@/components/ui/ChoiceCards'
+import Button from '@/components/ui/Button'
 import { useLanguage } from '@/context/LanguageContext'
+import { useWhenChanged } from '@/hooks/useWhenChanged'
 import { LANGUAGES, type Lang } from '@/utils/languages'
 
 interface Props {
@@ -9,43 +13,34 @@ interface Props {
   onClose: () => void
 }
 
+const OPTIONS = LANGUAGES.map(({ id, label }) => ({ value: id, label }))
+
 export default function LanguageModal({ isOpen, onClose }: Props) {
   const { lang, setLang, T } = useLanguage()
+  const [pick, setPick] = useState<Lang>(lang)
 
-  const handleSelect = (id: Lang) => {
-    setLang(id)
+  // Opens on the language in use, not on what was browsed last time.
+  useWhenChanged([isOpen, lang], () => setPick(lang))
+
+  const handleSave = () => {
+    setLang(pick)
     onClose()
   }
 
   return (
-    <CommonModal isOpen={isOpen} onClose={onClose} size="md">
-      <h2 className="text-xl font-bold mb-4">{T.userConfig.language}</h2>
-
-      <div
-        role="radiogroup"
-        aria-label={T.userConfig.language}
-        className="grid grid-cols-3 gap-3"
-      >
-        {LANGUAGES.map(({ id, label, flag }) => (
-          <button
-            key={id}
-            onClick={() => handleSelect(id)}
-            role="radio"
-            aria-checked={lang === id}
-            className={`flex items-center gap-2 px-3 py-3 rounded-tile transition-all ${
-              lang === id
-                ? 'bg-accent text-bg-main'
-                : 'bg-bg-main hover:bg-bg-card text-text-main'
-            }`}
-          >
-            <span className="text-xl shrink-0" aria-hidden="true">{flag}</span>
-            <span className="text-sm font-medium whitespace-nowrap overflow-hidden text-ellipsis">{label}</span>
-            {lang === id && (
-              <span className="ml-auto w-2 h-2 rounded-full bg-current opacity-80 shrink-0" aria-hidden="true" />
-            )}
-          </button>
-        ))}
-      </div>
-    </CommonModal>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="md"
+      title={T.userConfig.language}
+      footer={
+        <>
+          <Button variant="quiet" size="sm" onClick={onClose}>{T.editProfileModal.cancel}</Button>
+          <Button size="sm" onClick={handleSave}>{T.editProfileModal.save}</Button>
+        </>
+      }
+    >
+      <ChoiceCards legend={T.userConfig.language} value={pick} onChange={setPick} options={OPTIONS} columns={3} />
+    </Modal>
   )
 }

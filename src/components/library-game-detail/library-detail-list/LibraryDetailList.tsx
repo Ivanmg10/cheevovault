@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { useLanguage } from '@/context/LanguageContext'
+import { plural } from '@/utils/utils'
 import { formatRarity } from '@/utils/steamFeed'
 import type { InsightAchievement } from '@/utils/gameInsights'
 import { SkeletonRow } from '@/components/ui/SkeletonList'
@@ -54,7 +55,7 @@ export default function LibraryDetailList({
               <Link
                 href={a.href}
                 title={a.description}
-                className="flex items-center gap-3 rounded-box p-1.5 hover:bg-ink/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+                className="flex items-center gap-3 rounded-box p-1.5 hover:bg-ink/5 transition-colors focus-ring"
               >
                 {a.iconUrl ? (
                   <Image src={a.iconUrl} alt="" width={40} height={40} unoptimized className="w-10 h-10 rounded-box object-cover shrink-0" />
@@ -71,7 +72,14 @@ export default function LibraryDetailList({
                   ) : (
                     <>
                       {a.rarity !== null && <span>{T.libraryDetail.rarityOf.replace('{n}', formatRarity(a.rarity, lang))}</span>}
-                      {a.points !== null && <span className="text-text-main font-medium">{a.points} {T.libraryDetail.pointsShort}</span>}
+                      {/* Each platform's own value, in the same place: RA's points, Xbox's gamerscore, PSN's grade. */}
+                      {a.points !== null ? (
+                        <span className="text-text-main font-medium">{plural(a.points, T.plurals.points, lang)}</span>
+                      ) : a.gamerscore !== undefined ? (
+                        <span className="text-text-main font-medium">{a.gamerscore.toLocaleString(lang)} G</span>
+                      ) : (
+                        a.grade && <span className="text-text-main font-medium">{T.psn[a.grade]}</span>
+                      )}
                     </>
                   )}
                 </span>

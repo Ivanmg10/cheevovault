@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { IconInfoCircle } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { PLATFORM_NAME } from '@/utils/gameRef'
-import type { GameSource } from '@/types/steam'
+import type { GameSource } from '@/types/game'
 
 /**
  * Why your side of the comparison is empty: no account on that platform (with
@@ -18,14 +18,14 @@ export default function UserGamePageNotice({ source, linked, onRetry }: { source
       {linked ? (
         <>
           {T.userGame.mineMissing}
-          <button type="button" onClick={onRetry} className="text-accent hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70">
+          <button type="button" onClick={onRetry} className="text-accent hover:underline rounded focus-ring">
             {T.publicProfile.retry}
           </button>
         </>
       ) : (
         <>
           {T.userGame.linkToCompare.replace('{platform}', PLATFORM_NAME[source])}
-          <Link href="/user" className="text-accent hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70">
+          <Link href="/user" className="text-accent hover:underline rounded focus-ring">
             {T.userGame.linkAccount}
           </Link>
         </>

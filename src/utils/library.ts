@@ -1,5 +1,5 @@
 import { classifySteamGame } from '@/utils/steamFeed'
-import { gameHref, gameKey } from '@/utils/gameRef'
+import { gameHref, gameKey, GAME_SOURCES } from '@/utils/gameRef'
 import { classifyPsnGame } from '@/utils/psnTitles'
 import { PSN_PLATFORM } from '@/utils/psnMappers'
 import type { PsnGameProgress } from '@/types/psn'
@@ -7,10 +7,12 @@ import { classifyXboxGame, xboxHasAchievements } from '@/utils/xboxTitles'
 import { XBOX_PLATFORM } from '@/utils/xboxMappers'
 import type { XboxGameProgress } from '@/types/xbox'
 import { normalizeTitle } from '@/utils/gameCandidates'
+import { consolesOf } from '@/utils/consoleFilter'
+import { raImageUrl } from '@/utils/raAssets'
 import type { RetroAchievementsGameCompleted, WantToPlayGame } from '@/types/types'
-import type { GameSource, SteamGameProgress } from '@/types/steam'
-
-export type LibraryStatus = 'playing' | 'wantToPlay' | 'completed'
+import type { SteamGameProgress } from '@/types/steam'
+import type { GameSource } from '@/types/game'
+import type { GameStatus } from '@/types/game'
 
 /** One game of any platform, in the shape Browse lists, searches and picks from. */
 export type LibraryGame = {
@@ -23,13 +25,12 @@ export type LibraryGame = {
   iconUrl?: string
   /** Box art where it differs from the icon (PSN's store art); the picker shows it. */
   coverUrl?: string
-  status: LibraryStatus
+  status: GameStatus
   /** 0–100; 0 for a game not started. */
   pct: number
   href: string
 }
 
-const raIcon = (path?: string) => (path ? `https://retroachievements.org${path}` : undefined)
 
 /**
  * Every library as one list, one entry per game. RA's started games can come
@@ -52,7 +53,7 @@ export function buildLibrary(
     for (const g of list) {
       put({
         key: gameKey('ra', g.GameID), source: 'ra', id: g.GameID, title: g.Title, subtitle: g.ConsoleName,
-        iconUrl: raIcon(g.ImageIcon), status, pct: Math.round(parseFloat(g.PctWon) * 100), href: `/gameInfo/${g.GameID}`,
+        iconUrl: raImageUrl(g.ImageIcon), status, pct: Math.round(parseFloat(g.PctWon) * 100), href: `/gameInfo/${g.GameID}`,
       })
     }
   }
@@ -61,7 +62,7 @@ export function buildLibrary(
     if (byKey.has(gameKey('ra', id))) continue
     put({
       key: gameKey('ra', id), source: 'ra', id, title: g.Title, subtitle: g.ConsoleName,
-      iconUrl: raIcon(g.ImageIcon), status: 'wantToPlay', pct: 0, href: `/gameInfo/${id}`,
+      iconUrl: raImageUrl(g.ImageIcon), status: 'wantToPlay', pct: 0, href: `/gameInfo/${id}`,
     })
   }
   for (const g of steam) {
@@ -88,7 +89,7 @@ export function buildLibrary(
   return [...byKey.values()]
 }
 
-export type LibraryFilter = { query: string; source: GameSource | 'all'; status: LibraryStatus | 'all' }
+export type LibraryFilter = { query: string; source: GameSource | 'all'; status: GameStatus | 'all' }
 
 /** Accent- and case-insensitive title match, plus the platform and status chips. */
 export function filterLibrary(games: LibraryGame[], { query, source, status }: LibraryFilter): LibraryGame[] {
@@ -119,6 +120,40 @@ export function summarizeConsoles(games: RetroAchievementsGameCompleted[]): Cons
     .sort((a, b) => b.games - a.games || a.console.localeCompare(b.console))
 }
 
+export type ConsoleTile = { key: string; source: GameSource; name: string; consoleId?: number; games: number; completed: number; pct: number; href: string }
+
+const share = (completed: number, games: number) => Math.round((completed / games) * 100)
+
+/**
+ * Home's "Your consoles" (#164): RA's consoles, PlayStation's by the console each game is on (a
+ * "PS4 · PS5" game counts on both; a console unticked in preferences is left out) and Steam as one
+ * tile. A game is done at 100% of its whole set, DLC included. Each opens its list: RA's console page,
+ * the others the library on their platform. Xbox stays out (admin-only). Most games first.
+ */
+export function consoleTiles(ra: RetroAchievementsGameCompleted[], psn: PsnGameProgress[] = [], steam: SteamGameProgress[] = [], hiddenPsn: ReadonlySet<string> = new Set()): ConsoleTile[] {
+  const tiles: ConsoleTile[] = summarizeConsoles(ra).map((c) => ({
+    key: `ra:${c.consoleId}`, source: 'ra', name: c.console, consoleId: c.consoleId, games: c.games, completed: c.completed, pct: c.pct, href: `/playing/${c.consoleId}`,
+  }))
+  const byConsole = new Map<string, { games: number; completed: number }>()
+  for (const g of psn) {
+    for (const name of consolesOf(g.consoleName)) {
+      if (hiddenPsn.has(name)) continue
+      const c = byConsole.get(name) ?? { games: 0, completed: 0 }
+      byConsole.set(name, { games: c.games + 1, completed: c.completed + (g.pctWon >= 100 ? 1 : 0) })
+    }
+  }
+  for (const [name, c] of byConsole) {
+    tiles.push({ key: `psn:${name}`, source: 'psn', name, ...c, pct: share(c.completed, c.games), href: '/allGames?platform=psn' })
+  }
+  // Only the games started: an owned library is mostly games never opened.
+  const played = steam.filter((g) => g.numAwarded > 0)
+  if (played.length > 0) {
+    const completed = played.filter((g) => g.pctWon >= 100).length
+    tiles.push({ key: 'steam', source: 'steam', name: 'Steam', games: played.length, completed, pct: share(completed, played.length), href: '/allGames?platform=steam' })
+  }
+  return tiles.sort((a, b) => b.games - a.games || a.name.localeCompare(b.name))
+}
+
 /**
  * Someone's played games for their profile: RA's started ones, Steam's with
  * progress and PSN's trophy list, less the ones they hid. With `subject` each
@@ -146,7 +181,7 @@ export type PlatformSummary = { source: GameSource; games: number; completed: nu
 
 /** Per platform with games, in the app's order: how many, at 100%, under way, and the average progress. */
 export function summarizeByPlatform(games: LibraryGame[]): PlatformSummary[] {
-  return (['ra', 'steam', 'psn', 'xbox'] as const)
+  return GAME_SOURCES
     .map((source) => {
       const own = games.filter((g) => g.source === source)
       return {

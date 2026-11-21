@@ -11,10 +11,11 @@ jest.mock('@/context/GamesDataContext', () => ({
   }),
 }))
 jest.mock('@/context/SteamGamesDataContext', () => ({ useSteamGamesData: () => ({ library: [] }) }))
-jest.mock('@/context/PsnGamesDataContext', () => ({ usePsnGamesData: () => ({ library: [] }) }))
+const mockPsnData = jest.fn(() => ({ library: [] as unknown[], libraryLoading: false }))
+jest.mock('@/context/PsnGamesDataContext', () => ({ usePsnGamesData: () => mockPsnData() }))
 jest.mock('@/context/MainPlatformContext', () => ({ useMainPlatform: jest.fn() }))
-jest.mock('@/components/main-page/main-page-charts/MainPageConsoleNav', () => ({ __esModule: true, default: () => <div data-testid="nav" /> }))
-jest.mock('@/components/main-page/main-page-charts/main-page-steam-nav/MainPageSteamNav', () => ({
+jest.mock('./main-page-console-nav/MainPageConsoleNav', () => ({ __esModule: true, default: () => <div data-testid="nav" /> }))
+jest.mock('./main-page-steam-nav/MainPageSteamNav', () => ({
   __esModule: true,
   default: () => <div data-testid="steam-nav" />,
 }))
@@ -28,10 +29,18 @@ test('RA mode: console nav, the search and console tiles', () => {
   expect(screen.queryByTestId('steam-nav')).not.toBeInTheDocument()
 })
 
-test('Steam mode: its own nav, and no console tiles (Steam has no consoles)', () => {
+test('Steam mode: its own nav, and the console tiles of every platform still there (#164)', () => {
   ;(useMainPlatform as jest.Mock).mockReturnValue({ platform: 'steam' })
   render(<MainPageBrowse />)
   expect(screen.getByTestId('steam-nav')).toBeInTheDocument()
-  expect(screen.queryByTestId('consoles')).not.toBeInTheDocument()
+  expect(screen.getByTestId('consoles')).toBeInTheDocument()
   expect(screen.getByTestId('search')).toBeInTheDocument()
+})
+
+test('the consoles wait for every library, under one skeleton', () => {
+  ;(useMainPlatform as jest.Mock).mockReturnValue({ platform: 'ra' })
+  mockPsnData.mockReturnValueOnce({ library: [], libraryLoading: true })
+  const { container } = render(<MainPageBrowse />)
+  expect(screen.queryByTestId('consoles')).not.toBeInTheDocument()
+  expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument()
 })

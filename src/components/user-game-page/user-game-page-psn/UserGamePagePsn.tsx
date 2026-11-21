@@ -8,12 +8,12 @@ import { usePsnGameDetails } from '@/hooks/usePsnGameDetails'
 import { psnBackdrop } from '@/utils/psnTitles'
 import { psnCompareList } from '@/utils/gameCompare'
 import GameInfoSkeleton from '@/components/game-info-skeleton/GameInfoSkeleton'
-import GameInfoSkeletonTable from '@/components/game-info-skeleton/game-info-skeleton-table/GameInfoSkeletonTable'
 import PsnGameHeroBackground from '@/components/psn/psn-game-hero-background/PsnGameHeroBackground'
 import PsnGameInfoHeader from '@/components/psn/psn-game-info-header/PsnGameInfoHeader'
 import GameCompareTable from '@/components/game-compare-table/GameCompareTable'
-import type { UserGamePlatformProps } from '../user-game-page-ra/UserGamePageRa'
-import { buttonClass } from '@/components/ui/Button'
+import UserGameCompareBody from '@/components/user-game-page/user-game-compare-body/UserGameCompareBody'
+import UserGameNotInList from '@/components/user-game-page/user-game-not-in-list/UserGameNotInList'
+import type { UserGamePlatformProps } from '@/types/userGamePage'
 
 /**
  * A PSN game as a user has it (read inside SubjectProviders): the PSN page's
@@ -24,45 +24,25 @@ export default function UserGamePagePsn({ id, username, banner, comparing, mine,
   const { T } = useLanguage()
   const { library, libraryLoading } = usePsnGamesData()
   const { trophies, isLoading, error, retry } = usePsnTrophies(id)
-  const { details } = usePsnGameDetails(id)
+  const { details, isLoading: detailsLoading } = usePsnGameDetails(id)
   const theirs = useMemo(() => psnCompareList(trophies), [trophies])
 
   const game = library.find((g) => g.titleId === id) ?? null
   if (!game && libraryLoading) return <GameInfoSkeleton />
-  if (!game) {
-    return (
-      <>
-        {banner}
-        <p role="alert" className="relative mt-10 text-sm text-text-secondary">{T.userGame.notInTheirList.replace('{u}', username)}</p>
-      </>
-    )
-  }
+  if (!game) return <UserGameNotInList banner={banner} username={username} />
 
   return (
-    <>
-      <PsnGameHeroBackground src={psnBackdrop(game)} />
-      {banner}
-      <div className="relative w-full flex flex-col items-center">
-        <PsnGameInfoHeader game={game} details={details} />
-        <div className="w-[calc(100%-2rem)] sm:w-[calc(100%-4rem)] lg:w-[calc(100%-7rem)] mt-7 mb-7">
-          {isLoading ? (
-            <div role="status" aria-busy="true" className="w-full flex flex-col items-center">
-              <span className="sr-only">{T.loadingPage.game}</span>
-              <GameInfoSkeletonTable />
-            </div>
-          ) : error ? (
-            <section className="bg-bg-card p-5 rounded-tile flex flex-col items-center gap-2 text-center">
-              <p role="alert" className="text-danger">{T.userGame.loadError.replace('{u}', username)}</p>
-              {error === 'private' && <p className="text-xs text-text-secondary">{T.psn.errors.private}</p>}
-              <button onClick={retry} className={buttonClass('secondary', 'sm')}>
-                {T.publicProfile.retry}
-              </button>
-            </section>
-          ) : (
-            <GameCompareTable theirs={theirs} mine={mine} username={username} comparing={comparing} mineLoading={mineLoading} notice={notice} />
-          )}
-        </div>
-      </div>
-    </>
+    <UserGameCompareBody
+      background={<PsnGameHeroBackground src={psnBackdrop(game)} />}
+      banner={banner}
+      header={<PsnGameInfoHeader game={game} details={details} detailsLoading={detailsLoading} />}
+      username={username}
+      isLoading={isLoading}
+      failed={Boolean(error)}
+      hint={error === 'private' ? T.psn.errors.private : null}
+      onRetry={retry}
+    >
+      <GameCompareTable theirs={theirs} mine={mine} username={username} comparing={comparing} mineLoading={mineLoading} notice={notice} />
+    </UserGameCompareBody>
   )
 }

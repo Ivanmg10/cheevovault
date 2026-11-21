@@ -4,11 +4,9 @@ jest.mock('@/components/xbox/xbox-recently-played-expanded/XboxRecentlyPlayedExp
 }))
 jest.mock('@/components/pin-toggle-button/PinToggleButton', () => ({ PinToggleButton: () => <span data-testid="pin" /> }))
 
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import XboxGameItem from './XboxGameItem'
-import { en } from '@/translations/en'
 import { xboxGameFixture } from '@/test-utils/xboxFixtures'
-import { formatPlaytime } from '@/utils/steamFeed'
 
 const GAME = xboxGameFixture({
   id: 1738914043, titleId: '1738914043', title: 'Halo', consoleName: 'Xbox Series', maxPossible: 50, numAwarded: 20, totalKnown: true,
@@ -30,33 +28,15 @@ test('a game whose total Xbox does not say shows only what is earned', () => {
   expect(screen.getByText('20 achievements')).toBeInTheDocument()
 })
 
-test('expands on its own when not controlled', () => {
-  render(<XboxGameItem game={GAME} />)
-  expect(screen.queryByTestId('expanded')).not.toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: `${en.xbox.showAchievements}: Halo` }))
-  expect(screen.getByTestId('expanded')).toBeInTheDocument()
-})
 
-test('a controlled card asks its parent', () => {
-  const onToggle = jest.fn()
-  render(<XboxGameItem game={GAME} expanded onToggle={onToggle} />)
-  expect(screen.getByTestId('expanded')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: `${en.xbox.hideAchievements}: Halo` }))
-  expect(onToggle).toHaveBeenCalled()
-})
 
-test('a finished game is marked, and the link goes to the page of whoever is being looked at', () => {
+
+
+test('a finished game reads 100% in green, and is ringed', () => {
   const { container } = render(<XboxGameItem game={{ ...GAME, pctWon: 100 }} />)
   expect(screen.getByText('100%')).toHaveClass('text-success')
   expect(container.querySelector('.ring-success')).toBeInTheDocument()
 })
 
-const MINUTES = 3409
-const PLAYED = formatPlaytime(MINUTES, { minutes: en.steam.minutesShort, hours: en.steam.hoursShort }, 'en')
 
-test('the play time, when Xbox gave it, and not otherwise', () => {
-  const { rerender } = render(<XboxGameItem game={{ ...GAME, playtimeMinutes: MINUTES }} />)
-  expect(screen.getByText(PLAYED)).toBeInTheDocument()
-  rerender(<XboxGameItem game={GAME} />)
-  expect(screen.queryByText(PLAYED)).not.toBeInTheDocument()
-})
+

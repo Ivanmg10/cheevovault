@@ -7,6 +7,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar'
 import { useSubject } from '@/context/SubjectContext'
 import { gameHref } from '@/utils/gameRef'
 import MainPageProfileNowPlaying from '../../main-page-profile-now-playing/MainPageProfileNowPlaying'
+import { raImageUrl } from '@/utils/raAssets'
 
 export default function MainPageProfileRaGame({
   game,
@@ -20,13 +21,14 @@ export default function MainPageProfileRaGame({
 
   const scPct = parseFloat(game.UserCompletion ?? '0') || 0
   const hcPct = parseFloat(game.UserCompletionHardcore ?? '0') || 0
-  const icon = game.ImageIcon ? `https://retroachievements.org${game.ImageIcon}` : null
+  const icon = raImageUrl(game.ImageIcon) ?? null
 
   return (
     <MainPageProfileNowPlaying
       href={gameHref('ra', game.ID ?? 0, subject)}
       tintSrc={icon}
-      kicker={richPresenceMsg ? `${T.profileRa.playingNow} · ${richPresenceMsg}` : T.profileRa.playingNow}
+      kicker={T.profileRa.playingNow}
+      note={richPresenceMsg}
       icon={icon ? <Image src={icon} alt="" width={52} height={52} className="w-full h-full object-cover" /> : null}
       title={game.Title ?? ''}
       sub={game.ConsoleName}

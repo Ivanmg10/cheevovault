@@ -79,7 +79,7 @@ export default function CollectionNumbers({
           <section aria-label={T.steam.totalPlaytime}>
             <p className="flex items-baseline gap-2">
               <span className="text-2xl font-bold text-text-main tabular-nums leading-none whitespace-nowrap">
-                {formatPlaytime(playtimeMinutes, { minutes: T.steam.minutesShort, hours: T.steam.hoursShort }, lang)}
+                {formatPlaytime(playtimeMinutes, T.steam, lang)}
               </span>
               <span className="text-xs text-text-secondary">
                 {T.steam.totalPlaytime} · {T.cards.playtimeSources}
@@ -96,18 +96,18 @@ export default function CollectionNumbers({
             logo={<RaLogo height={11} />}
             value={awards.MasteryAwardsCount ?? 0}
             valueClass="text-warning"
-            caption={`${T.cards.mastered}${awards.TotalAwardsCount !== null ? ` · ${awards.TotalAwardsCount.toLocaleString()} ${T.userStats.awards.toLowerCase()}` : ''}`}
+            caption={`${T.cards.mastered}${awards.TotalAwardsCount !== null ? ` · ${awards.TotalAwardsCount.toLocaleString(lang)} ${T.userStats.awards.toLowerCase()}` : ''}`}
           >
             <MasteryMix awards={awards} />
           </PlatformTile>
         )}
         {steamGames.length > 0 && (
-          <PlatformTile label="Steam" logo={<SteamLogo size={12} className="text-[#66c0f4]" aria-hidden="true" />} value={steam.perfect} valueClass="text-[#66c0f4]" caption={perfectOf(fractions.length)}>
+          <PlatformTile label="Steam" logo={<SteamLogo size={12} className="text-steam" aria-hidden="true" />} value={steam.perfect} valueClass="text-steam" caption={perfectOf(fractions.length)}>
             <CompletionDistribution fractions={fractions} tone="steam" showTitle={false} note={hasUnloadedProgress(steamGames) ? T.steam.partialProgressNote : undefined} />
           </PlatformTile>
         )}
         {psnGames.length > 0 && (
-          <PlatformTile label="PlayStation" logo={<PlaystationLogo size={12} className="text-[#0070d1]" aria-hidden="true" />} value={psnPerfect} valueClass="text-[#0070d1]" caption={perfectOf(psnGames.length)}>
+          <PlatformTile label="PlayStation" logo={<PlaystationLogo size={12} className="text-psn" aria-hidden="true" />} value={psnPerfect} valueClass="text-psn" caption={perfectOf(psnGames.length)}>
             <CompletionDistribution fractions={psnFractions} tone="psn" showTitle={false} />
           </PlatformTile>
         )}

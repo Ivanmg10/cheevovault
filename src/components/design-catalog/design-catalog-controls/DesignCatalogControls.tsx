@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { IconPencil, IconPlus, IconTrash } from '@tabler/icons-react'
+import { IconPencil, IconTrash } from '@tabler/icons-react'
 import Button from '@/components/ui/Button'
 import IconButton from '@/components/ui/IconButton'
 import Input, { Field, Textarea } from '@/components/ui/Input'
@@ -36,6 +36,16 @@ function TabsDemo() {
   const id = useId()
   const [tab, setTab] = useState('all')
   return <Tabs id={id} aria-label="Demo tabs" value={tab} onChange={setTab} tabs={[{ value: 'all', label: 'All', count: 170 }, { value: 'ra', label: 'RetroAchievements', count: 26 }, { value: 'steam', label: 'Steam', count: 123 }]} />
+}
+
+function ScrollFadeDemo() {
+  const id = useId()
+  const [tab, setTab] = useState('ra')
+  return (
+    <div className="max-w-64">
+      <Tabs id={id} aria-label="Demo of a cut row" size="sm" value={tab} onChange={setTab} tabs={['ra', 'steam', 'psn', 'xbox'].map((v) => ({ value: v, label: { ra: 'RetroAchievements', steam: 'Steam', psn: 'PlayStation', xbox: 'Xbox' }[v] }))} />
+    </div>
+  )
 }
 
 function SegmentedDemo() {
@@ -115,6 +125,7 @@ export default function DesignCatalogControls() {
           {VARIANTS.map((v) => (
             <div key={v} className="flex flex-wrap items-center gap-2.5">
               {SIZES.map((s) => <Button key={s} variant={v} size={s}>{v} · {s}</Button>)}
+              <Button variant={v} size="xl">{v} · xl</Button>
               <Button variant={v} loading>Loading</Button>
               <Button variant={v} disabled>Disabled</Button>
             </div>
@@ -127,7 +138,6 @@ export default function DesignCatalogControls() {
         <Compare>
           <div className="flex flex-wrap items-center gap-2">
             {SIZES.map((s) => <IconButton key={s} size={s} aria-label={`Edit ${s}`}><IconPencil size={16} /></IconButton>)}
-            <IconButton aria-label="Add" tone="accent"><IconPlus size={16} /></IconButton>
             <IconButton aria-label="Delete" tone="danger"><IconTrash size={16} /></IconButton>
             <IconButton aria-label="Pressed" aria-pressed><IconPencil size={16} /></IconButton>
             <IconButton aria-label="Disabled" disabled><IconPencil size={16} /></IconButton>
@@ -154,6 +164,7 @@ export default function DesignCatalogControls() {
       <DesignCatalogPiece id="checkbox"><Panel><CheckboxDemo /></Panel></DesignCatalogPiece>
       <DesignCatalogPiece id="choice-cards"><Panel><ChoiceDemo /><ChoiceDemo withPreview /></Panel></DesignCatalogPiece>
       <DesignCatalogPiece id="tabs"><Compare><TabsDemo /></Compare></DesignCatalogPiece>
+      <DesignCatalogPiece id="scroll-fade"><Compare><ScrollFadeDemo /></Compare></DesignCatalogPiece>
       <DesignCatalogPiece id="segmented"><Compare><SegmentedDemo /></Compare></DesignCatalogPiece>
       <DesignCatalogPiece id="pill"><Compare><PillDemo /></Compare></DesignCatalogPiece>
     </>

@@ -1,8 +1,7 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
-import { IconFolders, IconUser } from '@tabler/icons-react'
+import { IconFolders } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import type { RecentAchievement } from '@/types/types'
 import { recentAsBadge, type FriendOverview, type LastPlayed } from '@/utils/friends'
@@ -10,9 +9,10 @@ import { codeToFlag, findCountry } from '@/utils/countries'
 import FollowingCardBanner from '../following-card-banner/FollowingCardBanner'
 import FollowingCardBadges from '../following-card-badges/FollowingCardBadges'
 import FollowingCardPlatforms from '../following-card-platforms/FollowingCardPlatforms'
-import PresenceDot from '@/components/presence-dot/PresenceDot'
 import VaultLevelBadge from '@/components/vault-level-badge/VaultLevelBadge'
 import PresenceLabel from '@/components/presence-label/PresenceLabel'
+import Kicker from '@/components/ui/Kicker'
+import Avatar from '@/components/ui/Avatar'
 
 const RECENT_MAX = 5
 
@@ -42,22 +42,13 @@ export default function FollowingCard({
 
       <div className="px-4 pb-4 flex flex-col gap-3 flex-1">
         <div className="relative flex items-end gap-3 -mt-7 min-w-0">
-          <span className="relative shrink-0">
-            {friend.avatar ? (
-              <Image src={friend.avatar} alt="" width={60} height={60} className="w-15 h-15 rounded-full object-cover bg-bg-main ring-4 ring-bg-card" unoptimized />
-            ) : (
-              <span aria-hidden="true" className="w-15 h-15 rounded-full bg-bg-main ring-4 ring-bg-card flex items-center justify-center">
-                <IconUser size={24} className="text-text-secondary" />
-              </span>
-            )}
-            {/* The text below says it too: the dot is not the only sign. */}
-            <PresenceDot online={friend.online} />
-          </span>
+          {/* The text below says it too: the dot is not the only sign. */}
+            <Avatar src={friend.avatar} name={friend.username} size={60} fallback="icon" online={friend.online} ring="ring-4 ring-bg-card" />
           <div className="flex flex-col min-w-0 pb-0.5">
             <span className="flex items-center gap-1.5 min-w-0">
               <Link
                 href={`/user/${encodeURIComponent(friend.username)}`}
-                className="truncate text-[1.0625rem] font-extrabold hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+                className="truncate text-[1.0625rem] font-extrabold hover:underline rounded focus-ring"
               >
                 {friend.username}
               </Link>
@@ -79,29 +70,29 @@ export default function FollowingCard({
 
         <FollowingCardPlatforms friend={friend} />
 
-        {/* Not known yet (or beyond the follows whose games are read): nothing, rather than a wrong "none". */}
-        {recent && (
-          <div className="flex flex-col gap-2">
-            <p className="text-[10px] uppercase tracking-widest text-text-secondary">{T.following.recentUnlocks}</p>
-            {recent.length === 0 ? (
-              <p className="text-xs text-text-secondary italic">{T.following.noRecentUnlocks}</p>
-            ) : (
-              <FollowingCardBadges items={recent.slice(0, RECENT_MAX).map(recentAsBadge)} username={friend.username} label={T.following.recentUnlocks} />
-            )}
-          </div>
-        )}
+        {/* One sentence for every card with nothing to show: none earned, or not read (beyond the follows whose games are read), so it claims neither. */}
+        <div className="flex flex-col gap-2">
+          <Kicker>{T.following.recentUnlocks}</Kicker>
+          {recent && recent.length > 0 ? (
+            <FollowingCardBadges items={recent.slice(0, RECENT_MAX).map(recentAsBadge)} username={friend.username} label={T.following.recentUnlocks} />
+          ) : (
+            <p className="text-xs text-text-secondary italic">{T.following.noRecentUnlocks}</p>
+          )}
+        </div>
 
         {friend.showcase.length > 0 && (
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-bold text-text-secondary">{T.friends.showcase}</p>
+            <Kicker>{T.friends.showcase}</Kicker>
             <FollowingCardBadges items={friend.showcase} username={friend.username} label={T.friends.showcase} />
           </div>
         )}
 
-        <p className="mt-auto pt-3 border-t border-ink/[0.06] flex items-center justify-end gap-1 text-[0.6875rem] text-text-secondary">
-          <IconFolders size={12} aria-hidden="true" />
-          {T.friends.publicGroups.replace('{n}', friend.publicGroups.toLocaleString(lang))}
-        </p>
+        {friend.publicGroups > 0 && (
+          <p className="mt-auto pt-3 border-t border-ink/[0.06] flex items-center justify-end gap-1 text-[0.6875rem] text-text-secondary">
+            <IconFolders size={12} aria-hidden="true" />
+            {T.friends.publicGroups.replace('{n}', friend.publicGroups.toLocaleString(lang))}
+          </p>
+        )}
       </div>
     </article>
   )

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useLanguage } from '@/context/LanguageContext'
-import { formatDate } from '@/utils/utils'
+import { formatDate } from '@/utils/dates'
 import { gameHref, PLATFORM_NAME } from '@/utils/gameRef'
 import type { PerfectGame } from '@/utils/perfectGames'
 import GameIcon from '@/components/game-icon/GameIcon'
@@ -16,14 +16,14 @@ import { useSubject } from '@/context/SubjectContext'
  * readers, and the year heading above shows it to everyone else.
  */
 export default function CollectionTile({ game, date }: { game: PerfectGame; date?: string }) {
-  const { T } = useLanguage()
+  const { T, lang } = useLanguage()
   const subject = useSubject()
-  const when = date ? (game.source === 'steam' ? T.cards.lastPlayedOn : T.cards.perfectOn).replace('{date}', formatDate(date)) : null
+  const when = date ? (game.source === 'steam' ? T.cards.lastPlayedOn : T.cards.perfectOn).replace('{date}', formatDate(date, lang)) : null
 
   return (
     <Link
       href={gameHref(game.source, game.id, subject)}
-      className="group flex flex-col items-center gap-1.5 min-w-0 rounded-box p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+      className="group flex flex-col items-center gap-1.5 min-w-0 rounded-box p-1 focus-ring"
     >
       <span className="relative w-14 h-14 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5">
         <GameIcon source={game.source} id={game.id} imageUrl={game.imageUrl} size={56} className="w-14 h-14 rounded-box ring-1 ring-ink/10" />
@@ -36,7 +36,7 @@ export default function CollectionTile({ game, date }: { game: PerfectGame; date
       <span className="w-full text-center text-[11px] leading-tight text-text-secondary group-hover:text-text-main line-clamp-2 transition-colors">
         {game.title}
       </span>
-      {when && <span className="sr-only">{`${game.source === 'ra' ? (game.hardcore ? 'Hardcore' : 'Softcore') : PLATFORM_NAME[game.source]}, ${when}`}</span>}
+      {when && <span className="sr-only">{`${game.source === 'ra' ? (game.hardcore ? T.achievement.hardcore : T.achievement.softcore) : PLATFORM_NAME[game.source]}, ${when}`}</span>}
     </Link>
   )
 }

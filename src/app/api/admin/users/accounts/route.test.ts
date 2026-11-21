@@ -11,10 +11,10 @@ jest.mock('@/lib/xboxClient', () => ({
   xboxConfigured: jest.fn(),
   xboxSummary: jest.fn(),
 }))
+jest.mock('@/lib/psnSync', () => ({ readPsnOnLink: jest.fn(), syncLinkedPsn: jest.fn() }))
 jest.mock('@/lib/psnClient', () => ({
   findPsnAccount: jest.fn(),
   psnConfigured: jest.fn(),
-  psnSummary: jest.fn(),
   psnFailure: jest.fn(() => jest.requireActual('next/server').NextResponse.json({ error: 'private' }, { status: 403 })),
 }))
 
@@ -26,7 +26,8 @@ import { fetchRaProfile } from '@/lib/raProfile'
 import { getPlayerSummaries } from '@/lib/steamClient'
 import { clearUserCache } from '@/lib/steamCache'
 import { forgetUser } from '@/lib/userRecord'
-import { findPsnAccount, psnConfigured, psnSummary } from '@/lib/psnClient'
+import { findPsnAccount, psnConfigured } from '@/lib/psnClient'
+import { readPsnOnLink, syncLinkedPsn } from '@/lib/psnSync'
 import { XboxError, findXboxAccount, xboxConfigured, xboxSummary } from '@/lib/xboxClient'
 
 const ADMIN = { id: '3', username: 'boss', pwv: 'v1' }
@@ -96,11 +97,6 @@ describe('RetroAchievements', () => {
     expect(logAdminAction).not.toHaveBeenCalled()
   })
 
-  test('unlinking clears the account and logs it', async () => {
-    expect((await DELETE(del('id=11&platform=ra'))).status).toBe(200)
-    expect(updates()[0][0]).toContain('raid = NULL')
-    expect(logAdminAction).toHaveBeenCalledWith(ADMIN, 'unlink-ra', BOB)
-  })
 })
 
 describe('Steam', () => {
@@ -110,7 +106,7 @@ describe('Steam', () => {
     expect(res.status).toBe(200)
     expect(getPlayerSummaries).toHaveBeenCalledWith(STEAM_ID, 'steam-key')
     expect(updates()[0][1]).toEqual([STEAM_ID, 'Bobby', 11])
-    expect(clearUserCache).toHaveBeenCalledWith('11')
+    expect(clearUserCache).not.toHaveBeenCalled()
     expect(logAdminAction).toHaveBeenCalledWith(ADMIN, 'link-steam', BOB, { steamid: STEAM_ID, steamusername: 'Bobby' })
   })
 
@@ -145,19 +141,13 @@ describe('Steam', () => {
     expect((await POST(post({ id: 11, platform: 'steam', steamid: STEAM_ID }))).status).toBe(503)
   })
 
-  test('unlinking clears the account and its cache, and logs it', async () => {
-    expect((await DELETE(del('id=11&platform=steam'))).status).toBe(200)
-    expect(updates()[0][0]).toContain('steamid = NULL')
-    expect(clearUserCache).toHaveBeenCalledWith('11')
-    expect(logAdminAction).toHaveBeenCalledWith(ADMIN, 'unlink-steam', BOB)
-  })
 })
 
 describe('PSN', () => {
   beforeEach(() => {
     ;(psnConfigured as jest.Mock).mockResolvedValue(true)
     ;(findPsnAccount as jest.Mock).mockResolvedValue({ accountId: '123', onlineId: 'BobPS' })
-    ;(psnSummary as jest.Mock).mockResolvedValue({})
+    ;(readPsnOnLink as jest.Mock).mockResolvedValue(undefined)
   })
 
   test('links an online ID Sony knows and whose trophies are readable, and logs it', async () => {
@@ -165,8 +155,9 @@ describe('PSN', () => {
     expect(res.status).toBe(200)
     expect(findPsnAccount).toHaveBeenCalledWith('BobPS')
     expect(updates()[0][1]).toEqual(['123', 'BobPS', 11])
-    expect(clearUserCache).toHaveBeenCalledWith('11')
+    expect(clearUserCache).not.toHaveBeenCalled()
     expect(logAdminAction).toHaveBeenCalledWith(ADMIN, 'link-psn', BOB, { psnaccountid: '123', psnusername: 'BobPS' })
+    expect(syncLinkedPsn).toHaveBeenCalledWith(11)
   })
 
   test('a malformed online ID is refused before asking Sony', async () => {
@@ -181,7 +172,7 @@ describe('PSN', () => {
   })
 
   test('private trophies are refused and nothing is stored', async () => {
-    ;(psnSummary as jest.Mock).mockRejectedValue(new Error('private'))
+    ;(readPsnOnLink as jest.Mock).mockRejectedValue(new Error('private'))
     expect((await POST(post({ id: 11, platform: 'psn', username: 'BobPS' }))).status).toBe(403)
     expect(updates()).toHaveLength(0)
   })
@@ -191,12 +182,6 @@ describe('PSN', () => {
     expect((await POST(post({ id: 11, platform: 'psn', username: 'BobPS' }))).status).toBe(503)
   })
 
-  test('unlinking clears the account and its cache, and logs it', async () => {
-    expect((await DELETE(del('id=11&platform=psn'))).status).toBe(200)
-    expect(updates()[0][0]).toContain('psnaccountid = NULL')
-    expect(clearUserCache).toHaveBeenCalledWith('11')
-    expect(logAdminAction).toHaveBeenCalledWith(ADMIN, 'unlink-psn', BOB)
-  })
 })
 
 describe('Xbox', () => {
@@ -215,7 +200,7 @@ describe('Xbox', () => {
     expect(findXboxAccount).toHaveBeenCalledWith('testplayer')
     expect(xboxSummary).toHaveBeenCalledWith(PROFILE.xuid, 'TestPlayer', '11')
     expect(updates()[0][1]).toEqual([PROFILE.xuid, 'TestPlayer', 11])
-    expect(clearUserCache).toHaveBeenCalledWith('11')
+    expect(clearUserCache).not.toHaveBeenCalled()
     expect(forgetUser).toHaveBeenCalledWith(11)
     expect(logAdminAction).toHaveBeenCalledWith(ADMIN, 'link-xbox', BOB, { xboxxuid: PROFILE.xuid, xboxgamertag: 'TestPlayer' })
   })
@@ -246,10 +231,4 @@ describe('Xbox', () => {
     expect(updates()).toHaveLength(0)
   })
 
-  test('unlinking clears the account and its cache, and logs it', async () => {
-    expect((await DELETE(del('id=11&platform=xbox'))).status).toBe(200)
-    expect(updates()[0][0]).toContain('xboxxuid = NULL')
-    expect(clearUserCache).toHaveBeenCalledWith('11')
-    expect(logAdminAction).toHaveBeenCalledWith(ADMIN, 'unlink-xbox', BOB)
-  })
 })

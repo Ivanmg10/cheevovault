@@ -1,18 +1,20 @@
 import type { ReactNode } from 'react'
+import Tag, { type TagTone } from '@/components/ui/Tag'
 
-/** A chip of the hero's first row (console, state, missables), in the design's 24 px tag. */
-export default function GameHeroChip({ tone = 'neutral', className = '', children }: { tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'custom'; className?: string; children: ReactNode }) {
-  const TONES = {
-    neutral: 'bg-ink/[0.08] text-text-main',
-    info: 'bg-info/[0.14] text-info',
-    success: 'bg-success/[0.14] text-success',
-    warning: 'bg-warning/[0.16] text-warning',
-    danger: 'bg-danger/[0.14] text-danger',
-    custom: '',
-  }
+/**
+ * A chip of the hero's first row (console, state, missables): the library's 24 px tag, upright like every tag.
+ * With `href` it is a link to a place on the page (the missables chip opens their panel).
+ */
+export default function GameHeroChip({ tone = 'neutral', href, className = '', children }: { tone?: TagTone; href?: string; className?: string; children: ReactNode }) {
+  const tag = (
+    <Tag size="lg" tone={tone} className={className}>
+      {children}
+    </Tag>
+  )
+  if (!href) return tag
   return (
-    <span className={`inline-flex items-center gap-1.5 h-6 px-[0.5625rem] rounded-tag text-xs font-bold whitespace-nowrap skew-x-(--slant-pill) ${TONES[tone]} ${className}`}>
-      <span className="inline-flex items-center gap-1.5 -skew-x-(--slant-pill)">{children}</span>
-    </span>
+    <a href={href} className="relative tap-target inline-flex rounded-tag focus-ring transition-opacity hover:opacity-80">
+      {tag}
+    </a>
   )
 }

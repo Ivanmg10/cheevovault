@@ -2,24 +2,26 @@
 
 import { RetroAchievementsUserProfile } from '@/types/types'
 import { useLanguage } from '@/context/LanguageContext'
-import { StatCard } from '@/components/ui/StatPill'
+import Figure from '@/components/ui/Figure'
+import { decimal } from '@/utils/utils'
+import { retroRatio } from '@/utils/raRatio'
 
 export default function MainPageProfileRaStats({
   user,
-  hardcoreRatio,
 }: {
   user: RetroAchievementsUserProfile
-  hardcoreRatio: number
 }) {
   const { T, lang } = useLanguage()
   const n = (v: number | null | undefined) => (v ?? 0).toLocaleString(lang)
+  // RA's own term and figure, "2,85": it was shown as "285 %", read as a hardcore share it is not (#128).
+  const ratio = retroRatio(user)
 
   return (
     <div className="grid grid-cols-2 gap-2">
-      <StatCard label={T.profileStats.hardcorePoints} value={n(user.TotalPoints)} accent="text-hardcore" />
-      <StatCard label={T.profileStats.truePoints} value={n(user.TotalTruePoints)} />
-      <StatCard label={T.profileStats.softcorePoints} value={n(user.TotalSoftcorePoints)} />
-      <StatCard label={T.profileStats.hardcoreRatio} value={`${hardcoreRatio.toLocaleString(lang)} %`} />
+      <Figure look="card" label={T.profileStats.hardcorePoints} value={n(user.TotalPoints)} tone="hardcore" />
+      <Figure look="card" label={T.profileStats.truePoints} value={n(user.TotalTruePoints)} />
+      <Figure look="card" label={T.profileStats.softcorePoints} value={n(user.TotalSoftcorePoints)} />
+      <Figure look="card" label={T.profileStats.retroRatio} value={ratio === null ? '—' : decimal(ratio, lang, 2)} />
     </div>
   )
 }

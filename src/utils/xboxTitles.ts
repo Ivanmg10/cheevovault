@@ -1,4 +1,6 @@
-import type { XboxGameProgress } from '@/types/xbox'
+import type { XboxAchievement, XboxGameProgress } from '@/types/xbox'
+import type { GameStatus } from '@/types/game'
+import type { TagTone } from '@/components/ui/Tag'
 
 /** The largest id the INTEGER game_id columns hold. */
 const MAX_ID = 2_147_483_647
@@ -24,14 +26,12 @@ export function isXboxTitleId(value: string): boolean {
   return xboxNumericId(value) !== null
 }
 
-export type XboxCategory = 'wantToPlay' | 'playing' | 'completed'
-
 /**
  * Where an Xbox game goes among the category pages: completed at 100 % of its
  * gamerscore, in progress with something earned, and "no achievements" when it
  * was launched but nothing earned yet.
  */
-export function classifyXboxGame(game: Pick<XboxGameProgress, 'pctWon'>): XboxCategory {
+export function classifyXboxGame(game: Pick<XboxGameProgress, 'pctWon'>): GameStatus {
   if (game.pctWon >= 100) return 'completed'
   if (game.pctWon > 0) return 'playing'
   return 'wantToPlay'
@@ -47,18 +47,34 @@ export function xboxAchievementAnchor(achievementId: string): string {
   return `achievement-${achievementId}`
 }
 
-/** The platform chip's colours: Series white, One green, 360 dark, PC blue. Always written in the chip too, so colour is never the only cue. */
-export function xboxPlatformChip(consoleName: string): string {
+/** The platform tag's tone: Series white, One green, 360 dark, PC blue. Always written in the tag too, so colour is never the only cue. */
+export function xboxPlatformTone(consoleName: string): TagTone {
   const first = consoleName.split('·')[0].trim()
-  if (first === 'Xbox Series') return 'bg-zinc-100 text-zinc-900'
-  if (first === 'Xbox One') return 'bg-[#107c10] text-white'
-  if (first === 'Xbox 360') return 'bg-black text-zinc-100 ring-1 ring-zinc-500'
-  return 'bg-sky-300 text-sky-950'
+  if (first === 'Xbox Series') return 'white'
+  if (first === 'Xbox One') return 'xbox'
+  if (first === 'Xbox 360') return 'black'
+  return 'sky'
 }
 
 /** The widest art there is for a game's backdrop: its box art (Xbox sends no wide art). */
 export function xboxBackdrop(game: Pick<XboxGameProgress, 'imageIcon'>): string {
   return game.imageIcon
+}
+
+/**
+ * A game's progress as its own achievement list reads it, once the list is
+ * whole: the library's summary is cached apart and can lag behind it, and a
+ * page whose tiles and tabs disagree reads as a bug (#167). A partial list
+ * (an Xbox 360 game OpenXBL lists only in part) leaves the summary as it is.
+ */
+export function xboxProgressFromList(game: XboxGameProgress, achievements: Pick<XboxAchievement, 'unlocked' | 'gamerscore'>[]): XboxGameProgress {
+  if (!game.totalKnown || achievements.length === 0 || achievements.length < game.maxPossible) return game
+  const earned = achievements.filter((a) => a.unlocked)
+  if (earned.length === game.numAwarded) return game
+  const earnedGamerscore = earned.reduce((sum, a) => sum + a.gamerscore, 0)
+  // Xbox's own percentage is by gamerscore, rounded down.
+  const pctWon = game.totalGamerscore > 0 ? Math.floor((earnedGamerscore * 100) / game.totalGamerscore) : game.pctWon
+  return { ...game, numAwarded: earned.length, earnedGamerscore, pctWon }
 }
 
 /** Total play time across a library, in minutes; games Xbox gave none for count as none. */

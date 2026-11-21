@@ -1,46 +1,56 @@
 'use client'
 
+import { useMemo, useState } from 'react'
 import Image from 'next/image'
-import { IconEye, IconEyeOff, IconX } from '@tabler/icons-react'
+import { IconEyeOff } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useHiddenGames } from '@/context/HiddenGamesContext'
-import CommonModal from '@/components/common-modal/CommonModal'
+import Modal from '@/components/ui/Modal'
+import Button from '@/components/ui/Button'
+import GamePicker from '@/components/game-picker/GamePicker'
 import SteamLogo from '@/components/steam-logo/SteamLogo'
 import PlaystationLogo from '@/components/playstation-logo/PlaystationLogo'
 import XboxLogo from '@/components/xbox-logo/XboxLogo'
-import { PLATFORM_NAME } from '@/utils/gameRef'
+import { PLATFORM_NAME, gameKey } from '@/utils/gameRef'
+import { candidateIconUrl, type GameCandidate } from '@/utils/gameCandidates'
+import { plural } from '@/utils/utils'
 import RaLogo from '@/components/ra-logo/RaLogo'
 
 /**
- * The games hidden from the status lists, with an eye on each to show it
- * again. They come back in the list at once; a toast says how it went.
+ * The games hidden from the status lists, with a small "Show" on each to show it
+ * again (a word, not an eye: the eye reads as "view", #132). They come back in the list
+ * at once; a toast says how it went. "Hide games" opens the game picker to hide several more in one go.
  */
 export default function HiddenGamesModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const { T } = useLanguage()
-  const { hidden, showGame } = useHiddenGames()
+  const { T, lang } = useLanguage()
+  const { hidden, showGame, hideGames } = useHiddenGames()
+  const [picking, setPicking] = useState(false)
+  const hiddenKeys = useMemo(() => new Set(hidden.map((g) => gameKey(g.source, g.id))), [hidden])
+
+  /** Hides what it can; resolves with the games that failed, to be retried in the picker. */
+  async function hidePicked(picked: GameCandidate[]): Promise<GameCandidate[]> {
+    const failed = await hideGames(picked.map((c) => ({ source: c.source, id: c.id, title: c.title, image: candidateIconUrl(c) || null })))
+    return picked.filter((c) => failed.some((f) => f.source === c.source && f.id === c.id))
+  }
 
   return (
-    <CommonModal isOpen={isOpen} onClose={onClose} size="md">
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="hidden-games-title" className="flex items-center gap-2 text-lg font-semibold">
-            <IconEyeOff size={18} className="text-text-secondary" aria-hidden="true" />
-            {T.userPage.hiddenGames}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={T.userPage.close}
-            className="p-1.5 rounded-chip text-text-secondary hover:text-text-main hover:bg-ink/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
-          >
-            <IconX size={18} aria-hidden="true" />
-          </button>
-        </div>
-
+    <>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="xl"
+      icon={<IconEyeOff size={20} />}
+      title={T.userPage.hiddenGames}
+      footer={
+        <Button variant="secondary" onClick={() => setPicking(true)} aria-haspopup="dialog">
+          {T.userPage.hideGamesButton}
+        </Button>
+      }
+    >
         {hidden.length === 0 ? (
           <p className="text-sm text-text-secondary py-6 text-center">{T.userPage.hiddenEmpty}</p>
         ) : (
-          <ul className="flex flex-col gap-1.5 max-h-[60dvh] overflow-y-auto -mx-1 px-1">
+          <ul className="grid sm:grid-cols-2 gap-1.5">
             {hidden.map((g) => (
               <li key={`${g.source}:${g.id}`} className="flex items-center gap-3 rounded-tile bg-bg-main p-2 pr-1.5">
                 {g.image ? (
@@ -52,30 +62,37 @@ export default function HiddenGamesModal({ isOpen, onClose }: { isOpen: boolean;
                   <span className="text-sm font-medium truncate">{g.title}</span>
                   <span className="flex items-center gap-1.5 text-[11px] text-text-secondary">
                     {g.source === 'steam' ? (
-                      <SteamLogo size={11} className="text-[#66c0f4]" aria-hidden="true" />
+                      <SteamLogo size={11} className="text-steam" aria-hidden="true" />
                     ) : g.source === 'psn' ? (
-                      <PlaystationLogo size={11} className="text-[#0070d1]" aria-hidden="true" />
+                      <PlaystationLogo size={11} className="text-psn" aria-hidden="true" />
                     ) : g.source === 'xbox' ? (
-                      <XboxLogo size={11} className="text-[#107c10]" aria-hidden="true" />
+                      <XboxLogo size={11} className="text-xbox" aria-hidden="true" />
                     ) : (
                       <RaLogo height={9} />
                     )}
                     {PLATFORM_NAME[g.source]}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  onClick={() => showGame(g.id, g.source)}
-                  aria-label={T.userPage.showGame.replace('{title}', g.title)}
-                  className="p-2 rounded-chip text-text-secondary hover:text-accent hover:bg-ink/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
-                >
-                  <IconEye size={18} aria-hidden="true" />
-                </button>
+                <Button variant="quiet" size="sm" onClick={() => showGame(g.id, g.source)} aria-label={`${T.userPage.showAgain} ${g.title}`}>
+                  {T.userPage.showAgain}
+                </Button>
               </li>
             ))}
           </ul>
         )}
-      </div>
-    </CommonModal>
+    </Modal>
+    <GamePicker
+      isOpen={picking}
+      onClose={() => setPicking(false)}
+      title={T.userPage.hideGamesButton}
+      hint={T.userPage.hidePickerHint}
+      searchLabel={T.groups.searchGames}
+      excludeKeys={hiddenKeys}
+      onConfirm={hidePicked}
+      confirmLabel={(n) => (n > 0 ? T.userPage.hideSelected.replace('{games}', plural(n, T.plurals.games, lang)) : T.userPage.hideGamesButton)}
+      pickPrompt={T.userPage.pickToHide}
+      errorText={T.userPage.hideError}
+    />
+    </>
   )
 }

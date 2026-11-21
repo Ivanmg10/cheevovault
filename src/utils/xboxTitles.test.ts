@@ -8,7 +8,8 @@ import {
   xboxBackdrop,
   xboxHasAchievements,
   xboxNumericId,
-  xboxPlatformChip,
+  xboxPlatformTone,
+  xboxProgressFromList,
   xboxTitleId,
 } from './xboxTitles'
 import { xboxGameFixture } from '@/test-utils/xboxFixtures'
@@ -47,10 +48,10 @@ test('an achievement has an anchor on its game page', () => {
 })
 
 test('the chip says the platform in words and picks its colours by the first one', () => {
-  expect(xboxPlatformChip('Xbox Series · PC')).toContain('bg-zinc-100')
-  expect(xboxPlatformChip('Xbox One')).toContain('bg-[#107c10]')
-  expect(xboxPlatformChip('Xbox 360')).toContain('bg-black')
-  expect(xboxPlatformChip('PC')).toContain('bg-sky-300')
+  expect(xboxPlatformTone('Xbox Series · PC')).toBe('white')
+  expect(xboxPlatformTone('Xbox One')).toBe('xbox')
+  expect(xboxPlatformTone('Xbox 360')).toBe('black')
+  expect(xboxPlatformTone('PC')).toBe('sky')
 })
 
 test('the backdrop is the box art, the only art Xbox sends', () => {
@@ -83,5 +84,21 @@ describe('foldTwinTitles', () => {
   test('keeps games with no achievements that have no twin, and games of other names', () => {
     const list = [game('1', 'Minecraft Launcher'), game('2', 'Minecraft Dungeons', { totalGamerscore: 3000 })]
     expect(foldTwinTitles(list).map((g) => g.titleId)).toEqual(['1', '2'])
+  })
+})
+
+describe('xboxProgressFromList', () => {
+  const game = xboxGameFixture({ numAwarded: 73, maxPossible: 3, totalKnown: true, earnedGamerscore: 40, totalGamerscore: 100, pctWon: 40 })
+  const a = (unlocked: boolean, gamerscore: number) => ({ unlocked, gamerscore })
+
+  test('a whole list that says otherwise wins: count, gamerscore and the share by gamerscore', () => {
+    expect(xboxProgressFromList({ ...game, numAwarded: 1 }, [a(true, 40), a(true, 35), a(false, 25)])).toMatchObject({ numAwarded: 2, earnedGamerscore: 75, pctWon: 75 })
+  })
+
+  test('the summary stays when the list agrees, is partial or is not there', () => {
+    const same = { ...game, numAwarded: 1 }
+    expect(xboxProgressFromList(same, [a(true, 40), a(false, 35), a(false, 25)])).toBe(same)
+    expect(xboxProgressFromList(game, [a(true, 40)])).toBe(game)
+    expect(xboxProgressFromList(game, [])).toBe(game)
   })
 })

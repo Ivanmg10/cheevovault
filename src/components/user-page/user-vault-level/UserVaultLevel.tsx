@@ -27,9 +27,10 @@ export default function UserVaultLevel() {
     <div className="flex flex-col gap-2 rounded-pane bg-bg-main p-4 enter-rise">
       <Link
         href="/rankings"
-        className="group flex flex-col gap-2 rounded-box -m-1 p-1 hover:bg-ink/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+        className="group flex flex-col gap-2 rounded-box -m-1 p-1 hover:bg-ink/[0.06] transition-colors focus-ring"
       >
-        <span className="flex items-center justify-between gap-2 min-w-0">
+        {/* Wraps when the two do not fit: on a phone the points take their own line instead of running under the level (V4-03, #134). */}
+        <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 min-w-0">
           <span className="flex items-center gap-2 min-w-0">
             <span className="sr-only">{T.rankings.yourLevel}</span>
             {fill?.active ? (
@@ -37,7 +38,7 @@ export default function UserVaultLevel() {
                 {T.rankings.fillShort} · {fill.pct} %
               </span>
             ) : (
-              <VaultLevelBadge points={me.points} />
+              <VaultLevelBadge points={me.points} compact="phone" />
             )}
           </span>
           <span className="flex items-center gap-1.5 tabular-nums shrink-0">

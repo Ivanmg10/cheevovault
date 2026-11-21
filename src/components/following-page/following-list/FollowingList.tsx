@@ -1,7 +1,6 @@
 'use client'
 
 import { useMemo, useState, type ReactNode } from 'react'
-import type { GameSource } from '@/types/steam'
 import { useLanguage } from '@/context/LanguageContext'
 import type { FriendDetails } from '@/hooks/useFriendsData'
 import { filterFollowing, type FriendOverview } from '@/utils/friends'
@@ -10,6 +9,7 @@ import EmptyState from '@/components/empty-state/EmptyState'
 import FollowingPageSkeleton from '../following-page-skeleton/FollowingPageSkeleton'
 import FollowingToolbar from '../following-toolbar/FollowingToolbar'
 import FollowingCard from '../following-card/FollowingCard'
+import type { GameSource } from '@/types/game'
 
 /**
  * A list of people as cards (whom you follow, or who follows you): searchable
@@ -59,7 +59,7 @@ export default function FollowingList({
       {tabs}
       <div className="bg-bg-card rounded-card flex flex-col items-center gap-2 py-10 text-center">
         <p role="alert" className="text-sm text-danger">{T.following.loadError}</p>
-        <button onClick={onRetry} className="text-sm text-accent hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70">
+        <button onClick={onRetry} className="text-sm text-accent hover:underline rounded focus-ring">
           {T.publicProfile.retry}
         </button>
       </div>

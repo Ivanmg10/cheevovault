@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
-import Image from 'next/image'
 import Link from 'next/link'
 import { IconArrowRight, IconEdit, IconFolder, IconPlus } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
@@ -15,12 +14,15 @@ import { plural } from '@/utils/utils'
 import { notify } from '@/lib/notify'
 import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
 import GroupIcon from '@/components/groups/group-icon/GroupIcon'
-import { coverSrc } from '@/components/groups/group-cover-mosaic/GroupCoverMosaic'
+import GroupCoverImage from '@/components/groups/group-cover-image/GroupCoverImage'
+import { coverSources } from '@/components/groups/group-cover-mosaic/GroupCoverMosaic'
 import EmptyState from '@/components/empty-state/EmptyState'
 import { CircularProgress } from '@/components/ui/CircularProgress'
 import MainPageGroupFeatureGame from '@/components/main-page/main-page-group-feature-game/MainPageGroupFeatureGame'
 import Button from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/Skeleton'
+import Kicker from '@/components/ui/Kicker'
+import Facts from '@/components/ui/Facts'
 
 // Downloaded the first time it is opened, not with the page.
 const AddGameModal = dynamic(() => import('@/components/groups/add-game-modal/AddGameModal'), { loading: () => null })
@@ -54,7 +56,7 @@ export default function MainPageGroupFeature({
   const [editing, setEditing] = useState(false)
   const items = useMemo(() => [...(detail?.items ?? []), ...added], [detail, added])
   const { summary, states, closest, progress } = useGroupProgress(items)
-  const covers = useMemo(() => items.map(coverSrc).filter((s): s is string => !!s).slice(0, 6), [items])
+  const covers = useMemo(() => items.map(coverSources).filter((s) => s.length > 0).slice(0, 6), [items])
   const existingKeys = useMemo(() => new Set(items.map(itemKey)), [items])
 
   // Until its games are read, the group's own stored totals.
@@ -77,8 +79,8 @@ export default function MainPageGroupFeature({
       <div className="relative rounded-card overflow-hidden ring-1 ring-ink/5 bg-bg-main">
         {covers.length > 0 && (
           <div aria-hidden="true" className="absolute inset-0 grid opacity-25" style={{ gridTemplateColumns: `repeat(${covers.length}, minmax(0, 1fr))` }}>
-            {covers.map((src, i) => (
-              <Image key={i} src={src} alt="" width={160} height={160} className="w-full h-full object-cover blur-[2px]" unoptimized />
+            {covers.map((sources, i) => (
+              <GroupCoverImage key={i} sources={sources} className="blur-[2px]" />
             ))}
           </div>
         )}
@@ -100,14 +102,13 @@ export default function MainPageGroupFeature({
             <h3 className="text-lg font-bold tracking-tight truncate">
               <Link
                 href={`/groups/${group.id}`}
-                className="hover:underline underline-offset-2 decoration-text-main/40 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+                className="hover:underline underline-offset-2 decoration-text-main/40 rounded focus-ring"
               >
                 {group.title}
               </Link>
             </h3>
             <p className="text-xs text-text-secondary truncate">
-              {plural(items.length || group.game_count, T.plurals.games, lang)}
-              {counts.total > 0 && ` · ${T.groups.summary.replace('{earned}', counts.earned.toLocaleString(lang)).replace('{total}', counts.total.toLocaleString(lang))}`}
+              <Facts items={[plural(items.length || group.game_count, T.plurals.games, lang), counts.total > 0 && T.groups.summary.replace('{earned}', counts.earned.toLocaleString(lang)).replace('{total}', counts.total.toLocaleString(lang))]} />
             </p>
             {items.length > 0 && (
               <ul className="flex flex-wrap gap-1.5 mt-1 text-[11px]">
@@ -122,7 +123,7 @@ export default function MainPageGroupFeature({
               type="button"
               onClick={() => setEditing(true)}
               aria-label={T.groups.editGroup}
-              className="self-start p-2 rounded-chip bg-bg-card/80 ring-1 ring-ink/10 text-text-secondary hover:text-text-main transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+              className="self-start p-2 rounded-chip bg-bg-card/80 ring-1 ring-ink/10 text-text-secondary hover:text-text-main transition-colors shrink-0 focus-ring"
             >
               <IconEdit className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -134,9 +135,9 @@ export default function MainPageGroupFeature({
       {closest && (
         <Link
           href={gameHref(closest.item.source ?? 'ra', closest.item.game_id)}
-          className="flex items-center gap-3 rounded-tile bg-bg-main px-3 py-2.5 hover:bg-ink/5 transition-colors min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+          className="flex items-center gap-3 rounded-tile bg-bg-main px-3 py-2.5 hover:bg-ink/5 transition-colors min-w-0 focus-ring"
         >
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-accent shrink-0">{T.groups.nextUp}</span>
+          <Kicker as="span" size="sm" tone="accent" className="shrink-0">{T.groups.nextUp}</Kicker>
           <span className="text-sm truncate flex-1">{T.groups.nextUpLeft.replace('{left}', String(closest.left)).replace('{game}', closest.item.title)}</span>
           <IconArrowRight className="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true" />
         </Link>
@@ -172,7 +173,7 @@ export default function MainPageGroupFeature({
             <li>
               <Link
                 href={`/groups/${group.id}`}
-                className="flex items-center justify-center aspect-square rounded-tile border-2 border-dashed border-ink/10 text-sm font-semibold text-text-secondary hover:text-accent hover:border-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+                className="flex items-center justify-center aspect-square rounded-tile border-2 border-dashed border-ink/10 text-sm font-semibold text-text-secondary hover:text-accent hover:border-accent/50 transition-colors focus-ring"
               >
                 {T.groups.moreGames.replace('{n}', String(items.length - SHOWN))}
               </Link>
@@ -183,7 +184,7 @@ export default function MainPageGroupFeature({
 
       <Link
         href={`/groups/${group.id}`}
-        className="self-start flex items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text-main transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+        className="self-start flex items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text-main transition-colors rounded focus-ring"
       >
         {T.cards.viewGroup}
         <IconArrowRight size={14} aria-hidden="true" />

@@ -1,126 +1,37 @@
-import { ragamesIds } from '@/constants/ragamesidpool'
-import { PinnedAchievement, RecentAchievement, RetroAchievement, RetroAchievementsGameCompleted, Streak } from '@/types/types'
+import { PinnedAchievement, RecentAchievement, RetroAchievement, RetroAchievementsGameCompleted } from '@/types/types'
 import { CategoryGame } from '@/hooks/useGamesByCategory'
 import { GameExtraData } from '@/components/statusGameList/StatusGameList'
 import { StatusSortKey, SortDir } from '@/components/status-sort-control/StatusSortControl'
-import type { GameSource } from '@/types/steam'
+import { localDay, parseUnlockTime, unlockDay } from '@/utils/dates'
+import { raBadgeUrl, raImageUrl } from '@/utils/raAssets'
+import type { GameSource, GameStatus } from '@/types/game'
 
-export function formatDate(dateStr: string | null | undefined): string {
-  if (!dateStr) return '—'
-  const d = new Date(dateStr.replace(' ', 'T'))
-  if (isNaN(d.getTime())) return '—'
-  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-}
-
-/**
- * How long ago, in the given language ("2 hours ago", "hace 2 horas"), in the
- * largest unit that fits. "—" when there is no date to tell.
- */
-export function relativeTime(dateStr: string | null | undefined, lang = 'en'): string {
-  if (!dateStr) return '—'
-  const t = new Date(dateStr).getTime()
-  if (isNaN(t)) return '—'
-  const secs = Math.round((t - Date.now()) / 1000)
-  const fmt = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' })
-  const units: [Intl.RelativeTimeFormatUnit, number][] = [['year', 31536000], ['month', 2592000], ['day', 86400], ['hour', 3600], ['minute', 60]]
-  for (const [unit, size] of units) {
-    if (Math.abs(secs) >= size) return fmt.format(Math.trunc(secs / size), unit)
-  }
-  return fmt.format(0, 'minute')
-}
-
-export function getRandomGameIds(count: number = 5): string[] {
-  const shuffled = [...ragamesIds].sort(() => Math.random() - 0.5)
-  return shuffled.slice(0, count)
-}
-
-export const groupByDay = (achievements: RecentAchievement[]) => {
-  const last7Days: string[] = []
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date()
-    d.setDate(d.getDate() - i)
-    last7Days.push(d.toISOString().split('T')[0])
-  }
-
-  if (!Array.isArray(achievements)) return last7Days.map((date) => ({ date, count: 0 }))
-
-  const grouped = achievements.reduce(
-    (acc, a) => {
-      const day = a.Date.split(' ')[0]
-      acc[day] = (acc[day] || 0) + 1
-      return acc
-    },
-    {} as Record<string, number>,
-  )
-
-  return last7Days.map((date) => ({ date, count: grouped[date] || 0 }))
-}
-
-export const groupByConsole = (games: RetroAchievementsGameCompleted[]) => {
-  const grouped = games
-    .filter((game) => game.ConsoleName !== 'Events')
-    .reduce(
-      (acc, game) => {
-        acc[game.ConsoleName] = (acc[game.ConsoleName] || 0) + 1
-        return acc
-      },
-      {} as Record<string, number>,
-    )
-
-  return Object.entries(grouped).map(([name, value]) => ({ name, value }))
-}
-
-/** The last `totalDays` days up to `end` (today unless said otherwise), each with how many achievements fell on it. */
+/** The last `totalDays` days up to `end` (today unless said otherwise), each with how many achievements fell on it, on the reader's calendar. */
 export const groupByDays = (achievements: RecentAchievement[], totalDays: number, end: Date = new Date()) => {
   const days: string[] = []
   for (let i = totalDays - 1; i >= 0; i--) {
     const d = new Date(end)
     d.setDate(d.getDate() - i)
-    days.push(d.toISOString().split('T')[0])
+    days.push(localDay(d))
   }
-  const grouped = achievements.reduce((acc, a) => {
-    const day = a.Date.split(' ')[0]
-    acc[day] = (acc[day] || 0) + 1
-    return acc
-  }, {} as Record<string, number>)
+  const grouped = countByDay(achievements)
   return days.map((date) => ({ date, count: grouped[date] || 0 }))
-}
-
-
-export function calcStreak(achievements: RecentAchievement[]): number {
-  if (!achievements.length) return 0
-  const days = new Set(achievements.map((a) => a.Date.split(' ')[0]))
-  let count = 0
-  const today = new Date()
-  for (let i = 0; i < 30; i++) {
-    const d = new Date(today)
-    d.setDate(d.getDate() - i)
-    const key = d.toISOString().split('T')[0]
-    if (days.has(key)) count++
-    else if (i > 0) break
-  }
-  return count
 }
 
 
 /** Only the unlock date is read, so any platform's achievements can be grouped. */
 export type DatedUnlock = { earnedAt: string | null }
 
-/** `YYYY-MM-DD` of a date in local time (toISOString would give the UTC day). */
-function localDay(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
 /**
- * A game's unlocks counted per week (the last 8) or month (the last 6), in local
- * time, each bucket with its achievements and when it starts.
+ * A game's unlocks counted per week (the last 8, Monday to Sunday, as everywhere in the app) or month (the
+ * last 6), in local time, each bucket with its achievements and when it starts.
  */
 export function groupGameAchievementsByPeriod<T extends DatedUnlock>(
   achievements: T[],
   period: 'week' | 'month',
 ): { label: string; start: number; count: number; items: T[] }[] {
   const dated = achievements
-    .map((a) => ({ a, d: a.earnedAt ? new Date(a.earnedAt.replace(' ', 'T')) : null }))
+    .map((a) => ({ a, d: a.earnedAt ? new Date(parseUnlockTime(a.earnedAt)) : null }))
     .filter((x): x is { a: T; d: Date } => !!x.d && !isNaN(x.d.getTime()))
 
   const ranges =
@@ -132,12 +43,10 @@ export function groupGameAchievementsByPeriod<T extends DatedUnlock>(
           return { label: localDay(start).slice(0, 7), start: start.getTime(), end: end.getTime() - 1 }
         })
       : Array.from({ length: 8 }, (_, i) => {
-          const end = new Date()
-          end.setHours(0, 0, 0, 0)
-          end.setDate(end.getDate() - (7 - i) * 7)
-          const start = new Date(end)
-          start.setDate(start.getDate() - 6)
-          return { label: localDay(start).slice(5), start: start.getTime(), end: end.getTime() + 86399999 }
+          const today = new Date()
+          const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7) - (7 - i) * 7)
+          const next = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7)
+          return { label: localDay(start).slice(5), start: start.getTime(), end: next.getTime() - 1 }
         })
 
   return ranges.map(({ label, start, end }) => {
@@ -188,7 +97,7 @@ export function compareSortValues(
 export function getBestMonth(achievements: RecentAchievement[], by: 'pts' | 'ach' = 'pts'): [string, { pts: number; ach: number }] | null {
   const byMonth: Record<string, { pts: number; ach: number }> = {}
   for (const a of achievements) {
-    const key = a.Date.slice(0, 7)
+    const key = unlockDay(a.Date).slice(0, 7)
     if (!byMonth[key]) byMonth[key] = { pts: 0, ach: 0 }
     byMonth[key].pts += a.Points
     byMonth[key].ach++
@@ -197,10 +106,10 @@ export function getBestMonth(achievements: RecentAchievement[], by: 'pts' | 'ach
 }
 
 export function calcThisMonth(achievements: RecentAchievement[]): { pts: number; ach: number } {
-  const key = new Date().toISOString().slice(0, 7)
+  const key = localDay(new Date()).slice(0, 7)
   let pts = 0, ach = 0
   for (const a of achievements) {
-    if (a.Date.slice(0, 7) === key) { pts += a.Points; ach++ }
+    if (unlockDay(a.Date).slice(0, 7) === key) { pts += a.Points; ach++ }
   }
   return { pts, ach }
 }
@@ -208,7 +117,7 @@ export function calcThisMonth(achievements: RecentAchievement[]): { pts: number;
 export function calcAvgPerDay(achievements: RecentAchievement[], days: number = 30): number {
   if (!achievements.length) return 0
   const cutoff = Date.now() - days * 86400000
-  const count = achievements.filter((a) => new Date(a.Date.replace(' ', 'T')).getTime() >= cutoff).length
+  const count = achievements.filter((a) => parseUnlockTime(a.Date) >= cutoff).length
   return count / days
 }
 
@@ -216,56 +125,24 @@ export type ActivityKpis = { today: number; week: number; month: number; avgPerD
 
 /**
  * Unlocks today, in the last 7 days, this calendar month and per day over the
- * last 30, from any platform. Days are UTC, as everywhere else on the site.
+ * last 30, from any platform, on the reader's calendar (their own days, as the rest of the home).
  */
 export function activityKpis(achievements: RecentAchievement[], now: number = Date.now()): ActivityKpis {
-  const todayKey = new Date(now).toISOString().slice(0, 10)
+  const todayKey = localDay(now)
   const monthKey = todayKey.slice(0, 7)
   const weekAgo = now - 7 * 86400000
   const monthAgo = now - 30 * 86400000
   let today = 0, week = 0, month = 0, last30 = 0
   for (const a of achievements) {
-    const t = Date.parse(a.Date.replace(' ', 'T'))
-    if (a.Date.startsWith(todayKey)) today++
-    if (a.Date.slice(0, 7) === monthKey) month++
+    const t = parseUnlockTime(a.Date)
+    const day = unlockDay(a.Date)
+    if (day === todayKey) today++
+    if (day.slice(0, 7) === monthKey) month++
     if (t >= weekAgo) week++
     if (t >= monthAgo) last30++
   }
   return { today, week, month, avgPerDay: last30 / 30 }
 }
-
-export function calcAllStreaks(achievements: RecentAchievement[]): Streak[] {
-  if (!achievements.length) return []
-  const uniqueDays = [...new Set(achievements.map(a => a.Date.split(' ')[0]))].sort()
-  const streaks: Streak[] = []
-  let start = uniqueDays[0]
-  let prev = uniqueDays[0]
-
-  const makeStreak = (s: string, e: string): Streak => {
-    const days = Math.round((new Date(e + 'T00:00:00').getTime() - new Date(s + 'T00:00:00').getTime()) / 86400000) + 1
-    return {
-      start: s,
-      end: e,
-      days,
-      achievements: achievements.filter(a => { const d = a.Date.split(' ')[0]; return d >= s && d <= e }),
-    }
-  }
-
-  for (let i = 1; i < uniqueDays.length; i++) {
-    const curr = uniqueDays[i]
-    const diff = Math.round((new Date(curr + 'T00:00:00').getTime() - new Date(prev + 'T00:00:00').getTime()) / 86400000)
-    if (diff === 1) {
-      prev = curr
-    } else {
-      streaks.push(makeStreak(start, prev))
-      start = curr
-      prev = curr
-    }
-  }
-  streaks.push(makeStreak(start, prev))
-  return streaks.sort((a, b) => b.days - a.days)
-}
-
 
 export function sumAchievementPoints(
   achievements: Record<string, RetroAchievement | undefined | null>,
@@ -293,13 +170,13 @@ export function pinnedKey(fav: PinnedAchievement): string {
 /** An achievement's badge image: the full URL a Steam unlock carries, or RA's badge path. */
 export function achievementBadgeUrl(a: RecentAchievement): string | undefined {
   if (a.BadgeUrl) return a.BadgeUrl
-  return a.BadgeName ? `https://media.retroachievements.org/Badge/${a.BadgeName}.png` : undefined
+  return raBadgeUrl(a.BadgeName)
 }
 
 /** The image of an achievement's game: the full URL a Steam unlock carries, or RA's icon path. */
 export function achievementGameIconUrl(a: RecentAchievement): string | undefined {
   if (a.GameIconUrl) return a.GameIconUrl
-  return a.GameIcon ? `https://retroachievements.org${a.GameIcon}` : undefined
+  return raImageUrl(a.GameIcon)
 }
 
 /** Completion bands, as fractions: <25%, 25–49%, 50–74%, 75–99%, 100%. */
@@ -364,11 +241,11 @@ export function groupByDaySource(achievements: RecentAchievement[], days = 7): D
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date()
     d.setDate(d.getDate() - i)
-    const date = d.toISOString().split('T')[0]
+    const date = localDay(d)
     rows.set(date, { date, ra: 0, steam: 0, psn: 0, xbox: 0, total: 0 })
   }
   for (const a of Array.isArray(achievements) ? achievements : []) {
-    const row = rows.get(a.Date.split(' ')[0])
+    const row = rows.get(unlockDay(a.Date))
     if (!row) continue
     if (a.Source === 'steam') row.steam++
     else if (a.Source === 'psn') row.psn++
@@ -393,25 +270,8 @@ export function heatLevel(count: number, max: number): number {
   return Math.min(HEAT_LEVELS, Math.max(1, Math.ceil(Math.sqrt(count / max) * HEAT_LEVELS)))
 }
 
-export type SpanLabels = { underMinute: string; minutes: string; hours: string; days: string; months: string }
-
-/**
- * How long it took from the first unlock to the last, in the largest unit
- * that fits ("{n}" in each label is the count). Null with fewer than two
- * dated unlocks: there is no span to tell.
- */
-export function unlockSpan(dates: (string | null | undefined)[], labels: SpanLabels): string | null {
-  const times = dates.filter((d): d is string => !!d).map((d) => new Date(d).getTime()).filter((t) => !Number.isNaN(t))
-  if (times.length < 2) return null
-  const mins = Math.floor((Math.max(...times) - Math.min(...times)) / 60000)
-  const hours = Math.floor(mins / 60)
-  const days = Math.floor(hours / 24)
-  if (mins < 1) return labels.underMinute
-  if (hours < 1) return labels.minutes.replace('{n}', String(mins))
-  if (days < 1) return labels.hours.replace('{n}', String(hours))
-  if (days < 30) return labels.days.replace('{n}', String(days))
-  return labels.months.replace('{n}', String(Math.floor(days / 30)))
-}
+/** The list a game is on (a page's category) as a status; anything else reads as playing. */
+export const asCategory = (c?: string): GameStatus => (c === 'wantToPlay' || c === 'completed' ? c : 'playing')
 
 /**
  * The first `limit` items of a long list, unless it is only a little longer
@@ -467,31 +327,12 @@ export function plural(n: number, forms: { zero?: string; one?: string; two?: st
   return form.replace('{n}', n.toLocaleString(lang))
 }
 
-/**
- * A calendar day ("2026-06-05") in the app's language, read as a local date:
- * parsed as UTC it can land on the day before west of Greenwich.
- */
-export function formatDay(day: string, lang: string, options: Intl.DateTimeFormatOptions): string {
-  return new Date(`${day}T00:00:00`).toLocaleDateString(lang, options)
-}
-
-/** Every day from `start` to `end` (inclusive), as "YYYY-MM-DD", local time. */
-export function daysBetween(start: string, end: string): string[] {
-  const out: string[] = []
-  const d = new Date(`${start}T00:00:00`)
-  const last = new Date(`${end}T00:00:00`)
-  while (d <= last) {
-    out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
-    d.setDate(d.getDate() + 1)
-  }
-  return out
-}
-
-/** Achievements per calendar day ("YYYY-MM-DD" → count). */
+/** Achievements per day of the reader's calendar ("YYYY-MM-DD" → count). */
 export function countByDay(achievements: RecentAchievement[]): Record<string, number> {
   const out: Record<string, number> = {}
   for (const a of achievements) {
-    const d = a.Date.split(' ')[0]
+    const d = unlockDay(a.Date)
+    if (!d) continue
     out[d] = (out[d] ?? 0) + 1
   }
   return out
@@ -510,17 +351,6 @@ export function matchParts(text: string, query: string): { text: string; match: 
     { text: text.slice(at, at + q.length), match: true },
     { text: text.slice(at + q.length), match: false },
   ].filter((p) => p.text !== '')
-}
-
-/**
- * The top of a day-by-day strip: the 90th percentile of the days with something,
- * so one huge day does not flatten the rest (days above it are cut and say their
- * figure). At least 1.
- */
-export function stripCap(counts: number[]): number {
-  const busy = counts.filter((n) => n > 0).sort((a, b) => a - b)
-  if (!busy.length) return 1
-  return Math.max(1, busy[Math.floor((busy.length - 1) * 0.9)])
 }
 
 /**

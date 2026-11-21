@@ -3,18 +3,27 @@
 import { ReactNode, useMemo, useState } from 'react'
 import Image from 'next/image'
 import { IconHash, IconExternalLink } from '@tabler/icons-react'
+import dynamic from 'next/dynamic'
+import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
 import { RetroAchievementsGameWithAchievements } from '@/types/types'
 import { useLanguage } from '@/context/LanguageContext'
 import { CONSOLES } from '@/constants'
-import { formatDay, plural, sumAchievementPoints } from '@/utils/utils'
-import { FadeImage } from '@/components/ui/FadeImage'
+import { plural, sumAchievementPoints } from '@/utils/utils'
 import { buttonClass } from '@/components/ui/Button'
 import { PinToggleButton } from '@/components/pin-toggle-button/PinToggleButton'
+import HideGameButton from '@/components/hide-game-button/HideGameButton'
 import GameHero, { HERO_TOGGLE } from '@/components/game-hero/GameHero'
 import GameHeroChip from '@/components/game-hero/game-hero-chip/GameHeroChip'
 import GameHeroProgress from '@/components/game-hero/game-hero-progress/GameHeroProgress'
 import GameHeroMedia from '@/components/game-hero/game-hero-media/GameHeroMedia'
-import GameHashesModal from './GameHashesModal'
+import { MISSABLES_ID } from '@/components/missable-panel/MissablePanel'
+import { formatDate, formatDay, latestUnlock } from '@/utils/dates'
+import { raBoxRatio } from '@/utils/coverRatio'
+import { raImageUrl } from '@/utils/raAssets'
+import { raAchievementList } from '@/utils/gameAchievements'
+
+// Downloaded the first time it opens, not with the page.
+const GameHashesModal = dynamic(() => import('./GameHashesModal'), { loading: () => null })
 
 type StatusKey = 'mastered' | 'completed' | 'beatenHC' | 'beaten' | 'inProgress'
 
@@ -41,9 +50,12 @@ export default function GameInfoHeader({
   gameData,
   children,
   actions,
+  linkMissables = false,
 }: {
   gameData?: RetroAchievementsGameWithAchievements | null
   children?: ReactNode
+  /** The missables chip opens their panel, on the page that has one (the viewer's own). */
+  linkMissables?: boolean
   /** The AI export, first among the buttons. */
   actions?: ReactNode
 }) {
@@ -54,34 +66,23 @@ export default function GameInfoHeader({
   const status = gameData ? deriveStatus(gameData) : null
   const points = useMemo(() => sumAchievementPoints(gameData?.Achievements ?? {}), [gameData])
   const missables = useMemo(
-    () => Object.values(gameData?.Achievements ?? {}).filter((a) => a && a.Type === 'missable' && !a.DateEarned && !a.DateEarnedHardcore).length,
+    () => raAchievementList(gameData).filter((a) => a.Type === 'missable' && !a.DateEarned && !a.DateEarnedHardcore).length,
     [gameData],
   )
+  const lastUnlock = useMemo(() => latestUnlock(raAchievementList(gameData).flatMap((a) => [a.DateEarnedHardcore, a.DateEarned])), [gameData])
   const earned = gameData?.NumAwardedToUser ?? 0
   const total = gameData?.NumAchievements ?? 0
   const hcPct = parseFloat(gameData?.UserCompletionHardcore ?? '0') || 0
   const scPct = parseFloat(gameData?.UserCompletion ?? '0') || 0
   const pct = (n: number) => `${n.toLocaleString(lang, { maximumFractionDigits: 1 })} %`
   const released = gameData?.Released && /^\d{4}-\d{2}-\d{2}/.test(gameData.Released)
-    ? formatDay(gameData.Released.slice(0, 10), lang, { day: 'numeric', month: 'short', year: 'numeric' })
+    ? formatDay(gameData.Released.slice(0, 10), lang)
     : gameData?.Released
-
-  const cover = gameData?.ImageBoxArt ? (
-    <FadeImage
-      src={`https://retroachievements.org${gameData.ImageBoxArt}`}
-      alt={gameData.Title ?? ''}
-      width={216}
-      height={306}
-      className="block w-full aspect-[216/306]"
-    />
-  ) : (
-    <span className="block w-full aspect-[216/306] bg-bg-card" />
-  )
 
   return (
     <>
       <GameHero
-        cover={cover}
+        cover={{ sources: [raImageUrl(gameData?.ImageBoxArt)], alt: gameData?.Title ?? '', ratio: raBoxRatio(gameData?.ConsoleName), optimized: true }}
         title={gameData?.Title ?? ''}
         chips={
           <>
@@ -92,7 +93,7 @@ export default function GameInfoHeader({
               </GameHeroChip>
             )}
             {status && <GameHeroChip tone={STATUS_TONE[status]}>{T.gameStatus[status]}</GameHeroChip>}
-            {missables > 0 && <GameHeroChip tone="danger">{plural(missables, T.plurals.missables, lang)}</GameHeroChip>}
+            {missables > 0 && <GameHeroChip tone="danger" href={linkMissables ? `#${MISSABLES_ID}` : undefined}>{plural(missables, T.plurals.missables, lang)}</GameHeroChip>}
           </>
         }
         progress={
@@ -111,6 +112,8 @@ export default function GameInfoHeader({
           { label: T.gameInfoPage.developer, value: gameData?.Developer },
           { label: T.gameInfoPage.publisher, value: gameData?.Publisher },
           { label: T.gameInfoPage.genre, value: gameData?.Genre },
+          // RA's game answer has no last-played date for the reader: only the last unlock.
+          { label: T.gameInfoPage.lastAchievement, value: lastUnlock && formatDate(lastUnlock, lang) },
         ]}
         actions={
           gameData?.ID && (
@@ -132,7 +135,14 @@ export default function GameInfoHeader({
             </>
           )
         }
-        toggles={gameData?.ID ? <PinToggleButton gameId={gameData.ID} className={HERO_TOGGLE} /> : undefined}
+        toggles={
+          gameData?.ID ? (
+            <>
+              <PinToggleButton gameId={gameData.ID} className={HERO_TOGGLE} />
+              <HideGameButton source="ra" gameId={gameData.ID} title={gameData.Title ?? ''} image={raImageUrl(gameData.ImageIcon) ?? null} className={HERO_TOGGLE} />
+            </>
+          ) : undefined
+        }
         tiles={
           gameData?.ID
             ? [
@@ -144,8 +154,8 @@ export default function GameInfoHeader({
         media={
           <GameHeroMedia
             shots={[
-              gameData?.ImageTitle ? { src: `https://retroachievements.org${gameData.ImageTitle}`, caption: T.gameInfoPage.titleScreen } : null,
-              gameData?.ImageIngame ? { src: `https://retroachievements.org${gameData.ImageIngame}`, caption: T.gameInfoPage.inGame } : null,
+              gameData?.ImageTitle ? { src: raImageUrl(gameData.ImageTitle)!, alt: T.gameInfoPage.titleScreen, caption: T.gameInfoPage.titleScreen } : null,
+              gameData?.ImageIngame ? { src: raImageUrl(gameData.ImageIngame)!, alt: T.gameInfoPage.inGame, caption: T.gameInfoPage.inGame } : null,
             ]}
           />
         }
@@ -154,12 +164,14 @@ export default function GameInfoHeader({
       </GameHero>
 
       {gameData?.ID && (
-        <GameHashesModal
-          isOpen={hashesOpen}
-          onClose={() => setHashesOpen(false)}
-          gameId={gameData.ID}
-          gameTitle={gameData.Title ?? ''}
-        />
+        <LazyWhenOpened open={hashesOpen}>
+          <GameHashesModal
+            isOpen={hashesOpen}
+            onClose={() => setHashesOpen(false)}
+            gameId={gameData.ID}
+            gameTitle={gameData.Title ?? ''}
+          />
+        </LazyWhenOpened>
       )}
     </>
   )

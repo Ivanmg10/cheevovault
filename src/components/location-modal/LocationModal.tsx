@@ -1,13 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { useSession } from 'next-auth/react'
-import CommonModal from '../common-modal/CommonModal'
-import { useLanguage } from '@/context/LanguageContext'
-import { COUNTRIES, codeToFlag } from '@/utils/countries'
-import { notify } from '@/lib/notify'
-import { fieldClass } from '@/components/ui/Input'
+import Modal from '@/components/ui/Modal'
+import SearchInput from '@/components/ui/SearchInput'
 import Notice from '@/components/ui/Notice'
+import CountryList from '@/components/country-list/CountryList'
+import { useLanguage } from '@/context/LanguageContext'
+import { useSaveProfileField } from '@/hooks/useSaveProfileField'
+import { searchCountries } from '@/utils/countries'
 
 interface Props {
   isOpen: boolean
@@ -16,95 +16,42 @@ interface Props {
 }
 
 export default function LocationModal({ isOpen, onClose, currentCode }: Props) {
-  const { update } = useSession()
-  const { T } = useLanguage()
+  const { T, lang } = useLanguage()
+  const { save, saving, error, clearError } = useSaveProfileField()
   const [search, setSearch] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
-  const filtered = COUNTRIES.filter(
-    (c) =>
-      c.name.toLowerCase().includes(search.toLowerCase()) ||
-      c.code.toLowerCase().includes(search.toLowerCase())
-  )
-
-  const handleSelect = async (code: string) => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await fetch('/api/updateUserProfile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ field: 'location', value: code }),
-      })
-      if (!res.ok) {
-        const data = await res.json()
-        setError(data.error ?? T.editProfileModal.errorGeneric)
-        return
-      }
-      await update()
-      setSearch('')
-      notify.success(T.toast.saved)
-      onClose()
-    } catch {
-      setError(T.editProfileModal.errorGeneric)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const countries = searchCountries(search, lang)
 
   const handleClose = () => {
     setSearch('')
-    setError(null)
+    clearError()
     onClose()
   }
 
+  const handleSelect = async (code: string) => {
+    if (await save('location', code)) handleClose()
+  }
+
   return (
-    <CommonModal isOpen={isOpen} onClose={handleClose} size="md">
-      <h2 className="text-xl font-bold mb-4">{T.userData.location}</h2>
-
-      <input
-        type="text"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder={T.userData.searchCountry}
-        aria-label={T.userData.searchCountry}
-        className={fieldClass({ size: 'sm' }, 'mb-3')}
-        autoFocus
-      />
-
-      {error && (
-        <Notice tone="danger" className="mb-3">{error}</Notice>
-      )}
-
-      <div className="grid grid-cols-3 gap-2 overflow-y-auto max-h-80">
-        {filtered.length === 0 ? (
-          <p className="col-span-3 text-sm text-text-secondary text-center py-4">
-            {T.userData.noResults}
-          </p>
-        ) : (
-          filtered.map((country) => (
-            <button
-              key={country.code}
-              onClick={() => handleSelect(country.code)}
-              disabled={loading}
-              aria-pressed={currentCode === country.code}
-              className={`flex items-center gap-2 px-3 py-3 rounded-tile transition-all disabled:opacity-50 ${
-                currentCode === country.code
-                  ? 'bg-accent text-bg-main'
-                  : 'bg-bg-main hover:bg-bg-card text-text-main'
-              }`}
-            >
-              <span className="text-xl shrink-0" aria-hidden="true">
-                {codeToFlag(country.code)}
-              </span>
-              <span className="text-sm font-medium whitespace-nowrap overflow-hidden text-ellipsis">
-                {country.name}
-              </span>
-            </button>
-          ))
-        )}
-      </div>
-    </CommonModal>
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      size="md"
+      title={T.userData.location}
+      toolbar={
+        <>
+          <SearchInput
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={T.userData.searchCountry}
+            aria-label={T.userData.searchCountry}
+            autoFocus
+          />
+          {error && <Notice tone="danger">{error}</Notice>}
+        </>
+      }
+    >
+      <CountryList countries={countries} value={currentCode} onPick={handleSelect} empty={T.userData.noResults} disabled={saving} />
+    </Modal>
   )
 }

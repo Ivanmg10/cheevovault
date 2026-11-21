@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { AnimatePresence } from 'framer-motion'
+import dynamic from 'next/dynamic'
 import { useLanguage } from '@/context/LanguageContext'
 import { useRecentFeed } from '@/hooks/useRecentFeed'
 import { useGameInsights } from '@/hooks/useGameInsights'
@@ -12,14 +13,18 @@ import { artVerdict, homeHeroOf, type ArtVerdict } from '@/utils/homeHero'
 import { gameHref } from '@/utils/gameRef'
 import { nextTargets, type InsightAchievement } from '@/utils/gameInsights'
 import { guideLinks } from '@/utils/guideLinks'
-import { decimal, relativeTime } from '@/utils/utils'
+import { decimal } from '@/utils/utils'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import Button from '@/components/ui/Button'
-import GameHeroChip from '@/components/game-hero/game-hero-chip/GameHeroChip'
-import AchievementDetailModal from '@/components/achievement-detail-modal/AchievementDetailModal'
-import AchievementModal from '@/components/achievement-modal/AchievementModal'
+import Facts from '@/components/ui/Facts'
 import { TOOLTIP_SURFACE } from '@/components/ui/tooltip'
 import MainPagePortadaSkeleton from '../main-page-portada-skeleton/MainPagePortadaSkeleton'
+import { relativeTime } from '@/utils/dates'
+import Kicker from '@/components/ui/Kicker'
+
+// Downloaded the first time it opens, not with the page.
+const AchievementDetailModal = dynamic(() => import('@/components/achievement-detail-modal/AchievementDetailModal'), { loading: () => null })
+const AchievementModal = dynamic(() => import('@/components/achievement-modal/AchievementModal'), { loading: () => null })
 
 /**
  * The top of the home in its "cover" layout (Preferences → General): the game
@@ -50,6 +55,11 @@ export default function MainPagePortada() {
   // Not while its wide art may still come, or the poster would flash before it.
   const poster = art || reading ? null : [boxArt, hero.icon].find((src): src is string => Boolean(src) && !verdicts[src as string]) ?? null
   const when = hero.lastPlayed ? relativeTime(hero.lastPlayed, lang) : null
+  const count = hero.total > 0
+    ? (hero.source === 'psn' ? T.gameInfoPage.ofTrophies : T.gameInfoPage.ofAchievements)
+      .replace('{n}', hero.earned.toLocaleString(lang))
+      .replace('{total}', hero.total.toLocaleString(lang))
+    : null
   const upcoming = [...nextTargets(items, 5), ...items.filter((a) => !a.earned && a.rarity === null)].slice(0, 5)
   const next = upcoming[0]
   const left = hero.total - hero.earned
@@ -94,26 +104,17 @@ export default function MainPagePortada() {
       <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-bg-main/80 to-transparent to-50%" />
 
       <div className="relative flex flex-col gap-3 p-6 sm:p-12 max-w-3xl justify-center enter-rows">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">
+        <Kicker size="md" tone="accent">
           {T.homeLayout.continueKicker}
-          {when && <span className="text-text-secondary"> · {when}</span>}
-        </p>
+        </Kicker>
         <h2 id="home-cover-title" className="font-display italic font-extrabold text-5xl sm:text-[5rem] leading-[0.9] text-text-main line-clamp-2 pr-2">
           {hero.title}
         </h2>
-        {hero.console && (
-          <GameHeroChip tone="custom" className="self-start bg-black/50 text-text-main">
-            {hero.console}
-          </GameHeroChip>
-        )}
-        {hero.total > 0 && (
-          <div className="flex items-center gap-3.5 max-w-lg mt-2">
-            <ProgressBar pct={hero.pct} label={hero.title} className="flex-1" />
-            <span className={`text-lg font-extrabold tabular-nums ${hero.pct >= 100 ? 'text-success' : 'text-text-main'}`}>
-              {hero.earned} / {hero.total}
-            </span>
-          </div>
-        )}
+        {/* One line of facts, B's mark between them: "PS4 / 33 of 51 trophies / 11 h ago" (#128). */}
+        <p className="text-base font-semibold text-text-main">
+          <Facts items={[hero.console, count, when]} />
+        </p>
+        {hero.total > 0 && <ProgressBar pct={hero.pct} label={hero.title} className="max-w-lg mt-1" />}
         {/* Its line's room is kept while the game is read, so the hero does not jump when it comes. */}
         {reading && <span aria-hidden="true" className="h-5" />}
         {next && (
@@ -140,7 +141,7 @@ export default function MainPagePortada() {
                     aria-label={achievement.title}
                     aria-describedby={descriptionId}
                     onClick={() => setSelected(achievement)}
-                    className="w-full h-full rounded-tile overflow-hidden ring-1 ring-ink/20 bg-bg-main/70 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+                    className="w-full h-full rounded-tile overflow-hidden ring-1 ring-ink/20 bg-bg-main/70 cursor-pointer focus-ring"
                   >
                     {achievement.iconUrl && (
                       <Image src={achievement.iconUrl} alt="" width={48} height={48} unoptimized className="w-full h-full object-cover grayscale" />
@@ -164,7 +165,7 @@ export default function MainPagePortada() {
                   href={gameHref(hero.source, hero.id)}
                   aria-label={T.homeLayout.unearnedRemaining.replace('{n}', String(remaining))}
                   title={T.homeLayout.openGame}
-                  className="w-full h-full rounded-tile overflow-hidden ring-1 ring-ink/20 bg-bg-main/70 flex items-center justify-center text-sm font-bold hover:ring-accent/40 transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+                  className="w-full h-full rounded-tile overflow-hidden ring-1 ring-ink/20 bg-bg-main/70 flex items-center justify-center text-sm font-bold hover:ring-accent/40 transition-shadow focus-ring"
                 >
                   +{remaining}
                 </Link>

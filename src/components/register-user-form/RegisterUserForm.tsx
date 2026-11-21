@@ -6,15 +6,13 @@ import { signIn } from 'next-auth/react'
 import { useLanguage } from '@/context/LanguageContext'
 import { IconUser, IconLock, IconMail, IconArrowRight } from '@tabler/icons-react'
 import AuthFormField from '@/components/auth-form-field/AuthFormField'
-import Spinner from '@/components/main-spinner/Spinner'
-import SteamSignInDivider from '@/components/steam-sign-in-divider/SteamSignInDivider'
+import AuthTitle from '@/components/auth-title/AuthTitle'
 import WelcomeEntryCurtain from '@/components/welcome-entry-curtain/WelcomeEntryCurtain'
-import RegisterUserFormRa from '@/components/register-user-form/register-user-form-ra/RegisterUserFormRa'
-import RaLogo from '@/components/ra-logo/RaLogo'
 import { useWelcomeEntry } from '@/hooks/useWelcomeEntry'
-import type { RaSignupAccount } from '@/hooks/useRaSignupCheck'
-import { checkEmail, checkPassword, checkUsername, PASSWORD_MIN, suggestUsername, USERNAME_MAX, USERNAME_MIN } from '@/utils/authValidation'
+import { signupError } from '@/utils/apiErrors'
+import { checkEmail, checkPassword, checkUsername, PASSWORD_MIN, USERNAME_MAX, USERNAME_MIN } from '@/utils/authValidation'
 import Button from '@/components/ui/Button'
+import Notice from '@/components/ui/Notice'
 
 export default function RegisterUserForm({
   setIsLogin,
@@ -29,9 +27,6 @@ export default function RegisterUserForm({
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<{ username?: string; password?: string; email?: string }>({})
   const [submitting, setSubmitting] = useState(false)
-  // Signing up with RetroAchievements: the section is open, and the account it checked.
-  const [raOpen, setRaOpen] = useState(false)
-  const [raAccount, setRaAccount] = useState<RaSignupAccount | null>(null)
   const { T } = useLanguage()
   const entry = useWelcomeEntry()
   const [entering, setEntering] = useState(false)
@@ -74,19 +69,12 @@ export default function RegisterUserForm({
           username: username.trim(),
           password,
           email: email.trim(),
-          ...(raAccount ? { ra: { username: raAccount.username, apiKey: raAccount.apiKey } } : {}),
         }),
       })
 
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const byCode: Record<string, string> = {
-          'email-taken': T.registerForm.emailTaken,
-          'key-in-use': T.raLoginModal.keyInUse,
-          'ra-invalid': T.raLoginModal.invalid,
-          'ra-unavailable': T.registerForm.raUnavailable,
-        }
-        setError(byCode[data.error] ?? (data.error || T.registerForm.errorCreating))
+        setError(signupError(data.error, T))
         setSubmitting(false)
         return
       }
@@ -111,31 +99,10 @@ export default function RegisterUserForm({
   return (
     <div className="w-full max-w-sm mx-auto">
       {entering && entry.animate && <WelcomeEntryCurtain phase="leaving" />}
-      <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold text-text-main">{T.registerForm.title}</h1>
-        <div className="mt-2 h-0.5 w-10 bg-accent mx-auto rounded-full" />
-      </div>
+      <AuthTitle>{T.registerForm.title}</AuthTitle>
 
       {error && (
-        <div role="alert" className="mb-5 bg-danger/10 ring-1 ring-inset ring-danger/30 rounded-control p-3">
-          <p className="text-sm text-danger">{error}</p>
-        </div>
-      )}
-
-      {raOpen && (
-        <RegisterUserFormRa
-          account={raAccount}
-          onChange={(account) => {
-            setRaAccount(account)
-            // RA's name as the username, unless one was already typed.
-            if (account && !username.trim()) setUsername(suggestUsername(account.user))
-          }}
-          onClose={() => {
-            setRaOpen(false)
-            setRaAccount(null)
-          }}
-          disabled={submitting}
-        />
+        <Notice tone="danger" className="mb-5">{error}</Notice>
       )}
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
@@ -188,16 +155,10 @@ export default function RegisterUserForm({
 
         <Button
           type="submit"
-          // With the RA section open, its account is checked first (or the section closed).
-          disabled={submitting || (raOpen && !raAccount)}
+          loading={submitting}
           size="lg" className="w-full mt-2"
         >
-          {submitting ? (
-            <>
-              <Spinner size={16} />
-              {T.registerForm.creating}
-            </>
-          ) : (
+          {submitting ? (T.registerForm.creating) : (
             <>
               {T.registerForm.createAccount}
               <IconArrowRight size={16} aria-hidden="true" />
@@ -205,19 +166,6 @@ export default function RegisterUserForm({
           )}
         </Button>
       </form>
-
-      <SteamSignInDivider />
-
-      {!raOpen && (
-        <button
-          type="button"
-          onClick={() => setRaOpen(true)}
-          className="mt-3 w-full py-3 rounded-tile font-semibold flex items-center justify-center gap-2 bg-bg-card text-text-main border border-ink/15 hover:border-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
-        >
-          <RaLogo height={16} />
-          {T.registerForm.raCta}
-        </button>
-      )}
 
       <p className="text-text-secondary text-xs text-center mt-4">
         {T.registerForm.acceptTerms.split(/(\{terms\}|\{privacy\})/).map((part, i) =>
@@ -236,7 +184,7 @@ export default function RegisterUserForm({
         <button
           type="button"
           onClick={() => setIsLogin(true)}
-          className="text-accent underline underline-offset-2 hover:text-accent-hover transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+          className="text-accent underline underline-offset-2 hover:text-accent-hover transition-colors rounded focus-ring"
         >
           {T.registerForm.alreadyHaveAccountAction}
         </button>

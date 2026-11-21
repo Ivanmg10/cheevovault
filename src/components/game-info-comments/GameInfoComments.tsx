@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { useLanguage } from '@/context/LanguageContext'
+import { formatDate } from '@/utils/dates'
 import { GameComment } from '@/app/api/getGameComments/route'
-import Image from 'next/image'
 import Link from 'next/link'
 import { IconChevronUp } from '@tabler/icons-react'
 import { SURFACE } from '@/components/ui/surface'
@@ -12,6 +12,9 @@ import IconButton from '@/components/ui/IconButton'
 import { useWhenChanged } from '@/hooks/useWhenChanged'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { SkeletonRow } from '@/components/ui/SkeletonList'
+import { raAvatarUrl } from '@/utils/raAssets'
+import Tag from '@/components/ui/Tag'
+import Avatar from '@/components/ui/Avatar'
 
 const PREVIEW_COUNT = 2
 
@@ -92,7 +95,7 @@ export default function GameInfoComments({ gameId }: { gameId: number }) {
       <section aria-labelledby="game-comments-title" className={shell}>
         <div className="flex items-center gap-2.5">
           <h2 id="game-comments-title" className="text-xl font-bold">{T.gameComments.title}</h2>
-          <span className="inline-flex items-center h-6 px-2 rounded-tag text-xs font-bold tabular-nums bg-ink/[0.07] text-text-secondary">{total}</span>
+          <Tag size="lg" className="tabular-nums">{total}</Tag>
           <IconButton
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
@@ -134,14 +137,11 @@ function Wrap({ children }: { children: React.ReactNode }) {
 }
 
 function CommentRow({ comment, last }: { comment: GameComment; last: boolean }) {
-  const date = new Date(comment.Submitted).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+  const { lang } = useLanguage()
+  const date = formatDate(comment.Submitted, lang)
 
   return (
-    <div className={`flex items-start gap-3 py-3 ${last ? '' : 'shadow-[inset_0_-1px_0_rgb(var(--ink)/0.06)]'}`}>
+    <div className={`flex items-start gap-3 py-3 ${last ? '' : 'shadow-hairline-b-soft'}`}>
       <Link
         href={`https://retroachievements.org/user/${encodeURIComponent(comment.User)}`}
         target="_blank"
@@ -150,13 +150,7 @@ function CommentRow({ comment, last }: { comment: GameComment; last: boolean }) 
         tabIndex={-1}
         aria-hidden="true"
       >
-        <Image
-          src={`https://media.retroachievements.org/UserPic/${comment.User}.png`}
-          alt={comment.User}
-          width={32}
-          height={32}
-          className="w-[2.125rem] h-[2.125rem] rounded-full object-cover bg-ink/10"
-        />
+        <Avatar src={raAvatarUrl(comment.User)} name={comment.User} size={34} />
       </Link>
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline gap-2 flex-wrap">

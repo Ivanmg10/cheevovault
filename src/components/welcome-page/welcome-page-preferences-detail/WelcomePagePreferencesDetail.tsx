@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { IconArrowRight, IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { ICON_BUTTON, PRIMARY_BUTTON } from '@/components/welcome-page/welcomeArt'
+import Kicker from '@/components/ui/Kicker'
 
 /**
  * One look choice, opened: its row grows into this (`layoutId`), as the intro's
@@ -55,7 +56,7 @@ export default function WelcomePagePreferencesDetail({
         type="button"
         onClick={onClose}
         aria-label={T.editProfileModal.close}
-        className="absolute top-2.5 right-2.5 z-20 w-10 h-10 rounded-tile flex items-center justify-center text-text-secondary hover:text-text-main hover:bg-ink/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+        className="absolute top-2.5 right-2.5 z-20 w-10 h-10 rounded-tile flex items-center justify-center text-text-secondary hover:text-text-main hover:bg-ink/5 transition-colors focus-ring"
       >
         <IconX size={20} aria-hidden="true" />
       </button>
@@ -73,9 +74,9 @@ export default function WelcomePagePreferencesDetail({
             {index + 1}
           </span>
           <div className="flex flex-col min-w-0">
-            <span className="text-xs font-bold uppercase tracking-[0.12em] text-accent">
+            <Kicker as="span" size="md" tone="accent">
               {T.welcome.shortCount.replace('{n}', String(index + 1)).replace('{total}', String(total))}
-            </span>
+            </Kicker>
             <h2 id="welcome-choice-title" ref={titleRef} tabIndex={-1} className="font-display italic font-extrabold text-3xl leading-none outline-none break-words">
               {label}
             </h2>
@@ -84,7 +85,7 @@ export default function WelcomePagePreferencesDetail({
 
         {stage && <div className="sticky top-[5.25rem] z-10 h-60 py-2 min-w-0 bg-bg-card lg:static lg:h-auto lg:min-h-0 lg:p-0 lg:col-start-1">{stage}</div>}
 
-        <div className={`flex-1 min-w-0 [&_legend]:sr-only [&_legend]:mb-0 ${stage ? 'lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:min-h-0 lg:overflow-y-auto lg:mt-8 lg:pr-2 lg:[scrollbar-width:thin]' : ''}`}>
+        <div className={`flex-1 min-w-0 ${stage ? 'lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:min-h-0 lg:overflow-y-auto lg:mt-8 lg:pr-2 lg:[scrollbar-width:thin]' : '[&_legend]:sr-only [&_legend]:mb-0'}`}>
           {children}
         </div>
 

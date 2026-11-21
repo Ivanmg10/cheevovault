@@ -1,15 +1,16 @@
 import { useMemo } from 'react'
 import { IconChevronDown } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import type { GameGroupItem } from '@/types/types'
 import { DECADES, type DecadeFilter, type GroupFilters as Filters, type PctFilter } from '@/utils/groupItems'
 import GroupViewToggle, { type GroupDetailView } from '@/components/groups/group-view-toggle/GroupViewToggle'
 import Select from '@/components/ui/Select'
 import Checkbox from '@/components/ui/Checkbox'
-import { tabClass } from '@/components/ui/Tabs'
+import { TabMark, tabClass } from '@/components/ui/Tabs'
 import { MENU_SURFACE } from '@/components/ui/menu'
 
-const MENU = 'h-9 px-3 rounded-button text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer bg-bg-main ring-1 ring-inset ring-ink/10 text-text-main hover:ring-ink/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70'
+const MENU = 'h-9 px-3 rounded-button text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer bg-bg-main ring-1 ring-inset ring-ink/10 text-text-main hover:ring-ink/25 transition-colors focus-ring'
 
 /**
  * One bar over a group's games: progress (all / not started / started /
@@ -39,6 +40,7 @@ export default function GroupToolbar({
   counts?: { done: number; started: number; notStarted: number }
 }) {
   const { T } = useLanguage()
+  const { ref: statesRef, fade } = useScrollFade()
   const consoles = useMemo(
     () => [...new Set(items.map((i) => i.console_name).filter((n): n is string => !!n))].sort((a, b) => a.localeCompare(b)),
     [items],
@@ -54,8 +56,9 @@ export default function GroupToolbar({
   ]
 
   return (
-    <div className="flex flex-wrap items-center gap-2 px-1 sm:px-4 pb-1.5 shadow-[inset_0_-1px_0_rgb(var(--ink)/0.1)]">
-      <div role="group" aria-label={T.groups.filterProgressLabel} className="flex flex-wrap gap-1 -mb-1.5">
+    <div className="flex flex-wrap items-center gap-2 px-1 sm:px-4 pb-1.5 shadow-hairline-b">
+      {/* One line that scrolls, as the profile's tabs do: wrapped, "Not started 0" was left alone on a line (#134). */}
+      <div ref={statesRef} role="group" aria-label={T.groups.filterProgressLabel} className={`flex gap-1 -mb-1.5 min-w-0 max-w-full overflow-x-auto [scrollbar-width:none] ${fade}`}>
         {states.map((s) => (
           <button
             key={s.value}
@@ -64,6 +67,7 @@ export default function GroupToolbar({
             onClick={() => onPct(s.value)}
             className={tabClass(filters.pct === s.value)}
           >
+            <TabMark on={filters.pct === s.value} />
             {s.label}
             {s.count !== undefined && <span className="text-xs font-bold tabular-nums opacity-70">{s.count}</span>}
           </button>
@@ -90,7 +94,7 @@ export default function GroupToolbar({
               )
             })}
             {picked > 0 && (
-              <button type="button" onClick={onClearConsoles} className="mt-1 px-2 py-1.5 rounded-box text-left text-xs text-accent hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70">
+              <button type="button" onClick={onClearConsoles} className="mt-1 px-2 py-1.5 rounded-box text-left text-xs text-accent hover:bg-ink/5 focus-ring">
                 {T.groups.allConsoles}
               </button>
             )}

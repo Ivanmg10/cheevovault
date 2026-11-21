@@ -2,10 +2,9 @@
 
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
-import { IconFolder, IconLayoutGrid, IconLayoutRows, IconPlus } from '@tabler/icons-react'
+import { IconFolder, IconPlus } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useGroups } from '@/hooks/useGroups'
-import { useStoredChoice } from '@/hooks/useStoredChoice'
 import type { GameCandidate } from '@/utils/gameCandidates'
 import { addGamesToGroup } from '@/utils/apiCallsUtils'
 import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
@@ -16,7 +15,6 @@ import GroupListSkeleton from '@/components/groups/group-list-skeleton/GroupList
 import { Skeleton } from '@/components/ui/Skeleton'
 import GroupList from '@/components/groups/group-list/GroupList'
 import EmptyState from '@/components/empty-state/EmptyState'
-import GroupViewToggle, { GROUP_VIEWS, type GroupView } from '@/components/groups/group-view-toggle/GroupViewToggle'
 import { notify } from '@/lib/notify'
 import { GROUPS_PER_USER_MAX } from '@/utils/groupValidation'
 import Button from '@/components/ui/Button'
@@ -26,7 +24,6 @@ export default function GroupsPage() {
   const { groups, isLoading, error, createGroup, fetchGroups } = useGroups()
   const canCreate = groups.length < GROUPS_PER_USER_MAX
   const [modalOpen, setModalOpen] = useState(false)
-  const [view, setView] = useStoredChoice<GroupView>('groups-view', GROUP_VIEWS, 'covers')
 
   async function handleCreate(data: {
     title: string
@@ -61,26 +58,12 @@ export default function GroupsPage() {
             </p>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          {groups.length > 0 && (
-            <GroupViewToggle
-              value={view}
-              onChange={setView}
-              options={[
-                { value: 'covers', label: T.groups.viewCovers, icon: IconLayoutGrid },
-                { value: 'shelves', label: T.groups.viewShelves, icon: IconLayoutRows },
-              ]}
-            />
-          )}
-          {canCreate && (
-            <Button
-              onClick={() => setModalOpen(true)}
-            >
-              <IconPlus className="w-4 h-4" aria-hidden="true" />
-              {T.groups.newGroup}
-            </Button>
-          )}
-        </div>
+        {canCreate && (
+          <Button onClick={() => setModalOpen(true)}>
+            <IconPlus className="w-4 h-4" aria-hidden="true" />
+            {T.groups.newGroup}
+          </Button>
+        )}
       </div>
 
       {/* Content */}
@@ -89,7 +72,7 @@ export default function GroupsPage() {
       ) : error ? (
         <div className="flex flex-col items-center gap-2 mt-10 text-center">
           <p role="alert" className="text-sm text-text-secondary">{T.groups.listError}</p>
-          <button onClick={fetchGroups} className="text-sm text-accent hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70">
+          <button onClick={fetchGroups} className="text-sm text-accent hover:underline rounded focus-ring">
             {T.groups.retry}
           </button>
         </div>
@@ -111,7 +94,6 @@ export default function GroupsPage() {
       ) : (
         <GroupList
           groups={groups}
-          view={view}
           remaining={GROUPS_PER_USER_MAX - groups.length}
           onCreate={() => setModalOpen(true)}
         />

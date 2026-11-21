@@ -5,9 +5,11 @@ import { useLanguage } from '@/context/LanguageContext'
 import { useSteamSignup } from '@/hooks/useSteamSignup'
 import { USERNAME_MAX, USERNAME_MIN } from '@/utils/authValidation'
 import SteamSignInButton from '@/components/steam-sign-in-button/SteamSignInButton'
+import AuthTitle from '@/components/auth-title/AuthTitle'
 import SteamSignupFormFields from '@/components/steam-signup-form-fields/SteamSignupFormFields'
 import WelcomeEntryCurtain from '@/components/welcome-entry-curtain/WelcomeEntryCurtain'
 import AuthFormSkeleton from '@/components/auth-form-skeleton/AuthFormSkeleton'
+import Notice from '@/components/ui/Notice'
 
 /**
  * Where the Steam callback lands (/authPage?steam=…): signs in a known Steam
@@ -38,10 +40,7 @@ export default function SteamSignupForm({ outcome }: { outcome: string }) {
   return (
     <div className="w-full max-w-sm mx-auto">
       {entering && <WelcomeEntryCurtain phase="leaving" />}
-      <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold text-text-main">{s.title}</h1>
-        <div className="mt-2 h-0.5 w-10 bg-accent mx-auto rounded-full" />
-      </div>
+      <AuthTitle>{s.title}</AuthTitle>
 
       {(state.status === 'loading' || state.status === 'signed-in') && (
         <AuthFormSkeleton label={s.checking} />
@@ -49,9 +48,7 @@ export default function SteamSignupForm({ outcome }: { outcome: string }) {
 
       {state.status === 'error' && (
         <div className="flex flex-col gap-3">
-          <div role="alert" className="bg-danger/10 ring-1 ring-inset ring-danger/30 rounded-control p-3">
-            <p className="text-sm text-danger">{messageOf(state.error)}</p>
-          </div>
+          <Notice tone="danger">{messageOf(state.error)}</Notice>
           <SteamSignInButton label={s.tryAgain} />
         </div>
       )}
@@ -68,7 +65,7 @@ export default function SteamSignupForm({ outcome }: { outcome: string }) {
       <p className="text-center mt-5">
         <Link
           href="/authPage"
-          className="text-text-secondary hover:text-text-main text-sm underline underline-offset-2 transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+          className="text-text-secondary hover:text-text-main text-sm underline underline-offset-2 transition-colors rounded focus-ring"
         >
           {s.back}
         </Link>

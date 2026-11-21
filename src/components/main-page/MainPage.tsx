@@ -1,6 +1,7 @@
 'use client'
 
-import { useSession } from 'next-auth/react'
+import { useId, useState } from 'react'
+import { useAuthSession } from '@/hooks/useAuthSession'
 
 import MainPageSkeleton from './main-page-skeleton/MainPageSkeleton'
 import MainPagePinnedGames from './main-page-pinned-games/MainPagePinnedGames'
@@ -9,7 +10,7 @@ import ConnectAccounts from '@/components/connect-accounts/ConnectAccounts'
 import MainPageWithoutRa from './main-page-without-ra/MainPageWithoutRa'
 import MainPageCharts from './main-page-charts/MainPageCharts'
 import RaKeyInvalidNotice from '@/components/ra-key-invalid-notice/RaKeyInvalidNotice'
-import RARecentlyPlayed from '@/components/ra-recently-played/RARecentlyPlayed'
+import RecentlyPlayedFeed from '@/components/recently-played-feed/RecentlyPlayedFeed'
 import { useMainView } from '@/context/MainViewContext'
 import { useSubject } from '@/context/SubjectContext'
 import { useRaLinked } from '@/hooks/useRaLinked'
@@ -18,9 +19,10 @@ import { homeFit } from '@/lib/homeFit'
 import { useHomeLayout } from '@/hooks/useHomeLayout'
 import MainPagePortada from '@/components/main-page/main-page-portada/MainPagePortada'
 import MainPagePortadaSide from '@/components/main-page/main-page-portada-side/MainPagePortadaSide'
+import MainPageProfileFold from '@/components/main-page/main-page-profile-fold/MainPageProfileFold'
 
 export default function MainPage() {
-  const { status, data: session } = useSession()
+  const { status, data: session } = useAuthSession()
   const raLinked = useRaLinked()
 
   // Only the first read, while there is no session yet. update() (RaUserRefresher
@@ -53,14 +55,19 @@ export function MainPageBody() {
   const { view } = useMainView()
   const visitor = useSubject() !== null
   const [layout] = useHomeLayout()
+  // On a phone (#134) or a screen held sideways below lg (#115) your profile starts folded to one line, so your games come first; elsewhere it is always open.
+  const [profileOpen, setProfileOpen] = useState(false)
+  const sideId = useId()
+  const folded = !visitor && !profileOpen
 
   return (
     <>
       {/* The "cover" layout: the game played last, in big, before the usual home. Never on someone else's page. */}
       {layout === 'cover' && !visitor && <MainPagePortada />}
       <div className="home-fit-top flex-1 min-h-0 grid grid-cols-1 items-stretch lg:grid-cols-[2fr_1fr]">
-        {/* Profile first in DOM → top on mobile; placed col-2 on desktop */}
-        <div className="home-fit-side min-h-0 min-w-0 flex flex-col lg:col-start-2 lg:row-start-1">
+        {!visitor && <MainPageProfileFold open={profileOpen} onToggle={() => setProfileOpen((o) => !o)} controls={sideId} />}
+        {/* Profile first in DOM → top on mobile (folded on a phone until opened); placed col-2 on desktop */}
+        <div id={sideId} className={`home-fit-side min-h-0 min-w-0 flex flex-col lg:col-start-2 lg:row-start-1 ${folded ? 'max-sm:hidden max-lg:short:hidden' : ''}`}>
           {/* The cover puts your level, streak and last achievements here; the classic home, the platform profiles. */}
           {layout === 'cover' && !visitor ? <MainPagePortadaSide /> : <MainPageProfile />}
         </div>
@@ -70,7 +77,7 @@ export function MainPageBody() {
             <MainPagePinnedGames />
           ) : (
             <div className="m-3 bg-bg-card rounded-tile p-4 flex flex-col flex-1 min-h-0">
-              <RARecentlyPlayed skipLatest={layout === 'cover' && !visitor} />
+              <RecentlyPlayedFeed skipLatest={layout === 'cover' && !visitor} />
             </div>
           )}
         </div>

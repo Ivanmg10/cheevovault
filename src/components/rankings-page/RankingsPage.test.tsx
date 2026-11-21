@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { en } from '@/translations/en'
 import RankingsPage from './RankingsPage'
 import { useRankings } from '@/hooks/useRankings'
 import { useVaultMe } from '@/hooks/useVaultMe'
+import { levelOf } from '@/utils/vaultLevel'
 
-jest.mock('@/hooks/useRankings', () => ({ useRankings: jest.fn(), ZONE_MAX: 50 }))
+jest.mock('@/hooks/useRankings', () => ({ useRankings: jest.fn(), ZONE_MAX: 50, HOT_MAX: 10 }))
 jest.mock('@/hooks/useVaultMe', () => ({ useVaultMe: jest.fn() }))
 jest.mock('@/hooks/useXboxEnabled', () => ({ useXboxEnabled: () => false }))
 
@@ -59,7 +60,7 @@ test('signed out: only the global list, names open their public card, and how to
   render(<RankingsPage signedIn={false} />)
   expect(screen.queryByRole('tab', { name: en.rankings.following })).not.toBeInTheDocument()
   expect(screen.getAllByRole('link', { name: 'user4' })[0]).toHaveAttribute('href', '/user/user4')
-  expect(screen.getByRole('link', { name: en.rankings.joinCta })).toHaveAttribute('href', '/authPage')
+  expect(screen.getByRole('link', { name: en.rankings.joinCta })).toHaveAttribute('href', '/authPage?mode=register')
 })
 
 test('your zone below the list when you are not in it, widened on demand; your level beside', () => {
@@ -130,7 +131,47 @@ test('beside your level, who is most active this week, and a way to that ranking
   expect(screen.queryByRole('button', { name: en.rankings.hotSee })).not.toBeInTheDocument()
 })
 
+test('the week card keeps the room of ten: quiet rows where nobody is yet, and a line with nobody at all', () => {
+  setup({ data: { total: 60, rows, me: null, zone: [], zoneStart: 0, arrows: true, hot: [row(1, 'blazing', { points: 677 })] } })
+  const { unmount } = render(<RankingsPage signedIn />)
+  let hot = screen.getByRole('region', { name: en.rankings.hotTitle })
+  expect(hot.querySelectorAll('li')).toHaveLength(10)
+  expect(hot.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(9)
+  // The whole row opens the person: the name is the one link.
+  expect(within(hot).getAllByRole('link')).toHaveLength(1)
+  unmount()
+  setup({ data: { total: 60, rows, me: null, zone: [], zoneStart: 0, arrows: true, hot: [] } })
+  render(<RankingsPage signedIn />)
+  hot = screen.getByRole('region', { name: en.rankings.hotTitle })
+  expect(hot).toHaveTextContent(en.rankings.hotEmpty)
+  expect(hot.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(10)
+})
+
 test('leads to how points work', () => {
   render(<RankingsPage signedIn />)
   expect(screen.getByRole('link', { name: en.rankings.how })).toHaveAttribute('href', '/rankings/how')
+})
+
+test('a tie reads as one: "3=" on the podium and in the table, the jump to 5 is explained', () => {
+  const tied = [row(1, 'user1'), row(2, 'user2'), row(3, 'user3', { tied: true }), row(3, 'user4', { tied: true }), row(5, 'user5')]
+  setup({ rows: tied })
+  render(<RankingsPage signedIn />)
+  const podium = screen.getByRole('list', { name: en.rankings.title })
+  expect(podium).toHaveTextContent('3=')
+  expect(podium).not.toHaveTextContent('1=')
+  const table = screen.getByRole('table')
+  expect(table).toHaveTextContent('3=')
+  expect(table).not.toHaveTextContent('5=')
+})
+
+test('your level is said once: the ring has the number, beside it only the tier and your place', () => {
+  ;(useVaultMe as jest.Mock).mockReturnValue({ me: { points: 500, split: { ra: 500 }, week: 20, month: 80, rank: 120, listed: true, showInRankings: true, provisional: 0, refreshedAt: null, weeks: [] } })
+  render(<RankingsPage signedIn />)
+  const panel = screen.getByRole('heading', { name: en.rankings.yourLevel }).closest('section')!
+  // "Lv 5 · Novice" would repeat the ring: the tier only; the level stays for a screen reader.
+  const level = en.rankings.levelShort.replace('{n}', String(levelOf(500)))
+  const said = [...panel.querySelectorAll('*')].filter((el) => el.children.length === 0 && el.textContent?.includes(level))
+  expect(said.length).toBeGreaterThan(0)
+  expect(said.every((el) => el.classList.contains('sr-only'))).toBe(true)
+  expect(panel).toHaveTextContent(`${en.rankings.statRank} #120`)
 })

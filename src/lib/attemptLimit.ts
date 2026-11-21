@@ -25,11 +25,18 @@ import pool from '@/lib/db'
  * 'avatar' counts uploads per account: an avatar is small, but each one is a
  * write of up to 512 KB to the database.
  *
- * 'psn-score' counts the PSN games read for Vault Points, for the whole app
- * (address 'app'): PSN is one app account for everyone, so the score fill goes
- * gently whoever it is for. 300 games is 600 calls to Sony in 15 minutes.
+ * 'psn-verify' counts the checks of a PSN verification code per account (each one reads Sony); a check
+ * that succeeds, or that Sony failed to answer, does not count.
+
  */
-export type AttemptScope = 'totp' | 'psn-upstream' | 'signup' | 'reset' | 'login' | 'login-ip' | 'password-check' | 'ra-borrowed' | 'avatar' | 'user-search' | 'follow' | 'psn-score' | 'xbox-upstream' | 'ra-check'
+/**
+ * Every request to Sony in 15 minutes (#177), the default for one account. Since the pool (#178) the budget is per
+ * service account, `rate_per_min` × 15 (40 × 15 = this), keyed `account:<id>` (psnBudget). Reported limits are
+ * about 300 per 15 minutes per endpoint plus an unknown per-address one (docs/platforms/psn.md).
+ */
+export const PSN_CALLS_PER_WINDOW = 600
+
+export type AttemptScope = 'totp' | 'psn-upstream' | 'signup' | 'reset' | 'login' | 'login-ip' | 'password-check' | 'ra-borrowed' | 'avatar' | 'user-search' | 'follow' | 'psn-verify' | 'xbox-upstream' | 'ra-check' | 'psn-status'
 
 const LIMITS: Record<AttemptScope, { max: number; windowMinutes: number }> = {
   signup: { max: 5, windowMinutes: 60 },
@@ -42,13 +49,15 @@ const LIMITS: Record<AttemptScope, { max: number; windowMinutes: number }> = {
   avatar: { max: 20, windowMinutes: 60 },
   'user-search': { max: 60, windowMinutes: 5 },
   follow: { max: 60, windowMinutes: 5 },
-  'psn-score': { max: 300, windowMinutes: 15 },
-  // Every call to Sony, for the whole app: scoring's 600 and room for people browsing.
-  'psn-upstream': { max: 900, windowMinutes: 15 },
+  'psn-verify': { max: 6, windowMinutes: 15 },
+  // Every call to Sony, per service account; psnBudget passes each account's own max (and keeps a share for people browsing).
+  'psn-upstream': { max: PSN_CALLS_PER_WINDOW, windowMinutes: 15 },
   // One OpenXBL key and plan are shared by every route and score job in this environment.
   'xbox-upstream': { max: 150, windowMinutes: 60 },
   // Checking an RA key before signing up: signed out, so per address, and few, or it would test stolen keys.
   'ra-check': { max: 10, windowMinutes: 15 },
+  // The owner's agent reading /api/ops/psn/status (#178), per address, wrong tokens included.
+  'psn-status': { max: 30, windowMinutes: 15 },
   // About twenty profile visits. Past it the page shows the owner without RA.
   'ra-borrowed': { max: 200, windowMinutes: 15 },
 }
@@ -69,14 +78,6 @@ export function clientAddress(headers: HeaderSource): string {
   const forwarded = readHeader(headers, 'x-forwarded-for')
   if (forwarded) return forwarded.split(',')[0].trim()
   return readHeader(headers, 'x-real-ip') ?? 'unknown'
-}
-
-/**
- * Whether the address has used up its attempts in the window. A database that
- * will not answer must not lock people out, so a failure here lets them through.
- */
-export async function isLimited(scope: AttemptScope, address: string): Promise<boolean> {
-  return (await recentAttempts(scope, address)) >= LIMITS[scope].max
 }
 
 /** Attempts in the window. A database that will not answer counts as none. */
@@ -107,7 +108,7 @@ export type Reservation = { allowed: boolean; release: () => Promise<void> }
  * refused, so hammering does not lengthen the wait). A database that will not
  * answer must not lock people out, so a failure here lets them through.
  */
-export async function reserveAttempt(scope: AttemptScope, address: string): Promise<Reservation> {
+export async function reserveAttempt(scope: AttemptScope, address: string, max = LIMITS[scope].max): Promise<Reservation> {
   let id: number | null = null
   const release = async () => {
     if (id === null) return
@@ -116,7 +117,7 @@ export async function reserveAttempt(scope: AttemptScope, address: string): Prom
   try {
     const { rows } = await pool.query('INSERT INTO signup_attempts (scope, address) VALUES ($1, $2) RETURNING id', [scope, address])
     id = rows[0]?.id ?? null
-    return { allowed: (await recentAttempts(scope, address, false)) <= LIMITS[scope].max, release }
+    return { allowed: (await recentAttempts(scope, address, false)) <= max, release }
   } catch (err) {
     console.error('[attemptLimit]', scope, err)
     return { allowed: true, release }

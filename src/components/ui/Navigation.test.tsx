@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import SegmentedControl from './SegmentedControl'
 import Pill, { pillClass } from './Pill'
 import Tabs, { tabIds } from './Tabs'
+import { scrollFadeClass } from './scrollFade'
 
 describe('SegmentedControl', () => {
   it('presses the chosen option and reports a new one', () => {
@@ -62,5 +63,41 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab', { name: 'Three' })).toHaveAttribute('aria-selected', 'true')
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Three' }), { key: 'Home' })
     expect(first).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('marks the tab you are on with the signature, hidden from a screen reader, and draws no underline', () => {
+    render(<Harness />)
+    const mark = screen.getByRole('tab', { name: 'One' }).querySelector('[aria-hidden="true"]')
+    expect(mark).toHaveClass('before:content-(--mark)', 'text-accent')
+    expect(screen.getByRole('tab', { name: 'Three' }).querySelector('[aria-hidden="true"]')).toBeNull()
+    expect(screen.getByRole('tablist').innerHTML).not.toContain('skew')
+  })
+
+  it('a rail keeps the mark\'s room on every tab, moves with up and down, and a switch with no panel points at none', () => {
+    function Rail() {
+      const [tab, setTab] = useState<'a' | 'b'>('a')
+      return <Tabs id="r" aria-label="Sections" orientation="rail" panels={false} value={tab} onChange={setTab} tabs={[{ value: 'a', label: 'One', icon: <svg /> }, { value: 'b', label: 'Two' }]} />
+    }
+    render(<Rail />)
+    expect(screen.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical')
+    expect(screen.getByRole('tab', { name: 'Two' }).querySelector('[aria-hidden="true"]')).toHaveClass('invisible')
+    expect(screen.getByRole('tab', { name: 'One' })).not.toHaveAttribute('aria-controls')
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'One' }), { key: 'ArrowDown' })
+    expect(screen.getByRole('tab', { name: 'Two' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('a row wider than its room fades at the edge it is cut at, and not once it fits (#134)', () => {
+    const wide = jest.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(600)
+    const room = jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
+    const { unmount } = render(<Harness />)
+    expect(screen.getByRole('tablist')).toHaveClass(scrollFadeClass({ start: false, end: true }))
+    // The fade says there is more: no scrollbar under the tabs on a phone (#167).
+    expect(screen.getByRole('tablist')).toHaveClass('[scrollbar-width:none]')
+    unmount()
+    wide.mockReturnValue(300)
+    render(<Harness />)
+    expect(screen.getByRole('tablist').className).not.toContain('mask-image')
+    wide.mockRestore()
+    room.mockRestore()
   })
 })

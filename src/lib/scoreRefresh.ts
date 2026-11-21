@@ -1,23 +1,27 @@
 import { after } from 'next/server'
 import pool from '@/lib/db'
 import { queryRows } from '@/lib/queryRows'
-import { allowAttempt } from '@/lib/attemptLimit'
+import { vaultTotals } from '@/lib/rankings'
 import { getGameInfoAndUserProgress, getUserCompletionProgress } from '@/lib/raClient'
 import { getOwnedGames } from '@/lib/steamClient'
 import { readCache, withSteamCache, writeCache } from '@/lib/steamCache'
-import { fetchPlayerAchievements, isNoStats, loadGlobalPct } from '@/lib/steamProgress'
+import { fetchPlayerAchievements, isNoStats, loadGlobalPct, withLastPlayed } from '@/lib/steamProgress'
 import { steamBudgetLow } from '@/lib/upstreamCount'
 import { readRaKey } from '@/lib/raKey'
-import { PsnError, psnGameTrophies, psnTitles } from '@/lib/psnClient'
+import { PRIVATE_CODE, PsnError, PsnSyncing } from '@/lib/psnErrors'
+import { loadPsnGames, loadPsnGameTrophies, loadPsnPlayer } from '@/lib/psnStore'
 import { XboxError, xboxGameAchievements, xboxLibrary } from '@/lib/xboxClient'
 import { runWithXboxTelemetry } from '@/lib/xboxTelemetry'
-import type { GameSource, SteamOwnedGamesResponse } from '@/types/steam'
+import type { SteamOwnedGamesResponse } from '@/types/steam'
 import type { TrophyCounts } from '@/types/psn'
 import { isConsoleShown } from '@/utils/consoleFilter'
+import { canUseXbox } from '@/utils/xboxAccess'
 import { RULES_VERSION, looksUnlockedByTool, provisionalScore, scoreGame, stackFactors, stackKey, type GameScore, type ScoreUnlock } from '@/utils/vaultScore'
 import { hiddenConsolesFrom, psnGradeShare, psnScoreInputs, raScoreInputs, steamScoreInputs, xboxScoreInputs } from '@/utils/vaultScoreInputs'
 import { monthStart, weekStart } from '@/utils/vaultLevel'
 import { latestFullSetCompletedAt, psnBaseCompletedAt, raAwardCompletedAt } from '@/utils/completionDates'
+import type { GameSource } from '@/types/game'
+import { notHidden } from '@/lib/gameVisibility'
 
 /**
  * Keeps a user's Vault Points up to date (docs/rankings-plan.md). Each
@@ -39,9 +43,9 @@ const RESUME_MINUTES = 15
 /**
  * How each platform is read, from what was measured: Steam took 8 at once with
  * no error (29 games/s); RA allows a burst of ~7, then 429s with no Retry-After,
- * and never failed one call every 250 ms; PSN read 4 at once without trouble,
- * but it is one app account for everyone, so it goes gently (2 at once, 100 a
- * pass, and PSN_BUDGET across the whole app); Xbox shares 150 calls an hour.
+ * and never failed one call every 250 ms; PSN is read from its stored snapshot
+ * since #179 (the sync worker paces Sony), at the pace it always had (2 at once,
+ * 100 a pass); Xbox shares 150 calls an hour.
  */
 export const PACE: Record<GameSource, { concurrency: number; gapMs: number; perPass: number }> = {
   steam: { concurrency: 8, gapMs: 0, perPass: Infinity },
@@ -171,7 +175,8 @@ function steamPlan(userId: number, steamid: string, apiKey: string): Plan {
       const data = await withSteamCache<SteamOwnedGamesResponse>(
         `score:steamOwned:${steamid}`,
         STEAM_OWNED_TTL_MS,
-        async () => (await getOwnedGames(steamid, apiKey)) as SteamOwnedGamesResponse,
+        // Also keeps the hours seen, so the daily refresh dates the games of someone who stays away.
+        async () => withLastPlayed(auth, (await getOwnedGames(steamid, apiKey)) as SteamOwnedGamesResponse),
         // A private library is not cached: making it public takes effect on the next pass.
         { userId: String(userId), shouldCache: (d) => Boolean(d?.response?.games) },
       )
@@ -183,7 +188,8 @@ function steamPlan(userId: number, steamid: string, apiKey: string): Plan {
           id: g.appid,
           title: g.name ?? String(g.appid),
           console: '',
-          changeKey: g.rtime_last_played ? new Date(g.rtime_last_played * 1000).toISOString() : '',
+          // Minutes move whenever the game is played; Steam's date reaches the key's owner only (#113).
+          changeKey: `${g.playtime_forever}:${g.rtime_last_played ?? 0}`,
           provisional: null,
           read: async () => {
             const [unlocks, pct] = await Promise.all([fetchPlayerAchievements(auth, g.appid), loadGlobalPct(g.appid)])
@@ -195,25 +201,34 @@ function steamPlan(userId: number, steamid: string, apiKey: string): Plan {
   }
 }
 
-function psnPlan(userId: number, accountId: string): Plan {
+/**
+ * PSN from the stored snapshot (#179): no Sony call. A game's key is the date its stored trophies belong to, so
+ * it is scored again once the sync has read it anew; a game whose trophies are not stored yet stands in from the
+ * list (provisional) and stops the pass as "still reading" (PsnSyncing), to be scored after the sync.
+ */
+function psnPlan(accountId: string): Plan {
   return {
     source: 'psn',
     account: accountId,
-    list: async () =>
-      (await psnTitles(accountId, String(userId)))
-        .filter((g) => sum(g.earned) > 0)
-        .map((g) => ({
+    list: async () => {
+      const player = await loadPsnPlayer(accountId)
+      if (player?.state === 'private') throw new PsnError('private', PRIVATE_CODE)
+      if (!player?.titlesAt) throw new PsnSyncing()
+      return (await loadPsnGames(accountId))
+        .filter(({ game: g }) => sum(g.earned) > 0)
+        .map(({ game: g, trophiesAt }) => ({
           id: g.id,
           title: g.title,
           console: g.consoleName,
-          changeKey: g.lastTrophyAt ?? '',
+          changeKey: trophiesAt ?? '',
           provisional: provisionalScore(psnGradeShare(g.earned, g.defined), sum(g.earned), sum(g.defined), sum(g.earned) >= sum(g.defined)),
-          // Cached by the date of the last trophy, so a moved game is always read anew.
           read: async () => {
-            const trophies = await psnGameTrophies(accountId, g, String(userId))
-            return { score: scoreGame(psnScoreInputs(trophies), undefined, psnBaseCompletedAt(trophies)), suspect: false }
+            const stored = trophiesAt === null ? null : await loadPsnGameTrophies(accountId, g.titleId, 'en-US')
+            if (!stored) throw new PsnSyncing()
+            return { score: scoreGame(psnScoreInputs(stored.trophies), undefined, psnBaseCompletedAt(stored.trophies)), suspect: false }
           },
-        })),
+        }))
+    },
   }
 }
 
@@ -249,7 +264,7 @@ function plansFor(user: UserRow): Plan[] {
   if (user.rausername && raKey) plans.push(raPlan(user.rausername, raKey))
   const steamKey = process.env.STEAM_API_KEY?.trim()
   if (user.steamid && steamKey) plans.push(steamPlan(user.id, user.steamid, steamKey))
-  if (user.psnaccountid) plans.push(psnPlan(user.id, user.psnaccountid))
+  if (user.psnaccountid) plans.push(psnPlan(user.psnaccountid))
   // Only admins can link Xbox while it is admin-only, so no other account has one.
   if (user.xboxxuid) plans.push(xboxPlan(user.id, user.xboxxuid))
   return plans
@@ -258,6 +273,8 @@ function plansFor(user: UserRow): Plan[] {
 /** Why a platform could not be read, in terms the user can act on (or wait out). */
 export function classifyFailure(source: GameSource, err: unknown): FillError {
   if (err instanceof SteamLibraryPrivate) return 'private'
+  // Not stored yet: the PSN sync is still reading it, so the fill goes on after it.
+  if (err instanceof PsnSyncing) return 'busy'
   if (err instanceof PsnError) return err.isPrivate ? 'private' : err.isRateLimited ? 'busy' : 'unavailable'
   if (source === 'xbox' && err instanceof XboxError && err.kind === 'rate-limited') return 'busy'
   const status = (err as { status?: number } | null)?.status
@@ -290,8 +307,8 @@ async function refreshSource(
   } catch (err) {
     console.error(`[scoreRefresh] ${plan.source} list`, userId, err)
     const error = classifyFailure(plan.source, err)
-    // Busy is waited out (the fill goes on); the rest need the user, or a later pass.
-    return { read: 0, total: 0, state: error === 'busy' ? 'reading' : 'error', error }
+    // Busy is waited out (the fill goes on, but Xbox's estimate stands); the rest need the user, or a later pass.
+    return { read: 0, total: 0, state: error !== 'busy' ? 'error' : plan.source === 'xbox' ? 'estimated' : 'reading', error }
   }
 
   const hiddenConsoles = hiddenConsolesFrom(user.preferences, plan.source)
@@ -321,11 +338,6 @@ async function refreshSource(
   const worker = async () => {
     while (next < todo.length && next < pace.perPass && !stopped && Date.now() < deadline) {
       const c = todo[next++]
-      // PSN is one app account for everyone: a brake across the whole app, counted in the database.
-      if (plan.source === 'psn' && !(await allowAttempt('psn-score', 'app'))) {
-        stopped = 'busy'
-        return
-      }
       try {
         const { score, suspect } = await c.read()
         const row = stored.get(c.id)
@@ -384,7 +396,7 @@ async function refreshSource(
   const kept = await queryRows<{ game_id: string; title: string; points: number }>(
     `SELECT g.game_id, g.title, g.points FROM score_games g
      WHERE g.user_id = $1 AND g.source = $2
-       AND NOT EXISTS (SELECT 1 FROM hidden_games h WHERE h.user_id = g.user_id AND h.source = g.source AND h.game_id = g.game_id)`,
+       AND ${notHidden('g')}`,
     [userId, plan.source],
   )
   const factors = stackFactors(kept.map((r) => ({ key: stackKey(r.title), points: r.points })))
@@ -400,9 +412,11 @@ async function refreshSource(
   if (skipped >= 4 && readNow === 0) return { ...progress, state: 'error', error: 'unavailable' }
   const done = progress.read + skipped >= progress.total
   if (done) return { ...progress, state: 'done' }
-  // Xbox's 150 calls an hour for the whole app: its gamerscore estimate is the settled state.
-  if (plan.source === 'xbox' && !stopped) return { ...progress, state: 'estimated' }
-  return { ...progress, state: 'reading', ...(stopped ? { error: stopped } : {}) }
+  const why = stopped ? { error: stopped } : {}
+  // Xbox's 150 calls an hour for the whole app: its gamerscore estimate is the settled state, quota spent or not
+  // (waiting on it left every other platform read and the header's ring at 99 % until the hour turned).
+  if (plan.source === 'xbox') return { ...progress, state: 'estimated', ...why }
+  return { ...progress, state: 'reading', ...why }
 }
 
 /** Weeks and months, per platform, rebuilt from the stored games. */
@@ -410,7 +424,7 @@ export async function rebuildPeriods(userId: number): Promise<void> {
   const rows = await queryRows<{ source: string; unlocks: ScoreUnlock[]; stack_factor: number }>(
     `SELECT g.source, g.unlocks, g.stack_factor FROM score_games g
      WHERE g.user_id = $1 AND g.flag IS DISTINCT FROM 'suspect'
-       AND NOT EXISTS (SELECT 1 FROM hidden_games h WHERE h.user_id = g.user_id AND h.source = g.source AND h.game_id = g.game_id)`,
+       AND ${notHidden('g')}`,
     [userId],
   )
   const totals = new Map<string, { source: string; kind: 'w' | 'm'; start: string; points: number }>()
@@ -451,7 +465,7 @@ export async function rebuildPeriods(userId: number): Promise<void> {
 }
 
 /** Every platform read or settled; 'busy' and plain 'reading' are not. */
-export function fillComplete(platforms: FillStatus['platforms']): boolean {
+function fillComplete(platforms: FillStatus['platforms']): boolean {
   return Object.values(platforms).every((p) => p && (p.state === 'done' || p.state === 'estimated' || p.state === 'error'))
 }
 
@@ -524,19 +538,17 @@ async function saveFillStatus(userId: number, status: FillStatus): Promise<void>
   }
 }
 
+/** The same total the header and the rankings show (hidden games and other accounts left out), for the "ready" toast's level. */
 async function totalPoints(userId: number): Promise<number> {
-  const rows = await queryRows<{ points: number | null }>(
-    `SELECT SUM(points * stack_factor)::float AS points FROM score_games WHERE user_id = $1 AND flag IS DISTINCT FROM 'suspect'`,
-    [userId],
-  )
-  return Math.round(rows[0]?.points ?? 0)
+  const [user] = await queryRows<{ admin: boolean | null }>('SELECT admin FROM users WHERE id = $1', [userId])
+  return (await vaultTotals([userId], canUseXbox(user?.admin))).get(userId) ?? 0
 }
 
 /**
  * Marks a platform as about to be read (just linked), so the screens say
  * "calculating" at once and the next pass is not skipped as already complete.
  */
-export async function markFillPending(userId: number, source: GameSource): Promise<void> {
+async function markFillPending(userId: number, source: GameSource): Promise<void> {
   const prev = await readFillStatus(userId)
   await saveFillStatus(userId, {
     complete: false,
@@ -618,7 +630,7 @@ export async function continueFill(userId: number, budgetMs: number): Promise<Fi
 }
 
 /** Right after a platform is linked: one pass at once, if none is running. */
-export async function startFill(userId: number, budgetMs = 60_000): Promise<void> {
+async function startFill(userId: number, budgetMs = 60_000): Promise<void> {
   try {
     if (await claim(userId, `${CLAIM_SECONDS} seconds`)) await runScorePass(userId, budgetMs)
   } catch (err) {
@@ -634,6 +646,16 @@ export async function startFill(userId: number, budgetMs = 60_000): Promise<void
 export async function onPlatformLinked(userId: number, source: GameSource): Promise<void> {
   await markFillPending(userId, source)
   after(() => startFill(userId))
+}
+
+/**
+ * The PSN sync stored new trophies (#179, the queue's `score` phase): a pass now, unless one is running. False
+ * when one was, so the job is tried again after it.
+ */
+export async function runScoreAfterSync(userId: number, budgetMs = 25_000): Promise<boolean> {
+  if (!(await claim(userId, `${CLAIM_SECONDS} seconds`))) return false
+  await runScorePass(userId, budgetMs)
+  return true
 }
 
 /**

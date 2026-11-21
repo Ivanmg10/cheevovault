@@ -2,6 +2,7 @@
 
 import { useLanguage } from '@/context/LanguageContext'
 import { levelOf, tierOf, type TierId } from '@/utils/vaultLevel'
+import Tag from '@/components/ui/Tag'
 
 /** Each tier's own hue, for its badge only (progress bars stay in the theme's colour). */
 const COLORS: Record<TierId, string> = {
@@ -28,17 +29,25 @@ const SHAPES: Record<TierId, string> = {
 }
 
 /**
- * A user's level and tier from their Vault Points, as a pill in the tier's
- * hue with its shape. `compact` shows the level alone (the tier stays in the
- * accessible name and the tooltip).
+ * A user's level and tier from their Vault Points, as a tag in the tier's
+ * hue with its shape, leaning on the one angle: a mark of the player's own (#127). `compact` shows the level alone (the tier stays in the
+ * accessible name and the tooltip); `compact="phone"` does so below `sm` only,
+ * so a caller never has to hide one badge and show another. `tierOnly` shows the tier alone, beside a
+ * place that already says the level in big (the cover's ring).
  */
 export default function VaultLevelBadge({
   points,
   compact = false,
+  tierOnly = false,
+  size = 'md',
   className = '',
 }: {
   points: number
-  compact?: boolean
+  compact?: boolean | 'phone'
+  /** The tier alone; the level stays in the accessible name and the tooltip. */
+  tierOnly?: boolean
+  /** `lg` (24 px) beside the streak in the top bar, so the player's two marks are one family. */
+  size?: 'md' | 'lg'
   className?: string
 }) {
   const { T } = useLanguage()
@@ -48,17 +57,31 @@ export default function VaultLevelBadge({
   const tierText = T.rankings.tiers[tier]
 
   return (
-    <span
+    <Tag
+      slant
+      size={size}
+      tone="custom"
       title={`${T.rankings.level.replace('{n}', String(level))} · ${tierText}`}
       // Mixed with the theme's text colour, so the tier's hue stays readable on a light or a dark card.
       style={{ backgroundColor: `rgb(${COLORS[tier]} / 0.15)`, color: `color-mix(in oklab, rgb(${COLORS[tier]}) 72%, rgb(var(--text-main)))` }}
-      className={`inline-flex items-center gap-1.5 h-[1.375rem] rounded-tag px-2 text-xs font-bold whitespace-nowrap skew-x-(--slant-pill) ${className}`}
+      className={className}
     >
-      <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" className="w-3 h-3 shrink-0 -skew-x-(--slant-pill)">
+      <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" className="w-3 h-3 shrink-0">
         <path d={SHAPES[tier]} />
       </svg>
-      <span className="tabular-nums -skew-x-(--slant-pill)">{levelText}</span>
-      {compact ? <span className="sr-only">{tierText}</span> : <span className="-skew-x-(--slant-pill)">· {tierText}</span>}
-    </span>
+      {tierOnly ? (
+        <>
+          <span className="sr-only">{levelText} · </span>
+          {tierText}
+        </>
+      ) : (
+        <span className="tabular-nums">{levelText}</span>
+      )}
+      {tierOnly ? null : compact === true ? (
+        <span className="sr-only">{tierText}</span>
+      ) : (
+        <span className={compact === 'phone' ? 'max-sm:sr-only' : ''}>· {tierText}</span>
+      )}
+    </Tag>
   )
 }

@@ -1,3 +1,5 @@
+import type { GameProgressBase, GameSource } from '@/types/game'
+
 /**
  * Steam Web API response shapes, plus the unified game/achievement model the
  * UI renders once RA and Steam feeds are mixed.
@@ -57,8 +59,13 @@ export type SteamOwnedGame = {
   img_logo_url?: string
   /** False means the game exposes no achievements — treat it as having none. */
   has_community_visible_stats?: boolean
-  /** Only GetOwnedGames returns this — GetRecentlyPlayedGames does not. */
+  /**
+   * Only GetOwnedGames returns this, and only for the account that owns the
+   * API key (#113): everyone else's games come without it.
+   */
   rtime_last_played?: number
+  /** Ours, not Steam's: when it was last played, from kept unlocks and observed hours (`withLastPlayed`). */
+  last_played_at?: number
 }
 
 export type SteamOwnedGamesResponse = {
@@ -157,19 +164,6 @@ export type SteamSchemaResponse = {
 
 /* ---------- Unified model ---------- */
 
-export type GameSource = 'ra' | 'steam' | 'psn' | 'xbox'
-
-export type GameProgressBase = {
-  _source: GameSource
-  id: number
-  title: string
-  imageIcon: string
-  consoleName: string
-  maxPossible: number
-  numAwarded: number
-  pctWon: number
-  lastPlayed: string | null
-}
 
 export type SteamGameProgress = GameProgressBase & {
   _source: 'steam'
@@ -186,6 +180,8 @@ export type SteamGameProgress = GameProgressBase & {
   achievementsLoaded: boolean
   /** When the latest achievement was unlocked, once counts are loaded. */
   lastUnlock?: string | null
+  /** Steam's own last-played date (`rtime_last_played`), which it sends only for the API key's owner (#113); `lastPlayed` is an estimate for everyone else. */
+  lastPlayedBySteam?: string | null
 }
 
 type AchievementBase = {
@@ -209,8 +205,6 @@ export type SteamAchievementUnified = AchievementBase & {
   earned: boolean
   /** Share of all Steam players who have it, 0–100 — Steam's equivalent of RA rarity. */
   globalPct: number | null
-  /** Probably needs online play — guessed from its description, Steam has no such flag. */
-  likelyOnline: boolean
   /** Its English name, when the page is in another language and it differs: guides go by it. */
   titleEn?: string
 }

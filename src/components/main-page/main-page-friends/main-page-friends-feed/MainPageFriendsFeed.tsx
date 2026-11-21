@@ -6,8 +6,10 @@ import { IconSparkles } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import type { FeedItem } from '@/utils/friends'
 import { gameHref } from '@/utils/gameRef'
-import { achievementBadgeUrl, relativeTime } from '@/utils/utils'
+import { achievementBadgeUrl } from '@/utils/utils'
 import EmptyState from '@/components/empty-state/EmptyState'
+import { relativeTime } from '@/utils/dates'
+import Kicker from '@/components/ui/Kicker'
 
 /** What the people you follow unlocked lately, all together and newest first; each opens their progress in that game. */
 export default function MainPageFriendsFeed({ items }: { items: FeedItem[] }) {
@@ -15,7 +17,7 @@ export default function MainPageFriendsFeed({ items }: { items: FeedItem[] }) {
 
   return (
     <div className="flex flex-col gap-3 min-h-0 flex-1">
-      <h3 className="text-[10px] uppercase tracking-widest text-text-secondary">{T.friends.feed}</h3>
+      <Kicker as="h3">{T.friends.feed}</Kicker>
       {items.length === 0 ? (
         // Centred in whatever height the card is given (it stretches to the column beside it).
         <EmptyState icon={<IconSparkles className="w-6 h-6" />} title={T.friends.feedEmpty} size="compact" className="py-6 flex-1 justify-center" />
@@ -27,7 +29,7 @@ export default function MainPageFriendsFeed({ items }: { items: FeedItem[] }) {
               <li key={`${username}:${a.Source ?? 'ra'}:${a.GameID}:${a.AchievementID}:${a.Date}`}>
                 <Link
                   href={gameHref(a.Source ?? 'ra', a.GameID, username)}
-                  className="flex items-center gap-2.5 px-2 py-1.5 rounded-box hover:bg-ink/[0.06] transition-colors min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+                  className="flex items-center gap-2.5 px-2 py-1.5 rounded-box hover:bg-ink/[0.06] transition-colors min-w-0 focus-ring"
                 >
                   {badge ? (
                     <Image src={badge} alt="" width={36} height={36} className="w-9 h-9 rounded-box-sm object-cover shrink-0" unoptimized />
@@ -40,7 +42,7 @@ export default function MainPageFriendsFeed({ items }: { items: FeedItem[] }) {
                       <span className="text-text-main">{username}</span> · {a.GameTitle}
                     </span>
                   </span>
-                  <span className="text-[10px] text-text-secondary shrink-0">{relativeTime(a.Date.replace(' ', 'T') + 'Z', lang)}</span>
+                  <span className="text-[10px] text-text-secondary shrink-0">{relativeTime(a.Date, lang)}</span>
                 </Link>
               </li>
             )

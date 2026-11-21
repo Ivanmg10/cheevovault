@@ -1,16 +1,19 @@
 import pool from '@/lib/db'
 import { queryRows } from '@/lib/queryRows'
 import { presenceColumns } from '@/lib/presence'
+import { notHidden } from '@/lib/gameVisibility'
+import { PSN_VERIFIED_JOINED, psnVerifiedFor } from '@/lib/vaultGate'
 import { isUploadedAvatar } from '@/lib/avatarImage'
-import type { GameSource } from '@/types/steam'
 import { lastWeeks, monthStart, weekStart } from '@/utils/vaultLevel'
 import { readCache, writeCache } from '@/lib/steamCache'
+import type { GameSource } from '@/types/game'
 
 /**
  * The rankings, read from the stored scores (scoreRefresh keeps them). Only
  * users with a public profile who did not opt out are listed; the viewer
  * always sees their own standing. A game counts only for the account still
- * linked, and never while it is flagged. Xbox only for admins.
+ * linked, and never while it is flagged. Xbox only for admins. PSN only once its
+ * account is verified (vaultGate.ts, #176).
  */
 
 export type RankScope = 'global' | 'following'
@@ -45,9 +48,10 @@ export type RankEntry = {
 type GameRow = { id: number; username: string; avatar: string | null; listed: boolean; source: GameSource; points: number; completed: number; achievements: number }
 type PeriodRow = { id: number; source: GameSource; points: number }
 
-// A game belongs to the account linked now; relinking another drops the old one's games at once.
+// A game belongs to the account linked now; relinking another drops the old one's games at once. PSN's only counts
+// while that account is verified, which is the one gate of the totals: every read of score_games carries it.
 const LINKED_ACCOUNT = `g.account = CASE g.source WHEN 'ra' THEN u.rausername WHEN 'steam' THEN u.steamid
-                         WHEN 'psn' THEN u.psnaccountid WHEN 'xbox' THEN u.xboxxuid END`
+                         WHEN 'psn' THEN u.psnaccountid WHEN 'xbox' THEN u.xboxxuid END AND ${PSN_VERIFIED_JOINED}`
 
 /** Who: everyone listed (global), or the viewer and whom they follow, or the viewer alone. */
 function audience(scope: RankScope | 'self'): string {
@@ -63,7 +67,7 @@ async function gameRows(scope: RankScope | 'self', viewerId: number, xbox: boole
             COUNT(*) FILTER (WHERE g.completed)::int AS completed, SUM(g.earned)::int AS achievements
      FROM score_games g JOIN users u ON u.id = g.user_id
      WHERE g.flag IS DISTINCT FROM 'suspect' AND ${LINKED_ACCOUNT}
-       AND NOT EXISTS (SELECT 1 FROM hidden_games h WHERE h.user_id = g.user_id AND h.source = g.source AND h.game_id = g.game_id)
+       AND ${notHidden('g')}
        AND ($1::boolean OR g.source <> 'xbox') AND ${audience(scope)}
      GROUP BY u.id, g.source`,
     [xbox, viewerId],
@@ -76,6 +80,7 @@ async function periodRows(period: Exclude<RankPeriod, 'all'>, xbox: boolean, now
   return queryRows<PeriodRow>(
     `SELECT user_id AS id, source, SUM(points)::int AS points FROM score_periods
      WHERE kind = $1 AND start = $2::date AND ($3::boolean OR source <> 'xbox') AND ($4::int IS NULL OR user_id = $4)
+       AND ${psnVerifiedFor('source', 'user_id')}
      GROUP BY user_id, source`,
     [kind, start, xbox, userId ?? null],
   )
@@ -126,7 +131,7 @@ const GLOBAL_TTL_MS = 5 * 60 * 1000
 const globalCache = new Map<string, { at: number; rows: unknown }>()
 
 /** Hide/show changes the read projection even when no platform data changed. */
-export function clearRankingCache(): void {
+function clearRankingCache(): void {
   globalCache.clear()
 }
 
@@ -199,7 +204,7 @@ export async function weeklyTrend(userIds: number[], source: RankSource, xbox: b
   const rows = await queryRows<{ id: number; start: string; points: number }>(
     `SELECT user_id AS id, to_char(start, 'YYYY-MM-DD') AS start, SUM(points)::int AS points FROM score_periods
      WHERE kind = 'w' AND start >= $1::date AND user_id = ANY($2::int[])
-       AND ($3::text = 'all' OR source = $3) AND ($4::boolean OR source <> 'xbox')
+       AND ($3::text = 'all' OR source = $3) AND ($4::boolean OR source <> 'xbox') AND ${psnVerifiedFor('source', 'user_id')}
      GROUP BY user_id, start`,
     [weeks[0], userIds, source, xbox],
   )
@@ -239,7 +244,7 @@ export async function streaksOf(userIds: number[], source: RankSource, xbox: boo
     `SELECT g.user_id AS id, array_agg(DISTINCT ((x->>0)::bigint / ${DAY_S})::int ORDER BY ((x->>0)::bigint / ${DAY_S})::int) AS days
      FROM score_games g JOIN users u ON u.id = g.user_id, jsonb_array_elements(g.unlocks) x
      WHERE g.user_id = ANY($1::int[]) AND (x->>0)::bigint > 0 AND g.flag IS DISTINCT FROM 'suspect' AND ${LINKED_ACCOUNT}
-       AND NOT EXISTS (SELECT 1 FROM hidden_games h WHERE h.user_id = g.user_id AND h.source = g.source AND h.game_id = g.game_id)
+       AND ${notHidden('g')}
        AND ($2::text = 'all' OR g.source = $2) AND ($3::boolean OR g.source <> 'xbox')
      GROUP BY g.user_id`,
     [userIds, source, xbox],
@@ -305,7 +310,7 @@ export async function vaultTotals(userIds: number[], xbox: boolean): Promise<Map
     `SELECT g.user_id AS id, SUM(g.points * g.stack_factor)::float AS points
      FROM score_games g JOIN users u ON u.id = g.user_id
      WHERE g.user_id = ANY($1::int[]) AND g.flag IS DISTINCT FROM 'suspect' AND ${LINKED_ACCOUNT}
-       AND NOT EXISTS (SELECT 1 FROM hidden_games h WHERE h.user_id = g.user_id AND h.source = g.source AND h.game_id = g.game_id)
+       AND ${notHidden('g')}
        AND ($2::boolean OR g.source <> 'xbox')
      GROUP BY g.user_id`,
     [userIds, xbox],
@@ -344,7 +349,7 @@ export async function profileTeaser(username: string): Promise<ProfileTeaser | n
             COUNT(g.*) FILTER (WHERE g.completed)::int AS completed, COALESCE(SUM(g.earned), 0)::int AS achievements
      FROM users u
      LEFT JOIN score_games g ON g.user_id = u.id AND g.flag IS DISTINCT FROM 'suspect' AND g.source <> 'xbox' AND ${LINKED_ACCOUNT}
-       AND NOT EXISTS (SELECT 1 FROM hidden_games h WHERE h.user_id = g.user_id AND h.source = g.source AND h.game_id = g.game_id)
+       AND ${notHidden('g')}
      WHERE LOWER(u.username) = LOWER($1) AND u.profile_public AND u.show_in_rankings
      GROUP BY u.username, u.avatar, g.source`,
     [username],
