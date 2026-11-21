@@ -33,6 +33,37 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-21 — Annual wrap, slice 1: the snapshot and its job (`feat/172-annual-wrap`)
+
+**Did** — The wrap's data side, no UI (#172, `docs/wrap-plan.md` slice 1). `src/types/wrap.ts` (`WrapSnapshot`, versioned),
+`migrations/051_wrap.sql` (`wrap_snapshots`, **not applied anywhere yet**, row in `docs/releases.md`), pure transforms
+`src/utils/wrap*.ts` (window and passes, unlocks, games, rarity, platform blocks, figures, points, comparisons, `wrapAssemble`),
+the reads `src/lib/wrap*.ts` (`wrapBuild` per player; `wrapRa` / `wrapSteam` / `wrapPsn` / `wrapXbox`; `wrapInputs` for the
+score, hours, hidden games and points; `wrapStore` SQL; `wrapJob` the resumable run), `GET /api/cron/wrap` (four runs in each
+window in `vercel.json`) and `POST /api/admin/wrap` (`{ userId }` or `{ all: true }`, `year`, `pass`), `T.privacy` in the nine
+languages, `docs/architecture.md`.
+**Why** — A wrap built ahead, never on a read; the page (slice 2) only reads the stored snapshot.
+**Decisions** — The unlock window starts at 31 December 10:00 UTC (where UTC+14 reaches 1 January), the page trims to its own
+zone. Day-based figures stay for the browser; `figures` (achievements, completed, longest streak, Vault Points) are counted
+in UTC from what the rankings count (no Xbox, PSN only while verified) and are what the comparisons step ranks, only for a
+figure at least 20 players have. Games new this year, Steam titles and Steam completions come from `score_games` (as fresh as
+the last score refresh; the wrap does not refresh it); a Steam game is finished by `latestFullSetCompletedAt` over
+`steam_unlocks`, an RA one by the awards (`raLatestCompletionAward`), a PSN one by the stored `completed_at`. Rarity: RA asks
+the 4 games with the hardest unlocks (`getGameInfoAndUserProgress`, shares cached a day), Steam the 30 busiest games'
+global percentages (cached a day, public call) and names the top 3 from the schema, PSN the stored rarity. A platform that
+fails is left out and named in `failed`; every linked platform failing throws and nothing is kept. A snapshot whose story was
+seen is never overwritten. The job picks players with no current snapshot (same version, and for pass 2 one built by pass 2
+or already seen); the admin "all" runs that same run. Xbox: unlocks only, admins only, no 100 % games (no rule yet).
+**Open** — Apply `migrations/051` to pre, then prod before the code ships. Archetype distribution on real data (the plan's
+slice 1 note) is not printed yet: needs the owner's snapshot on pre. `ponytail:` two runs of the cron may overlap and build
+the same player twice (harmless, the upsert is idempotent). Hobby plan: runs are separate cron entries; on Pro one
+`* * * * *` inside the window is better. Top 3 rarest only; if the screen wants more, change `count`.
+**Watch out** — Hours only exist from 21 November 2026 (`hoursSince`); `games[].minutes` is null for RA. PSN needs
+`psn_players.year_at` set (the year whole) or the platform is left out of the snapshot (logged `psn-snapshot-not-ready`).
+The admin route answers counts only: a wrap is private to its player.
+
+---
+
 ## 2026-11-21 — The annual wrap's build plan (`feat/172-annual-wrap`)
 
 **Did** — `docs/wrap-plan.md`: the wrap (#172, design v5.1) as five slices for agents: snapshot and job, the page,

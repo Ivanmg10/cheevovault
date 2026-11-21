@@ -20,6 +20,38 @@
     {
       "path": "/api/cron/psn-worker",
       "schedule": "30 4 * * *"
+    },
+    {
+      "path": "/api/cron/wrap",
+      "schedule": "0 10 24 12 *"
+    },
+    {
+      "path": "/api/cron/wrap",
+      "schedule": "0 11 24 12 *"
+    },
+    {
+      "path": "/api/cron/wrap",
+      "schedule": "0 12 24 12 *"
+    },
+    {
+      "path": "/api/cron/wrap",
+      "schedule": "0 13 24 12 *"
+    },
+    {
+      "path": "/api/cron/wrap",
+      "schedule": "0 12 25 12 *"
+    },
+    {
+      "path": "/api/cron/wrap",
+      "schedule": "0 13 25 12 *"
+    },
+    {
+      "path": "/api/cron/wrap",
+      "schedule": "0 14 25 12 *"
+    },
+    {
+      "path": "/api/cron/wrap",
+      "schedule": "0 15 25 12 *"
     }
   ]
 }

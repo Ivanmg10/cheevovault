@@ -1,6 +1,6 @@
 # The annual wrap — build plan (#172)
 
-Status (2026-11-21): **plan, nothing built.** Design approved: v5.1 on the
+Status (2026-11-21): **slice 1 built** (snapshot, job, comparisons, admin build; no UI; `migrations/051` not applied yet, see the worklog); slices 2 to 5 not started. Design approved: v5.1 on the
 [wrap canvas](https://claude.ai/artifact/P4EH6b81mF7NUKNytkUc4o#page-v5) (boards `V5`, `V5-pagina`, `V5-movil`,
 `V5-pagina-movil`, `V5-imagen`; every round in `docs/designs.md`). The owner's answers and decisions are on #172.
 Wanted live on **25 December 2026**. Built in slices by agents, reviewed between slices.

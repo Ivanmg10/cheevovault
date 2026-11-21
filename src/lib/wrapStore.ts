@@ -1,0 +1,65 @@
+import pool from '@/lib/db'
+import { queryRows } from '@/lib/queryRows'
+import { compareAll } from '@/utils/wrapComparisons'
+import { WRAP_VERSION, type WrapComparisons, type WrapFigures, type WrapSnapshot } from '@/types/wrap'
+import type { WrapPass } from '@/utils/wrapWindow'
+
+/** Rows updated per statement by the comparisons step. */
+const CHUNK = 500
+
+/**
+ * Keeps a player's snapshot of a year (migrations/051). One already seen by the player is never replaced: what
+ * they saw stays what they have. True when a row was written.
+ */
+export async function saveWrapSnapshot(userId: number, snapshot: WrapSnapshot): Promise<boolean> {
+  const { rowCount } = await pool.query(
+    `INSERT INTO wrap_snapshots (user_id, year, data, built_at) VALUES ($1, $2, $3, now())
+     ON CONFLICT (user_id, year) DO UPDATE SET data = EXCLUDED.data, built_at = now()
+       WHERE wrap_snapshots.story_seen_at IS NULL`,
+    [userId, snapshot.year, JSON.stringify(snapshot)],
+  )
+  return (rowCount ?? 0) > 0
+}
+
+/**
+ * The next player whose snapshot of `year` is not current for `pass`: none yet, an older shape, or (pass 2 only)
+ * one built by pass 1 whose story has not been seen. Only players with something linked (Xbox counts for admins).
+ * `tried` are the ones this run already attempted, so a player that fails does not hold up the rest.
+ */
+export async function nextWrapPlayer(year: number, pass: WrapPass, tried: number[]): Promise<number | null> {
+  const [row] = await queryRows<{ id: number }>(
+    `SELECT u.id FROM users u
+      WHERE ((u.rausername IS NOT NULL AND u.raid IS NOT NULL) OR u.steamid IS NOT NULL OR u.psnaccountid IS NOT NULL
+             OR (u.xboxxuid IS NOT NULL AND u.admin))
+        AND NOT (u.id = ANY($4::int[]))
+        AND NOT EXISTS (
+          SELECT 1 FROM wrap_snapshots w
+           WHERE w.user_id = u.id AND w.year = $1 AND (w.data->>'version')::int = $2
+             AND (w.story_seen_at IS NOT NULL OR (w.data->>'pass')::int >= $3))
+      ORDER BY u.id LIMIT 1`,
+    [year, WRAP_VERSION, pass, tried],
+  )
+  return row?.id ?? null
+}
+
+/**
+ * The comparisons step: every current snapshot of the year ranked against the others on its UTC figures
+ * (`compareAll`), written into each snapshot's `comparisons`. Returns how many snapshots it covered.
+ */
+export async function writeComparisons(year: number): Promise<number> {
+  const rows = await queryRows<{ user_id: number; figures: WrapFigures }>(
+    `SELECT user_id, data->'figures' AS figures FROM wrap_snapshots WHERE year = $1 AND (data->>'version')::int = $2`,
+    [year, WRAP_VERSION],
+  )
+  const compared = compareAll(new Map(rows.map((r) => [r.user_id, r.figures])))
+  const entries = [...compared].map(([user_id, comparisons]) => ({ user_id, comparisons: comparisons as WrapComparisons }))
+  for (let i = 0; i < entries.length; i += CHUNK) {
+    await pool.query(
+      `UPDATE wrap_snapshots w SET data = jsonb_set(w.data, '{comparisons}', c.comparisons)
+         FROM jsonb_to_recordset($2::jsonb) AS c(user_id int, comparisons jsonb)
+        WHERE w.user_id = c.user_id AND w.year = $1`,
+      [year, JSON.stringify(entries.slice(i, i + CHUNK))],
+    )
+  }
+  return entries.length
+}

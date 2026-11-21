@@ -31,6 +31,7 @@ const LABELS: Record<string, string> = {
   'psn-account-remove': 'removed a PSN account',
   'xbox-lookup': 'looked up Xbox gamertag',
   'ranking-flag': 'reviewed a flagged game of',
+  'wrap-build': 'built the annual wrap of',
 }
 
 /** What changed, in a few words: the field for an edit, the account for a link. */
