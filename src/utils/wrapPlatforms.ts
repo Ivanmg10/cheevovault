@@ -9,8 +9,8 @@ export function xboxBlock(unlocks: YearUnlock[]): WrapXboxBlock {
   return { unlocks: unlocks.length, games: gamesOf(unlocks) }
 }
 
-export function steamBlock(unlocks: YearUnlock[], rarest: WrapRare[]): WrapSteamBlock {
-  return { unlocks: unlocks.length, games: gamesOf(unlocks), rarest }
+export function steamBlock(unlocks: YearUnlock[], rarest: WrapRare[], avgRarity: number | null, perfect: number): WrapSteamBlock {
+  return { unlocks: unlocks.length, games: gamesOf(unlocks), rarest, avgRarity, perfect }
 }
 
 /** Consoles of the year with the games and unlocks on each, most unlocks first. A game on two consoles counts on both. */
@@ -36,11 +36,15 @@ function mostValuable(unlocks: YearUnlock[]): WrapRaBlock['mostValuable'] {
 
 export function raBlock(unlocks: YearUnlock[], rarest: WrapRare[]): WrapRaBlock {
   const hard = unlocks.filter((u) => u.hardcore)
+  const points = hard.reduce((sum, u) => sum + u.points, 0)
+  const truePoints = hard.reduce((sum, u) => sum + (u.trueRatio ?? 0), 0)
   return {
     unlocks: unlocks.length,
     hardcore: hard.length,
     softcore: unlocks.length - hard.length,
-    points: hard.reduce((sum, u) => sum + u.points, 0),
+    points,
+    truePoints,
+    retroRatio: points > 0 ? truePoints / points : null,
     mostValuable: mostValuable(unlocks),
     consoles: consolesWith(unlocks),
     rarest,

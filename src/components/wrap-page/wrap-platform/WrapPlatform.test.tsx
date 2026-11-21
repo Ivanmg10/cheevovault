@@ -11,9 +11,34 @@ const names = () => screen.getAllByRole('region').map((r) => (r.querySelector('[
 
 test('RA: the chapter, most achievements, the two modes, the most valuable and its consoles', () => {
   show(wrapSnapshot(), 'ra')
-  expect(names()).toEqual(['Each platform', 'Most achievements', 'Hardcore or softcore', 'The most valuable achievement', 'Your consoles'])
+  expect(names()).toEqual(['Each platform', 'Most achievements', 'Hardcore or softcore', 'The most valuable achievement', 'Points and RetroRatio', 'Your consoles'])
   expect(screen.getByRole('heading', { name: 'Up to 121 in one game' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: '90 % in hardcore' })).toBeInTheDocument()
+})
+
+test('RA: the points, the true points and the RetroRatio of the year, the ratio with two decimals', () => {
+  show(wrapSnapshot(), 'ra')
+  const block = screen.getByRole('region', { name: 'Points and RetroRatio' })
+  expect(block).toHaveTextContent('RetroRatio 2.85')
+  expect(block).toHaveTextContent('9,224')
+  expect(block).toHaveTextContent('26,288')
+})
+
+test('no hardcore points, no RetroRatio block', () => {
+  const s = wrapSnapshot()
+  show({ ...s, ra: { ...s.ra!, points: 0, truePoints: 0, retroRatio: null } }, 'ra')
+  expect(screen.queryByRole('region', { name: 'Points and RetroRatio' })).not.toBeInTheDocument()
+})
+
+test('Steam: the average rarity and the perfect games, and nothing when there is neither', () => {
+  const s = wrapSnapshot()
+  const { unmount } = show(s, 'steam')
+  const block = screen.getByRole('region', { name: 'In numbers' })
+  expect(block).toHaveTextContent('18.4 %')
+  expect(block).toHaveTextContent('Perfect games')
+  unmount()
+  show({ ...s, steam: { ...s.steam!, avgRarity: null, perfect: 0 } }, 'steam')
+  expect(screen.queryByRole('region', { name: 'In numbers' })).not.toBeInTheDocument()
 })
 
 test('a pair with one half missing takes the whole row: no most valuable, the modes are wide', () => {

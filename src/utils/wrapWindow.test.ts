@@ -25,3 +25,8 @@ test('which pass may run now: none outside the windows', () => {
 test('the comparisons year is 1 January to the end of 24 December in UTC', () => {
   expect(utcYearRange(2026)).toEqual({ from: at('2026-01-01T00:00:00Z') / 1000, to: at('2026-12-25T00:00:00Z') / 1000 })
 })
+
+test('a preview cuts at the moment it is built, never past the last cut', () => {
+  expect(wrapCut(2026, 0, at('2026-11-22T09:00:00Z'))).toBe(at('2026-11-22T09:00:00Z') / 1000)
+  expect(wrapCut(2026, 0, at('2027-02-01T00:00:00Z'))).toBe(wrapCut(2026, 2))
+})

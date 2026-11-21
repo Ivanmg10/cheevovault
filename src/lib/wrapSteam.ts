@@ -4,7 +4,7 @@ import { steamAssetUrl } from '@/lib/steamAssets'
 import { latestFullSetCompletedAt } from '@/utils/completionDates'
 import { pickRarest, toRare } from '@/utils/wrapRarity'
 import type { PlatformRead } from '@/utils/wrapAssemble'
-import type { YearUnlock } from '@/utils/wrapUnlocks'
+import { endsOf, type YearUnlock } from '@/utils/wrapUnlocks'
 import type { WrapCompleted, WrapRare } from '@/types/wrap'
 
 const CONCURRENCY = 3
@@ -67,27 +67,43 @@ async function steamCompleted(userId: string, steamid: string, games: SteamScore
   })
 }
 
-/** The year's rarest Steam unlocks, named from the game's schema. A game Steam will not tell about is skipped, never the whole answer. */
-export async function steamRarest(unlocks: YearUnlock[]): Promise<WrapRare[]> {
+/** The year's rarest Steam unlocks, named from the game's schema, and the average share of players over those whose share is known. A game Steam will not tell about is skipped, never the whole answer. */
+export async function steamRarity(unlocks: YearUnlock[]): Promise<{ rarest: WrapRare[]; avgRarity: number | null }> {
   const counts = new Map<number, number>()
   for (const u of unlocks) counts.set(u.gameId, (counts.get(u.gameId) ?? 0) + 1)
   const ids = [...counts].sort((a, b) => b[1] - a[1]).slice(0, RARITY_GAMES).map(([id]) => id)
   const pct = new Map<number, Map<string, number>>()
   await mapWithConcurrency(ids, CONCURRENCY, async (id) => void pct.set(id, await loadGlobalPct(id)))
-  const top = pickRarest(unlocks, (u) => pct.get(u.gameId)?.get(u.key) ?? null)
-  return Promise.all(top.map(({ u, rarity }) => named(toRare(u, rarity), u.key)))
+  const rarityOf = (u: YearUnlock) => pct.get(u.gameId)?.get(u.key) ?? null
+  const known = unlocks.flatMap((u) => rarityOf(u) ?? [])
+  const top = pickRarest(unlocks, rarityOf)
+  return {
+    rarest: await Promise.all(top.map(async ({ u, rarity }) => {
+      const entry = await schemaEntry(u.gameId, u.key)
+      return { ...toRare(u, rarity), title: entry?.displayName || u.key, badge: entry?.icon ?? null }
+    })),
+    avgRarity: known.length ? known.reduce((a, b) => a + b, 0) / known.length : null,
+  }
 }
 
-/** The rare achievement with its own name and icon, when the schema (needs the app's key) has them; its key otherwise. */
-async function named(rare: WrapRare, key: string): Promise<WrapRare> {
+/** The achievement's schema entry (its own name and icon), when the app's key is set and Steam answers; null otherwise. */
+async function schemaEntry(gameId: number, key: string) {
   const apiKey = process.env.STEAM_API_KEY?.trim()
-  if (!apiKey) return { ...rare, title: key }
+  if (!apiKey) return null
   try {
-    const schema = await loadSchema(rare.gameId, apiKey, 'english')
-    const entry = schema.find((a) => a.name === key)
-    return { ...rare, title: entry?.displayName || key, badge: entry?.icon ?? null }
+    return (await loadSchema(gameId, apiKey, 'english')).find((a) => a.name === key) ?? null
   } catch (err) {
-    console.error('[wrapSteam] schema', rare.gameId, err)
-    return { ...rare, title: key }
+    console.error('[wrapSteam] schema', gameId, err)
+    return null
   }
+}
+
+/** The first and last unlocks of the window with their own name and icon (they are the ones the page may show); the others stay as they are. */
+export async function steamNamedEnds(unlocks: YearUnlock[]): Promise<YearUnlock[]> {
+  const ends = new Set(endsOf(unlocks))
+  return Promise.all(unlocks.map(async (u) => {
+    if (!ends.has(u)) return u
+    const entry = await schemaEntry(u.gameId, u.key)
+    return entry?.displayName ? { ...u, title: entry.displayName, badge: entry.icon ?? null } : u
+  }))
 }

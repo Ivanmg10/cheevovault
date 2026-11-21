@@ -13,8 +13,12 @@ export function wrapFrom(year: number): number {
   return seconds(year, 0, 1) - FIRST_ZONE * HOUR
 }
 
-/** Where a pass cuts the unlocks: 25 December 00:00 in UTC+14 (pass 1), in UTC-12 (pass 2). */
-export function wrapCut(year: number, pass: WrapPass): number {
+/**
+ * Where a pass cuts the unlocks: 25 December 00:00 in UTC+14 (pass 1), in UTC-12 (pass 2). A preview (pass 0) cuts
+ * at `now`, never past pass 2's cut.
+ */
+export function wrapCut(year: number, pass: WrapPass | 0, now = Date.now()): number {
+  if (pass === 0) return Math.min(Math.floor(now / 1000), wrapCut(year, 2))
   return seconds(year, 11, 25) + (pass === 1 ? -FIRST_ZONE : LAST_ZONE) * HOUR
 }
 

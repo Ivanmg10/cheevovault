@@ -7,7 +7,7 @@ jest.mock('@/lib/steamProgress', () => ({
 
 import { queryRows } from '@/lib/queryRows'
 import { loadGlobalPct, loadSchema } from '@/lib/steamProgress'
-import { readSteam, steamRarest } from './wrapSteam'
+import { readSteam, steamNamedEnds, steamRarity } from './wrapSteam'
 import type { YearUnlock } from '@/utils/wrapUnlocks'
 
 const query = queryRows as jest.Mock
@@ -55,25 +55,50 @@ describe('readSteam', () => {
   })
 })
 
-describe('steamRarest', () => {
+describe('steamRarity', () => {
   test('the rarest by Steam\'s global percentage, named from the schema when the app key is set', async () => {
     process.env.STEAM_API_KEY = 'key'
     ;(loadGlobalPct as jest.Mock).mockResolvedValue(new Map([['A', 40], ['B', 0.7]]))
     ;(loadSchema as jest.Mock).mockResolvedValue([{ name: 'B', displayName: 'Beat it', icon: 'https://x/b.jpg' }])
-    const out = await steamRarest([unlock({ key: 'A' }), unlock({ key: 'B', t: 5 })])
+    const { rarest: out, avgRarity } = await steamRarity([unlock({ key: 'A' }), unlock({ key: 'B', t: 5 })])
+    expect(avgRarity).toBeCloseTo(20.35)
     expect(out).toEqual([expect.objectContaining({ title: 'Beat it', badge: 'https://x/b.jpg', rarity: 0.7, gameTitle: 'Portal 2' }), expect.objectContaining({ title: 'A', rarity: 40 })])
   })
 
   test('without the app key, or when the schema fails, the achievement key is its name', async () => {
     ;(loadGlobalPct as jest.Mock).mockResolvedValue(new Map([['B', 0.7]]))
-    expect((await steamRarest([unlock({ key: 'B' })]))[0].title).toBe('B')
+    expect((await steamRarity([unlock({ key: 'B' })])).rarest[0].title).toBe('B')
     process.env.STEAM_API_KEY = 'key'
     ;(loadSchema as jest.Mock).mockRejectedValue(new Error('down'))
-    expect((await steamRarest([unlock({ key: 'B' })]))[0]).toMatchObject({ title: 'B', badge: null })
+    expect((await steamRarity([unlock({ key: 'B' })])).rarest[0]).toMatchObject({ title: 'B', badge: null })
   })
 
   test('games Steam gives no percentages for have no rarity, so no rare list', async () => {
     ;(loadGlobalPct as jest.Mock).mockResolvedValue(new Map())
-    expect(await steamRarest([unlock({ key: 'A' })])).toEqual([])
+    expect(await steamRarity([unlock({ key: 'A' })])).toEqual({ rarest: [], avgRarity: null })
+  })
+
+  test('the average counts only the unlocks whose percentage is known', async () => {
+    ;(loadGlobalPct as jest.Mock).mockResolvedValue(new Map([['A', 10], ['B', 30]]))
+    expect((await steamRarity([unlock({ key: 'A' }), unlock({ key: 'B' }), unlock({ key: 'C' })])).avgRarity).toBe(20)
+  })
+})
+
+describe('steamNamedEnds', () => {
+  const list = Array.from({ length: 14 }, (_, i) => unlock({ key: `K${i}`, t: i + 1 }))
+
+  test('only the first and last five carry their schema name and icon; the others stay as they are', async () => {
+    process.env.STEAM_API_KEY = 'key'
+    ;(loadSchema as jest.Mock).mockResolvedValue(list.map((u) => ({ name: u.key, displayName: `Name ${u.key}`, icon: `https://x/${u.key}.jpg` })))
+    const out = await steamNamedEnds(list)
+    expect(out.filter((u) => u.title).map((u) => u.key)).toEqual(['K0', 'K1', 'K2', 'K3', 'K4', 'K9', 'K10', 'K11', 'K12', 'K13'])
+    expect(out[0]).toMatchObject({ title: 'Name K0', badge: 'https://x/K0.jpg' })
+  })
+
+  test('without the app key, or when the schema fails, nothing is named and nothing breaks', async () => {
+    expect((await steamNamedEnds(list)).every((u) => u.title === '')).toBe(true)
+    process.env.STEAM_API_KEY = 'key'
+    ;(loadSchema as jest.Mock).mockRejectedValue(new Error('down'))
+    expect((await steamNamedEnds(list)).every((u) => u.title === '')).toBe(true)
   })
 })

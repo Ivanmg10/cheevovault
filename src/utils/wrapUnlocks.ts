@@ -5,7 +5,7 @@ import { gameKey } from '@/utils/gameRef'
 import type { RecentAchievement } from '@/types/types'
 import type { GameSource } from '@/types/game'
 import type { TrophyGrade } from '@/types/psn'
-import type { WrapUnlock } from '@/types/wrap'
+import type { WrapNamed, WrapUnlock } from '@/types/wrap'
 
 /** One unlock of the year as the builder works with it, whichever platform it came from. */
 export type YearUnlock = {
@@ -73,4 +73,21 @@ export function visibleUnlocks(
 /** The compact form kept in the snapshot, oldest first. */
 export function compactUnlocks(unlocks: YearUnlock[]): WrapUnlock[] {
   return [...unlocks].sort((a, b) => a.t - b.t).map((u) => [Math.floor(u.t), u.source, u.gameId, u.key])
+}
+
+/** How many unlocks at each end of the window keep their name: the page trims to its zone, so the first and last it shows may be a few in. */
+export const NAMED_ENDS = 5
+
+/** The key of an unlock in `WrapSnapshot.named`. */
+export const unlockName = (source: GameSource, gameId: number, key: string) => `${gameKey(source, gameId)}:${key}`
+
+/** The first and last `NAMED_ENDS` unlocks of the window (by time) among those, with the names they have. */
+export function endsOf<T extends { t: number }>(unlocks: T[]): T[] {
+  const sorted = [...unlocks].sort((a, b) => a.t - b.t)
+  return sorted.length <= NAMED_ENDS * 2 ? sorted : [...sorted.slice(0, NAMED_ENDS), ...sorted.slice(-NAMED_ENDS)]
+}
+
+/** Names and badges of the window's ends, from unlocks that carry them; one without a title is left out (the page says its game). */
+export function namedEnds(unlocks: YearUnlock[]): Record<string, WrapNamed> {
+  return Object.fromEntries(endsOf(unlocks).filter((u) => u.title).map((u) => [unlockName(u.source, u.gameId, u.key), { title: u.title, badge: u.badge }]))
 }

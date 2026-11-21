@@ -49,9 +49,9 @@ test('a player with every platform gets a block per platform with its own figure
   expect(snap.version).toBe(WRAP_VERSION)
   expect(snap.platforms).toEqual(['ra', 'steam', 'psn'])
   expect(snap.unlocks).toHaveLength(7)
-  expect(snap.ra).toMatchObject({ unlocks: 3, hardcore: 2, softcore: 1, points: 60, mostValuable: { title: 'Big one', points: 50 } })
+  expect(snap.ra).toMatchObject({ unlocks: 3, hardcore: 2, softcore: 1, points: 60, truePoints: 120, retroRatio: 2, mostValuable: { title: 'Big one', points: 50 } })
   expect(snap.ra?.consoles).toEqual([{ name: 'SNES', games: 1, unlocks: 2 }, { name: 'Mega Drive', games: 1, unlocks: 1 }])
-  expect(snap.steam).toMatchObject({ unlocks: 1, games: 1 })
+  expect(snap.steam).toMatchObject({ unlocks: 1, games: 1, avgRarity: null, perfect: 1 })
   expect(snap.psn).toMatchObject({ unlocks: 3, games: 2, grades: { bronze: 1, silver: 0, gold: 1, platinum: 1 }, ps5: { games: 1, unlocks: 2 }, ps4: { games: 1, unlocks: 1 } })
   expect(snap.completed.map((c) => c.kind)).toEqual(['mastery', 'perfect', 'platinum'])
   expect(snap.rarest.map((r) => r.rarity)).toEqual([0.8, 2])
@@ -161,4 +161,23 @@ describe('fromRecent', () => {
   test('compact form: time, platform, game, key, oldest first', () => {
     expect(compactUnlocks([unlock({ t: 200.9, key: 'b' }), unlock({ t: 100, key: 'a' })])).toEqual([[100, 'ra', 1, 'a'], [200, 'ra', 1, 'b']])
   })
+})
+
+test('the first and last five unlocks keep their name and badge; one without a title is left out', () => {
+  const many = Array.from({ length: 14 }, (_, i) => unlock({ gameId: 10, key: `k${i}`, title: i === 1 ? '' : `T${i}`, badge: `b${i}`, t: T('2026-03-01T10:00:00Z') + i }))
+  const snap = assembleWrap({ ...base, platforms: { ra: { unlocks: many, completed: [] } } })
+  expect(Object.keys(snap.named)).toEqual(['ra:10:k0', 'ra:10:k2', 'ra:10:k3', 'ra:10:k4', 'ra:10:k9', 'ra:10:k10', 'ra:10:k11', 'ra:10:k12', 'ra:10:k13'])
+  expect(snap.named['ra:10:k13']).toEqual({ title: 'T13', badge: 'b13' })
+})
+
+test('the Steam average rarity and its perfect games come from its read; RA without points has no RetroRatio', () => {
+  const snap = assembleWrap({ ...base, platforms: { steam: { ...steam, avgRarity: 22.5 }, ra: { unlocks: [unlock({ hardcore: false, points: 5 })], completed: [] } } })
+  expect(snap.steam).toMatchObject({ avgRarity: 22.5, perfect: 1 })
+  expect(snap.ra).toMatchObject({ points: 0, truePoints: 0, retroRatio: null })
+})
+
+test('a preview (pass 0) is cut at the moment it is built', () => {
+  const now = Date.UTC(2026, 10, 22, 9)
+  const snap = assembleWrap({ ...base, pass: 0, now, platforms: { ra } })
+  expect(snap).toMatchObject({ pass: 0, cut: now / 1000, builtAt: new Date(now).toISOString() })
 })

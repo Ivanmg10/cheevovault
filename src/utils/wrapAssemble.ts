@@ -6,13 +6,13 @@ import { mergeRarest } from '@/utils/wrapRarity'
 import { psnBlock, raBlock, steamBlock, xboxBlock } from '@/utils/wrapPlatforms'
 import { wrapFigures } from '@/utils/wrapFigures'
 import { wrapPoints, type PeriodRow } from '@/utils/wrapPoints'
-import { compactUnlocks, visibleUnlocks, type YearUnlock } from '@/utils/wrapUnlocks'
-import { wrapCut, wrapFrom, type WrapPass } from '@/utils/wrapWindow'
-import { WRAP_VERSION, type WrapCompleted, type WrapRare, type WrapSnapshot } from '@/types/wrap'
+import { compactUnlocks, namedEnds, visibleUnlocks, type YearUnlock } from '@/utils/wrapUnlocks'
+import { wrapCut, wrapFrom } from '@/utils/wrapWindow'
+import { WRAP_VERSION, type WrapCompleted, type WrapRare, type WrapSnapshot, type WrapSnapshotPass } from '@/types/wrap'
 import type { GameSource } from '@/types/game'
 
 /** What one platform gave for the year, before the player's hidden games and consoles are taken out. */
-export type PlatformRead = { unlocks: YearUnlock[]; completed: WrapCompleted[]; rarest?: WrapRare[] }
+export type PlatformRead = { unlocks: YearUnlock[]; completed: WrapCompleted[]; rarest?: WrapRare[]; /** Steam: the average share of players over the unlocks whose share is known. */ avgRarity?: number | null }
 
 export type Hidden = { games: ReadonlySet<string>; consoles: Partial<Record<GameSource, ReadonlySet<string>>> }
 
@@ -30,7 +30,7 @@ export function visibleRead(source: GameSource, read: PlatformRead, window: { fr
 
 export type AssembleInput = {
   year: number
-  pass: WrapPass
+  pass: WrapSnapshotPass
   now: number
   admin: boolean
   joinedThisYear: boolean
@@ -66,11 +66,12 @@ export function assembleWrap(input: AssembleInput): WrapSnapshot {
     pass,
     builtAt: new Date(input.now).toISOString(),
     from: wrapFrom(year),
-    cut: wrapCut(year, pass),
+    cut: wrapCut(year, pass, input.now),
     joinedThisYear: input.joinedThisYear,
     platforms: sources,
     failed: input.failed,
     unlocks: compact,
+    named: namedEnds(unlocks),
     games: facts.games,
     gamesPlayed: facts.played,
     gamesNew: facts.fresh,
@@ -78,7 +79,7 @@ export function assembleWrap(input: AssembleInput): WrapSnapshot {
     rarest: mergeRarest(sources.map(rarest)),
     hoursSince: input.hoursSince,
     ...(platforms.ra && { ra: raBlock(of('ra'), rarest('ra')) }),
-    ...(platforms.steam && { steam: steamBlock(of('steam'), rarest('steam')) }),
+    ...(platforms.steam && { steam: steamBlock(of('steam'), rarest('steam'), platforms.steam.avgRarity ?? null, platforms.steam.completed.length) }),
     ...(platforms.psn && { psn: psnBlock(of('psn'), rarest('psn')) }),
     ...(sources.includes('xbox') && { xbox: xboxBlock(of('xbox')) }),
     points,

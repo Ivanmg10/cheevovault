@@ -1,5 +1,6 @@
 import type { GameSource } from '@/types/game'
-import { WRAP_VERSION, type WrapCompleted, type WrapGame, type WrapRare, type WrapSnapshot, type WrapUnlock } from '@/types/wrap'
+import { WRAP_VERSION, type WrapCompleted, type WrapGame, type WrapNamed, type WrapRare, type WrapSnapshot, type WrapUnlock } from '@/types/wrap'
+import { NAMED_ENDS, unlockName } from '@/utils/wrapUnlocks'
 
 /**
  * A snapshot with the figures of the owner's own year as the canvas drew it (to 20 November 2026): 2,102 unlocks,
@@ -96,8 +97,15 @@ const rare = (source: GameSource, gameId: number, gameTitle: string, title: stri
 
 const done = (source: GameSource, id: number, title: string, at: string, kind: WrapCompleted['kind']): WrapCompleted => ({ source, id, title, console: null, art: null, at, kind })
 
+/** Names for the first and last unlocks, as the builder keeps them. */
+function namedEnds(unlocks: WrapUnlock[]): Record<string, WrapNamed> {
+  const ends = [...unlocks.slice(0, NAMED_ENDS), ...unlocks.slice(-NAMED_ENDS)]
+  return Object.fromEntries(ends.map(([, source, id, key]) => [unlockName(source, id, key), { title: `Achievement ${key}`, badge: `https://img.example/b${id}.png` }]))
+}
+
 /** The owner's year, whole. `over` replaces any part. */
 export function wrapSnapshot(over: Partial<WrapSnapshot> = {}): WrapSnapshot {
+  const unlocks = buildUnlocks()
   const games: WrapGame[] = ALL_GAMES.map((g) => ({ source: g.source, id: g.id, title: g.title, console: g.console, art: null, unlocks: g.unlocks, minutes: g.minutes, isNew: g.isNew }))
   return {
     version: WRAP_VERSION,
@@ -109,7 +117,8 @@ export function wrapSnapshot(over: Partial<WrapSnapshot> = {}): WrapSnapshot {
     joinedThisYear: false,
     platforms: ['ra', 'psn', 'steam'],
     failed: [],
-    unlocks: buildUnlocks(),
+    unlocks,
+    named: namedEnds(unlocks),
     games,
     gamesPlayed: OWNER.games,
     gamesNew: games.filter((g) => g.isNew).length,
@@ -130,11 +139,13 @@ export function wrapSnapshot(over: Partial<WrapSnapshot> = {}): WrapSnapshot {
       hardcore: 1450,
       softcore: 163,
       points: 9224,
+      truePoints: 26288,
+      retroRatio: 2.85,
       mostValuable: { source: 'ra', gameId: 3, gameTitle: 'Dragon Ball Z: Budokai Tenkaichi 3', title: 'All About Hercule, Hear it Here', badge: 'https://media.retroachievements.org/Badge/03.png', points: 25, t: Date.parse('2026-04-09T20:00:00.000Z') / 1000 },
       consoles: [{ name: 'PlayStation 2', games: 14, unlocks: 802 }, { name: 'Game Boy Advance', games: 6, unlocks: 310 }, { name: 'PlayStation', games: 5, unlocks: 244 }, { name: 'SNES', games: 9, unlocks: 257 }],
       rarest: [rare('ra', 2, 'Pokémon Emerald', 'Champion of Hoenn', 1.4, '2026-05-20T20:00:00.000Z')],
     },
-    steam: { unlocks: OWNER.steam, games: 5, rarest: [rare('steam', 301, 'Inazuma Eleven', 'Camino a la victoria de los héroes', 1.2, '2026-10-12T20:00:00.000Z'), rare('steam', 303, 'Slay the Spire', 'Heart breaker', 3.1, '2026-02-02T20:00:00.000Z')] },
+    steam: { unlocks: OWNER.steam, games: 5, avgRarity: 18.4, perfect: 2, rarest: [rare('steam', 301, 'Inazuma Eleven', 'Camino a la victoria de los héroes', 1.2, '2026-10-12T20:00:00.000Z'), rare('steam', 303, 'Slay the Spire', 'Heart breaker', 3.1, '2026-02-02T20:00:00.000Z')] },
     psn: {
       unlocks: OWNER.psn,
       games: 11,

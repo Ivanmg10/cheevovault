@@ -13,7 +13,9 @@ import WrapPsnGrades from '../wrap-psn-grades/WrapPsnGrades'
 import WrapRaConsoles from '../wrap-ra-consoles/WrapRaConsoles'
 import WrapRaModes from '../wrap-ra-modes/WrapRaModes'
 import WrapRaValuable from '../wrap-ra-valuable/WrapRaValuable'
+import WrapRaRatio from '../wrap-ra-ratio/WrapRaRatio'
 import WrapRareList from '../wrap-rare-list/WrapRareList'
+import WrapSteamFigures from '../wrap-steam-figures/WrapSteamFigures'
 import WrapTopGames, { type WrapTopRow } from '../wrap-top-games/WrapTopGames'
 import WrapXbox from '../wrap-xbox/WrapXbox'
 
@@ -46,6 +48,7 @@ export default function WrapPlatform({ view, source, n, total }: { view: WrapVie
         {rows.length > 1 && <WrapTopGames source="ra" kicker={T.wrap.platforms.most} title={fill(T.wrap.platforms.upTo, { n: top[0].game.unlocks.toLocaleString(lang) })} rows={rows} />}
         <WrapRaModes ra={ra} wide={alone} />
         <WrapRaValuable ra={ra} wide={alone} />
+        <WrapRaRatio ra={ra} />
         <WrapRaConsoles ra={ra} />
       </>
     )
@@ -69,6 +72,7 @@ export default function WrapPlatform({ view, source, n, total }: { view: WrapVie
         <>
           {chapter(snapshot.steam.unlocks)}
           {played}
+          <WrapSteamFigures steam={snapshot.steam} />
           <WrapRareList source="steam" rarest={snapshot.steam.rarest} />
         </>
       )

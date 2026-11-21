@@ -1,6 +1,6 @@
 import { loadHidden, loadHours, loadPeriods, loadScore, loadWrapUser, psnMinutes, type ScoreRead, type WrapUser } from '@/lib/wrapInputs'
 import { raCredentials, raRarest, readRa } from '@/lib/wrapRa'
-import { readSteam, steamRarest } from '@/lib/wrapSteam'
+import { readSteam, steamNamedEnds, steamRarity } from '@/lib/wrapSteam'
 import { psnRarest, readPsn, type PsnYear } from '@/lib/wrapPsn'
 import { steamAssetUrl } from '@/lib/steamAssets'
 import { readXbox } from '@/lib/wrapXbox'
@@ -8,10 +8,10 @@ import { utcDay } from '@/utils/dates'
 import { gameKey } from '@/utils/gameRef'
 import { canUseXbox } from '@/utils/xboxAccess'
 import { assembleWrap, visibleRead, type Hidden, type PlatformRead } from '@/utils/wrapAssemble'
-import { wrapCut, wrapFrom, type WrapPass } from '@/utils/wrapWindow'
+import { wrapCut, wrapFrom } from '@/utils/wrapWindow'
 import type { GameMeta } from '@/utils/wrapGames'
 import type { GameSource } from '@/types/game'
-import type { WrapSnapshot } from '@/types/wrap'
+import type { WrapSnapshot, WrapSnapshotPass } from '@/types/wrap'
 
 /** Every platform the player had linked could not be read: nothing worth keeping, the job tries this player again later. */
 export class WrapUnavailable extends Error {
@@ -41,7 +41,8 @@ function readers(c: Ctx): [GameSource, () => Promise<Read>][] {
     const steamid = user.steamid
     list.push(['steam', async () => {
       const read = visibleRead('steam', await readSteam(String(user.id), steamid, score.steam, window), window, hidden)
-      return { read: { ...read, rarest: await steamRarest(read.unlocks) } }
+      const [{ rarest, avgRarity }, unlocks] = await Promise.all([steamRarity(read.unlocks), steamNamedEnds(read.unlocks)])
+      return { read: { ...read, unlocks, rarest, avgRarity } }
     }])
   }
   if (user.psnaccountid) {
@@ -60,15 +61,15 @@ function readers(c: Ctx): [GameSource, () => Promise<Read>][] {
 }
 
 /**
- * One player's snapshot of `year` as of `pass`'s cut. Null when the player has nothing linked. A platform that
+ * One player's snapshot of `year` as of `pass`'s cut (pass 0, a preview, cuts at `now`). Null when the player has nothing linked. A platform that
  * fails is left out (named in `failed`, logged) and the snapshot still builds; only when every linked platform
  * fails does it throw `WrapUnavailable`. Reads the player's own RA key, the stored Steam and PSN data and the score
  * tables; PSN never calls Sony.
  */
-export async function buildWrap(userId: number, year: number, pass: WrapPass, now = Date.now()): Promise<WrapSnapshot | null> {
+export async function buildWrap(userId: number, year: number, pass: WrapSnapshotPass, now = Date.now()): Promise<WrapSnapshot | null> {
   const user = await loadWrapUser(userId)
   if (!user) return null
-  const window = { from: wrapFrom(year), cut: wrapCut(year, pass) }
+  const window = { from: wrapFrom(year), cut: wrapCut(year, pass, now) }
   const [hidden, score, hours, periods] = await Promise.all([loadHidden(user), loadScore(userId, window.from), loadHours(userId, year, window.cut), loadPeriods(userId, year, canUseXbox(user.admin))])
   const wanted = readers({ user, window, hidden, score })
   if (wanted.length === 0) return null

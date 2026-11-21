@@ -3,13 +3,13 @@ jest.mock('@/lib/wrapInputs', () => ({
   psnMinutes: jest.fn(() => new Map([['psn:2018800', 45]])),
 }))
 jest.mock('@/lib/wrapRa', () => ({ raCredentials: jest.fn(), readRa: jest.fn(), raRarest: jest.fn() }))
-jest.mock('@/lib/wrapSteam', () => ({ readSteam: jest.fn(), steamRarest: jest.fn() }))
+jest.mock('@/lib/wrapSteam', () => ({ readSteam: jest.fn(), steamRarity: jest.fn(), steamNamedEnds: jest.fn() }))
 jest.mock('@/lib/wrapPsn', () => ({ readPsn: jest.fn(), psnRarest: jest.fn(() => []) }))
 jest.mock('@/lib/wrapXbox', () => ({ readXbox: jest.fn() }))
 
 import { loadHidden, loadHours, loadPeriods, loadScore, loadWrapUser } from '@/lib/wrapInputs'
 import { raCredentials, raRarest, readRa } from '@/lib/wrapRa'
-import { readSteam, steamRarest } from '@/lib/wrapSteam'
+import { readSteam, steamNamedEnds, steamRarity } from '@/lib/wrapSteam'
 import { readPsn } from '@/lib/wrapPsn'
 import { readXbox } from '@/lib/wrapXbox'
 import { buildWrap, WrapUnavailable } from './wrapBuild'
@@ -34,7 +34,8 @@ beforeEach(() => {
   ;(readRa as jest.Mock).mockResolvedValue({ unlocks: [unlock({})], completed: [] })
   ;(raRarest as jest.Mock).mockResolvedValue([])
   ;(readSteam as jest.Mock).mockResolvedValue({ unlocks: [unlock({ source: 'steam', gameId: 620, console: null, gameTitle: 'Portal 2' })], completed: [] })
-  ;(steamRarest as jest.Mock).mockResolvedValue([])
+  ;(steamRarity as jest.Mock).mockResolvedValue({ rarest: [], avgRarity: 12.5 })
+  ;(steamNamedEnds as jest.Mock).mockImplementation(async (unlocks: unknown[]) => unlocks.map((u) => ({ ...(u as object), title: 'Named', badge: 'https://x/b.png' })))
   ;(readPsn as jest.Mock).mockResolvedValue({
     read: { unlocks: [unlock({ source: 'psn', gameId: 2018800, grade: 'gold', console: 'PS5' })], completed: [] },
     meta: [{ source: 'psn', id: 2018800, title: 'Bloodborne', console: 'PS5', art: null }],
@@ -116,4 +117,15 @@ test('hidden games and consoles of the player are taken out of what each platfor
   ;(loadHidden as jest.Mock).mockResolvedValue({ games: new Set(['steam:620']), consoles: { ra: new Set(['SNES']) } })
   const snap = (await buildWrap(4, 2026, 1))!
   expect(snap.unlocks.map(([, source]) => source)).toEqual(['psn'])
+})
+
+test('a preview (pass 0) cuts at the moment it is built, and the Steam names and average reach the snapshot', async () => {
+  const now = Date.UTC(2026, 10, 22, 9)
+  const snap = (await buildWrap(4, 2026, 0, now))!
+  expect(snap.pass).toBe(0)
+  expect(snap.cut).toBe(now / 1000)
+  expect(snap.builtAt).toBe(new Date(now).toISOString())
+  expect(snap.steam).toMatchObject({ avgRarity: 12.5, perfect: 0 })
+  expect(snap.named['steam:620:1']).toEqual({ title: 'Named', badge: 'https://x/b.png' })
+  expect(snap.ra).toMatchObject({ points: 5, truePoints: 10, retroRatio: 2 })
 })
