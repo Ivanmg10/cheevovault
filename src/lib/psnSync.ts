@@ -1,5 +1,6 @@
 import { queryRows } from '@/lib/queryRows'
 import { DEFAULT_LANGUAGE, fetchPsnEnrichment, fetchPsnGame, fetchPsnSummary, fetchPsnTitles } from '@/lib/psnClient'
+import { recordPlaytime } from '@/lib/playtimeDays'
 import { psnBackground } from '@/lib/psnBudget'
 import { PsnBusyError, PsnError } from '@/lib/psnErrors'
 import { drainPsnQueue, enqueuePsn, PRIORITY, type NextJob, type PsnJob, type PsnPhase } from '@/lib/psnQueue'
@@ -100,10 +101,17 @@ async function titles(accountId: string, job: PsnJob): Promise<NextJob[]> {
 }
 
 /** Play data and art: a failure keeps the last pass's (tried again on the next sync), never the sync from moving on. */
-async function enrich(accountId: string): Promise<NextJob[]> {
+async function enrich(accountId: string, job: PsnJob): Promise<NextJob[]> {
   try {
     const core = (await loadPsnGames(accountId)).map((s) => s.game)
-    await savePsnEnrichment(accountId, await fetchPsnEnrichment(accountId, core))
+    const enrichment = await fetchPsnEnrichment(accountId, core)
+    await savePsnEnrichment(accountId, enrichment)
+    // Hours per day (#208), per played title so a collection counts once; best effort, from the list just read.
+    await recordPlaytime(
+      job.userId,
+      'psn',
+      enrichment.played.flatMap((p) => (p.playtimeMinutes === null ? [] : [{ gameKey: p.titleId, minutes: p.playtimeMinutes }])),
+    )
   } catch (err) {
     if (!(err instanceof PsnBusyError)) console.error('[psnSync] enrichment', err)
   }

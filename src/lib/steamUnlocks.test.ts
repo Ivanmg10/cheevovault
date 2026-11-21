@@ -1,6 +1,8 @@
 jest.mock('@/lib/db', () => ({ __esModule: true, default: { query: jest.fn() } }))
+jest.mock('@/lib/playtimeDays', () => ({ recordPlaytime: jest.fn(async () => {}), forgetPlaytime: jest.fn(async () => {}) }))
 
 import pool from '@/lib/db'
+import { forgetPlaytime, recordPlaytime } from '@/lib/playtimeDays'
 import { forgetUnlocks, latestUnlocks, observePlaytime, playtimeChanges, recordUnlocks, storedUnlocks } from './steamUnlocks'
 import { TWO_WEEKS_S } from '@/utils/steamMappers'
 
@@ -108,4 +110,16 @@ test('nothing changed, nothing written; no games, no query; no table, no dates',
   query.mockRejectedValue(new Error('relation "steam_playtime" does not exist'))
   expect(await observePlaytime('7', '765', [{ appid: 1, playtime_forever: 100 }])).toEqual(new Map())
   expect(console.error).toHaveBeenCalled()
+})
+
+test('each owned-list read also feeds the hours per day, and unlinking clears them', async () => {
+  await observePlaytime('7', '765', [{ appid: 620, playtime_forever: 90 }], 1_790_000_000_000)
+  expect(recordPlaytime).toHaveBeenCalledWith('7', 'steam', [{ gameKey: '620', minutes: 90 }], 1_790_000_000_000)
+  await forgetUnlocks('7')
+  expect(forgetPlaytime).toHaveBeenCalledWith('7', 'steam')
+})
+
+test('no games, nothing to feed', async () => {
+  await observePlaytime('7', '765', [])
+  expect(recordPlaytime).not.toHaveBeenCalled()
 })
