@@ -33,6 +33,14 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-21 — The feats' designs approved (`docs/feats-designs-approved`)
+
+**Did** — the owner approved the final designs: collection v4 (#171), trayectoria v5 Cuaderno (#170), the annual wrap v5.1 (#172). Each feat issue got an "Approved design, ready to build" section (what to build, what it needs, what is left to decide when the build starts); `docs/designs.md` and `docs/roadmap.md` say so.
+
+**Open** — nothing is built. The wrap is wanted before 25 December 2026 and its hours need #208 first (hours cannot be recovered backwards); the owner has not said go on #208 yet.
+
+---
+
 ## 2026-11-21 — The feats' canvas rounds, part 2 (`docs/design-rounds-5`)
 
 **Did** — recorded collection v4 ("Por mes" top to bottom, the mode remembered, an Ideas board), trayectoria v5 (Cuaderno at the reference's card scale, scroll-in entrance, "Volver arriba") and the wrap v5 ("Tu año" figures, "Terminados" vertical and scrolling, top games per platform) in `docs/designs.md`.

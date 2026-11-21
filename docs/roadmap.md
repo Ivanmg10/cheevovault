@@ -9,8 +9,10 @@ the owner wants to shape before anyone builds them: do not start them on your ow
 - [ ] **A shareable user card** for social networks (the user's wish, 2026-10-23). Concepts on the
       component library's canvas (`docs/designs.md`). Only data that is already public (what
       `profileTeaser` and the showcase show); anything more means changing `/privacy`. Not started.
-- [ ] **`/diario`, a day-by-day journal of play** (the user's wish, 2026-10-23): a new route from
-      home concept C. Mini concept on the component library's canvas (`docs/designs.md`). Not started.
+- [ ] **Three feats, designs approved (2026-11-21), ready to build when the owner says:** the collection
+      page (#171), trayectoria, the old `/diario` idea (#170), and the annual wrap (#172, wanted before
+      25 December 2026; needs #208, hours played per game and day, first). Each issue says what to build,
+      what it needs and what is left to decide; the canvases are in `docs/designs.md`.
 - [ ] **Styles to the user's taste** (the user's wish, 2026-10-23): the user chooses how parts of the
       site look. The first one: the home layout (*Classic*, default, or *Portada*), planned with the
       component library (`docs/ui-library-and-designs-plan.md`).
