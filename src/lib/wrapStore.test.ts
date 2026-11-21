@@ -3,7 +3,7 @@ jest.mock('@/lib/queryRows', () => ({ queryRows: jest.fn() }))
 
 import pool from '@/lib/db'
 import { queryRows } from '@/lib/queryRows'
-import { nextWrapPlayer, saveWrapSnapshot, writeComparisons } from './wrapStore'
+import { nextWrapPlayer, readWrapSnapshot, saveWrapSnapshot, writeComparisons } from './wrapStore'
 import { WRAP_VERSION, type WrapSnapshot } from '@/types/wrap'
 
 const query = pool.query as jest.Mock
@@ -57,4 +57,17 @@ test('a year with no snapshots writes nothing', async () => {
   rows.mockResolvedValueOnce([])
   expect(await writeComparisons(2026)).toBe(0)
   expect(query).not.toHaveBeenCalled()
+})
+
+test('a player reads only their own row, with when the story was seen; none, or an older shape, is not ready', async () => {
+  rows.mockResolvedValueOnce([{ data: { version: WRAP_VERSION, year: 2026 }, story_seen_at: '2026-12-25T10:00:00.000Z' }])
+  expect(await readWrapSnapshot(4, 2026)).toEqual({ data: { version: WRAP_VERSION, year: 2026 }, storySeenAt: '2026-12-25T10:00:00.000Z' })
+  expect(rows.mock.calls[0][0]).toContain('WHERE user_id = $1 AND year = $2')
+  expect(rows.mock.calls[0][1]).toEqual([4, 2026])
+  rows.mockResolvedValueOnce([{ data: { version: WRAP_VERSION, year: 2026 }, story_seen_at: null }])
+  expect((await readWrapSnapshot(4, 2026))?.storySeenAt).toBeNull()
+  rows.mockResolvedValueOnce([{ data: { version: WRAP_VERSION - 1, year: 2026 }, story_seen_at: null }])
+  expect(await readWrapSnapshot(4, 2026)).toBeNull()
+  rows.mockResolvedValueOnce([])
+  expect(await readWrapSnapshot(4, 2026)).toBeNull()
 })

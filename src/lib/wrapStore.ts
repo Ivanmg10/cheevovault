@@ -63,3 +63,18 @@ export async function writeComparisons(year: number): Promise<number> {
   }
   return entries.length
 }
+
+export type StoredWrap = { data: WrapSnapshot; storySeenAt: string | null }
+
+/**
+ * A player's own snapshot of `year`, with when they saw the story. Null when there is none yet, or when it is an
+ * older shape than this code reads: the page treats it as not ready, and the job rebuilds it.
+ */
+export async function readWrapSnapshot(userId: number, year: number): Promise<StoredWrap | null> {
+  const [row] = await queryRows<{ data: WrapSnapshot; story_seen_at: Date | string | null }>(
+    `SELECT data, story_seen_at FROM wrap_snapshots WHERE user_id = $1 AND year = $2`,
+    [userId, year],
+  )
+  if (!row || row.data?.version !== WRAP_VERSION) return null
+  return { data: row.data, storySeenAt: row.story_seen_at ? new Date(row.story_seen_at).toISOString() : null }
+}
