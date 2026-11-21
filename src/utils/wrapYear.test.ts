@@ -1,6 +1,6 @@
 import { wrapSnapshot, OWNER } from '@/test-utils/wrapFixtures'
 import type { WrapGame, WrapUnlock } from '@/types/wrap'
-import { deriveYear, gameSpan, hoursOf, hoursStartedThisYear, mostPlayed, mostPlayedOf, coverWall, mostUnlocked, playTotals, unlocksOfYear } from './wrapYear'
+import { deriveYear, gameSpan, hoursOf, hoursStartedThisYear, mostPlayed, mostPlayedOf, coverWall, heatLevel, heatWeeks, mostUnlocked, playTotals, unlocksOfYear } from './wrapYear'
 
 const at = (iso: string, source: WrapUnlock[1] = 'ra', gameId = 1): WrapUnlock => [Date.parse(iso) / 1000, source, gameId, `k${iso}`]
 const game = (over: Partial<WrapGame>): WrapGame => ({ source: 'steam', id: 1, title: 'G', console: null, art: null, unlocks: 0, minutes: null, isNew: false, ...over })
@@ -140,4 +140,19 @@ test('the cover wall: the biggest games of the year, then the finished ones, eac
   expect(new Set(wall.map((g) => `${g.source}:${g.id}`)).size).toBe(6)
   const small = coverWall({ games: [game({ id: 1, unlocks: 3 })], completed: [{ source: 'steam', id: 1, title: 'G', console: null, art: null, at: '', kind: 'perfect' }, { source: 'psn', id: 2, title: 'H', console: null, art: null, at: '', kind: 'platinum' }] }, 10)
   expect(small.map((g) => `${g.source}:${g.id}`)).toEqual(['steam:1', 'psn:2'])
+})
+
+test('the calendar: weeks from Monday, only 1 January to 24 December, each day with its unlocks', () => {
+  const weeks = heatWeeks({ '2026-01-01': 3, '2026-12-24': 9 }, 2026)
+  expect(weeks.every((w) => w.length === 7)).toBe(true)
+  // 1 January 2026 is a Thursday: the first week starts on 29 December and its first three cells are outside the year.
+  expect(weeks[0].map((c) => c?.day ?? null)).toEqual([null, null, null, '2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04'])
+  expect(weeks[0][3]).toEqual({ day: '2026-01-01', n: 3 })
+  const cells = weeks.flat().filter(Boolean)
+  expect(cells).toHaveLength(358)
+  expect(cells[cells.length - 1]).toEqual({ day: '2026-12-24', n: 9 })
+})
+
+test('a day is drawn in four steps, none for no unlock', () => {
+  expect([0, 1, 4, 5, 9, 10, 24, 25, 80].map(heatLevel)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4])
 })

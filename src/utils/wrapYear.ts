@@ -190,3 +190,22 @@ export function coverWall(snapshot: Pick<WrapSnapshot, 'games' | 'completed'>, c
   }
   return wall
 }
+
+/** A day of the year's calendar and its unlocks; null for the days of the first and last week that fall outside the year. */
+export type WrapHeatCell = { day: string; n: number } | null
+
+/** The year as weeks (Monday to Sunday), 1 January to 24 December, for the day-by-day calendar. */
+export function heatWeeks(perDay: Record<string, number>, year: number): WrapHeatCell[][] {
+  const first = `${year}-01-01`
+  const last = lastDay(year)
+  const weeks: WrapHeatCell[][] = []
+  for (let monday = mondayOf(first); monday <= last; monday = addDays(monday, 7)) {
+    weeks.push(Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map((day) => (day >= first && day <= last ? { day, n: perDay[day] ?? 0 } : null)))
+  }
+  return weeks
+}
+
+/** How strongly a day is drawn: 0 for none, then four steps. */
+export function heatLevel(n: number): 0 | 1 | 2 | 3 | 4 {
+  return n <= 0 ? 0 : n < 5 ? 1 : n < 10 ? 2 : n < 25 ? 3 : 4
+}
