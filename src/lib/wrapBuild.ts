@@ -67,7 +67,7 @@ function readers(c: Ctx): [GameSource, () => Promise<Read>][] {
  * tables; PSN never calls Sony.
  */
 export async function buildWrap(userId: number, year: number, pass: WrapSnapshotPass, now = Date.now()): Promise<WrapSnapshot | null> {
-  const user = await loadWrapUser(userId)
+  const user = await loadWrapUser(userId, year)
   if (!user) return null
   const window = { from: wrapFrom(year), cut: wrapCut(year, pass, now) }
   const [hidden, score, hours, periods] = await Promise.all([loadHidden(user), loadScore(userId, window.from), loadHours(userId, year, window.cut), loadPeriods(userId, year, canUseXbox(user.admin))])
@@ -98,7 +98,7 @@ export async function buildWrap(userId: number, year: number, pass: WrapSnapshot
 
   return assembleWrap({
     year, pass, now, admin: user.admin, platforms, failed, minutes, meta,
-    joinedThisYear: new Date(user.joined).getUTCFullYear() === year,
+    joinedThisYear: user.firstWrap,
     known: score.known, before: score.before, hoursSince: hours.since, periods, psnVerified: user.psnVerified,
   })
 }

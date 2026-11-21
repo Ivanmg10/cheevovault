@@ -16,7 +16,7 @@ import { buildWrap, WrapUnavailable } from './wrapBuild'
 
 const T = (iso: string) => Date.parse(iso) / 1000
 const user = (over: Record<string, unknown> = {}) => ({
-  id: 4, rausername: 'me', raid: 'k', steamid: '7656', psnaccountid: 'acc', xboxxuid: 'x1', admin: false, psnVerified: true, joined: '2024-05-01T00:00:00Z', preferences: null, ...over,
+  id: 4, rausername: 'me', raid: 'k', steamid: '7656', psnaccountid: 'acc', xboxxuid: 'x1', admin: false, psnVerified: true, firstWrap: false, preferences: null, ...over,
 })
 const unlock = (over: Record<string, unknown>) => ({
   source: 'ra', t: T('2026-03-01T10:00:00Z'), gameId: 1, key: '1', title: 'T', gameTitle: 'G', console: 'SNES', gameArt: null, badge: null, points: 5, trueRatio: 10, hardcore: true, grade: null, rarity: null, ...over,
@@ -105,8 +105,8 @@ test('a player with nothing linked, or no player, has no snapshot', async () => 
   expect(await buildWrap(4, 2026, 1)).toBeNull()
 })
 
-test('a player who joined in the year says so, and the second pass cuts later', async () => {
-  ;(loadWrapUser as jest.Mock).mockResolvedValue(user({ joined: '2026-11-03T08:00:00Z' }))
+test('a player with no earlier wrap says it is their first, and the second pass cuts later', async () => {
+  ;(loadWrapUser as jest.Mock).mockResolvedValue(user({ firstWrap: true }))
   const snap = (await buildWrap(4, 2026, 2))!
   expect(snap.joinedThisYear).toBe(true)
   expect(snap.pass).toBe(2)

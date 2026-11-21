@@ -17,9 +17,18 @@ beforeEach(() => {
 
 test('the user is read with the admin flag as a plain boolean and the PSN verification as one', async () => {
   query.mockResolvedValueOnce([{ id: 4, admin: null, psnVerified: true }])
-  expect(await loadWrapUser(4)).toMatchObject({ id: 4, admin: false, psnVerified: true })
+  expect(await loadWrapUser(4, 2026)).toMatchObject({ id: 4, admin: false, psnVerified: true })
   query.mockResolvedValueOnce([])
-  expect(await loadWrapUser(5)).toBeNull()
+  expect(await loadWrapUser(5, 2026)).toBeNull()
+})
+
+test('the first wrap is told by earlier snapshots: the users table keeps no sign-up date', async () => {
+  query.mockResolvedValueOnce([{ id: 4, admin: false, psnVerified: false, firstWrap: true }])
+  expect(await loadWrapUser(4, 2026)).toMatchObject({ firstWrap: true })
+  const [sql, args] = query.mock.calls[0]
+  expect(sql).not.toMatch(/created_at/)
+  expect(sql).toMatch(/wrap_snapshots w WHERE w.user_id = users.id AND w.year < \$2/)
+  expect(args).toEqual([4, 2026])
 })
 
 test('the hidden games and the unticked consoles come from the hidden list and the synced preferences', async () => {
