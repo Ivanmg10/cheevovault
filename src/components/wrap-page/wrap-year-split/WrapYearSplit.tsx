@@ -16,7 +16,7 @@ export default function WrapYearSplit({ view }: { view: WrapView }) {
 
   return (
     <WrapBlock kicker={T.wrap.year.where} title={fill(T.wrap.year.mostly, { platform: PLATFORM_NAME[platforms[0]] })}>
-      <ul aria-label={T.wrap.year.where} className="enter-rows flex flex-col gap-3 max-w-4xl">
+      <ul aria-label={T.wrap.year.where} className="enter-rows flex flex-col gap-3">
         {platforms.map((p) => {
           const n = year.bySource[p] ?? 0
           return (

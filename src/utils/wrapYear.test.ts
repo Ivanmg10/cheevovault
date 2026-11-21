@@ -1,6 +1,6 @@
 import { wrapSnapshot, OWNER } from '@/test-utils/wrapFixtures'
 import type { WrapGame, WrapUnlock } from '@/types/wrap'
-import { deriveYear, gameSpan, hoursOf, hoursStartedThisYear, mostPlayed, mostPlayedOf, coverWall, heatLevel, heatWeeks, mostUnlocked, playTotals, unlocksOfYear } from './wrapYear'
+import { deriveYear, gameSpan, hoursOf, hoursStartedThisYear, mostPlayed, mostPlayedOf, coverWall, heatLevel, heatWeeks, mostUnlocked, streakBySource, playTotals, unlocksOfYear } from './wrapYear'
 
 const at = (iso: string, source: WrapUnlock[1] = 'ra', gameId = 1): WrapUnlock => [Date.parse(iso) / 1000, source, gameId, `k${iso}`]
 const game = (over: Partial<WrapGame>): WrapGame => ({ source: 'steam', id: 1, title: 'G', console: null, art: null, unlocks: 0, minutes: null, isNew: false, ...over })
@@ -155,4 +155,13 @@ test('the calendar: weeks from Monday, only 1 January to 24 December, each day w
 
 test('a day is drawn in four steps, none for no unlock', () => {
   expect([0, 1, 4, 5, 9, 10, 24, 25, 80].map(heatLevel)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4])
+})
+
+test('each platform keeps its own longest streak, the longest first, and one with no two days in a row has none', () => {
+  const unlocks = [at('2026-05-01T10:00:00Z', 'ra'), at('2026-05-02T10:00:00Z', 'ra'), at('2026-05-03T10:00:00Z', 'ra'), at('2026-05-01T10:00:00Z', 'steam'), at('2026-05-02T10:00:00Z', 'steam'), at('2026-05-10T10:00:00Z', 'psn')]
+  expect(streakBySource(unlocks, 'UTC')).toEqual([
+    { source: 'ra', days: 3, start: '2026-05-01', end: '2026-05-03' },
+    { source: 'steam', days: 2, start: '2026-05-01', end: '2026-05-02' },
+  ])
+  expect(streakBySource([], 'UTC')).toEqual([])
 })

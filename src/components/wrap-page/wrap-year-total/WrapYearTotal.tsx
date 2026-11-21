@@ -30,7 +30,7 @@ export default function WrapYearTotal({ view }: { view: WrapView }) {
       title={
         <>
           <CountUp value={year.total} locale={lang} />
-          <span className="text-[clamp(1.5rem,3.4vw,3.5rem)] uhd:text-[5rem] leading-none">{plural(year.total, T.plurals.achievementsWord, lang)}</span>
+          <span className="text-[clamp(1.5rem,3.4vw,3.5rem)] leading-none">{plural(year.total, T.plurals.achievementsWord, lang)}</span>
         </>
       }
     >
@@ -38,7 +38,7 @@ export default function WrapYearTotal({ view }: { view: WrapView }) {
         <Facts items={[plural(year.activeDays, T.wrap.plurals.activeDays, lang), consoles > 0 && fill(T.wrap.year.onRa, { consoles: plural(consoles, T.wrap.plurals.consoles, lang) })]} />
       </p>
       {platforms.includes('psn') && <p className="text-sm text-text-secondary">{T.wrap.year.trophyNote}</p>}
-      <div className="mt-2 pt-5 shadow-hairline-t grid grid-cols-2 gap-x-8 gap-y-4 max-w-4xl">
+      <div className="mt-2 pt-5 shadow-hairline-t grid grid-cols-2 gap-x-8 gap-y-4">
         <Figure
           look="display"
           label={T.wrap.year.gamesPlayed}

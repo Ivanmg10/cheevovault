@@ -209,3 +209,14 @@ export function heatWeeks(perDay: Record<string, number>, year: number): WrapHea
 export function heatLevel(n: number): 0 | 1 | 2 | 3 | 4 {
   return n <= 0 ? 0 : n < 5 ? 1 : n < 10 ? 2 : n < 25 ? 3 : 4
 }
+
+/** The longest streak of each platform on its own (two days or more), the biggest first: "each platform on its own" under the overall streak. */
+export function streakBySource(unlocks: WrapUnlock[], zone?: string): (WrapLongestStreak & { source: GameSource })[] {
+  const sources = [...new Set(unlocks.map((u) => u[1]))]
+  return sources
+    .flatMap((source) => {
+      const streak = longestStreakOf(unlocks.filter((u) => u[1] === source), zone)
+      return streak ? [{ source, ...streak }] : []
+    })
+    .sort((a, b) => b.days - a.days)
+}

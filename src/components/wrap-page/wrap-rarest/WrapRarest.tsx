@@ -38,7 +38,7 @@ export default function WrapRarest({ view }: { view: WrapView }) {
       {others.length > 0 && (
         <div className="flex flex-col gap-2">
           <p className="text-[0.8125rem] font-bold text-text-secondary">{T.wrap.rhythm.alsoRare}</p>
-          <ul className="enter-rows flex flex-col gap-2 max-w-2xl">
+          <ul className="enter-rows grid gap-2 xl:grid-cols-2">
             {others.map((r) => (
               <li key={`${r.source}:${r.gameId}:${r.title}`} className="flex items-center gap-3 rounded-tile bg-ink/5 p-2.5 min-w-0">
                 <WrapBadge src={r.badge} source={r.source} className="size-12" />

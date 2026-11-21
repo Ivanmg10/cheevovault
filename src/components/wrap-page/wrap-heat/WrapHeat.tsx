@@ -25,7 +25,7 @@ export default function WrapHeat({ view }: { view: WrapView }) {
           {weeks.map((week, w) => (
             <div key={w} aria-hidden="true" className="flex flex-col gap-[3px]">
               {week.map((cell, d) => (
-                <span key={d} className={`block size-3.5 xl:size-4 uhd:size-6 rounded-cell ${cell ? LEVELS[heatLevel(cell.n)] : 'invisible'}`} />
+                <span key={d} className={`block size-3.5 xl:size-4 rounded-cell ${cell ? LEVELS[heatLevel(cell.n)] : 'invisible'}`} />
               ))}
             </div>
           ))}

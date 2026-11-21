@@ -1934,6 +1934,8 @@ export const it: Translations = {
       monthsAria: 'Obiettivi al mese: {list}',
       streak: 'La tua serie più lunga',
       streakLine: 'Dal {from} al {to}.',
+      activeDays: 'Giorni con un obiettivo',
+      streakBy: 'Ogni piattaforma per conto suo',
       when: 'Quando giochi',
       peak: 'Soprattutto verso le {time}',
       peakLine: '{n} obiettivi a quell\'ora.',

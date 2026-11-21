@@ -9,7 +9,7 @@ import { mostUnlocked } from '@/utils/wrapYear'
 import type { GameSource } from '@/types/game'
 import type { WrapView } from '@/utils/wrapView'
 import WrapBlock from '../wrap-block/WrapBlock'
-import WrapCover from '../wrap-cover/WrapCover'
+import WrapCoverStrip from '../wrap-cover-strip/WrapCoverStrip'
 import { PLATFORM_TEXT, PLATFORM_VAR, WRAP_LINE } from '../wrapStyles'
 
 /**
@@ -24,20 +24,16 @@ export default function WrapChapter({ view, source, n, total, unlocks }: { view:
   return (
     <WrapBlock
       kicker={`${T.wrap.platforms.chapter} (${fill(T.wrap.platforms.chapterOf, { n, total })})`}
-      title={<span className={`${PLATFORM_TEXT[source]} text-[clamp(2.25rem,7vw,7rem)] uhd:text-[9rem] break-words`}>{PLATFORM_NAME[source]}</span>}
+      title={<span className={`${PLATFORM_TEXT[source]} text-[clamp(2.25rem,7vw,7rem)] break-words`}>{PLATFORM_NAME[source]}</span>}
     >
-      <DataBar share={1} color={PLATFORM_VAR[source]} grow className="h-3 sm:h-4 max-w-3xl" />
+      <DataBar share={1} color={PLATFORM_VAR[source]} grow className="h-3 sm:h-4" />
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <p className={`${WRAP_LINE} max-w-prose`}>
           {fill(T.wrap.platforms.chapterLine, { achievements: plural(unlocks, T.plurals.achievements, lang), games: plural(games.length, T.plurals.games, lang) })}
         </p>
-        <ul aria-hidden="true" className="enter-rows flex items-end gap-2.5">
-          {wall.map((g) => (
-            <li key={g.id}>
-              <WrapCover game={g} className="h-[clamp(5rem,8vw,9rem)] short:h-16" />
-            </li>
-          ))}
-        </ul>
+        <div className="flex-1 basis-72 min-w-0">
+          <WrapCoverStrip games={wall} height="h-[clamp(5rem,8vw,9rem)] short:h-16" justify="justify-end" />
+        </div>
       </div>
     </WrapBlock>
   )

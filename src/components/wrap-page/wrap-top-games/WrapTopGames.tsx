@@ -20,7 +20,7 @@ export default function WrapTopGames({ source, kicker, title, rows }: { source: 
         {rows.map((row, i) => (
           <li key={row.game.id} className="grid grid-cols-[1.5rem_auto_minmax(0,1fr)_auto] items-center gap-x-3">
             <span aria-hidden="true" className="font-display italic font-extrabold text-xl sm:text-2xl text-text-secondary text-right">{i + 1}</span>
-            <WrapCover game={row.game} className="h-14 sm:h-16 uhd:h-24" />
+            <WrapCover game={row.game} className="h-14 sm:h-16" />
             <span className="flex flex-col gap-1 min-w-0">
               <span className="line-clamp-2 text-[0.9375rem] sm:text-base font-bold leading-tight">{row.game.title}</span>
               <span className="text-xs text-text-secondary flex flex-wrap items-center">{row.sub}</span>

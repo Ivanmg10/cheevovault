@@ -58,6 +58,13 @@ plan's table (the canvas's page board put "first and last" and "rarest" in other
 heavy player makes about 30), the big figures' sizes at 2560, the chapters' strips. **First and last** show their game (cover, name, day), not the achievement: the snapshot keeps an unlock as a game and a key,
 with no title or badge; showing them needs the builder to keep those two (a `WRAP_VERSION` bump). Not in the snapshot, so not drawn: RA's RetroRatio and true points, Steam's average rarity
 and perfect count, each platform's own streak (the canvas had them).
+**Review round (2026-11-21, the coordinator's screens at 390, 1440 and 2560)** — (1) Cover walls (hero, chapters, end) are one row: `WrapCoverStrip` + `useFitAcross`
+(one shared height, each width from its ratio, a fixed 10 px gap, no wrap, only the covers that fit whole are drawn, at least one), so none is cut or alone on a second line. (2) `WrapCover` no longer
+wraps `GameCover` (its Steam fallback is a ~120 px logo in a box with no width): it walks its own sources (RA box art, icon; Steam portrait, header, the snapshot's art) and when all fail draws a
+quiet square with a 16 px platform logo inside the same clipped box. (3) The "Fully finished" box lost its stray "In order of date" line (kept as part of the box's accessible name). (4) The "When you play"
+bars span the card. (5) The page column is capped at 1760 px from 2560 (1500 below) and the `uhd:` size boosts are gone from the wrap and `Figure`'s display look; the bar charts, the figures row and the rarest list no longer have a max width, so a wide card has no empty half.
+(6) Blocks are top-aligned (no centring), and the streak card holds each platform's own streak (`streakBySource`) and the days with an achievement, like the best-day card beside it. (7) A badge that fails to load is
+the same-size square, never the browser's icon. Not matched: the canvas wraps its cover strip (`flex-wrap`, centred) rather than fitting one row.
 **Watch out** — The snapshot's unlocks reach every zone's year; `deriveYear` trims them to the player's own, so `games[].unlocks` (counted by the builder) can differ by the few unlocks of
 the 25th in a far zone. `T.wrap` for Polish and Russian avoids a case after a number ("w {n} dniach"): the sentences are built to read without declension.
 

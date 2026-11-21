@@ -16,7 +16,7 @@ export default function WrapRaConsoles({ ra }: { ra: WrapRaBlock }) {
 
   return (
     <WrapBlock source="ra" kicker={T.wrap.platforms.consoles} title={fill(T.wrap.platforms.consolesTitle, { consoles: plural(consoles.length, T.wrap.plurals.consoles, lang), name: consoles[0].name })}>
-      <ul aria-label={T.wrap.platforms.consoles} className="enter-rows flex flex-col gap-3 max-w-4xl">
+      <ul aria-label={T.wrap.platforms.consoles} className="enter-rows flex flex-col gap-3">
         {consoles.slice(0, 5).map((c, i) => (
           <li key={c.name} className="grid grid-cols-[minmax(6rem,12rem)_minmax(0,1fr)_auto] items-center gap-x-4 max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-y-1.5">
             <span className="font-bold truncate">{c.name}</span>

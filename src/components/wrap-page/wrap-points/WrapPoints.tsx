@@ -21,7 +21,7 @@ export default function WrapPoints({ view }: { view: WrapView }) {
   return (
     <WrapBlock kicker={T.wrap.place.pointsKicker} size="big" title={<CountUp value={points.total} locale={lang} />}>
       {bySource.length > 1 && (
-        <dl className="enter-rows grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4 max-w-3xl">
+        <dl className="enter-rows grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-4">
           {bySource.map(([source, n]) => (
             <Figure key={source} look="display" term label={PLATFORM_NAME[source]} value={n} />
           ))}

@@ -1934,6 +1934,8 @@ export const ru: Translations = {
       monthsAria: 'Достижения по месяцам: {list}',
       streak: 'Ваша самая длинная серия',
       streakLine: 'С {from} по {to}.',
+      activeDays: 'Дни с достижением',
+      streakBy: 'Каждая платформа отдельно',
       when: 'Когда вы играете',
       peak: 'Чаще всего около {time}',
       peakLine: '{n} достижений в это время.',

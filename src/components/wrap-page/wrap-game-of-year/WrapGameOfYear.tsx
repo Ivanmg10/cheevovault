@@ -30,7 +30,7 @@ export default function WrapGameOfYear({ view, by }: { view: WrapView; by: 'achi
   return (
     <WrapBlock kicker={hours ? T.wrap.games.byHours : T.wrap.games.byAchievements} title={game.title}>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
-        <WrapCover game={game} className="h-[clamp(11rem,24vw,24rem)] uhd:h-[30rem] short:h-40" />
+        <WrapCover game={game} className="h-[clamp(11rem,24vw,24rem)] short:h-40" />
         <div className="flex flex-col gap-3 min-w-0 flex-1 basis-72">
           <p className={WRAP_LINE}>
             <span className="font-display italic font-extrabold text-text-main text-[1.6em] pr-1 tabular-nums">{hours ? hoursText(game) : game.unlocks.toLocaleString(lang)}</span>{' '}

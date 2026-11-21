@@ -1934,6 +1934,8 @@ export const ja: Translations = {
       monthsAria: '月ごとの実績: {list}',
       streak: '最長の連続記録',
       streakLine: '{from}から{to}まで。',
+      activeDays: '実績を獲得した日',
+      streakBy: 'プラットフォームごとに',
       when: 'プレイする時間帯',
       peak: '{time}ごろが最多',
       peakLine: 'この時間帯に{n}個の実績。',

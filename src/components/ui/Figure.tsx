@@ -47,7 +47,7 @@ const LOOKS = {
   display: {
     box: 'flex flex-col gap-1 min-w-0',
     label: `${kickerClass()} font-semibold`,
-    value: 'font-display italic font-extrabold leading-[0.9] pr-1 tabular-nums text-[clamp(2.5rem,5vw,5rem)] uhd:text-[6.5rem] short:text-[2.5rem]',
+    value: 'font-display italic font-extrabold leading-[0.9] pr-1 tabular-nums text-[clamp(2.5rem,5vw,5rem)] short:text-[2.5rem]',
     skeleton: 'h-[1lh] w-24 max-w-full',
     press: 'text-left focus-ring',
   },

@@ -1934,6 +1934,8 @@ export const es: Translations = {
       monthsAria: 'Logros por mes: {list}',
       streak: 'Tu racha más larga',
       streakLine: 'Del {from} al {to}.',
+      activeDays: 'Días con algún logro',
+      streakBy: 'Cada plataforma por separado',
       when: 'Cuándo juegas',
       peak: 'Sobre todo, hacia las {time}',
       peakLine: '{n} logros a esa hora.',

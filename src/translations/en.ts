@@ -1935,6 +1935,8 @@ export const en = {
       monthsAria: 'Achievements per month: {list}',
       streak: 'Your longest streak',
       streakLine: 'From {from} to {to}.',
+      activeDays: 'Days with an achievement',
+      streakBy: 'Each platform on its own',
       when: 'When you play',
       peak: 'Mostly around {time}',
       peakLine: '{n} achievements at that hour.',

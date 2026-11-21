@@ -12,7 +12,6 @@ import type { WrapCompletionKind } from '@/types/wrap'
 import type { WrapView } from '@/utils/wrapView'
 import WrapBlock from '../wrap-block/WrapBlock'
 import WrapCover from '../wrap-cover/WrapCover'
-import { WRAP_LINE } from '../wrapStyles'
 
 const KIND_TONE: Record<WrapCompletionKind, TagTone> = { mastery: 'hardcore', completion: 'info', platinum: 'sky', perfect: 'hardcore' }
 
@@ -32,7 +31,7 @@ export default function WrapFinished({ view }: { view: WrapView }) {
       title={
         <>
           <CountUp value={finished.length} locale={lang} />
-          <span className="text-[clamp(1.5rem,3.4vw,3.5rem)] uhd:text-[5rem] leading-none">{plural(finished.length, T.wrap.plurals.games100, lang)}</span>
+          <span className="text-[clamp(1.5rem,3.4vw,3.5rem)] leading-none">{plural(finished.length, T.wrap.plurals.games100, lang)}</span>
         </>
       }
     >
@@ -56,7 +55,6 @@ export default function WrapFinished({ view }: { view: WrapView }) {
           ))}
         </ul>
       </div>
-      <p className={WRAP_LINE}>{T.wrap.games.finishedLine}</p>
     </WrapBlock>
   )
 }

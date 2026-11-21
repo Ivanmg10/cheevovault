@@ -36,7 +36,7 @@ export default function WrapBlock({
 }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className={`${SURFACE} min-w-0 p-5 sm:p-7 uhd:p-10 flex flex-col justify-center gap-4 ${wide ? 'xl:col-span-2' : ''} ${className}`}>
+    <section aria-labelledby={id} className={`${SURFACE} min-w-0 p-5 sm:p-7 flex flex-col gap-4 ${wide ? 'xl:col-span-2' : ''} ${className}`}>
       <header className="flex flex-col gap-3 min-w-0">
         {source ? (
           <p className="flex flex-wrap items-center">

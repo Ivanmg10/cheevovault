@@ -18,7 +18,7 @@ export default function WrapHours({ view }: { view: WrapView }) {
 
   return (
     <WrapBlock kicker={T.wrap.rhythm.when} title={fill(T.wrap.rhythm.peak, { time: time(peakHour) })}>
-      <div role="img" aria-label={fill(T.wrap.rhythm.hoursAria, { time: time(peakHour) })} className="flex flex-col gap-1.5 max-w-5xl">
+      <div role="img" aria-label={fill(T.wrap.rhythm.hoursAria, { time: time(peakHour) })} className="flex flex-col gap-1.5">
         <div aria-hidden="true" className="flex items-end gap-1 h-[clamp(5.5rem,12vh,10rem)]">
           {hours.map((n, h) => (
             <span key={h} className="flex-1 h-full flex items-end">

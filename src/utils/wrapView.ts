@@ -1,7 +1,7 @@
 import type { GameSource } from '@/types/game'
 import type { WrapComparison, WrapCompleted, WrapFigure, WrapGame, WrapSnapshot } from '@/types/wrap'
 import { archetypeOf, type Archetype } from '@/utils/wrapArchetype'
-import { coverWall, deriveYear, gameSpan, hoursStartedThisYear, mostPlayed, mostPlayedOf, mostUnlocked, type WrapArt, type WrapYearFigures } from '@/utils/wrapYear'
+import { coverWall, deriveYear, gameSpan, hoursStartedThisYear, mostPlayed, mostPlayedOf, mostUnlocked, streakBySource, type WrapArt, type WrapYearFigures } from '@/utils/wrapYear'
 
 /**
  * Everything the wrap page draws, worked out once from a snapshot and the player's zone: a block whose data is
@@ -13,6 +13,8 @@ export type WrapRankedGame = { game: WrapGame; span: WrapSpan | null }
 export type WrapView = {
   snapshot: WrapSnapshot
   year: WrapYearFigures
+  /** Each platform's own longest streak, the longest first. */
+  streakBy: ReturnType<typeof streakBySource>
   /** Platforms with unlocks in the year, the biggest first. */
   platforms: GameSource[]
   byAchievements: { game: WrapGame; span: WrapSpan | null; next: WrapGame[] } | null
@@ -40,6 +42,7 @@ export function buildWrapView(snapshot: WrapSnapshot, zone?: string): WrapView {
     snapshot,
     year,
     platforms,
+    streakBy: streakBySource(year.unlocks, zone),
     byAchievements: top[0] ? { game: top[0], span: spanOf(top[0]), next: top.slice(1) } : null,
     byHours: hours[0] ? { game: hours[0], next: hours.slice(1), since: hoursStartedThisYear(snapshot) } : null,
     finished: [...snapshot.completed].sort((a, b) => a.at.localeCompare(b.at)),

@@ -1,23 +1,54 @@
-import { render } from '@testing-library/react'
-import WrapCover from './WrapCover'
+import { fireEvent, render } from '@testing-library/react'
+import WrapCover, { coverRatio } from './WrapCover'
 
-jest.mock('@/hooks/useRaBoxArt', () => ({ useRaBoxArt: () => ({}) }))
+const mockBoxArt = jest.fn()
+jest.mock('@/hooks/useRaBoxArt', () => ({ useRaBoxArt: (ids: number[]) => mockBoxArt(ids) }))
+
+beforeEach(() => mockBoxArt.mockReturnValue({}))
 
 const ratio = (el: Element | null) => (el as HTMLElement).style.aspectRatio
 
 test('a cover holds its natural ratio while its picture comes: RA by console, Steam portrait, Sony and IGDB 3:4', () => {
+  expect(coverRatio({ source: 'ra', console: 'Game Boy Advance' })).toBe(1)
+  expect(coverRatio({ source: 'ra', console: 'PlayStation Portable' })).toBe(0.57)
+  expect(coverRatio({ source: 'steam', console: null })).toBeCloseTo(2 / 3)
+  expect(coverRatio({ source: 'psn', console: 'PS4' })).toBe(0.75)
   const ra = render(<WrapCover game={{ source: 'ra', id: 1, console: 'Game Boy Advance', art: null }} />)
   expect(ratio(ra.container.firstElementChild)).toBe('1')
-  const psp = render(<WrapCover game={{ source: 'ra', id: 2, console: 'PlayStation Portable', art: null }} />)
-  expect(ratio(psp.container.firstElementChild)).toBe('0.57')
-  const steam = render(<WrapCover game={{ source: 'steam', id: 3, console: null, art: null }} />)
-  expect(Number(ratio(steam.container.firstElementChild))).toBeCloseTo(2 / 3)
-  const psn = render(<WrapCover game={{ source: 'psn', id: 4, console: 'PS4', art: 'https://img/p.png' }} />)
-  expect(ratio(psn.container.firstElementChild)).toBe('0.75')
-  expect(psn.container.querySelector('img')).toHaveAttribute('src', 'https://img/p.png')
 })
 
-test('its height is the caller\'s, and it never shrinks in a row', () => {
+test('its height is the callers, it never shrinks in a row and it clips what it holds', () => {
   const { container } = render(<WrapCover game={{ source: 'steam', id: 3, console: null, art: null }} className="h-40" />)
-  expect(container.firstElementChild).toHaveClass('h-40', 'shrink-0')
+  expect(container.firstElementChild).toHaveClass('h-40', 'shrink-0', 'overflow-hidden')
+})
+
+test('RA tries its box art, then its icon; Steam its portrait, then its header, then the snapshot art', () => {
+  mockBoxArt.mockReturnValue({ 1: 'https://ra/box.png' })
+  const ra = render(<WrapCover game={{ source: 'ra', id: 1, console: 'SNES', art: 'https://ra/icon.png' }} />)
+  expect(mockBoxArt).toHaveBeenCalledWith([1])
+  expect(ra.container.querySelector('img')).toHaveAttribute('src', 'https://ra/box.png')
+  fireEvent.error(ra.container.querySelector('img')!)
+  expect(ra.container.querySelector('img')).toHaveAttribute('src', 'https://ra/icon.png')
+  const steam = render(<WrapCover game={{ source: 'steam', id: 620, console: null, art: 'https://s/art.png' }} />)
+  expect(steam.container.querySelector('img')?.getAttribute('src')).toContain('/620/library_600x900')
+  fireEvent.error(steam.container.querySelector('img')!)
+  expect(steam.container.querySelector('img')?.getAttribute('src')).toContain('/620/header')
+  fireEvent.error(steam.container.querySelector('img')!)
+  expect(steam.container.querySelector('img')).toHaveAttribute('src', 'https://s/art.png')
+})
+
+test('when every picture fails, or there is none, a placeholder fills the same box with a small logo, never a big one', () => {
+  const { container } = render(<WrapCover game={{ source: 'psn', id: 4, console: 'PS4', art: 'https://img/p.png' }} className="h-14" />)
+  fireEvent.error(container.querySelector('img')!)
+  expect(container.querySelector('img')).toBeNull()
+  const holder = container.firstElementChild!.firstElementChild as HTMLElement
+  expect(holder).toHaveClass('size-full', 'overflow-hidden')
+  expect(holder).toHaveAttribute('aria-hidden', 'true')
+  expect(container.firstElementChild).toHaveClass('h-14')
+  expect(ratio(container.firstElementChild)).toBe('0.75')
+  const none = render(<WrapCover game={{ source: 'steam', id: 9, console: null, art: null }} />)
+  fireEvent.error(none.container.querySelector('img')!)
+  fireEvent.error(none.container.querySelector('img')!)
+  expect(none.container.querySelector('img')).toBeNull()
+  expect(none.container.querySelector('svg')).toBeInTheDocument()
 })

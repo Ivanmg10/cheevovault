@@ -36,7 +36,7 @@ export default function WrapPageSkeleton() {
             <Skeleton className="h-4 w-40" />
             <Skeleton className="h-[clamp(4.5rem,11vw,10rem)] w-3/5 max-w-xl" />
             <Skeleton className="h-6 w-80 max-w-full" />
-            <div className="mt-2 pt-5 shadow-hairline-t grid grid-cols-2 gap-x-8 max-w-4xl">
+            <div className="mt-2 pt-5 shadow-hairline-t grid grid-cols-2 gap-x-8">
               <Skeleton className="h-[clamp(2.5rem,5vw,5rem)] w-24" />
               <Skeleton className="h-[clamp(2.5rem,5vw,5rem)] w-24" />
             </div>

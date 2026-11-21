@@ -20,7 +20,7 @@ export default function WrapPageAct({ n, name, children }: { n: number; name: st
         <Kicker tone="accent" size="md">{fill(T.wrap.act, { n })}</Kicker>
         <h2 id={id} className={WRAP_ACT_TITLE}>{name}</h2>
       </EnterOnView>
-      <EnterOnView entrance="enter-cards" className="grid grid-cols-1 xl:grid-cols-2 gap-3.5 uhd:gap-6 items-stretch">
+      <EnterOnView entrance="enter-cards" className="grid grid-cols-1 xl:grid-cols-2 gap-3.5 items-stretch">
         {children}
       </EnterOnView>
     </section>

@@ -28,8 +28,16 @@ test('a longer streak is another tier, so another colour', () => {
 
 test('says from which day to which, and draws nothing without a streak', () => {
   const { container, rerender } = render(<WrapStreak view={withStreak(35)} />)
-  expect(screen.getByText(/From .* to .*\./)).toBeInTheDocument()
+  expect(screen.getAllByText(/From .* to .*./)[0]).toBeInTheDocument()
   const view = buildWrapView(wrapSnapshot(), 'UTC')
   rerender(<WrapStreak view={{ ...view, year: { ...view.year, streak: null } }} />)
   expect(container).toBeEmptyDOMElement()
+})
+
+test('under it each platform has its own streak and the years days with an achievement, so the card is not left with blank room', () => {
+  const view = buildWrapView(wrapSnapshot(), 'UTC')
+  render(<WrapStreak view={view} />)
+  expect(screen.getByText('Each platform on its own')).toBeInTheDocument()
+  expect(screen.getAllByRole('listitem').length).toBe(view.streakBy.length)
+  expect(screen.getByText('Days with an achievement')).toBeInTheDocument()
 })
