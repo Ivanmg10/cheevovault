@@ -33,6 +33,23 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-21 — Release v1.8.0 to production (`chore/merge-main-into-develop-4`)
+
+**Did** — Merged `main` (v1.7.0) into `develop` (no file changes, it only records the link) and bumped to 1.8.0 for the
+`develop` → `main` PR (51 PRs since v1.7.0: the antislop plan, the canvas reworks, the new landing, PSN epic #174, the
+screen reviews). Milestone added to `docs/releases.md`.
+**Decisions** — 1.8.0, a minor: new sections and big reworks, no new platform. Migrations `045`–`049` were already in
+production, so nothing is applied at release time. The privacy text of #217 (PR #218) goes in if it is merged into
+`develop` before the release PR.
+**Open** — After the merge to `main`: check `www.cheevovault.com` (sign in, a PSN profile, the admin PlayStation tab);
+then archive this file's entries older than v1.8.0 to `archive/worklog-2026-11-to-v1.8.md`, as the header says.
+Carried over from PSN (owner's, not code): renew pre's PSN-1, add PSN-4/5 with staggered expiries, the per-account vs
+per-IP 429 check, the Pro crons, drop `psn_credentials` one release after this.
+**Watch out** — Merge this PR with **"Create a merge commit"**, never squash: a squash drops the link to `main`.
+Production needs `PSN_SECRET_KEY` (the same value as Preview, never changed) and `PSN_STATUS_TOKEN`; Telegram is optional.
+
+---
+
 ## 2026-11-21 — The feats' designs approved (`docs/feats-designs-approved`)
 
 **Did** — the owner approved the final designs: collection v4 (#171), trayectoria v5 Cuaderno (#170), the annual wrap v5.1 (#172). Each feat issue got an "Approved design, ready to build" section (what to build, what it needs, what is left to decide when the build starts); `docs/designs.md` and `docs/roadmap.md` say so.
