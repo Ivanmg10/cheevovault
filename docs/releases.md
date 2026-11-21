@@ -31,7 +31,14 @@ environments and the migrations that must be applied.
   RetroAchievements, public profile cards, streaks in the rankings, Xbox quota hardening, the v1.7
   audit fixes. Migrations `041`–`044` are in production (`043`, `044` applied 2026-11-02, just before
   the release)
-- Since 1.7.0 every commit bumps the patch (`src/lib/version.ts`); the next minor is the owner's call.
+- `1.8.0` — prepared for `main` 2026-11-21: the antislop audit and its plan (CI on every PR, dead code out, shared
+  helpers, the library filled and guarded, every dialog a lazy `Modal`, contrast tests for every theme, every text
+  through `T`, one shell per platform family), identity B v2 (one slant, the mark) in both designs, every screen
+  reworked from the canvas, the new landing, the theme picker by base, handheld sizes, Steam last-played for every
+  account, and **PSN at scale** (epic #174: verification for Vault Points, the service-account pool with its admin
+  panel and Telegram alerts, snapshots in Postgres with a sync queue, the sync on screen). Migrations `045`–`049`
+  were in production before the release (2026-11-16 and 2026-11-19)
+- Since 1.8.0 every commit bumps the patch (`src/lib/version.ts`); the next minor is the owner's call.
 
 ## Release gates — what had to be true before 1.0 (all closed)
 
