@@ -1,6 +1,6 @@
 # The annual wrap — build plan (#172)
 
-Status (2026-11-21): **slice 1 built** (snapshot, job, comparisons, admin build; no UI; `migrations/051` not applied yet, see the worklog); slices 2 to 5 not started. Design approved: v5.1 on the
+Status (2026-11-21): **slice 1 built** (snapshot, job, comparisons, admin build; no UI; `migrations/051` applied to pre and production on 2026-11-21); slices 2 to 5 not started. Design approved: v5.1 on the
 [wrap canvas](https://claude.ai/artifact/P4EH6b81mF7NUKNytkUc4o#page-v5) (boards `V5`, `V5-pagina`, `V5-movil`,
 `V5-pagina-movil`, `V5-imagen`; every round in `docs/designs.md`). The owner's answers and decisions are on #172.
 Wanted live on **25 December 2026**. Built in slices by agents, reviewed between slices.
@@ -116,10 +116,31 @@ The night one depends on the zone, so the archetype is chosen in the browser fro
 
 ## The year's colour and the top bar entry
 
-`WRAP_YEARS` in `src/utils/wrap.ts`: per year, its colour as a token pair (ink and ground) that **passes WCAG AA in
-every theme** (`themes.test.ts` grows a case), and the window (25 December to 6 January). The top bar entry and the
-banner read it; next year is one new row. **The top bar entry and the banner are new UI in built components: a canvas
-round first** (the owner's rule), before slice 5.
+**Decided (the owner, 2026-11-21; canvas pages [Entrada](https://claude.ai/artifact/P4EH6b81mF7NUKNytkUc4o#page-entrada)
+and [v5.1 en Hielo](https://claude.ai/artifact/P4EH6b81mF7NUKNytkUc4o#page-hielo)):**
+
+- **Each year has a colour pair** in a gradient (every single hue is already a streak tier or a platform).
+  `WRAP_YEARS` in `src/utils/wrap.ts`, one row per year: the pair, the ink on dark themes, the ink on light themes and
+  the window (25 December to 6 January). `themes.test.ts` checks both inks on every theme's ground (AA).
+
+  | Year | Name | Pair | Ink on dark | Ink on light |
+  |---|---|---|---|---|
+  | 2026 | Hielo | `#6ff0de` → `#a9b6ff` | `#8ff3e5` | `#1f7a78` |
+  | 2027 | Aurora | `#ff6fae` → `#ffb070` | `#ff8fbf` | `#b8336f` |
+  | 2028 | Oro | `#f3d58c` → `#d4a24a` | `#f3d58c` | `#8a6116` |
+  | 2029 | Atardecer | `#ffc46b` → `#e86bff` | `#ffc46b` | `#8a4fa0` |
+  | 2030 | Lima | `#d6f56b` → `#6bf0b4` | `#d6f56b` | `#4d6b12` |
+  | 2031 | Sandía | `#ff8a80` → `#7cf0b8` | `#ff9d94` | `#a8362c` |
+
+- **The wrap is tinted with its year's pair**: wherever v5.1 uses the accent (kickers, the "[X] %" of comparisons, the
+  mark, the story's progress bar, the primary buttons' mark, the share image's kicker), the year's ink; where there is
+  a filled strip or mark, the gradient. Platform and streak colours stay their own.
+- **The top bar entry is concept A, "El sello"**: a slanted "Tu 2026" tag beside the level and the streak (a player's
+  own mark, so it leans), framed with the gradient (1.5 px), the ink for its text, a pulsing dot in the first colour
+  until the wrap is seen (still under reduced motion); on a phone a compact "2026" tag before the streak. It links to
+  `/wrap/2026`. The home banner: framed with the gradient, kicker "Tu año en CheevoVault", the title in the display
+  italic, the year's figures, five covers of the year, "Ver tu año" (primary) / "Volver a tu año" once seen, and
+  "Ahora no" (hides it for the session). Both only from 25 December to 6 January in the browser's zone.
 
 ## The share image
 
@@ -165,4 +186,3 @@ Slices 1 → 2 → 3 in order; 4 after 2; 5 after its canvas round. Aim: slices 
 ## Left to decide
 
 - Whether the archetype's thresholds hold on real data (slice 1 prints the distribution on pre).
-- The year's colour for 2026 (in the top bar canvas round).
