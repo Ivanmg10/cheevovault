@@ -113,8 +113,8 @@ export type WrapStatus = { seen: boolean; figures: WrapEntryFigures }
 
 /** A game of the year needs this many unlocks to be one of the banner's covers (or to be finished at 100 %). */
 export const BANNER_MIN_UNLOCKS = 25
-/** How many covers the banner is handed: more than fit, so the strip fills any width. */
-export const BANNER_COVERS = 12
+/** How many covers the banner is handed: every game that qualifies, up to this many, so its wall barely repeats one. */
+export const BANNER_COVERS = 60
 /** A snapshot game's (or finished game's) cover reference, as the banner takes it. */
 const COVER_OF = (g: string) => `jsonb_build_object('source', ${g}->'source', 'id', ${g}->'id', 'console', ${g}->'console', 'art', ${g}->'art')`
 
