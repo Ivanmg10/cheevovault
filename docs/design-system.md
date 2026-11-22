@@ -301,6 +301,18 @@ flag is read from the database, never the session).
 - Entrance-only: no scroll triggers (but `EnterOnView`, the sections under the landing's first screen and the acts of the wrap page), no loops. The home keeps its own keyframes: do not fold
   them into the general families.
 
+### Chart tooltips: `ChartTip` and `ChartHits` (#171, 2026-11-22)
+
+Every bar, row or cell of a chart is a hit: `ChartTip` (`ui/`) shows its tooltip on hover, on keyboard focus and on a tap
+(it is `role="img"` with `tabIndex=0`, named by `label`; the tooltip is its `aria-describedby` while open; `as="button"` for
+a cell that also does something). The tooltip is a `TOOLTIP_SURFACE` on `<body>`, placed above the hit (below when there
+is no room) and **kept inside the nearest `[data-tip-bounds]`** (`CollectionCard` has it) and the screen; a scroll or a
+resize closes it. While one hit is open its siblings dim to 0.5 opacity and it brightens (`[data-chart-hit]` in
+`globals.css`; opacity and filter only, no layout change). `ChartHits` is the row: one `role="group"`, the hits its direct
+children, and its bars' `.enter-grow-*` stay paused until the chart is scrolled to (`useEnterOnView`; the entrance order is
+`index`, capped at 12). The collection page's content is `CollectionTip` (title, line, `CollectionTipGames`: up to three
+games, then "+N"; `CollectionTipPlatform`). `uiGuard.test.ts` refuses a `DataBar` in the collection page without a `ChartTip`.
+
 ### The library's pieces (`src/components/ui`, 2026-10-24)
 
 The site's controls come from the library, in the design agreed on the canvas

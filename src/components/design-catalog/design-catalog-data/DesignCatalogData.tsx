@@ -11,6 +11,7 @@ import ListRow from '@/components/ui/ListRow'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import { CircularProgress } from '@/components/ui/CircularProgress'
 import DataBar from '@/components/ui/DataBar'
+import ChartTip, { ChartHits } from '@/components/ui/ChartTip'
 import StreakTag from '@/components/ui/StreakTag'
 import VaultLevelBadge from '@/components/vault-level-badge/VaultLevelBadge'
 import GameCardBackdrop from '@/components/game-card-backdrop/GameCardBackdrop'
@@ -75,6 +76,21 @@ export default function DesignCatalogData() {
             </span>
           </Specimen>
         </Compare>
+      </DesignCatalogPiece>
+
+      <DesignCatalogPiece id="chart-tip">
+        <Panel>
+          <p className="text-sm text-text-secondary mb-3">Hover, focus (Tab) or tap a bar.</p>
+          <div className="w-72" data-tip-bounds>
+            <ChartHits label="Games by month" className="flex items-end gap-2 h-24 shadow-hairline-b">
+              {[3, 1, 4, 2, 5].map((n, i) => (
+                <ChartTip key={i} index={i} label={`Month ${i + 1}: ${n}`} tip={<span className="text-xs"><b className="text-text-main">Month {i + 1}</b><br />{n} games</span>} className="flex-1 h-full flex items-end">
+                  <DataBar axis="y" grow min={4} share={n / 5} tone={n === 5 ? 'accent' : 'muted'} className="w-full" />
+                </ChartTip>
+              ))}
+            </ChartHits>
+          </div>
+        </Panel>
       </DesignCatalogPiece>
 
       <DesignCatalogPiece id="progress-ring">

@@ -1116,6 +1116,16 @@ html[data-font="fira"],
   mask-image: linear-gradient(to bottom, black calc(100% - var(--fold-fade, 4.5rem)), transparent);
 }
 
+/*
+   ui/ChartTip: a chart's bars grow in once it is scrolled to (ChartHits waits out of sight until then), and while one
+   bar, row or cell is looked at (hover, focus, a tap) the others dim a little and it brightens. Opacity and brightness
+   only: nothing moves. The hits are the direct children of their row.
+*/
+.enter-wait :is(.enter-grow-x, .enter-grow-y) { animation-play-state: paused; }
+[data-chart-hit] { transition: opacity var(--motion-hover) ease-out, filter var(--motion-hover) ease-out; }
+[data-chart-hit][data-active] { filter: brightness(1.15); }
+:has(> [data-chart-hit][data-active]) > [data-chart-hit]:not([data-active]) { opacity: 0.5; }
+
 /* A hero's title comes first, with whatever sits above it; its facts follow. */
 .enter-rows > :is(h1, :has(h1)):nth-child(n) { --i: 0; }
 
