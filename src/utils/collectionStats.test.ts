@@ -1,5 +1,5 @@
 import {
-  calendarRows, datedGames, dayDiff, gamesOfYear, growthByMonth, longestGap, milestones, monthRun, nextMark, paceOf, spans, spanSummary, weekdayCounts, yearCounts,
+  calendarRows, datedGames, dayDiff, gamesOfMonth, gamesOfYear, growthByMonth, longestGap, milestones, monthRun, nextMark, paceOf, spans, spanSummary, weekdayCounts, yearCounts,
   type DatedGame,
 } from './collectionStats'
 import type { PerfectGame } from './perfectGames'
@@ -54,6 +54,12 @@ describe('calendarRows', () => {
   test('the games of a year come newest first', () => {
     expect(gamesOfYear(dated, 2024).map((d) => d.game.id)).toEqual([2, 1])
     expect(gamesOfYear(dated, 2025)).toEqual([])
+  })
+
+  test('the games of a month come newest first', () => {
+    const month = [at(1, '2024-03-02'), at(2, '2024-03-20'), at(3, '2024-04-01'), at(4, '2025-03-05')]
+    expect(gamesOfMonth(month, 2024, 2).map((d) => d.game.id)).toEqual([2, 1])
+    expect(gamesOfMonth(month, 2024, 5)).toEqual([])
   })
 })
 

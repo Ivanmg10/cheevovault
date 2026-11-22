@@ -18,7 +18,7 @@ export function useCollectionCharts(data: ReturnType<typeof useCollectionData>, 
   const { facts, isLoading, error, refetch } = useCollectionFacts()
   const { games, dated, dates, steamGames, psnGames, xboxGames } = data
 
-  const hours = useMemo(() => hoursOf(games, playtimeByKey(steamGames, psnGames, xboxGames, ra.games)), [games, steamGames, psnGames, xboxGames, ra.games])
+  const hours = useMemo(() => hoursOf(games, playtimeByKey(steamGames, psnGames, xboxGames, ra.games), dated), [games, dated, steamGames, psnGames, xboxGames, ra.games])
   const hardest = useMemo(() => hardestOf(games, facts?.hardest ?? null), [games, facts])
   const slots = useMemo(() => hourSlots(games, dates), [games, dates])
   const consoles = useMemo(() => consolesOf(games), [games])

@@ -7,10 +7,13 @@ import { useSubject } from '@/context/SubjectContext'
 import { formatDay, formatMonth } from '@/utils/dates'
 import { gameHref } from '@/utils/gameRef'
 import { plural } from '@/utils/utils'
-import { gamesOfYear, type CalendarRow, type DatedGame } from '@/utils/collectionStats'
+import { gamesOfMonth, gamesOfYear, type CalendarRow, type DatedGame } from '@/utils/collectionStats'
 import GameIcon from '@/components/game-icon/GameIcon'
 import SectionHead from '@/components/ui/SectionHead'
+import ChartTip from '@/components/ui/ChartTip'
 import { TabMark } from '@/components/ui/Tabs'
+import CollectionTip from '../collection-tip/CollectionTip'
+import CollectionTipGames from '../collection-tip-games/CollectionTipGames'
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'))
 // One, two, three or more: the accent at three strengths (the figure inside says the number too).
@@ -62,9 +65,19 @@ export default function CollectionCalendar({ rows, dated, thisYear, thisMonth }:
                   return (
                     <td key={MONTHS[i]} aria-hidden={future || undefined}>
                       {n > 0 ? (
-                        <button type="button" aria-label={label} onClick={() => setYear(row.year)} className={`${CELL} ${SHADE[Math.min(n, 3)]} focus-ring`}>
+                        <ChartTip
+                          as="button"
+                          label={label}
+                          onClick={() => setYear(row.year)}
+                          className={`${CELL} ${SHADE[Math.min(n, 3)]}`}
+                          tip={
+                            <CollectionTip title={formatMonth(`${row.year}-${MONTHS[i]}`, lang)} lead={plural(n, T.plurals.games, lang)}>
+                              <CollectionTipGames games={gamesOfMonth(dated, row.year, i).map(({ game, day }) => ({ ...game, note: formatDay(day, lang) }))} />
+                            </CollectionTip>
+                          }
+                        >
                           {n}
-                        </button>
+                        </ChartTip>
                       ) : (
                         <span className={`${CELL} ${future ? 'ring-1 ring-inset ring-ink/[0.06]' : 'bg-ink/5'}`}>
                           <span className="sr-only">{label}</span>

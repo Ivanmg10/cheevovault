@@ -67,6 +67,11 @@ export function hourIn(d: Date | number, timeZone?: string): number {
   return Number(format.format(new Date(d)))
 }
 
+/** An hour of the day (0 to 24) as a clock time in the reader's language ("21:00", "9:00 PM"); 24 is midnight. */
+export function formatHour(hour: number, lang: string): string {
+  return new Date(2000, 0, 1, hour % 24).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' })
+}
+
 /** The day of a platform date (its zone-less UTC string, or one with a zone) on a person's calendar; '' when unreadable. */
 export function unlockDay(s: string | null | undefined, timeZone?: string): string {
   const t = parseUnlockTime(s)

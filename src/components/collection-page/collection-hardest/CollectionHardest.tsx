@@ -4,7 +4,10 @@ import { useLanguage } from '@/context/LanguageContext'
 import type { hardestOf } from '@/utils/collectionCharts'
 import { formatRarity } from '@/utils/steamFeed'
 import CollectionChart from '../collection-chart/CollectionChart'
+import Facts from '@/components/ui/Facts'
 import CollectionRows from '../collection-rows/CollectionRows'
+import CollectionTip from '../collection-tip/CollectionTip'
+import CollectionTipPlatform from '../collection-tip-platform/CollectionTipPlatform'
 
 // The bars say how many players have it, on a scale of up to a tenth of them: the rarer, the shorter.
 const SCALE = 10
@@ -35,7 +38,19 @@ export default function CollectionHardest({ hardest, loading, error, onRetry }: 
     >
       <CollectionRows
         label={t.aria.replace('{list}', hardest.list.map((r) => `${r.game.title}: ${share(r.rarity)}`).join(', '))}
-        rows={hardest.list.map((r) => ({ key: r.game.key, label: r.game.title, share: r.rarity / scale, value: share(r.rarity), tone: r.game.source }))}
+        rows={hardest.list.map((r) => ({
+          key: r.game.key,
+          label: r.game.title,
+          share: r.rarity / scale,
+          value: share(r.rarity),
+          tone: r.game.source,
+          name: `${r.game.title}: ${share(r.rarity)}`,
+          tip: (
+            <CollectionTip title={r.game.title} lead={<Facts items={[share(r.rarity), r.platinum && T.psn.platinum]} />}>
+              <CollectionTipPlatform source={r.game.source} />
+            </CollectionTip>
+          ),
+        }))}
       />
     </CollectionChart>
   )

@@ -5,6 +5,8 @@ import { plural } from '@/utils/utils'
 import { AGE_BUCKETS, AGE_STEP, type agesOf } from '@/utils/collectionCharts'
 import CollectionChart from '../collection-chart/CollectionChart'
 import CollectionBars from '../collection-bars/CollectionBars'
+import CollectionTip from '../collection-tip/CollectionTip'
+import CollectionTipGames from '../collection-tip-games/CollectionTipGames'
 
 /**
  * "The retro side": how old each game was when it got to 100 %, in steps of five years, with the median age in the
@@ -32,7 +34,22 @@ export default function CollectionAge({ ages, loading, error, onRetry, className
       empty={ages.of ? undefined : t.empty}
       className={className}
     >
-      <CollectionBars fill label={t.aria.replace('{list}', ages.counts.map((n, i) => aria(n, i)).join(', '))} bars={ages.counts.map((n, i) => ({ key: i, label: label(i), count: n, accent: n > 0 && i === middle }))} />
+      <CollectionBars
+        fill
+        label={t.aria.replace('{list}', ages.counts.map((n, i) => aria(n, i)).join(', '))}
+        bars={ages.counts.map((n, i) => ({
+          key: i,
+          label: label(i),
+          count: n,
+          accent: n > 0 && i === middle,
+          name: aria(n, i),
+          tip: (
+            <CollectionTip title={`${label(i)} ${t.unit}`} lead={plural(n, T.plurals.games, lang)}>
+              <CollectionTipGames games={ages.games[i].map(({ game, release, finish }) => ({ ...game, note: `${release} → ${finish}` }))} />
+            </CollectionTip>
+          ),
+        }))}
+      />
       <p aria-hidden="true" className="text-right text-[0.6875rem] text-text-secondary">{t.unit}</p>
     </CollectionChart>
   )

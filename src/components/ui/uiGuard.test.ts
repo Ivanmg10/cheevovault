@@ -274,6 +274,11 @@ test('only the library portals: Modal portals itself, so wrapping it in createPo
   expect(newOffenders('portal', NEW_RULES.portal, ['components/welcome-curtain/WelcomeCurtain.tsx'])).toEqual([])
 })
 
+test('every bar of the collection page charts is a ChartTip hit: a tooltip on hover, focus and tap, never a bar you can only read from its figure', () => {
+  const bad = FILES.filter(({ file, text }) => file.split(path.sep).join('/').startsWith('components/collection-page/') && /<DataBar/.test(text) && !/<ChartTip/.test(text)).map(({ file }) => file)
+  expect(bad).toEqual([])
+})
+
 test('the focus ring is the focus-ring utility, never its three classes typed out', () => {
   expect(newOffenders('focusRing', NEW_RULES.focusRing)).toEqual([])
 })

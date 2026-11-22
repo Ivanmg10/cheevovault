@@ -33,6 +33,16 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — Tooltips and motion on the collection's charts (`feat/171-collection`, #171)
+
+**Did** — New library piece `ui/ChartTip` (+ `ChartHits`): every bar, row and calendar cell of `/coleccion` is a focusable hit with a tooltip on hover, focus and tap, kept inside its card (`data-tip-bounds` on `CollectionCard`) and the screen. Content (`collection-tip`, `-games`, `-platform`): hours chart = full title, platform, hours (`formatPlaytime`) and finish day; hardest = title, platform, share, "Platinum" (`T.psn.platinum`); hour slot = clock range (`formatHour`, new in `utils/dates.ts`), count, up to 3 games; console, month and calendar cell = count and up to 3 games (+N); age = bucket, count, games with release → finish year; year split = year and a swatch row per platform; weekday and "Por año" = name and count. The data utils carry what the tooltips need (`hourSlots.games`, `consolesOf` rows' `games`, `monthTotals.games`, `agesOf.games`, `hoursOf` day, `gamesOfMonth`). Motion: bars grow in once the chart is scrolled to, staggered (`--i`), the hovered bar brightens and the others dim (CSS only); consoles' figure and "Este año" count use `CountUp`. Catalogue specimen, design-system section, a `uiGuard` rule and tests added.
+**Why** — The owner: "quiero hover en los gráficos con sus tooltips correspondientes pls, algo más de dinamismo".
+**Decisions** — A new piece instead of `CursorTooltip` (pointer-placed): bars need a stable anchor, keyboard focus and card bounds. The chart containers went from `role="img"` to `role="group"` because focusable children inside an image are not reachable; each hit is the image. The dim is driven by `data-active` (state), not `:hover`, so touch and keyboard match. "+N" is the bare number (no string to translate).
+**Open** — The hours chart has one tab stop per game (100+ possible): a roving tabindex would be kinder. Firefox not tried (CSS is opacity/filter/animation-play-state only).
+**Watch out** — `.enter-wait` pauses `.enter-grow-*` animations (globals.css); a new chart must put its hits directly in `ChartHits` for the dim to work.
+
+---
+
 ## 2026-11-22 — The collection in the top bar and in the site's frame (`feat/171-collection`, #171)
 
 **Did** — "Colección" (`T.collectionPage.title`, already in the nine languages) is a link in the main bar between Siguiendo and Rankings (`MainHeader` and the phone's `MobileNavModal`, with `IconBooks`), active and `aria-current` on `/coleccion`. The page now has `/racha`'s frame (`flex flex-col gap-4 px-3 py-4 w-full mx-auto`, no 110rem cap), a hero with the shell of the streak's and following's (`rounded-card`, the ring, the accent's wash from the top left, the streak hero's padding) and no "Inicio" back link, and every card is the new `CollectionCard` (`SURFACE`, `p-5 sm:p-[1.375rem]`, `gap-4`, `h-full`) in place of `ChartCard`; card titles are `SectionHead size="lg"` like the streak's (`CollectionNumbers` got a `large` prop for it, the home keeps its own). The skeleton follows the same frame, hero shell and card.

@@ -52,3 +52,16 @@ test('the months still to come are out of reach of a screen reader', () => {
   expect(screen.getByText('December 2026: 0 games').closest('[aria-hidden="true"]')).not.toBeNull()
   expect(screen.getByText('October 2026: 0 games').closest('[aria-hidden="true"]')).toBeNull()
 })
+
+test('a month with games tells its month, year, count and games with their day, on focus, and its click still opens the year', () => {
+  draw()
+  const cell = screen.getByRole('button', { name: 'January 2026: 3 games' })
+  fireEvent.focus(cell)
+  const tip = screen.getByRole('tooltip')
+  expect(tip).toHaveTextContent('January 2026')
+  expect(tip).toHaveTextContent('3 games')
+  expect([...tip.querySelectorAll('li')].map((li) => li.textContent)).toEqual([expect.stringMatching(/^Game 5Jan 30/), expect.stringMatching(/^Game 4Jan 9/), expect.stringMatching(/^Game 3Jan 5/)])
+  fireEvent.click(screen.getByRole('button', { name: '2025' }))
+  fireEvent.click(cell)
+  expect(screen.getByRole('button', { name: '2026' })).toHaveAttribute('aria-pressed', 'true')
+})

@@ -1,10 +1,13 @@
 'use client'
 
 import { useLanguage } from '@/context/LanguageContext'
-import { formatMonth } from '@/utils/dates'
+import { formatDay, formatMonth } from '@/utils/dates'
+import { plural } from '@/utils/utils'
 import type { monthTotals } from '@/utils/collectionCharts'
 import CollectionChart from '../collection-chart/CollectionChart'
 import CollectionBars from '../collection-bars/CollectionBars'
+import CollectionTip from '../collection-tip/CollectionTip'
+import CollectionTipGames from '../collection-tip-games/CollectionTipGames'
 
 // Any year: the months only give their names in the reader's language.
 const A_YEAR = '2026'
@@ -30,7 +33,18 @@ export default function CollectionMonths({ months }: { months: ReturnType<typeof
       <CollectionBars
         fill
         label={t.aria.replace('{list}', months.counts.map((n, i) => `${name(i)}: ${n}`).join(', '))}
-        bars={months.counts.map((n, i) => ({ key: i, label: short(i), count: n, accent: months.top.includes(i) }))}
+        bars={months.counts.map((n, i) => ({
+          key: i,
+          label: short(i),
+          count: n,
+          accent: months.top.includes(i),
+          name: `${name(i)}: ${n}`,
+          tip: (
+            <CollectionTip title={name(i)} lead={plural(n, T.plurals.games, lang)}>
+              <CollectionTipGames games={months.games[i].map(({ game, day }) => ({ ...game, note: formatDay(day, lang) }))} />
+            </CollectionTip>
+          ),
+        }))}
       />
     </CollectionChart>
   )

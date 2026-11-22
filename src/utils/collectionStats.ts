@@ -46,6 +46,12 @@ export function gamesOfYear(dated: DatedGame[], year: number): DatedGame[] {
   return dated.filter((d) => +d.day.slice(0, 4) === year).reverse()
 }
 
+/** The games of one month (`month` 0 to 11), newest first. */
+export function gamesOfMonth(dated: DatedGame[], year: number, month: number): DatedGame[] {
+  const prefix = `${year}-${String(month + 1).padStart(2, '0')}`
+  return dated.filter((d) => d.day.startsWith(prefix)).reverse()
+}
+
 export type Pace = {
   year: number
   count: number

@@ -29,7 +29,7 @@ export default function CollectionChart({
   children,
 }: {
   title: string
-  figure: string
+  figure: ReactNode
   sub?: string
   line: string
   note: string

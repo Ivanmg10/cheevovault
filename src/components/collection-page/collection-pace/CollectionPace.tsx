@@ -3,10 +3,12 @@
 import { useLanguage } from '@/context/LanguageContext'
 import { plural } from '@/utils/utils'
 import type { Pace } from '@/utils/collectionStats'
+import { CountUp } from '@/components/ui/CountUp'
 import Figure from '@/components/ui/Figure'
 import Kicker from '@/components/ui/Kicker'
 import SectionHead from '@/components/ui/SectionHead'
 import CollectionBars from '../collection-bars/CollectionBars'
+import CollectionTip from '../collection-tip/CollectionTip'
 
 // Two figures to a row, the mark never first in a row.
 const TWO_BY_TWO = 'grid grid-cols-2 gap-y-3 [&>:nth-child(2n+1)>[data-figure-mark]]:hidden'
@@ -25,7 +27,7 @@ export default function CollectionPace({ pace, years }: { pace: Pace; years: { y
     <div className="flex flex-col gap-4 flex-1">
       <SectionHead title={t.title} size="lg" />
       <p className="flex items-baseline gap-2.5">
-        <span className="font-display italic font-extrabold text-[clamp(3.5rem,5vw,5rem)] leading-[0.9] pr-1 tabular-nums text-accent">{pace.count.toLocaleString(lang)}</span>
+        <span className="font-display italic font-extrabold text-[clamp(3.5rem,5vw,5rem)] leading-[0.9] pr-1 tabular-nums text-accent"><CountUp value={pace.count} locale={lang} /></span>
         <span className="text-sm text-text-main">{fill(plural(pace.count, t.gamesIn, lang))}</span>
       </p>
       <div className={TWO_BY_TWO}>
@@ -40,7 +42,7 @@ export default function CollectionPace({ pace, years }: { pace: Pace; years: { y
         <CollectionBars
           fill
           label={t.byYearAria.replace('{list}', years.map((y) => `${y.year}: ${y.count}`).join(', '))}
-          bars={years.map(({ year, count }) => ({ key: year, label: `'${String(year).slice(2)}`, count, accent: year === pace.year }))}
+          bars={years.map(({ year, count }) => ({ key: year, label: `'${String(year).slice(2)}`, count, accent: year === pace.year, name: `${year}: ${count}`, tip: <CollectionTip title={String(year)} lead={plural(count, T.plurals.games, lang)} /> }))}
         />
       </div>
     </div>

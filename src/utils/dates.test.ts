@@ -1,4 +1,4 @@
-import { formatMonth, addDays, dateFormat, formatDate, formatDateTime, formatDay, formatWeekdayDay, upperFirst, localDay, parseUnlockTime, relativeTime, unlockIso, utcDay, weekDays, mondayOf, dayIn, unlockDay, isTimeZone, parseStoreDay, formatStoreDate, latestUnlock, hourIn } from './dates'
+import { formatMonth, addDays, dateFormat, formatDate, formatDateTime, formatDay, formatWeekdayDay, upperFirst, localDay, parseUnlockTime, relativeTime, unlockIso, utcDay, weekDays, mondayOf, dayIn, unlockDay, isTimeZone, parseStoreDay, formatStoreDate, latestUnlock, hourIn, formatHour } from './dates'
 
 describe('parseUnlockTime', () => {
   test('a zone-less platform date is UTC, whatever the browser zone is', () => {
@@ -231,5 +231,13 @@ describe('formatMonth', () => {
   test('name is the month alone in full', () => {
     expect(formatMonth('2026-04', 'es', 'name')).toBe('abril')
     expect(formatMonth('2026-07-09', 'en', 'name')).toBe('July')
+  })
+})
+
+describe('formatHour', () => {
+  test('a clock time in the reader language, midnight at the end of the day too', () => {
+    expect(formatHour(21, 'es')).toMatch(/^21:00/)
+    expect(formatHour(24, 'es')).toMatch(/^0?0:00/)
+    expect(formatHour(9, 'en')).toMatch(/^9:00\s?AM$/)
   })
 })

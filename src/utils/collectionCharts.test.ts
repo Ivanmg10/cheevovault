@@ -22,6 +22,10 @@ describe('hoursOf', () => {
     expect(r.list.map((h) => h.game.key)).toEqual(['psn:2', 'ra:3', 'steam:1'])
     expect(r).toMatchObject({ total: 360, median: 120, of: 3, count: 4 })
   })
+  test('each game carries the day it got to 100 %, null when it has none', () => {
+    const r = hoursOf(games, new Map([['steam:1', 60], ['psn:2', 180]]), [dated(games[0], '2026-02-03')])
+    expect(r.list.map((h) => [h.game.key, h.day])).toEqual([['psn:2', null], ['steam:1', '2026-02-03']])
+  })
   test('the middle of an even count is the mean of the two', () => {
     expect(hoursOf(games, new Map([['steam:1', 60], ['psn:2', 180]])).median).toBe(120)
   })
@@ -57,6 +61,7 @@ describe('hourSlots', () => {
     const r = hourSlots(games, dates, 'UTC')
     expect(r.counts).toEqual([1, 0, 0, 0, 0, 0, 0, 2])
     expect(r).toMatchObject({ total: 3, top: 7 })
+    expect(r.games.map((g) => g.map((x) => x.key))).toEqual([['psn:3'], [], [], [], [], [], [], ['ra:1', 'psn:2']])
   })
   test('the same moment is another slot in another zone', () => {
     expect(hourSlots([game('ra', 1)], new Map([['ra:1', '2026-03-09 23:30:00']]), 'Europe/Madrid').counts[0]).toBe(1)
@@ -66,7 +71,8 @@ describe('hourSlots', () => {
 describe('consolesOf', () => {
   test('counts per console of a platform, the most first', () => {
     const r = consolesOf([game('steam', 1), game('steam', 2), game('psn', 3), game('ra', 4, 'x', 'PlayStation 2'), game('psn', 5)])
-    expect(r.rows).toEqual([{ name: 'PS4', source: 'psn', count: 2 }, { name: 'Steam', source: 'steam', count: 2 }, { name: 'PlayStation 2', source: 'ra', count: 1 }])
+    expect(r.rows.map((row) => ({ name: row.name, source: row.source, count: row.count }))).toEqual([{ name: 'PS4', source: 'psn', count: 2 }, { name: 'Steam', source: 'steam', count: 2 }, { name: 'PlayStation 2', source: 'ra', count: 1 }])
+    expect(r.rows.map((row) => row.games.map((g) => g.key))).toEqual([['psn:3', 'psn:5'], ['steam:1', 'steam:2'], ['ra:4']])
     expect(r.consoles).toBe(3)
   })
   test('the ones past the limit are one row together, and all are counted', () => {
@@ -74,6 +80,7 @@ describe('consolesOf', () => {
     const r = consolesOf(games, 3)
     expect(r.rows.map((x) => [x.name, x.count])).toEqual([['A', 1], ['B', 1], ['', 2]])
     expect(r.rows[2].source).toBeNull()
+    expect(r.rows[2].games.map((g) => g.key)).toEqual(['ra:2', 'ra:3'])
     expect(r.consoles).toBe(4)
   })
 })
@@ -88,7 +95,9 @@ describe('yearsBySource and monthTotals', () => {
     ])
   })
   test('the months adding up the years, and every month that ties for the most', () => {
-    expect(monthTotals(list)).toEqual({ counts: [0, 0, 0, 2, 0, 0, 3, 0, 0, 0, 0, 0], top: [6], max: 3 })
+    const r = monthTotals(list)
+    expect(r).toMatchObject({ counts: [0, 0, 0, 2, 0, 0, 3, 0, 0, 0, 0, 0], top: [6], max: 3 })
+    expect(r.games[6].map((d) => d.game.key)).toEqual(['ra:5', 'ra:4', 'psn:2'])
     expect(monthTotals(list.slice(0, 4)).top).toEqual([3, 6])
   })
   test('with no game there is no top month', () => {
@@ -102,6 +111,8 @@ describe('agesOf', () => {
     const r = agesOf(list, { 'ra:1': 1996, 'ra:2': 2023, 'ra:3': 1980, 'psn:9': 2000 })
     expect(r.counts).toEqual([1, 0, 0, 0, 0, 0, 2])
     expect(r).toMatchObject({ median: 30, of: 3, count: 4 })
+    expect(r.games[0]).toEqual([{ game: list[1].game, release: 2023, finish: 2026 }])
+    expect(r.games[6].map((a) => a.release)).toEqual([1996, 1980])
   })
   test('a game released after the day it was finished is age 0, a year of 0 is unknown, no years is no median', () => {
     expect(agesOf(list.slice(0, 2), { 'ra:1': 2027, 'ra:2': 0 })).toMatchObject({ counts: [1, 0, 0, 0, 0, 0, 0], of: 1, median: 0 })

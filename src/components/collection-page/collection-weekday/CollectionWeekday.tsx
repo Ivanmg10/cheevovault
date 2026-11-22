@@ -2,8 +2,10 @@
 
 import { useLanguage } from '@/context/LanguageContext'
 import { formatDay, weekDays } from '@/utils/dates'
+import { plural } from '@/utils/utils'
 import SectionHead from '@/components/ui/SectionHead'
 import CollectionBars from '../collection-bars/CollectionBars'
+import CollectionTip from '../collection-tip/CollectionTip'
 
 // Any Monday: the week's days only give their names in the reader's language.
 const A_MONDAY = '2026-11-16'
@@ -12,7 +14,9 @@ const A_MONDAY = '2026-11-16'
 export default function CollectionWeekday({ counts }: { counts: number[] }) {
   const { T, lang } = useLanguage()
   const t = T.collectionPage.weekday
-  const names = weekDays(A_MONDAY).map((day) => formatDay(day, lang, { weekday: 'short' }))
+  const days = weekDays(A_MONDAY)
+  const names = days.map((day) => formatDay(day, lang, { weekday: 'short' }))
+  const full = days.map((day) => formatDay(day, lang, { weekday: 'long' }))
   const top = Math.max(...counts)
 
   return (
@@ -22,7 +26,7 @@ export default function CollectionWeekday({ counts }: { counts: number[] }) {
         <CollectionBars
           fill
           label={t.aria.replace('{list}', names.map((n, i) => `${n}: ${counts[i]}`).join(', '))}
-          bars={names.map((label, i) => ({ key: i, label, count: counts[i], accent: top > 0 && counts[i] === top }))}
+          bars={names.map((label, i) => ({ key: i, label, count: counts[i], accent: top > 0 && counts[i] === top, name: `${full[i]}: ${counts[i]}`, tip: <CollectionTip title={full[i]} lead={plural(counts[i], T.plurals.games, lang)} /> }))}
         />
         <p className="text-[0.6875rem] text-text-secondary">{t.note}</p>
       </div>

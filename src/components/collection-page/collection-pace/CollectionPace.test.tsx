@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import CollectionPace from './CollectionPace'
 import { paceOf, yearCounts, type DatedGame } from '@/utils/collectionStats'
 
@@ -19,7 +19,7 @@ test('this year so far, against the best before it, where it is going and how lo
 
 test('a bar per year, this year in the accent and the others quiet, and the figures said to a screen reader', () => {
   draw()
-  const chart = screen.getByRole('img', { name: 'Games at 100% per year: 2024: 2, 2025: 1, 2026: 3' })
+  const chart = screen.getByRole('group', { name: 'Games at 100% per year: 2024: 2, 2025: 1, 2026: 3' })
   const bars = [...chart.querySelectorAll('span[style*="height"]')]
   expect(bars).toHaveLength(3)
   expect(bars[2].className).toContain('bg-accent')
@@ -32,4 +32,11 @@ test('with nothing this year or before there is no number to make up: it says no
   expect(screen.getByText('games at 100% in 2026')).toBeInTheDocument()
   expect(screen.getAllByText('None yet').length).toBeGreaterThanOrEqual(3)
   expect(screen.getByText('With two games')).toBeInTheDocument()
+})
+
+test('a year bar tells its year and its count', () => {
+  draw()
+  fireEvent.pointerEnter(screen.getByRole('img', { name: '2025: 1' }))
+  expect(screen.getByRole('tooltip')).toHaveTextContent('2025')
+  expect(screen.getByRole('tooltip')).toHaveTextContent('1 game')
 })

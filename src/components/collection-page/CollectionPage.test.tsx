@@ -76,7 +76,7 @@ test('the seven charts come after the numbers, from the games at 100% and what t
   for (const title of Object.values({ a: en.collectionPage.charts.hours.title, b: en.collectionPage.charts.hardest.title, c: en.collectionPage.charts.hour.title, d: en.collectionPage.charts.consoles.title, e: en.collectionPage.charts.years.title, f: en.collectionPage.charts.months.title, g: en.collectionPage.charts.age.title })) {
     expect(within(charts).getByRole('heading', { level: 2, name: title })).toBeInTheDocument()
   }
-  expect(within(charts).getByRole('img', { name: /Hours of each game at 100 %: Zelda: 10 h/ })).toBeInTheDocument()
+  expect(within(charts).getByRole('group', { name: /Hours of each game at 100 %: Zelda: 10 h/ })).toBeInTheDocument()
 })
 
 test('the two charts that wait on a read of their own keep their boxes meanwhile, and the others do not wait', () => {
@@ -84,7 +84,7 @@ test('the two charts that wait on a read of their own keep their boxes meanwhile
   render(<CollectionPage />)
   const charts = screen.getByRole('region', { name: en.collectionPage.charts.title })
   expect(within(charts).queryByText(en.collectionPage.charts.hardest.empty)).not.toBeInTheDocument()
-  expect(within(charts).getByRole('img', { name: /Games at 100 % by console/ })).toBeInTheDocument()
+  expect(within(charts).getByRole('group', { name: /Games at 100 % by console/ })).toBeInTheDocument()
 })
 
 test('this year is counted on the player own calendar from the finished games (2 of 3 are in 2026)', () => {

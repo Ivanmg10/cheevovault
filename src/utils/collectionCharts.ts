@@ -30,11 +30,13 @@ export function playtimeByKey(
   return minutes
 }
 
-export type GameHours = { game: PerfectGame; minutes: number }
+/** A finished game with its minutes and the day it got to 100 % (null when no reliable date is kept). */
+export type GameHours = { game: PerfectGame; minutes: number; day: string | null }
 
-/** The hours of each finished game that has them, the most first, with their total and middle (minutes) and how many have any. */
-export function hoursOf(games: PerfectGame[], minutes: Map<string, number>): { list: GameHours[]; total: number; median: number; of: number; count: number } {
-  const list = games.flatMap((game) => (minutes.has(game.key) ? [{ game, minutes: minutes.get(game.key)! }] : [])).sort((a, b) => b.minutes - a.minutes)
+/** The hours of each finished game that has them, the most first, with their total and middle (minutes) and how many have any. `dated` gives each its day. */
+export function hoursOf(games: PerfectGame[], minutes: Map<string, number>, dated: DatedGame[] = []): { list: GameHours[]; total: number; median: number; of: number; count: number } {
+  const days = new Map(dated.map((d) => [d.game.key, d.day]))
+  const list = games.flatMap((game) => (minutes.has(game.key) ? [{ game, minutes: minutes.get(game.key)!, day: days.get(game.key) ?? null }] : [])).sort((a, b) => b.minutes - a.minutes)
   return {
     list,
     total: list.reduce((sum, h) => sum + h.minutes, 0),
@@ -58,31 +60,37 @@ export function hardestOf(games: PerfectGame[], facts: HardFacts | null, limit =
 export const SLOT_HOURS = 3
 const SLOTS = 24 / SLOT_HOURS
 
-/** Games finished in each three-hour slot of the day ("0 to 3 h" first), by the hour of the last achievement on the reader's clock. */
-export function hourSlots(games: PerfectGame[], dates: Map<string, string>, timeZone?: string): { counts: number[]; total: number; top: number } {
+/** Games finished in each three-hour slot of the day ("0 to 3 h" first), by the hour of the last achievement on the reader's clock, with the games of each. */
+export function hourSlots(games: PerfectGame[], dates: Map<string, string>, timeZone?: string): { counts: number[]; games: PerfectGame[][]; total: number; top: number } {
   const counts = new Array(SLOTS).fill(0)
-  for (const { key } of games) {
-    const t = parseUnlockTime(dates.get(key))
-    if (!Number.isNaN(t)) counts[Math.floor(hourIn(t, timeZone) / SLOT_HOURS)]++
+  const inSlot: PerfectGame[][] = Array.from({ length: SLOTS }, () => [])
+  for (const game of games) {
+    const t = parseUnlockTime(dates.get(game.key))
+    if (Number.isNaN(t)) continue
+    const slot = Math.floor(hourIn(t, timeZone) / SLOT_HOURS)
+    counts[slot]++
+    inSlot[slot].push(game)
   }
   const total = counts.reduce((sum, n) => sum + n, 0)
-  return { counts, total, top: counts.indexOf(Math.max(...counts)) }
+  return { counts, games: inSlot, total, top: counts.indexOf(Math.max(...counts)) }
 }
 
-/** A console, the platform it is read from (null for the ones left together) and how many finished games. */
-export type ConsoleRow = { name: string; source: GameSource | null; count: number }
+/** A console, the platform it is read from (null for the ones left together), how many finished games and which. */
+export type ConsoleRow = { name: string; source: GameSource | null; count: number; games: PerfectGame[] }
 
 /** Finished games per console, the most first; beyond `limit` rows the rest are one row with no name and no platform. */
 export function consolesOf(games: PerfectGame[], limit = 8): { rows: ConsoleRow[]; consoles: number } {
   const by = new Map<string, ConsoleRow>()
-  for (const { source, subtitle } of games) {
+  for (const game of games) {
+    const { source, subtitle } = game
     const key = `${source}:${subtitle}`
-    by.set(key, { name: subtitle, source, count: (by.get(key)?.count ?? 0) + 1 })
+    const row = by.get(key)
+    by.set(key, { name: subtitle, source, count: (row?.count ?? 0) + 1, games: [...(row?.games ?? []), game] })
   }
   const all = [...by.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
   if (all.length <= limit) return { rows: all, consoles: all.length }
   const rest = all.slice(limit - 1)
-  return { rows: [...all.slice(0, limit - 1), { name: '', source: null, count: rest.reduce((sum, r) => sum + r.count, 0) }], consoles: all.length }
+  return { rows: [...all.slice(0, limit - 1), { name: '', source: null, count: rest.reduce((sum, r) => sum + r.count, 0), games: rest.flatMap((r) => r.games) }], consoles: all.length }
 }
 
 export type YearSplit = { year: number; total: number; bySource: Partial<Record<GameSource, number>> }
@@ -96,12 +104,17 @@ export function yearsBySource(dated: DatedGame[], thisYear: number): YearSplit[]
   })
 }
 
-/** Games per month of the year (January first), adding up the years, and the months with the most. */
-export function monthTotals(dated: DatedGame[]): { counts: number[]; top: number[]; max: number } {
+/** Games per month of the year (January first), adding up the years, the months with the most, and each month's games (newest first). */
+export function monthTotals(dated: DatedGame[]): { counts: number[]; games: DatedGame[][]; top: number[]; max: number } {
   const counts = new Array(12).fill(0)
-  for (const { day } of dated) counts[+day.slice(5, 7) - 1]++
+  const games: DatedGame[][] = Array.from({ length: 12 }, () => [])
+  for (const d of [...dated].reverse()) {
+    const month = +d.day.slice(5, 7) - 1
+    counts[month]++
+    games[month].push(d)
+  }
   const max = Math.max(...counts)
-  return { counts, top: max > 0 ? counts.flatMap((n, i) => (n === max ? [i] : [])) : [], max }
+  return { counts, games, top: max > 0 ? counts.flatMap((n, i) => (n === max ? [i] : [])) : [], max }
 }
 
 /** Years of age are counted in steps of five, the last one open ("30 or more"). */
@@ -111,15 +124,23 @@ export const AGE_BUCKETS = 7
 /** Release year by game key, as the app keeps it (`game_release`, then the years the player's groups looked up); no year is 0 or absent. */
 export type ReleaseYears = Record<string, number>
 
-/** How old each game was when it got to 100 %, in steps of five years, with the middle age; only for games with a known release year. */
-export function agesOf(dated: DatedGame[], years: ReleaseYears | null): { counts: number[]; median: number | null; of: number; count: number } {
+/** A game with the year it came out and the year it got to 100 %. */
+export type AgedGame = { game: PerfectGame; release: number; finish: number }
+
+/** How old each game was when it got to 100 %, in steps of five years, with the middle age and each step's games; only for games with a known release year. */
+export function agesOf(dated: DatedGame[], years: ReleaseYears | null): { counts: number[]; games: AgedGame[][]; median: number | null; of: number; count: number } {
   const counts = new Array(AGE_BUCKETS).fill(0)
+  const games: AgedGame[][] = Array.from({ length: AGE_BUCKETS }, () => [])
   const ages = dated
     .flatMap(({ game, day }) => {
-      const year = years?.[game.key] ?? 0
-      return year > 0 ? [Math.max(0, +day.slice(0, 4) - year)] : []
+      const release = years?.[game.key] ?? 0
+      return release > 0 ? [{ game, release, finish: +day.slice(0, 4), age: Math.max(0, +day.slice(0, 4) - release) }] : []
     })
-    .sort((a, b) => a - b)
-  for (const age of ages) counts[Math.min(Math.floor(age / AGE_STEP), AGE_BUCKETS - 1)]++
-  return { counts, median: ages.length ? median(ages) : null, of: ages.length, count: dated.length }
+    .sort((a, b) => a.age - b.age)
+  for (const { age, ...aged } of ages) {
+    const bucket = Math.min(Math.floor(age / AGE_STEP), AGE_BUCKETS - 1)
+    counts[bucket]++
+    games[bucket].push(aged)
+  }
+  return { counts, games, median: ages.length ? median(ages.map((a) => a.age)) : null, of: ages.length, count: dated.length }
 }
