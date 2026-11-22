@@ -56,7 +56,7 @@ export default function WrapEntryBanner() {
         </div>
         {covers.length > 0 && (
           <div className="min-w-0 lg:w-[46%] lg:shrink-0">
-            <WrapCoverStrip games={covers.map((c) => ({ ...c, title: '' }))} height={BANNER_COVERS} justify="justify-end" />
+            <WrapCoverStrip games={covers.map((c) => ({ ...c, title: '' }))} height={BANNER_COVERS} justify="justify-start lg:justify-end" />
           </div>
         )}
       </div>

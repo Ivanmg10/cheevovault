@@ -16,7 +16,7 @@ const keyOf = (g: WrapArt) => `${g.source}:${g.id}`
  * whole (measured, following the box and the ratios), so it never wraps, never cuts one and never leaves one alone on a second
  * line. Decorative: the games are named where they matter. `height` sets every cover's height, `justify` where the row sits.
  */
-export default function WrapCoverStrip({ games, height, justify = 'justify-center' }: { games: WrapArt[]; height: string; justify?: 'justify-center' | 'justify-end' | 'justify-start' }) {
+export default function WrapCoverStrip({ games, height, justify = 'justify-center' }: { games: WrapArt[]; height: string; justify?: string }) {
   const [natural, setNatural] = useState<Record<string, number>>({})
   const [ref, shown] = useFitAcross<HTMLUListElement>(games.map((g) => natural[keyOf(g)] ?? coverRatio(g)), GAP)
   return (
