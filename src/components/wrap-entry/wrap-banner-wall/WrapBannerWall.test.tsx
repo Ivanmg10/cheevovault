@@ -11,6 +11,6 @@ test('a decoration behind the card, tinted in the year\'s pair; nothing without 
   const { container } = render(<WrapBannerWall arts={['https://x/a.png']} />)
   const wall = container.firstElementChild!
   expect(wall).toHaveAttribute('aria-hidden', 'true')
-  expect(wall.querySelectorAll('img')).toHaveLength(48)
+  expect(wall.querySelectorAll('img')).toHaveLength(96)
   expect(wall.querySelector('.mix-blend-color')).toHaveClass('bg-wrap-gradient')
 })

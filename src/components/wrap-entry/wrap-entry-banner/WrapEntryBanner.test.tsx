@@ -10,7 +10,7 @@ const figures = {
   achievements: 2102,
   games: 64,
   finished: 11,
-  covers: [{ source: 'steam' as const, id: 1, console: null, art: null }],
+  covers: [{ source: 'steam' as const, id: 1, console: null, art: 'https://x/cover.png' }],
 }
 const entry = (over: Partial<WrapEntry> = {}): WrapEntry => ({ year: 2026, preview: false, isLoading: false, status: { ready: true, seen: false, preview: false, figures }, ...over })
 

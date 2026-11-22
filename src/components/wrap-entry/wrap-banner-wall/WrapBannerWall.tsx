@@ -1,8 +1,8 @@
 import CoverTile from '@/components/cover-tile/CoverTile'
 import { WALL_TILTS } from '@/utils/artWall'
 
-/** Tiles in the wall: more than any banner shows, so it is never short at 2560 px. */
-const TILES = 48
+/** Tiles in the wall: more than any banner shows (four rows at 2560 px), so it is never short. */
+const TILES = 96
 
 /** `arts` dealt into `count` tiles, in turn, again when there are fewer. Empty when there are none. */
 export function wallTiles(arts: string[], count = TILES): string[] {
