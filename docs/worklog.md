@@ -33,6 +33,43 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — Next 16.4.6 and patched dependencies (`fix/224-next-advisories`)
+
+**Did** — `next` and `eslint-config-next` 16.4.3 → 16.4.6, and `npm audit fix` (no breaking changes): `zod` 4.6.7 and
+`source-map-js` 1.2.4. #224.
+**Why** — moderate advisories on Next ≤ 16.4.4 (cache leaks across root params with `'use cache'`, an SVG bypass in the
+image optimizer, an HttpOnly cookie exposure) and two high ones in build tooling; every `npm run build` also printed
+Next's security notice and exited 1 on its first run. After the upgrade it builds on the first run.
+**Decisions** — the moderate findings left are all in Jest's tooling (`glob`, `minimatch`), dev-only and fixed only by a
+major Jest upgrade: not worth it here.
+**Watch out** — CLAUDE.md's floor (16.4.3, Vercel's Sofia Sans font build failures before it) still holds; check the first
+Vercel build after the merge.
+
+---
+
+## 2026-11-21 — Hours played per game and day (`feat/208-playtime-history`)
+
+**Did** — `migrations/050_playtime_days.sql` (`playtime_days`: user, source steam|psn, game key, UTC day, minutes) and
+`src/lib/playtimeDays.ts`: `recordPlaytime` writes today's row for each game whose total rose (a game's first row is
+its baseline), `forgetPlaytime`, `loadPlaytimeRows`, a 20,000-row cap per person and platform. `src/utils/playtime.ts`
+`minutesInRange(rows, from, to)` reads it. Hooks: Steam's `withLastPlayed` (every owned-list read, every game, no new call),
+PSN's `enrich` phase in `psnSync.ts` (from `Enrichment.played`, per played title, so a collection counts once).
+Unlinking clears the rows (`forgetUnlocks` for Steam, `unlinkPlatform` for PSN; account deletion cascades). `T.privacy`
+(nine languages) says it in the Steam and PlayStation paragraphs. Docs: steam.md, psn.md, architecture.md, releases.md.
+**Why** — #208: the annual wrap (#172) and trajectory (#170) need hours in a period; platforms give only lifetime totals
+and they cannot be recovered backwards.
+**Decisions** — The day is the UTC day of the read (no stored time zone; comparisons use `utcDay`), so a rise is dated
+when the app saw it, not when it was played. No PSN return-shape change: `fetchPsnEnrichment` already returned `played`.
+`minutesInRange` leaves games with 0 minutes out of the map. The cap drops the oldest days, which can drop an old
+baseline (only past 20,000 rows). Everything is best effort: a failed write is logged, the read goes on.
+**Open** — `migrations/050` applied to pre and production on 2026-11-21. The 2026 wrap
+has hours only from the day this ships; the 2027 wrap is the first whole year. No route reads it yet: #172 and #170 add theirs.
+**Watch out** — The Steam hook lives in `withLastPlayed`, not `observePlaytime`: the latter only sees the games Steam
+leaves undated, and the API key owner's are all dated, so a hook there kept nothing for that account (caught in review).
+`recordPlaytime` runs alongside the dating queries and is awaited; it never throws.
+
+---
+
 ## 2026-11-21 — Release v1.8.0 to production (`chore/merge-main-into-develop-4`)
 
 **Did** — Merged `main` (v1.7.0) into `develop` (no file changes, it only records the link) and bumped to 1.8.0 for the
