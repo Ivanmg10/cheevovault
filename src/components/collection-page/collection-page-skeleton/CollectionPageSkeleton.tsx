@@ -57,7 +57,7 @@ export default function CollectionPageSkeleton() {
             </div>
           </div>
         </div>
-        <div className="relative min-h-64 short:min-h-48 @min-[52rem]:min-h-[clamp(16rem,26vw,34rem)]">
+        <div className="relative min-h-64 short:min-h-48 @min-[52rem]:min-h-[clamp(16rem,22vw,24rem)]">
           <div className="absolute inset-0 flex justify-center @min-[52rem]:justify-end">
             <Skeleton radius="none" className="h-full w-44 @min-[52rem]:w-[clamp(10rem,18vw,24rem)]" />
           </div>

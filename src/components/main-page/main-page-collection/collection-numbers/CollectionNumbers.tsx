@@ -43,6 +43,9 @@ function PlatformTile({ label, logo, value, valueClass, caption, children }: { l
  * bar with its counts. Stacked in a column, they made the section far taller
  * than the collection beside them.
  */
+/** The platform tiles' columns from 2xl, by how many there are. */
+const WIDE_COLS: Record<number, string> = { 1: '2xl:grid-cols-1', 2: '2xl:grid-cols-2', 3: '2xl:grid-cols-3', 4: '2xl:grid-cols-4' }
+
 export default function CollectionNumbers({
   awards,
   steamGames = [],
@@ -78,6 +81,8 @@ export default function CollectionNumbers({
   const xboxFractions = useMemo(() => xboxPlayable.map((g) => g.pctWon / 100), [xboxPlayable])
   const perfectOf = (n: number) => `${T.steam.statPerfect} · ${n} ${T.steam.statGames.toLowerCase()}`
 
+  // On a wide screen the platforms share the row evenly: three linked platforms are three columns, never a fourth left empty.
+  const tiles = [Boolean(awards), steamGames.length > 0, psnGames.length > 0, xboxPlayable.length > 0].filter(Boolean).length
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -100,7 +105,7 @@ export default function CollectionNumbers({
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3">
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${WIDE_COLS[tiles] ?? '2xl:grid-cols-4'}`}>
         {awards && (
           <PlatformTile
             label="RetroAchievements"

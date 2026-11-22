@@ -70,7 +70,7 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
         </div>
       </div>
 
-      <div className="relative min-h-64 short:min-h-48 @min-[52rem]:min-h-[clamp(16rem,26vw,34rem)]">
+      <div className="relative min-h-64 short:min-h-48 @min-[52rem]:min-h-[clamp(16rem,22vw,24rem)]">
         {top ? (
           <>
             <div className="absolute inset-0 flex justify-center @min-[52rem]:justify-end">
