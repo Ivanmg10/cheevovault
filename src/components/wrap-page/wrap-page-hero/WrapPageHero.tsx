@@ -1,5 +1,7 @@
 'use client'
 
+import { IconPlayerPlay } from '@tabler/icons-react'
+import Button from '@/components/ui/Button'
 import Kicker from '@/components/ui/Kicker'
 import { useLanguage } from '@/context/LanguageContext'
 import WrapCoverStrip from '../wrap-cover-strip/WrapCoverStrip'
@@ -11,8 +13,9 @@ import type { WrapView } from '@/utils/wrapView'
 /**
  * The page's top: the year's title in the display italic, who sees it, and the year's biggest covers. A player who joined
  * this year gets "Your first days" and the day they began instead of the year's span. The year's gradient is the rule over it.
+ * With `onReplay` it offers to watch the story again (the page does; the story's own intro, which reuses this top, does not).
  */
-export default function WrapPageHero({ view }: { view: WrapView }) {
+export default function WrapPageHero({ view, onReplay }: { view: WrapView; onReplay?: () => void }) {
   const { T, lang } = useLanguage()
   const { snapshot, year, wall, platforms } = view
   const joined = snapshot.joinedThisYear && year.first ? formatDate(year.first[0] * 1000, lang) : null
@@ -29,7 +32,14 @@ export default function WrapPageHero({ view }: { view: WrapView }) {
           {joined ? T.wrap.titleNew : fill(T.wrap.title, { year: snapshot.year })}
         </h1>
         <p className="text-[clamp(1rem,1.6vw,1.5rem)] text-text-secondary max-w-prose">{line}</p>
-        {/* Slice 3 puts "Watch the story again" here and slice 4 "Share": they are not built yet, so no button stands in for them. */}
+        {onReplay && (
+          <div className="enter-rise [--i:3] flex flex-wrap gap-3 pt-2">
+            <Button variant="secondary" onClick={onReplay}>
+              <IconPlayerPlay size={16} aria-hidden="true" />
+              {T.wrap.story.replay}
+            </Button>
+          </div>
+        )}
       </div>
       <WrapCoverStrip games={wall} height="h-[clamp(6rem,9vw,10rem)] short:h-20" />
     </header>

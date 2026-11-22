@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, type ReactNode } from 'react'
+import { useContext, useId, type ReactNode } from 'react'
 import PlatformLogo from '@/components/platform-logo/PlatformLogo'
 import Facts from '@/components/ui/Facts'
 import Kicker from '@/components/ui/Kicker'
@@ -9,11 +9,13 @@ import { SURFACE } from '@/components/ui/surface'
 import { PLATFORM_NAME } from '@/utils/gameRef'
 import type { GameSource } from '@/types/game'
 import { WRAP_BIG, WRAP_TITLE } from '../wrapStyles'
+import { WrapStoryContext } from './WrapStoryContext'
 
 /**
  * One block of the wrap page: a card with its kicker (a platform's chip first, joined by the mark, in a platform's
  * chapter), an optional title in the display italic, and the block's own content. `wide` takes both columns of the
- * grid it sits in (most do); a narrow block shares a row with another, and the row's cards are one height.
+ * grid it sits in (most do); a narrow block shares a row with another, and the row's cards are one height. In the story
+ * (`WrapStoryContext`) it is shown alone on the stage, so it draws no card.
  */
 export default function WrapBlock({
   kicker,
@@ -35,8 +37,10 @@ export default function WrapBlock({
   children: ReactNode
 }) {
   const id = useId()
+  const inStory = useContext(WrapStoryContext)
+  const frame = inStory ? 'min-w-0 flex flex-col gap-5 sm:gap-7 short:gap-3' : `${SURFACE} min-w-0 p-5 sm:p-7 flex flex-col gap-4 ${wide ? 'xl:col-span-2' : ''}`
   return (
-    <section aria-labelledby={id} className={`${SURFACE} min-w-0 p-5 sm:p-7 flex flex-col gap-4 ${wide ? 'xl:col-span-2' : ''} ${className}`}>
+    <section aria-labelledby={id} className={`${frame} ${className}`}>
       <header className="flex flex-col gap-3 min-w-0">
         {source ? (
           <p className="flex flex-wrap items-center">

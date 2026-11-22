@@ -1,0 +1,31 @@
+/*
+ * The wrap story's own bits (docs/wrap-plan.md → Slice 3). Entrances are the site's classes (`.enter-slide` in globals.css);
+ * this holds what is only the story's: the word that drifts behind the screen, and what takes the pointer on the stage.
+ */
+
+/* The act's or platform's name, huge and faint, drifting slowly behind the screen. Still under reduced motion. */
+.drift {
+  animation: drift 18s linear infinite alternate;
+}
+@keyframes drift {
+  from { transform: translateX(4%); }
+  to { transform: translateX(-8%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drift { animation: none; }
+}
+
+/*
+ * The stage lets a tap fall through to the two tap zones under it (so the right or left half of the screen goes on or back),
+ * and takes the pointer only for what needs it: a control, a link, a box that scrolls. A screen that still overflows at the
+ * smallest type size (`data-overflow`, set by useStoryFit) takes it whole, so it can be scrolled.
+ */
+.stage {
+  pointer-events: none;
+}
+.stage button,
+.stage a,
+.stage [role='region'][tabindex],
+.stage[data-overflow] {
+  pointer-events: auto;
+}

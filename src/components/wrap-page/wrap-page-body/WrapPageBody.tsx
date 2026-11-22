@@ -27,9 +27,10 @@ import { WRAP_PAGE } from '../wrapStyles'
 /**
  * The wrap page for a snapshot: its top, then five acts (your year, your games, your pace, each platform, your place) and the
  * end. The figures that depend on the day or the hour are counted here, in the browser's zone (`buildWrapView`). A block with no
- * data is left out, an act with no blocks too, and the acts are numbered by those that are left.
+ * data is left out, an act with no blocks too, and the acts are numbered by those that are left. `onReplay` is the top's
+ * "Watch the story again".
  */
-export default function WrapPageBody({ snapshot }: { snapshot: WrapSnapshot }) {
+export default function WrapPageBody({ snapshot, onReplay }: { snapshot: WrapSnapshot; onReplay?: () => void }) {
   const { T } = useLanguage()
   // The browser's own zone: undefined means "this one" for every helper below.
   const view = useMemo(() => buildWrapView(snapshot), [snapshot])
@@ -60,7 +61,7 @@ export default function WrapPageBody({ snapshot }: { snapshot: WrapSnapshot }) {
   return (
     <div className={WRAP_PAGE}>
       {snapshot.pass === 0 && <WrapPreviewNotice builtAt={snapshot.builtAt} />}
-      <WrapPageHero view={view} />
+      <WrapPageHero view={view} onReplay={onReplay} />
       {shown.map(([name, blocks], i) => (
         <WrapPageAct key={name} n={i + 1} name={name}>
           {blocks}

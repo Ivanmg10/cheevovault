@@ -5,15 +5,22 @@ import WrapPage from './WrapPage'
 
 jest.mock('@/hooks/useRaBoxArt', () => ({ useRaBoxArt: () => ({}) }))
 const mockWrap = jest.fn()
+const mockMarkSeen = jest.fn()
+jest.mock('@/hooks/useWrapSeen', () => ({ useWrapSeen: () => mockMarkSeen }))
+jest.mock('@/hooks/useImageTint', () => ({ useImageTint: () => null, NEUTRAL_TINT: '148 163 184' }))
 jest.mock('@/hooks/useWrap', () => ({ useWrap: () => mockWrap() }))
 
 const read = (over: object = {}) => ({ wrap: null, isLoading: false, notReady: false, error: false, refetch: jest.fn(), ...over })
-const loaded = (snapshot: WrapSnapshot) => read({ wrap: { data: snapshot, storySeenAt: null } })
+// A wrap whose story was seen opens on the page; `storySeenAt: null` is the first visit, which opens the story.
+const loaded = (snapshot: WrapSnapshot, storySeenAt: string | null = '2026-12-25T10:00:00.000Z') => read({ wrap: { data: snapshot, storySeenAt } })
 
 // A date shows its year only when it is not this one: the clock is fixed, so the test says the same next year.
 beforeAll(() => jest.useFakeTimers({ now: new Date('2026-12-26T12:00:00Z') }))
 afterAll(() => jest.useRealTimers())
-beforeEach(() => mockWrap.mockReset())
+beforeEach(() => {
+  mockWrap.mockReset()
+  mockMarkSeen.mockReset()
+})
 
 describe('its states', () => {
   test('on its way it shows its own skeleton, announced as loading, in the year\'s colours', () => {
@@ -127,9 +134,9 @@ describe('the owner\'s year', () => {
     expect(screen.getByRole('region', { name: 'Your style' })).toBeInTheDocument()
   })
 
-  test('no share button yet: the story and the share image are later slices, so nothing stands in for them', () => {
+  test('the one button is "Watch the story again": the share image is a later slice, so nothing stands in for it', () => {
     render(<WrapPage year={2026} />)
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Watch the story again'])
   })
 })
 
@@ -182,5 +189,50 @@ describe('a short year is a short page, never an empty one', () => {
     mockWrap.mockReturnValue(loaded(wrapSnapshot({ xbox: { unlocks: 40, games: 3 }, platforms: ['ra', 'psn', 'steam', 'xbox'], unlocks: [...full.unlocks, ...xboxUnlocks] })))
     render(<WrapPage year={2026} />)
     expect(screen.getByText('Your Xbox year')).toBeInTheDocument()
+  })
+})
+
+describe('the story and the page', () => {
+  const story = () => screen.findByRole('region', { name: 'Your year in CheevoVault, the story' })
+
+  test('the first visit opens the story, full screen, and not the page behind it', async () => {
+    mockWrap.mockReturnValue(loaded(wrapSnapshot(), null))
+    render(<WrapPage year={2026} />)
+    expect(await story()).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 2, name: 'Your year' })).not.toBeInTheDocument()
+  })
+
+  test('a preview that was not seen follows the same rule', async () => {
+    mockWrap.mockReturnValue(loaded(wrapSnapshot({ pass: 0, builtAt: '2026-11-22T12:00:00.000Z' }), null))
+    render(<WrapPage year={2026} />)
+    expect(await story()).toBeInTheDocument()
+  })
+
+  test('once it was seen the page opens, with a button that plays it again without marking anything', async () => {
+    mockWrap.mockReturnValue(loaded(wrapSnapshot()))
+    render(<WrapPage year={2026} />)
+    expect(screen.queryByRole('region', { name: 'Your year in CheevoVault, the story' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Watch the story again' }))
+    expect(await story()).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Your 2026' })).toBeInTheDocument()
+    expect(mockMarkSeen).not.toHaveBeenCalled()
+  })
+
+  test('skipping the first story marks it seen and shows the page, which then stays', async () => {
+    mockWrap.mockReturnValue(loaded(wrapSnapshot(), null))
+    render(<WrapPage year={2026} />)
+    await story()
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }))
+    expect(mockMarkSeen).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('region', { name: 'Your year in CheevoVault, the story' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Your year' })).toBeInTheDocument()
+  })
+
+  test('the story is never drawn for a year with no colours, and the page is', () => {
+    mockWrap.mockReturnValue(loaded(wrapSnapshot(), null))
+    render(<WrapPage year={2040} />)
+    expect(screen.queryByRole('region', { name: 'Your year in CheevoVault, the story' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
   })
 })

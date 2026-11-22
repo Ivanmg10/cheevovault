@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import Facts from '@/components/ui/Facts'
 import Kicker from '@/components/ui/Kicker'
 import { useLanguage } from '@/context/LanguageContext'
@@ -10,9 +11,9 @@ import WrapCoverStrip from '../wrap-cover-strip/WrapCoverStrip'
 
 /**
  * The end: "Until 2027", with the year in three facts (its achievements, its game, its streak) and six covers, framed
- * in the year's gradient. Slice 4 puts "Share your year" under it.
+ * in the year's gradient. `children` are the ways out under it (the story's "See your whole year"; slice 4 puts "Share your year" there).
  */
-export default function WrapEnd({ view }: { view: WrapView }) {
+export default function WrapEnd({ view, children }: { view: WrapView; children?: ReactNode }) {
   const { T, lang } = useLanguage()
   const { snapshot, year, wall, byAchievements } = view
   return (
@@ -24,6 +25,7 @@ export default function WrapEnd({ view }: { view: WrapView }) {
           <p className="text-[clamp(1rem,1.5vw,1.5rem)] text-text-secondary flex flex-wrap items-baseline">
             <Facts items={[plural(year.total, T.plurals.achievements, lang), byAchievements?.game.title, year.streak && plural(year.streak.days, T.plurals.streakOf, lang)]} />
           </p>
+          {children && <div className="flex flex-wrap gap-3 pt-2">{children}</div>}
         </div>
         <WrapCoverStrip games={wall.slice(0, 6)} height="h-[clamp(6rem,9vw,10rem)] short:h-20" />
       </div>
