@@ -2,6 +2,7 @@ import { en } from '@/translations/en'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import MainHeader from './MainHeader'
 import { useSession } from 'next-auth/react'
+import { usePathname } from 'next/navigation'
 import { useStreakSummary } from '@/hooks/useStreakSummary'
 
 jest.mock('@/hooks/useStreakSummary', () => ({ useStreakSummary: jest.fn(() => ({ streak: 0 })) }))
@@ -153,4 +154,14 @@ test('the streak page is always one click away, even with no streak going', () =
   render(<MainHeader />)
   const link = screen.getByRole('link', { name: new RegExp(`^${en.streak.title}:`) })
   expect(link).toHaveAttribute('href', '/racha')
+})
+
+test('the collection is in the bar and marked on its own page', () => {
+  ;(useSession as jest.Mock).mockReturnValue({ data: { user: { name: 'Ivan', avatar: null, steamid: '765' } } })
+  ;(usePathname as jest.Mock).mockReturnValue('/coleccion')
+  render(<MainHeader />)
+  const link = screen.getByRole('link', { name: en.collectionPage.title })
+  expect(link).toHaveAttribute('href', '/coleccion')
+  expect(link).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: en.following.title })).not.toHaveAttribute('aria-current')
 })

@@ -78,3 +78,11 @@ test('Following is a top-level item that opens who you follow', () => {
   expect(screen.getByRole('link', { name: 'Following' })).toHaveAttribute('href', '/following')
   expect(onClose).toHaveBeenCalled()
 })
+
+test('the collection is a top-level item, marked on its own page', () => {
+  ;(usePathname as jest.Mock).mockReturnValue('/coleccion')
+  render(<MobileNavModal isOpen={true} onClose={jest.fn()} />)
+  const link = screen.getByRole('link', { name: 'Collection' })
+  expect(link).toHaveAttribute('href', '/coleccion')
+  expect(link).toHaveAttribute('aria-current', 'page')
+})

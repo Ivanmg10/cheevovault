@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useSession } from 'next-auth/react'
-import { IconPlayerPlay, IconHeart, IconCheck, IconLayoutGrid, IconFolder, IconUsers, IconListDetails, IconTrophy, IconChevronDown } from '@tabler/icons-react'
+import { IconPlayerPlay, IconHeart, IconCheck, IconLayoutGrid, IconFolder, IconUsers, IconListDetails, IconTrophy, IconBooks, IconChevronDown } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useWhenChanged } from '@/hooks/useWhenChanged'
 import Modal from '@/components/ui/Modal'
@@ -35,6 +35,7 @@ export default function MobileNavModal({ isOpen, onClose }: MobileNavModalProps)
   const navItems = [
     { href: '/groups', label: T.groups.title, icon: IconFolder },
     { href: '/following', label: T.following.title, icon: IconUsers },
+    { href: '/coleccion', label: T.collectionPage.title, icon: IconBooks },
     { href: '/rankings', label: T.rankings.title, icon: IconTrophy },
   ]
   const isStatusActive = statusItems.some(({ href }) => pathname === href)
