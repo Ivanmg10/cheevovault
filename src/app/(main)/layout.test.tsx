@@ -24,7 +24,7 @@ jest.mock('@/components/ra-user-refresher/RaUserRefresher', () => ({
 }))
 
 jest.mock('@/components/main-providers/MainProviders', () => ({
-  MainProviders: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  MainProviders: ({ children, wrapPreview }: { children: React.ReactNode; wrapPreview?: boolean }) => <div data-testid="providers" data-wrap-preview={String(wrapPreview)}>{children}</div>,
 }))
 
 import { render, screen } from '@testing-library/react'
@@ -47,4 +47,13 @@ test('signed out it renders the page bare, for the landing to stand alone', asyn
   expect(screen.getByText('Landing')).toBeInTheDocument()
   expect(screen.queryByTestId('header')).not.toBeInTheDocument()
   expect(screen.queryByTestId('footer')).not.toBeInTheDocument()
+})
+
+test('hands the wrap preview flag to the providers, so the way in knows it without a request', async () => {
+  process.env.WRAP_PREVIEW = 'true'
+  render((await MainLayout({ children: <p>x</p> })) as React.ReactElement)
+  expect(screen.getByTestId('providers')).toHaveAttribute('data-wrap-preview', 'true')
+  delete process.env.WRAP_PREVIEW
+  render((await MainLayout({ children: <p>y</p> })) as React.ReactElement)
+  expect(screen.getAllByTestId('providers')[1]).toHaveAttribute('data-wrap-preview', 'false')
 })

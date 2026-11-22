@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { useLanguage } from '@/context/LanguageContext'
+import { useRaPlaytime } from '@/hooks/useRaPlaytime'
 import type { UserAwards } from '@/types/types'
 import type { SteamGameProgress } from '@/types/steam'
 import type { PsnGameProgress } from '@/types/psn'
@@ -10,6 +11,7 @@ import type { XboxGameProgress } from '@/types/xbox'
 import { formatPlaytime, hasUnloadedProgress, summarizeSteamLibrary } from '@/utils/steamFeed'
 import { classifyPsnGame, totalPlaytime } from '@/utils/psnTitles'
 import { classifyXboxGame, totalXboxPlaytime, xboxHasAchievements } from '@/utils/xboxTitles'
+import { Skeleton } from '@/components/ui/Skeleton'
 import RaLogo from '@/components/ra-logo/RaLogo'
 import SteamLogo from '@/components/steam-logo/SteamLogo'
 import PlaystationLogo from '@/components/playstation-logo/PlaystationLogo'
@@ -54,10 +56,11 @@ export default function CollectionNumbers({
   const { T, lang } = useLanguage()
 
   const steam = useMemo(() => summarizeSteamLibrary(steamGames), [steamGames])
-  // RA does not report play time, so this is Steam's, PlayStation's and Xbox's.
+  // RA's are the ones already kept per day (#227): the games it has read so far, the rest as they are read.
+  const ra = useRaPlaytime()
   const playtimeMinutes = useMemo(
-    () => steam.totalMinutes + totalPlaytime(psnGames) + totalXboxPlaytime(xboxGames),
-    [steam.totalMinutes, psnGames, xboxGames],
+    () => steam.totalMinutes + totalPlaytime(psnGames) + totalXboxPlaytime(xboxGames) + (ra.minutes ?? 0),
+    [steam.totalMinutes, psnGames, xboxGames, ra.minutes],
   )
   const fractions = useMemo(
     () => steamGames.filter((g) => g.achievementsLoaded && g.maxPossible > 0).map((g) => g.numAwarded / g.maxPossible),
@@ -75,7 +78,11 @@ export default function CollectionNumbers({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h3 className="text-sm font-semibold text-text-main">{T.cards.yourNumbers}</h3>
-        {playtimeMinutes > 0 && (
+        {ra.isLoading ? (
+          <div role="status" aria-busy="true" aria-label={T.steam.totalPlaytime}>
+            <Skeleton className="h-7 w-44" />
+          </div>
+        ) : playtimeMinutes > 0 && (
           <section aria-label={T.steam.totalPlaytime}>
             <p className="flex items-baseline gap-2">
               <span className="text-2xl font-bold text-text-main tabular-nums leading-none whitespace-nowrap">

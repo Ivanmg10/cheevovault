@@ -7,6 +7,7 @@ import MainFooter from "@/components/main-footer/MainFooter";
 import NavigationProgress from "@/components/navigation-progress/NavigationProgress";
 import MainHeader from "@/components/main-header/MainHeader";
 import RaUserRefresher from "@/components/ra-user-refresher/RaUserRefresher";
+import { wrapPreviewOn } from "@/lib/wrapMode";
 import { MainProviders } from "@/components/main-providers/MainProviders";
 
 export default async function MainLayout({
@@ -26,7 +27,7 @@ export default async function MainLayout({
 
   return (
     <LanguageProvider initial={lang} messages={messages}>
-    <MainProviders>
+    <MainProviders wrapPreview={wrapPreviewOn()}>
       <NavigationProgress />
       <div className="min-h-screen flex flex-col">
         <MainHeader />

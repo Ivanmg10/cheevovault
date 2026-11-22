@@ -86,6 +86,7 @@ missing:
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | No Telegram alerts about the PSN pool; expiring sign-ins are mailed to the admins instead |
 | `PSN_STATUS_TOKEN` | `GET /api/ops/psn/status` (the pool's state for the owner's agent) is a 404 |
 | `PSN_MODE` | Nothing: `live`. `queue` reads only the core, `stale` never calls Sony (pages serve what is stored); the runbook in `docs/platforms/psn.md` says when |
+| `WRAP_PREVIEW` | Nothing: off. `true` lets a signed-in player build their own annual wrap now, as a preview with their data up to today (the button on `/wrap/<year>`); the real ones are made on 24 December and replace it. Keep it off in production until December (`docs/wrap-plan.md`) |
 | `PSN_POOL_ENABLED` | Nothing: the pool is on. `false` makes the oldest active PSN account do everything, no failover |
 | `OPENXBL_API_KEY` | Xbox (admin-only for now) answers `not-configured` |
 | `TWITCH_CLIENT_ID` / `_SECRET` | PS3/Vita games keep their trophy icon, no IGDB details |

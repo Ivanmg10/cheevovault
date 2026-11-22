@@ -6,7 +6,7 @@ import { kickerClass } from './Kicker'
 import { FIGURE_MARK } from './shape'
 
 export type FigureTone = 'main' | 'muted' | 'accent' | 'hardcore' | 'softcore' | 'success' | 'info' | 'warning' | 'danger' | 'platinum' | 'steam' | 'psn' | 'xbox'
-export type FigureLook = 'bare' | 'tile' | 'card'
+export type FigureLook = 'bare' | 'tile' | 'card' | 'display'
 
 const TONES: Record<FigureTone, string> = {
   main: 'text-text-main',
@@ -26,6 +26,7 @@ const TONES: Record<FigureTone, string> = {
   xbox: 'text-xbox',
 }
 
+// display: a figure that is the page's point (the annual wrap): its number in the display italic, big.
 // bare: figures side by side with a "/" between them in the slanted design, none in the round one (#127, #164); tile: a small centred box;
 // card: the label on top, the figure big under it (a profile or platform card). `compact` is the platform cards' size.
 const LOOKS = {
@@ -42,6 +43,13 @@ const LOOKS = {
     value: 'text-sm font-bold',
     skeleton: 'h-[1lh] w-10',
     press: 'text-left hover:bg-ink/5 transition-colors focus-ring',
+  },
+  display: {
+    box: 'flex flex-col gap-1 min-w-0',
+    label: `${kickerClass()} font-semibold`,
+    value: 'font-display italic font-extrabold leading-[0.9] pr-1 tabular-nums text-[clamp(2.5rem,5vw,5rem)] short:text-[2.5rem]',
+    skeleton: 'h-[1lh] w-24 max-w-full',
+    press: 'text-left focus-ring',
   },
   card: {
     box: 'bg-bg-main rounded-tile px-3 py-2.5 flex flex-col gap-0.5 min-w-0',
@@ -92,7 +100,7 @@ export default function Figure({ label, value, sub, look = 'bare', tone = 'main'
   const { lang } = useLanguage()
   const l = LOOKS[look]
   const text = compact ? COMPACT : l
-  const shown = typeof value !== 'number' ? value : look === 'bare' ? <CountUp value={value} locale={lang} /> : value.toLocaleString(lang)
+  const shown = typeof value !== 'number' ? value : look === 'bare' || look === 'display' ? <CountUp value={value} locale={lang} /> : value.toLocaleString(lang)
   const Label = term ? 'dt' : 'span'
   const Value = term ? 'dd' : 'span'
   const inner = (

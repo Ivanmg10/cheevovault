@@ -1,6 +1,6 @@
 import { en } from '@/translations/en'
 import { es } from '@/translations/es'
-import { groupError, profileFieldError, psnVerifyError, signupError } from './apiErrors'
+import { groupError, profileFieldError, psnVerifyError, signupError, wrapError } from './apiErrors'
 
 describe('signupError', () => {
   test('a known code is the reader\'s language', () => {
@@ -51,5 +51,15 @@ describe('psnVerifyError', () => {
     expect(psnVerifyError('failed', en)).toBe(en.psn.verification.errors.failed)
     expect(psnVerifyError('toString', en)).toBe(en.psn.verification.errors.failed)
     expect(psnVerifyError(undefined, es)).toBe(es.psn.verification.errors.failed)
+  })
+})
+
+describe('wrapError', () => {
+  test('puts each code of the build route into words, and any other into the generic text', () => {
+    for (const code of ['too-many', 'nothing-linked', 'wrap-unavailable', 'wrap-already-built']) {
+      expect(wrapError(code, en)).toBe(en.wrap.preview.errors[code as 'too-many'])
+    }
+    expect(wrapError('upstream', en)).toBe(en.wrap.preview.errors.failed)
+    expect(wrapError(undefined, en)).toBe(en.wrap.preview.errors.failed)
   })
 })

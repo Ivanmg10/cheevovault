@@ -1,5 +1,6 @@
 jest.mock('@/lib/db', () => ({ __esModule: true, default: { query: jest.fn(), connect: jest.fn() } }))
 jest.mock('@/lib/raClient', () => ({ getGameInfoAndUserProgress: jest.fn(), getUserCompletionProgress: jest.fn() }))
+jest.mock('@/lib/playtimeDays', () => ({ recordPlaytime: jest.fn(async () => {}) }))
 jest.mock('@/lib/steamClient', () => ({ getOwnedGames: jest.fn() }))
 jest.mock('@/lib/steamCache', () => ({
   withSteamCache: jest.fn((_k: string, _t: number, f: () => unknown) => f()),
@@ -35,6 +36,7 @@ import { XboxError, xboxGameAchievements, xboxLibrary } from '@/lib/xboxClient'
 import { xboxGameFixture } from '@/test-utils/xboxFixtures'
 import { getGameInfoAndUserProgress, getUserCompletionProgress } from '@/lib/raClient'
 import { getOwnedGames } from '@/lib/steamClient'
+import { recordPlaytime } from '@/lib/playtimeDays'
 import { fetchPlayerAchievements, withLastPlayed } from '@/lib/steamProgress'
 import { RULES_VERSION } from '@/utils/vaultScore'
 import { classifyFailure, continueFill, onPlatformLinked, PACE, refreshScore, refreshScoreIfStale, runScorePass } from './scoreRefresh'
@@ -58,6 +60,8 @@ let stored: Record<string, unknown>[]
 let writes: { game_id: number; provisional: boolean; points: number; unlocks: [number, number][] }[]
 let kept: number[] | null
 let userRow: Record<string, unknown>
+/** Null: the hours query fails (migration 052 not applied). */
+let raHoursKept: string[] | null
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -68,6 +72,7 @@ beforeEach(() => {
   ]
   writes = []
   kept = null
+  raHoursKept = []
   userRow = user({ psnaccountid: 'acc', preferences: { 'hidden-consoles:psn': '["PS3"]' } })
   ;(pool.connect as jest.Mock).mockResolvedValue(client)
   client.query.mockResolvedValue({ rows: [] })
@@ -75,6 +80,10 @@ beforeEach(() => {
   ;(vaultTotals as jest.Mock).mockResolvedValue(new Map([[7, 1234]]))
   query.mockImplementation(async (sql: string, params: unknown[]) => {
     if (sql.includes('FROM users WHERE id')) return { rows: [userRow] }
+    if (sql.includes('FROM playtime_days')) {
+      if (raHoursKept === null) throw new Error('relation playtime_days check failed')
+      return { rows: raHoursKept.map((game_key) => ({ game_key })) }
+    }
     if (sql.includes('SELECT source, game_id FROM hidden_games')) return { rows: [{ source: 'psn', game_id: 3 }] }
     if (sql.includes('SELECT game_id, account')) return { rows: stored }
     if (sql.includes('INSERT INTO score_games')) {
@@ -260,6 +269,61 @@ describe('refreshScore', () => {
     await refreshScore(7, Date.now() + 10_000)
     expect(getGameInfoAndUserProgress).toHaveBeenCalledWith('ivan', 'key', 5)
     expect(writes).toEqual([expect.objectContaining({ game_id: 5, provisional: false, completed: false })])
+  })
+
+  describe('RA hours (#227)', () => {
+    const raGame = { GameID: 5, Title: 'Zelda', ConsoleName: 'NES', MaxPossible: 2, NumAwarded: 2, NumAwardedHardcore: 1, MostRecentAwardedDate: '2026-10-20' }
+    const current = { game_id: '5', account: 'ivan', title: 'Zelda', points: 10, change_key: '2026-10-20', rules_version: RULES_VERSION, provisional: false, flag: null }
+
+    beforeEach(() => {
+      userRow = user({ rausername: 'ivan', raid: 'key' })
+      stored = [current]
+      ;(getUserCompletionProgress as jest.Mock).mockResolvedValue({ Total: 1, Results: [raGame] })
+      ;(getGameInfoAndUserProgress as jest.Mock).mockResolvedValue({ NumDistinctPlayers: 100, UserTotalPlaytime: 7200, Achievements: {} })
+    })
+
+    it('records the hours of each game it reads, in minutes', async () => {
+      stored = []
+      await refreshScore(7, Date.now() + 10_000)
+      expect(recordPlaytime).toHaveBeenCalledWith(7, 'ra', [{ gameKey: '5', minutes: 120 }])
+    })
+
+    it('records nothing when the answer has no play time', async () => {
+      stored = []
+      ;(getGameInfoAndUserProgress as jest.Mock).mockResolvedValue({ NumDistinctPlayers: 100, Achievements: {} })
+      await refreshScore(7, Date.now() + 10_000)
+      expect(recordPlaytime).not.toHaveBeenCalled()
+    })
+
+    it('reads once more a current game that has no hours kept (the backfill)', async () => {
+      const result = await refreshScore(7, Date.now() + 10_000)
+      expect(getGameInfoAndUserProgress).toHaveBeenCalledTimes(1)
+      expect(recordPlaytime).toHaveBeenCalledWith(7, 'ra', [{ gameKey: '5', minutes: 120 }])
+      expect(result.platforms.ra).toMatchObject({ read: 1, total: 1, state: 'done' })
+    })
+
+    it('does not read a current game that has its hours', async () => {
+      raHoursKept = ['5']
+      await refreshScore(7, Date.now() + 10_000)
+      expect(getGameInfoAndUserProgress).not.toHaveBeenCalled()
+    })
+
+    it('a failing hours query does not re-read the library', async () => {
+      raHoursKept = null
+      await refreshScore(7, Date.now() + 10_000)
+      expect(getGameInfoAndUserProgress).not.toHaveBeenCalled()
+      expect(console.error).toHaveBeenCalledWith('[scoreRefresh] ra hours', 7, expect.any(Error))
+    })
+
+    it('a Steam game with no hours kept is not pending', async () => {
+      userRow = user({ steamid: 's1' })
+      process.env.STEAM_API_KEY = 'key'
+      stored = [{ ...current, game_id: '1', account: 's1', change_key: '5:0' }]
+      ;(getOwnedGames as jest.Mock).mockResolvedValue({ response: { game_count: 1, games: [{ appid: 1, name: 'Portal', playtime_forever: 5, has_community_visible_stats: true }] } })
+      await refreshScore(7, Date.now() + 10_000)
+      expect(fetchPlayerAchievements).not.toHaveBeenCalled()
+      delete process.env.STEAM_API_KEY
+    })
   })
 })
 

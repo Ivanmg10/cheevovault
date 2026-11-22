@@ -155,7 +155,8 @@ test('a bare rounded is only ever a focus ring: anything painted takes a token',
 
 test('a loading block comes from Skeleton, never a hand-made pulse', () => {
   // Not a skeleton: the status badge's glow is decoration. An image's placeholder uses SKELETON_PULSE.
-  const allowed = [path.join('components', 'status-badge', 'StatusBadge.tsx')]
+  // The wrap seal's dot is decoration too: a pulse that tells the wrap is new (still under reduced motion).
+  const allowed = [path.join('components', 'status-badge', 'StatusBadge.tsx'), path.join('components', 'wrap-entry', 'wrap-seal', 'WrapSeal.tsx')]
   expect(offenders(/\banimate-pulse\b/).filter((f) => !allowed.includes(f))).toEqual([])
 })
 
@@ -219,6 +220,11 @@ const OWN_COLOURS = [
   'components/welcome-page/welcome-page-ra-guide/WelcomePageRaGuide.tsx',
   'components/welcome-curtain/WelcomeCurtain.tsx',
   'lib/siteUrl.ts',
+  // The share image: drawn on the server with fixed colours (no theme), its platform and tier hues written once.
+  'lib/wrapShareImage.tsx',
+  'utils/wrapShareContent.ts',
+  // The wrap's year colours, the one place they are written (docs/wrap-plan.md): the components read them as tokens.
+  'utils/wrap.ts',
 ]
 
 test('no label in capitals: a kicker, a figure\'s label and a table head are in sentence case (identity B, #127)', () => {

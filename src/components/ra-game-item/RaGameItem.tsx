@@ -10,6 +10,8 @@ import { formatDate } from '@/utils/dates'
 import { gameHref } from '@/utils/gameRef'
 import { raImageUrl } from '@/utils/raAssets'
 import FeedGameCard from '@/components/feed-game-card/FeedGameCard'
+import FeedGameCardPlaytime from '@/components/feed-game-card/feed-game-card-playtime/FeedGameCardPlaytime'
+import { useRaGameMinutes } from '@/hooks/useRaPlaytime'
 
 const CONSOLE_BY_NAME = new Map(CONSOLES.map((c) => [c.name, c.icon]))
 
@@ -38,6 +40,7 @@ export default function RaGameItem({
 }) {
   const subject = useSubject()
   const { T, lang } = useLanguage()
+  const minutes = useRaGameMinutes(game.GameID)
   const art = raImageUrl(game.ImageIcon) ?? null
   const consoleIcon = CONSOLE_BY_NAME.get(game.ConsoleName)
   const total = game.NumPossibleAchievements
@@ -71,6 +74,7 @@ export default function RaGameItem({
       facts={[
         total > 0 && <span key="a" className="whitespace-nowrap">{earnedAch}/{total} {T.statusGameItem.achievements}</span>,
         total > 0 && <span key="p" className="whitespace-nowrap">{earnedPts}/{game.PossibleScore} {T.libraryDetail.pointsShort}</span>,
+        minutes && <FeedGameCardPlaytime key="h" minutes={minutes} />,
         <span key="d" className="whitespace-nowrap">{formatDate(game.LastPlayed, lang)}</span>,
       ]}
       expand={{ show: T.cards.showAchievements, hide: T.cards.hideAchievements }}

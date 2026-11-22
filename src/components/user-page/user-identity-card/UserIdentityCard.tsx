@@ -9,6 +9,7 @@ import UserProfileBanner from '@/components/user-page/user-profile-banner/UserPr
 import UserVaultStat from '@/components/user-page/user-vault-stat/UserVaultStat'
 import UserFollowStats from '@/components/user-page/user-follow-stats/UserFollowStats'
 import UserVaultLevel from '@/components/user-page/user-vault-level/UserVaultLevel'
+import WrapAccountLink from '@/components/wrap-entry/wrap-account-link/WrapAccountLink'
 import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
 import EmailVerificationNotice from '@/components/user-page/email-verification-notice/EmailVerificationNotice'
 import type { EditProfileField } from '@/components/edit-profile-modal/EditProfileModal'
@@ -123,6 +124,7 @@ export default function UserIdentityCard() {
               Admin panel
             </Button>
           )}
+          <WrapAccountLink />
           <Button variant="secondary" size="sm" onClick={() => setPasswordOpen(true)}>
             {T.userData.changePassword}
           </Button>

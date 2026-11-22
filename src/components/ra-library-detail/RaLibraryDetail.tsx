@@ -14,6 +14,8 @@ import { raAwardCompletedAt } from '@/utils/completionDates'
 import { raImageUrl } from '@/utils/raAssets'
 import { raAchievementList } from '@/utils/gameAchievements'
 import { gameInfoRows } from '@/utils/gameInfoRows'
+import { raPlaytimeMinutes } from '@/utils/raPlaytime'
+import { formatPlaytime } from '@/utils/steamFeed'
 
 
 
@@ -69,6 +71,8 @@ export default function RaLibraryDetail({
       })
     : []
 
+  const playtime = raPlaytimeMinutes(data?.UserTotalPlaytime) || null
+
   return (
     <LibraryGameDetail
       category={asCategory(category)}
@@ -79,7 +83,14 @@ export default function RaLibraryDetail({
       ring={{ earned, total, label: T.gameExpanded.allAchievements }}
       game={{ source: 'ra', id: Number(gameId), title: game.Title, iconUrl: raImageUrl(game.ImageIcon) }}
       info={info}
-      facts={data ? [{ label: T.libraryDetail.players, value: (data.NumDistinctPlayers ?? 0).toLocaleString(lang) }] : []}
+      facts={
+        data
+          ? [
+              { label: T.libraryDetail.players, value: (data.NumDistinctPlayers ?? 0).toLocaleString(lang) },
+              ...(playtime ? [{ label: T.steam.playtime, value: formatPlaytime(playtime, T.steam, lang) }] : []),
+            ]
+          : []
+      }
       empty={T.statusGameItem.noPublishedAchievements}
       grid={
         <AchievementGrid

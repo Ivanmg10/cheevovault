@@ -21,6 +21,8 @@ import { formatDate, formatDay, latestUnlock } from '@/utils/dates'
 import { raBoxRatio } from '@/utils/coverRatio'
 import { raImageUrl } from '@/utils/raAssets'
 import { raAchievementList } from '@/utils/gameAchievements'
+import { raPlaytimeMinutes } from '@/utils/raPlaytime'
+import { formatPlaytime } from '@/utils/steamFeed'
 
 // Downloaded the first time it opens, not with the page.
 const GameHashesModal = dynamic(() => import('./GameHashesModal'), { loading: () => null })
@@ -70,6 +72,8 @@ export default function GameInfoHeader({
     [gameData],
   )
   const lastUnlock = useMemo(() => latestUnlock(raAchievementList(gameData).flatMap((a) => [a.DateEarnedHardcore, a.DateEarned])), [gameData])
+  // RA's own play time for the reader (seconds in its answer); nothing is drawn for 0 or when it is missing.
+  const playtime = raPlaytimeMinutes(gameData?.UserTotalPlaytime) || null
   const earned = gameData?.NumAwardedToUser ?? 0
   const total = gameData?.NumAchievements ?? 0
   const hcPct = parseFloat(gameData?.UserCompletionHardcore ?? '0') || 0
@@ -148,6 +152,7 @@ export default function GameInfoHeader({
             ? [
                 ...(total > 0 ? [{ label: T.gameInfoPage.achievements, value: earned, of: total, done: earned === total }] : []),
                 ...(points.total > 0 ? [{ label: T.gameInfoPage.points, value: points.earned, of: points.total, done: points.earned === points.total }] : []),
+                ...(playtime ? [{ label: T.steam.playtime, value: formatPlaytime(playtime, T.steam, lang) }] : []),
               ]
             : []
         }

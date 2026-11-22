@@ -113,3 +113,15 @@ test("the last achievement is the newest unlock in the list, softcore or hardcor
   const list = screen.getByText("Sly Cooper").closest("section")?.querySelector("dl");
   expect(list?.textContent).toContain(`${en.gameInfoPage.lastAchievement}${formatDate("2025-02-03 12:00:00", "en")}`);
 });
+
+test("shows RA's own play time as a tile, like the other platforms (#227)", () => {
+  render(<GameInfoHeader gameData={{ ...mockGameData, UserTotalPlaytime: 3600 } as never} />);
+  expect(tile(en.steam.playtime).textContent).toBe("1 h");
+});
+
+test("draws no play time for 0 or a missing value", () => {
+  const { rerender } = render(<GameInfoHeader gameData={{ ...mockGameData, UserTotalPlaytime: 0 } as never} />);
+  expect(screen.queryByText(en.steam.playtime)).not.toBeInTheDocument();
+  rerender(<GameInfoHeader gameData={mockGameData} />);
+  expect(screen.queryByText(en.steam.playtime)).not.toBeInTheDocument();
+});

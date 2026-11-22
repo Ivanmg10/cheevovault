@@ -17,6 +17,7 @@ import UserGameLoading from './user/[username]/[platform]/[id]/loading'
 import RankingsLoading from './rankings/loading'
 import RankingsHowLoading from './rankings/how/loading'
 import DesignLoading from './design/loading'
+import WrapLoading from './wrap/[year]/loading'
 
 test.each([
   ['the home', HomeLoading],
@@ -37,6 +38,7 @@ test.each([
   ['the rankings', RankingsLoading],
   ['how the rankings work', RankingsHowLoading],
   ['the design catalogue', DesignLoading],
+  ['the wrap', WrapLoading],
 ])('%s shows its own skeleton, announced as loading', (_name, Loading) => {
   render(<Loading />)
 

@@ -28,8 +28,11 @@ test("the pictures' column holds the hero's room: as tall as the row from lg, tw
   const column = container.querySelector('section')!.children[2]
   expect(column).toHaveClass('lg:self-stretch')
   const grid = column.lastElementChild!
-  expect(grid.className).toBe(`${MEDIA_GRID} ${MEDIA_ROWS[1]}`)
-  for (const box of Array.from(grid.children)) expect(box.className).toContain(`${MEDIA_BOX} lg:col-span-2`)
+  expect(grid.className).toBe(`${MEDIA_GRID} ${MEDIA_ROWS}`)
+  for (const box of Array.from(grid.children)) {
+    expect(box.className).toContain(MEDIA_BOX)
+    expect(box.className).not.toContain('col-span-2')
+  }
 })
 
 test("the cover holds the platform's shape: a 2:3 portrait unless told otherwise (#203)", () => {

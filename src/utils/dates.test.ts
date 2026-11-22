@@ -1,4 +1,4 @@
-import { addDays, dateFormat, formatDate, formatDateTime, formatDay, formatWeekdayDay, upperFirst, localDay, parseUnlockTime, relativeTime, unlockIso, utcDay, weekDays, mondayOf, dayIn, unlockDay, isTimeZone, parseStoreDay, formatStoreDate, latestUnlock } from './dates'
+import { addDays, dateFormat, formatDate, formatDateTime, formatDay, formatWeekdayDay, upperFirst, localDay, parseUnlockTime, relativeTime, unlockIso, utcDay, weekDays, mondayOf, dayIn, unlockDay, isTimeZone, parseStoreDay, formatStoreDate, latestUnlock, hourIn } from './dates'
 
 describe('parseUnlockTime', () => {
   test('a zone-less platform date is UTC, whatever the browser zone is', () => {
@@ -199,4 +199,18 @@ test('latestUnlock: the newest readable date, whatever its shape; none is null',
   expect(latestUnlock(['2026-10-17 18:30:00', null, '2026-10-18T01:00:00Z', 'nope', undefined])).toBe('2026-10-18T01:00:00Z')
   expect(latestUnlock([null, 'nope'])).toBeNull()
   expect(latestUnlock([])).toBeNull()
+})
+
+describe('hourIn: the hour on a person own clock', () => {
+  const t = Date.UTC(2026, 4, 18, 22, 30)
+  test('is the zones hour, 0 to 23, midnight being 0', () => {
+    expect(hourIn(t, 'UTC')).toBe(22)
+    expect(hourIn(t, 'Europe/Madrid')).toBe(0)
+    expect(hourIn(t, 'America/New_York')).toBe(18)
+    expect(hourIn(Date.UTC(2026, 4, 18, 0, 5), 'UTC')).toBe(0)
+  })
+
+  test('without a zone it is the browsers own', () => {
+    expect(hourIn(t)).toBe(new Date(t).getHours())
+  })
 })

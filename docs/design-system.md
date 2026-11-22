@@ -129,6 +129,7 @@ One set of CSS classes in `globals.css` for the whole site (issue #61; families 
 | Lists and tables | `.enter-rows` on the `ul` / `ol` / `tbody` | Rows 40 ms apart, only the first 12 |
 | Cards and tiles | `.enter-card` on one, `.enter-cards` on a grid | Fade + scale 0.98 → 1 (a grid: first 12, 40 ms apart) |
 | Charts and figures | `.enter-grow-x` / `-y`; `animateIn` on `CircularProgress`; `CountUp` | Bars grow, rings fill, numbers count. A `ProgressBar` inside any entering element grows by itself |
+| A screen that replaces another in place | `.enter-slide` / `.enter-slide-back` (`--enter-slide`, 3.5rem) | Fade + slide in from the right, or from the left going back (the annual wrap's story). Reduced motion sets the token to 0: a plain 200 ms fade |
 | Overlays, page transitions | none | As they were |
 
 - **A page that waits for nothing may take longer:** `.enter-slow` on its root (800 ms, 70 ms apart; `/user`, the user's call, 2026-10-31). It has no skeleton to soften its arrival, so the general timing reads as abrupt. It only applies without reduced motion.
@@ -139,8 +140,9 @@ One set of CSS classes in `globals.css` for the whole site (issue #61; families 
   these classes the first time it comes into view. It is never hidden before the script has run and seen it wholly below the screen
   (`.enter-on-view.enter-wait`), so the server's HTML and a browser without JavaScript show everything; one already on screen or
   passed plays nothing. A page with `data-motion="still"` (the landing's stop button) shows it at once. This is the one exception to
-  "no scroll triggers" below, and only for whole sections under a first screen (the landing).
+  "no scroll triggers" below, and only for whole sections under a first screen (the landing, and the annual wrap's acts: `/wrap/[year]`, #172).
 - **Only for what appears on its own.** A list that is mounted with its skeleton inside would play on the skeleton: keep the skeleton outside. What opens on a click may stay in Framer (dialogs, toasts, the library's swaps and opened rows); the guard in `uiGuard.test.ts` lists those. No `whileInView`: entrances are not scroll-triggered, but for `EnterOnView` above.
+- **The welcome's curtain is shared** (the wrap's story plays `WelcomeCurtain` itself, never a second copy): same 2.2 s and swap at 1.1 s (`CURTAIN_MS`, `CURTAIN_SWAP_MS`), dressed by its `from`, `to` and `word` and, outside the root that sets `--accent`, its `accent` prop. A new place that needs a curtain reuses it.
 - The home's left card (`ViewEntrance`) and profile column (`MainPageProfile.module.css`) came first and keep their own keyframes (the user confirmed it on 2026-10-31). The welcome keeps its own too (`WelcomePage.module.css`): they are timed to its curtain.
 
 ## The slant grammar (identity B v2, #127, 2026-11-09)
@@ -296,7 +298,7 @@ flag is read from the database, never the session).
   what opens on a click may stay in Framer), and never hide an element until a frame, idle callback or observer.
 - A block that waits for a fetch holds its exact room, measured, or the same element unseen: the account page's level
   and rankings switch did not, and the page jumped 118 px when they landed. `useVaultMe`'s `isLoading` covers the session read.
-- Entrance-only: no scroll triggers (but `EnterOnView`, the sections under the landing's first screen), no loops. The home keeps its own keyframes: do not fold
+- Entrance-only: no scroll triggers (but `EnterOnView`, the sections under the landing's first screen and the acts of the wrap page), no loops. The home keeps its own keyframes: do not fold
   them into the general families.
 
 ### The library's pieces (`src/components/ui`, 2026-10-24)
@@ -461,3 +463,15 @@ theme's colour and glows (only a finished bar glows; upright, square ends in sla
 did not like it. Do not paint a bar in a platform's colour; those stay only in
 charts that compare platforms (CompletionDistribution, the line
 chart).
+
+### The annual wrap's year colour (#172, 2026-11-21)
+
+Each wrap year has a colour pair and two inks (`WRAP_YEARS`, `src/utils/wrap.ts`: the one place they are written as hexes, listed in
+the guard's `OWN_COLOURS`). `wrapStyle(year)` sets `--wrap-a`, `--wrap-b`, `--wrap-ink-dark`, `--wrap-ink-light` and the two hover steps on the wrap's
+root, which carries `.wrap-root` (`globals.css`). There `--wrap-ink` is the dark ink, or the light one inside a light theme (the seven light
+themes are listed in that rule), and **the root takes the ink as its accent** (`--accent`, `--accent-hover`, `--progress`): kickers, the mark
+(`Facts`), `DataBar`, the focus ring and a primary button inside the wrap wear the year's colour with no change to the library. Tokens for the rest:
+`text-wrap-ink` (text in it, a "97 %" highlighted) and `bg-wrap-gradient` (a strip or a frame in the pair). Platform and streak colours stay their own.
+`themes.test.ts` holds every year's ink to AA on every theme's page and card, and the hover on the page's ground; **a failing value is fixed in
+`WRAP_YEARS`, never in the test** (the 2026 and 2028 light inks are a step darker than the plan's for that reason: 4.12 and 4.46 on the light
+themes' ground, where the plan measured on white). `Figure` has a `display` look (a page-sized number in the display italic) for the wrap's second-level figures.

@@ -33,6 +33,270 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — RA hours wherever the other platforms show a game's hours (`feat/172-annual-wrap`, #227)
+
+**Did** — `useRaPlaytime` became a provider (`context/RaPlaytimeContext.tsx`, in `MainProviders` inside `HiddenGamesProvider`): one read of
+`/api/ra/playtime` for the whole page, started by its first reader; `hooks/useRaPlaytime.ts` re-exports it plus `useRaGameMinutes(id)`. RA hours now
+show in the home's recent feed row (`RaGameItem`, clock fact before the date), the category cards (`StatusGameItemLines`) and group cards
+(`SortableItem`) on their points line (`GameCardLine` takes `minutes` and joins them with `Facts`, so no new line), and the "playing now" card
+(`MainPageProfileRaGame`, console / hours). Docs: `docs/platforms/ra.md`, `docs/architecture.md`.
+**Why** — The owner wants RA hours wherever Steam, PSN and Xbox show them (a PSN row read "33 h", an RA row none).
+**Decisions** — A provider and not a hook per row: `fetchWithRetry` only dedupes requests in flight, so rows mounting at different moments would each
+have asked. The provider sits above `SubjectProviders`, so the reader (`useRaPlaytime`) applies the `useSubject()` check itself. Skipped, because
+the other platforms do not show hours there either: pinned rows, the library list rows and the expanded panels (Steam's stats swap points for hours).
+Want-to-play cards have no hours line (never played). The AI export has no RA hours (it is not a screen).
+**Watch out** — A card's points line now holds two facts when there are hours; if the owner finds it tight at 390 px it wraps (`flex-wrap`).
+
+---
+
+## 2026-11-22 — RetroAchievements play time: the game page, per day, the totals and the wrap (`feat/172-annual-wrap`, #227)
+
+**Did** — RA's `UserTotalPlaytime` (seconds, checked on the owner's real answers) is now used. `raPlaytimeMinutes` (`utils/raPlaytime.ts`) is the one
+place that knows the unit. `migrations/052_playtime_days_ra.sql` lets `playtime_days.source` be `'ra'` (**not applied yet: apply to pre and prod before
+the code**; the table in `docs/releases.md` says so). Recorded by `raPlan` (the score refresh's per-game read) and by `/api/getGameProgression` (after
+the answer, the session user's own), forgotten on unlinking RA (`unlinkPlatform`). Shown: a tile on the RA game page header and a fact in
+`RaLibraryDetail` (nothing for 0 or missing), the collection's "Total play time" (`CollectionNumbers`, with a skeleton while the RA read is loading so the
+number never jumps; `T.cards.playtimeSources` now names RetroAchievements) and a wide fifth figure on the RA profile stats card. `GET /api/ra/playtime`
+(database only, own rows, `loadKnownPlaytime`) and `hooks/useRaPlaytime.ts` feed the last two. The wrap reads the `'ra'` rows (`loadHours`,
+`raMinutes`), RA games carry `minutes`, and the RA chapter gets "Most played" (`played:ra` in `storyScreens`, `WrapPlayed` in `WrapPlatform`).
+`T.privacy` says RA hours are kept per day, in nine languages.
+**Why** — The owner wants RA hours in the wrap and the totals (2026-11-22); RA does give them, one game per call.
+**Decisions** — No new RA call anywhere. Existing accounts are backfilled with the score refresh's own read: for RA only, a current game with no
+`playtime_days` row is "pending" (`Candidate.needsRead`), so it is read once more at `PACE`; its baseline row (even 0 minutes) makes it done. If the
+"which games have hours" query fails, nothing is re-read. Not in `wrapRa.ts` (its cache is per game, shared between users). No `WRAP_VERSION` bump:
+`WrapGame.minutes` already existed. RA hours in the totals leave out the games the player hid; the known hours are only the viewer's own, so a public
+profile never reads them (`useRaPlaytime` is off when `useSubject()` is set).
+**Open** — Games with no unlock are never read by the score refresh, so they have no hours: the totals are close to complete, not exact (the owner
+accepted it). RA hours of a game with hours but no unlock in the year are not in "Most played" (no title or art to name it). The hidden consoles are not
+applied to the RA total (the rows have no console). While the backfill runs an existing account's fill status reads "reading" again. A game whose answer
+has no `UserTotalPlaytime` would be re-read every pass (RA sends 0, so it should not happen).
+**Watch out** — The wrap's RA hours of 2026 start from each game's first row (the backfill day for old accounts): a baseline is never played time, so
+the page says "Hours are counted from ..." (`hoursSince` already includes RA's first day). The RA stats card gains a row for those with hours: the
+owner reviews screenshots of it.
+
+---
+
+## 2026-11-22 — Slices 4 and 5 joined, the share image without Xbox (`feat/172-annual-wrap`)
+
+**Did** — Merged `feat/172-wrap-entry` (slice 5: the top bar seal, the home banner, the account link) and
+`feat/172-wrap-share` (slice 4: the share image and its dialog) into the wrap branch. Checked on the owner's localhost
+with their real preview: the seal and banner at 1440 and 390, the status SQL on pre (2201 / 69 / 19, five covers), the
+image at 1080 x 1920. The image is drawn from `withoutXbox(snapshot)`: it is made to be shown to others, and Xbox is shown
+to nobody but admins.
+**Open** — the owner to decide on the account page's "Tu 2026" button (an addition to a built card); a detailed review by
+an agent in a few weeks; the PR into `develop` once the owner wants it live on pre.
+
+---
+
+## 2026-11-22 — The wrap's way in: the seal, the banner and the account link (`feat/172-wrap-entry`)
+
+**Did** — Slice 5 of #172, from the approved canvas (concept A). `utils/wrapEntry.ts` (the window in the browser's zone), `GET /api/wrap/[year]/status`
+(+ `readWrapStatus`: counts and five covers out of the snapshot's JSON in SQL), `useWrapStatus`, `useWrapEntryYear`, `WrapEntryProvider` (in
+`MainProviders`), the seal in the top bar, the banner on the home (`MainPage`, `MainPageWithoutRa`), a "Your {year}" button in the account's
+identity card for after 6 January, and `T.wrap.entry` in the nine languages. Tests for each piece; the uiGuard's pulse exception now lists the seal's dot.
+**Why** — The wrap must be reachable from 25 December without the header ever reading the year or fetching outside the window.
+**Decisions** — Preview reaches the client as a prop (`MainProviders wrapPreview`, from the dynamic main layout), not an env var or a request:
+one variable, same value as the server's. One provider reads the status for all three readers (no double request); it reads again on leaving
+`/wrap/*`. `figures.covers` are game refs, not URLs, so `WrapCover` keeps each platform's ratio. The seal is `SLANT_PLATE` twice (no skewed
+element), so the text is upright by construction. On a phone the label is "2026" (the bar at 390 px has about 100 px spare: home, menu,
+search, streak and avatar take the rest). Nothing is drawn while the status loads (the right cluster grows leftwards, nothing else moves);
+the banner keeps a skeleton of its room instead.
+**Open** — Where the after-window link lives is a call for the owner: it is in the account's identity card beside "Change password" and "Sign out" (an
+addition to a built card, so worth a look or a canvas round). Not checked on screen (no data here): the owner should see it at 390, 1280x800, 800x450 and
+760x360 with `WRAP_PREVIEW=true`. The status SQL has not run against a database (tests mock it): try it on pre.
+**Watch out** — The status read detoasts the snapshot's jsonb inside Postgres (it never leaves it); it is one row by primary key. The window uses the
+instant the page loaded: a tab left open across 25 December catches up at the next load.
+## 2026-11-22 — The wrap's share image and its dialog, slice 4 (`feat/172-wrap-share`)
+
+**Did** — `GET /api/wrap/[year]/image?picks=&tz=&lang=` draws a 1080 x 1920 PNG with `next/og` from the session's own snapshot,
+as the approved canvas (`V5-imagen`, tinted Hielo) does: the kicker and the title (the username only when the `name` pick is
+on), the covers of the year's games, up to four blocks (achievements with games played and new, game of the year, games at 100 %,
+longest streak, rarest, by platform, RetroAchievements, PlayStation, Steam, the archetype) and `cheevovault.com` at the foot.
+`picks` is a closed list (`SHARE_PICKS`): unknown values are dropped and none left means the defaults. `tz` (a bad one is
+`400 invalid-tz`) lets the route count the streak's days with the page's own utils (`buildWrapView(snapshot, zone)`); `lang`
+loads the texts server-side (`loadMessages`). The content is data first (`utils/wrapShareContent.ts`, tested); `lib/wrapShareImage.tsx`
+only lays it out. The dialog (`components/wrap-share/`, a lazy `Modal` `md`, `useWrapShare`) has a tick per pick the wrap has data
+for, a live preview of the route's own URL a moment after the last tick, "Download image" and, where `navigator.canShare({ files })`
+allows it, "Share…". It opens from the story's end (primary, beside "See your whole year") and the page's end card. Nine languages
+(`T.wrap.share`).
+**Why** — Slice 4 of #172: the wrap is private, and this is how a player shares part of it on their terms.
+**Decisions** — Fonts: Barlow 400/700 and Barlow Condensed 800 italic are fetched from Google Fonts at request time (the stylesheet
+answers TrueType to a client with no browser agent) and kept in module scope; a failure drops them and the renderer's default draws.
+Barlow has no Cyrillic or Japanese, so ru and ja add a Noto face cut to the text the image uses (`&text=`), fetched per image. Not
+vendored: the docs vendor a file, but a request-time fetch with a fallback needs no tracing of a binary on Vercel. Covers and badges
+are fetched by the route itself (image-proxy's host list, https, no redirect, 4 s, 2 MB), read for their real size from the PNG,
+JPEG or GIF header and handed to the renderer as data URIs: a cover that fails is left out, never fails the image. RA covers are the
+game's icon (the box art needs a client hook). The route draws the PNG before it answers (`arrayBuffer()`), so a drawing failure
+is a retryable 500 and never a broken image. At most four blocks, enforced in the parser, the content and the dialog (a fifth box is
+disabled; the last tick stays). `Cache-Control: private, max-age=300`. While a dialog is open over the story, `useStoryInput`
+ignores the keys and the swipes: the dialog is rendered through React's tree, and the story's window listener would otherwise go
+back under it (and unmount it).
+**Deviations from the canvas** — The game block is a flat card, not tinted with the cover's own colour (the canvas had hand-picked
+tints per game). The canvas's "Mi nombre" is the account's username (`session.user.name`). "Tu estilo" (the archetype) is new, off by
+default (the owner's decision on the issue). The image's first-person texts ("My game of the year") are the six lines the canvas had; the
+rest reuse the page's own keys. The preview is 10 rem wide in an `md` dialog: small, as the brief sized it; say if it should be bigger.
+**Open** — A look at the dialog and the image on a real screen (390 and 2560 px, the handhelds) is still to do: the image was only
+rendered here with a fixture. Whether the image should be offered after 6 January too is a slice 5 question (it is on the page's end card already).
+**Watch out** — `next dev` rewrites `AGENTS.md`, which is not committed. The `SecurityFatalError` text the first build or dev run
+prints is the known advisory: retry. Tests mock `next/og` (satori does not run in jsdom); the render itself was checked with a
+throwaway route and real fonts and covers, in English, Spanish, Russian and Japanese.
+
+---
+
+## 2026-11-22 — The wrap's design approved for now (`feat/172-annual-wrap`)
+
+**Did** — The owner reviewed their own preview (slices 1, 2, 2b, 3) on localhost and approves the design for now; an
+agent will review it in detail in a few weeks. The streak plate's padding was uneven (the big figure's `pr-2` won over
+the plate's right padding): `WRAP_BIG_TYPE` is the type alone, the plate has 0.3em on both sides.
+**Open** — slice 4 (share image), slice 5 (the top bar seal and the home banner); the branch is not pushed.
+
+---
+
+## 2026-11-22 — The wrap: PSN completions, the year as title, a preview rebuild (`feat/172-annual-wrap`)
+
+**Did** — The owner's preview showed 13 games at 100 % for 2026 against their 19 or 20, and "Tus primeros días" as the
+title. PSN: `wrapPsn` called `withEnrichment` without the completion rule, so only games with DLC (whose base date is
+stored in `completed_at`) counted; every platinum without DLC (dated by its last trophy, as `psnLibrary` does) was
+missed: 1 of 8 in 2026. It now passes the stored dates as `psnLibrary` does, and its test runs the real
+`withCompletion` (the mock that handed games back hid this). Steam (3) and RA (9) were checked against the database
+and were right. The title is always "Tu {year}"; "since your first achievement" now shows only for a real newcomer
+(nothing in the score played before the year), not for everyone's first wrap (`firstWrap`, added the day before, is
+gone; `users` has no sign-up date). The preview notice offers "Rehacer con mis datos de hoy" (`Notice`'s action),
+since a kept preview had no way to be made again.
+**Watch out** — A build failure no longer spends one of the three hourly tries.
+**Later the same day** — Xbox unlocks now take their game's consoles from the library (`xboxLibrary`, as
+`useConsoleVisibility` does): the feed only says "Xbox", so a player who ticks only Xbox 360 still got Series
+achievements (the owner's "The Ronin"). The story's "Terminados del todo" (owner: "soso") is the count big over the
+year's covers going by in two rows, the landing's closing band (`CoverReel`, `WrapStoryReel`) tinted in the year's
+colours; the dated list stays on the page.
+Each platform's chapter now opens with its own "Terminados del todo en <plataforma>" (`WrapFinished` with `source`;
+in the story a `platform-finished` screen after the chapter's title), so it is said exactly which games were
+platinumed, mastered, completed or made perfect on each one.
+
+---
+
+## 2026-11-22 — Annual wrap: the story, slice 3 (`feat/172-annual-wrap`)
+
+**Did** — The story of the wrap (#172): on `/wrap/[year]` the first visit (`storySeenAt` null, a preview too) opens it full screen, lazily, and the page
+then opens every time, with "Watch the story again" in its top (marks nothing). `POST /api/wrap/[year]/seen` (`markWrapStorySeen`, `story_seen_at` only while
+NULL, idempotent, `404 wrap-not-ready`) through `useWrapSeen` (once, at the end screen or on Skip / Escape / "See your whole year", never on a replay;
+a failure is logged and a 5xx retried once). The story is `src/components/wrap-story/`: the page's blocks one at a time from the same view model
+(`utils/wrapStory.ts` lists the screens, each only with its data), the welcome's curtain between acts and platforms (`WelcomeCurtain` got an `accent`
+prop; same 2.2 s), `.enter-slide` inside an act, tap halves, swipe, arrows, Space/Enter, Escape, progress segments in the year's gradient, a floating
+act bar, a polite live region, a tint per year / platform / game, and a type fit that steps the root font down in rem. Nine languages (`T.wrap.story`).
+**Why** — the owner built their preview and said "solo veo el resumen, no el propio wrap": the page existed, the experience did not.
+**Decisions** — A screen is the page's block without its card (`WrapStoryContext` read by `WrapBlock`), not the canvas's second layout per type: the plan says a
+story screen is a block shown alone and big, never a second implementation. Order is the page's (the plan's table). `WrapPlatform` was split into
+`wrap-ra-top` and `wrap-played` so each list can be a screen. The screens' data guards are in `storyScreens`, one list; a test walks every screen of the
+owner's fixture and a Steam-only year so a block cannot go blank unnoticed. Taps are two real buttons under the stage (`tabIndex -1`; the bar has the
+labelled ones) and the stage lets pointers through except on controls and scroll boxes. Fit steps are 1, .9, .8, .7 on `html` (`--wrap-fit`), never `zoom`.
+**Open** — Not seen in a browser (none available to the agent): check on screen at 390, 1440, 2560, 1280×800, ~800×450 and 760×360, in Firefox too (the curtain,
+the drift, the tint's `color-mix` transition). On a very short handheld a dense block may still overflow at 0.7 and scroll inside the stage. Slice 4 puts "Share your
+year" in `WrapEnd`'s children slot. The canvas's per-type bespoke layouts (a huge figure beside covers, the runners-up strip) were not drawn.
+**Watch out** — `useStoryFit` writes `--wrap-fit` on `<html>` and removes it on unmount; the story's `<style>` also sets `html { font-size }`. The curtain is on
+`body` (a portal), so the year's ink is passed to it, not inherited. `next build` printed a Next `SecurityFatalError` advisory on its first run and passed on
+the retry, as the brief said; nothing was acted on.
+
+---
+
+## 2026-11-22 — Annual wrap: snapshot version 2 and a preview (`feat/172-annual-wrap`)
+
+**Did** — (A) `WRAP_VERSION` 2: the snapshot keeps `named` (title and badge of the first and last five unlocks), RA's `truePoints` and
+`retroRatio`, Steam's `avgRarity` and `perfect`; the page shows the achievement itself in "The first and the last", a "Points and
+RetroRatio" block in the RA chapter and an "In numbers" block in the Steam chapter (`wrap-ra-ratio`, `wrap-steam-figures`). Steam's
+rarity read became `steamRarity` (rarest and average from one read) and `steamNamedEnds` names the ends from the schema.
+(B) Preview mode: `WRAP_PREVIEW` (`lib/wrapMode.ts`), `POST /api/wrap/[year]/build` (pass 0, cut at now, `reserveAttempt('wrap-build')` 3 an
+hour), `preview: true` on the GET's 404, `useWrapBuild`, `wrapError`, the not-ready state with its button (`wrap-not-ready`) and a notice on a
+preview wrap (`wrap-preview-notice`); texts in nine languages. Docs: `wrap-plan.md` (Slice 2b), `architecture.md`, README and `.env.example`.
+**Why** — the first page could not draw some of the approved design, and the owner wants to see their wrap before 24 December.
+**Decisions** — `pass` is now 0 | 1 | 2 in the snapshot (0 = preview). A pass-0 row is never "current" for `nextWrapPlayer`, a real save over it resets
+`story_seen_at`, and a preview replaces only a preview. RetroRatio counts hardcore unlocks only (softcore earns no true points). A 4xx's body rides on
+`fetchWithRetry`'s error (`body`, `useRetryingRead.errorBody`) so the page can read the 404's `preview` flag, instead of a second request.
+**Open** — to use it: set `WRAP_PREVIEW=true` in the environment (pre, or a local `.env.local` by hand), open `/wrap/2026`, press "Prepare my wrap
+now". Needs migration 051 applied in that database. Slices 3-5 are still not built.
+**Watch out** — a version 1 snapshot is "not ready" until rebuilt; the preview button also rebuilds it. Keep `WRAP_PREVIEW` off in production.
+
+---
+
+## 2026-11-21 — Annual wrap, slice 2: the page (`feat/172-annual-wrap`)
+
+**Did** — `/wrap/[year]` (#172, `docs/wrap-plan.md` slice 2), no story and no share yet. `GET /api/wrap/[year]` (`requireSession`, the
+signed-in player's own row only, `404 wrap-not-ready` for none or an older version, `400 invalid-year`, never cached; `readWrapSnapshot` in
+`wrapStore.ts`), `useWrap` (through `useRetryingRead`; 404 is "not ready", not retried), the page and its skeleton under
+`src/components/wrap-page/` (a hero, five acts, the end; every block its own folder), and the pure side: `utils/wrap.ts` (`WRAP_YEARS`, the pair
+and inks per year as custom properties), `utils/wrapYear.ts` (the unlocks cut to 1 January to 24 December in the browser's zone, months, best day and
+week, streak through `streaks.ts`, hours of the day, first and last, the calendar, the games' lists), `utils/wrapArchetype.ts`, `utils/wrapView.ts` (everything the page
+draws, a block with no data is null and skipped), `utils/wrapText.ts`. `hourIn` in `utils/dates.ts`. Nine languages (`T.wrap`), the archetype names
+as in the plan (es: Coleccionismo de platinos, Alma retro, Exploración, Madrugada, Constancia, Fidelidad, Todoterreno, A tu ritmo), each with a short line.
+Test helper `src/test-utils/wrapFixtures.ts`: the owner's year (2,102 unlocks, 64 games, RA 1,613, PSN 379, Steam 110), deterministic.
+**Why** — The page every visit after the first opens, and the base the story (slice 3) and the share image (slice 4) reuse.
+**Decisions** — (1) **The wrap root takes the year's ink as its accent** (`.wrap-root` re-points `--accent`, `--accent-hover`, `--progress`), so kickers, the mark,
+`DataBar`, the focus ring and buttons wear the year's colour with no change to the library; `text-wrap-ink` and `bg-wrap-gradient` are the explicit tokens.
+(2) **The light inks of 2026 and 2028 are a step darker than the plan's** (`#1d706e`, `#865e15`): the plan measured on white, and on the light themes' ground they
+were 4.12 and 4.46, so `themes.test.ts` (new case: every year's ink on every theme's page and card, and the hover) failed. The values moved, the rule did not.
+(3) `utils/wrap.ts` is on the guard's `OWN_COLOURS` (the year's hexes live there, like a tier's); nothing was added to `uiGuard.pending.json`.
+(4) `Figure` got a `display` look (a page-sized number in the display italic) instead of a hand-made one. (5) **`EnterOnView` widened** (docs and nothing in the
+guard, which never listed it): the landing and the wrap's acts, each entering as it is scrolled to; the first screen (the hero) uses the load entrances. (6) The acts follow the
+plan's table (the canvas's page board put "first and last" and "rarest" in other acts). (7) No share or story button: nothing stands in for slices 3 and 4, a comment marks the place in the hero and the end.
+(8) A comparison shows whatever percentage the snapshot has (the copy is positive-only: "more than N %"); a low one reads oddly, so a floor may be wanted.
+**Open** — To look at on screen (390, 1280, 1440, 2560, the handhelds with touch): the covers (RA box art comes one `raArt` call per game, kept in localStorage, so the first visit of a
+heavy player makes about 30), the big figures' sizes at 2560, the chapters' strips. **First and last** show their game (cover, name, day), not the achievement: the snapshot keeps an unlock as a game and a key,
+with no title or badge; showing them needs the builder to keep those two (a `WRAP_VERSION` bump). Not in the snapshot, so not drawn: RA's RetroRatio and true points, Steam's average rarity
+and perfect count, each platform's own streak (the canvas had them).
+**Review round (2026-11-21, the coordinator's screens at 390, 1440 and 2560)** — (1) Cover walls (hero, chapters, end) are one row: `WrapCoverStrip` + `useFitAcross`
+(one shared height, each width from its ratio, a fixed 10 px gap, no wrap, only the covers that fit whole are drawn, at least one), so none is cut or alone on a second line. (2) `WrapCover` no longer
+wraps `GameCover` (its Steam fallback is a ~120 px logo in a box with no width): it walks its own sources (RA box art, icon; Steam portrait, header, the snapshot's art) and when all fail draws a
+quiet square with a 16 px platform logo inside the same clipped box. (3) The "Fully finished" box lost its stray "In order of date" line (kept as part of the box's accessible name). (4) The "When you play"
+bars span the card. (5) The page column is capped at 1760 px from 2560 (1500 below) and the `uhd:` size boosts are gone from the wrap and `Figure`'s display look; the bar charts, the figures row and the rarest list no longer have a max width, so a wide card has no empty half.
+(6) Blocks are top-aligned (no centring), and the streak card holds each platform's own streak (`streakBySource`) and the days with an achievement, like the best-day card beside it. (7) A badge that fails to load is
+the same-size square, never the browser's icon. (8) Covers are shown whole at their own ratio (#203, as `GameHeroCover`): `WrapCover` holds the expected shape (`coverRatio`) until its picture's `naturalWidth`/`naturalHeight` is known, then takes it (no `object-cover`), and `WrapCoverStrip` collects those ratios so `useFitAcross` recounts what fits. Not matched: the canvas wraps its cover strip (`flex-wrap`, centred) rather than fitting one row.
+**Watch out** — The snapshot's unlocks reach every zone's year; `deriveYear` trims them to the player's own, so `games[].unlocks` (counted by the builder) can differ by the few unlocks of
+the 25th in a far zone. `T.wrap` for Polish and Russian avoids a case after a number ("w {n} dniach"): the sentences are built to read without declension.
+
+---
+
+## 2026-11-21 — Annual wrap, slice 1: the snapshot and its job (`feat/172-annual-wrap`)
+
+**Did** — The wrap's data side, no UI (#172, `docs/wrap-plan.md` slice 1). `src/types/wrap.ts` (`WrapSnapshot`, versioned),
+`migrations/051_wrap.sql` (`wrap_snapshots`, **not applied anywhere yet**, row in `docs/releases.md`), pure transforms
+`src/utils/wrap*.ts` (window and passes, unlocks, games, rarity, platform blocks, figures, points, comparisons, `wrapAssemble`),
+the reads `src/lib/wrap*.ts` (`wrapBuild` per player; `wrapRa` / `wrapSteam` / `wrapPsn` / `wrapXbox`; `wrapInputs` for the
+score, hours, hidden games and points; `wrapStore` SQL; `wrapJob` the resumable run), `GET /api/cron/wrap` (four runs in each
+window in `vercel.json`) and `POST /api/admin/wrap` (`{ userId }` or `{ all: true }`, `year`, `pass`), `T.privacy` in the nine
+languages, `docs/architecture.md`.
+**Why** — A wrap built ahead, never on a read; the page (slice 2) only reads the stored snapshot.
+**Decisions** — The unlock window starts at 31 December 10:00 UTC (where UTC+14 reaches 1 January), the page trims to its own
+zone. Day-based figures stay for the browser; `figures` (achievements, completed, longest streak, Vault Points) are counted
+in UTC from what the rankings count (no Xbox, PSN only while verified) and are what the comparisons step ranks, only for a
+figure at least 20 players have. Games new this year, Steam titles and Steam completions come from `score_games` (as fresh as
+the last score refresh; the wrap does not refresh it); a Steam game is finished by `latestFullSetCompletedAt` over
+`steam_unlocks`, an RA one by the awards (`raLatestCompletionAward`), a PSN one by the stored `completed_at`. Rarity: RA asks
+the 4 games with the hardest unlocks (`getGameInfoAndUserProgress`, shares cached a day), Steam the 30 busiest games'
+global percentages (cached a day, public call) and names the top 3 from the schema, PSN the stored rarity. A platform that
+fails is left out and named in `failed`; every linked platform failing throws and nothing is kept. A snapshot whose story was
+seen is never overwritten. The job picks players with no current snapshot (same version, and for pass 2 one built by pass 2
+or already seen); the admin "all" runs that same run. Xbox: unlocks only, admins only, no 100 % games (no rule yet).
+**Open** — Apply `migrations/051` to pre, then prod before the code ships. Archetype distribution on real data (the plan's
+slice 1 note) is not printed yet: needs the owner's snapshot on pre. `ponytail:` two runs of the cron may overlap and build
+the same player twice (harmless, the upsert is idempotent). Hobby plan: runs are separate cron entries; on Pro one
+`* * * * *` inside the window is better. Top 3 rarest only; if the screen wants more, change `count`.
+**Watch out** — Hours only exist from 21 November 2026 (`hoursSince`); `games[].minutes` is null for RA. PSN needs
+`psn_players.year_at` set (the year whole) or the platform is left out of the snapshot (logged `psn-snapshot-not-ready`).
+The admin route answers counts only: a wrap is private to its player.
+
+---
+
+## 2026-11-21 — The annual wrap's build plan (`feat/172-annual-wrap`)
+
+**Did** — `docs/wrap-plan.md`: the wrap (#172, design v5.1) as five slices for agents: snapshot and job, the page,
+the story, the share image, the way in (home banner and top bar entry). Indexed in `docs/README.md`.
+**Decisions** (the owner's, 2026-11-21, also on #172) — `/wrap/2026`, a home banner and a top bar entry framed in the
+year's colour (new each year) from 25 December to 6 January in the browser's zone, reachable from the profile after;
+RA "Con más logros" may repeat games; the archetype is in. Mine, in the plan: the snapshot keeps the year's unlocks so
+day figures are derived in the browser's zone (the server keeps none), comparisons ahead in UTC with 20 players at
+least, two build passes (24 Dec 10:00 UTC and 25 Dec 12:00 UTC).
+**Open** — the top bar entry and banner need a canvas round before slice 5; the archetype's thresholds are checked on
+real data in slice 1; hours exist only from the day #208 reaches production.
 ## 2026-11-22 — Next 16.4.6 and patched dependencies (`fix/224-next-advisories`)
 
 **Did** — `next` and `eslint-config-next` 16.4.3 → 16.4.6, and `npm audit fix` (no breaking changes): `zod` 4.6.7 and

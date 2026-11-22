@@ -1,7 +1,7 @@
 jest.mock('@/lib/db', () => ({ __esModule: true, default: { query: jest.fn() } }))
 
 import pool from '@/lib/db'
-import { forgetPlaytime, loadPlaytimeRows, MAX_ROWS, playtimeRises, recordPlaytime } from './playtimeDays'
+import { forgetPlaytime, loadKnownPlaytime, loadPlaytimeRows, MAX_ROWS, playtimeRises, recordPlaytime } from './playtimeDays'
 
 const query = pool.query as jest.Mock
 const NOW = Date.UTC(2026, 10, 21, 23, 30)
@@ -69,4 +69,19 @@ test('loadPlaytimeRows maps the rows for the reader', async () => {
   query.mockResolvedValue({ rows: [{ game_key: '620', day: '2026-05-01', minutes: 60 }] })
   expect(await loadPlaytimeRows(7, 'steam', '2026-12-31')).toEqual([{ gameKey: '620', day: '2026-05-01', minutes: 60 }])
   expect(query.mock.calls[0][1]).toEqual([7, 'steam', '2026-12-31'])
+})
+
+describe('loadKnownPlaytime', () => {
+  test('the latest row of each game and their sum, for one person and platform', async () => {
+    query.mockResolvedValueOnce({ rows: [{ game_key: '5', minutes: 120 }, { game_key: '9', minutes: 30 }] })
+    expect(await loadKnownPlaytime(7, 'ra')).toEqual({ total: 150, games: { '5': 120, '9': 30 } })
+    expect(query.mock.calls[0][0]).toContain('DISTINCT ON (game_key)')
+    expect(query.mock.calls[0][1]).toEqual([7, 'ra'])
+  })
+
+  test('no rows is no hours, and a table that cannot be read throws', async () => {
+    expect(await loadKnownPlaytime(7, 'ra')).toEqual({ total: 0, games: {} })
+    query.mockRejectedValue(new Error('no table'))
+    await expect(loadKnownPlaytime(7, 'ra')).rejects.toThrow('no table')
+  })
 })

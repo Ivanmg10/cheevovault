@@ -47,6 +47,13 @@ test('once loaded, it counts the achievements, lists them in game order and show
   expect(screen.getByTestId('grid')).toHaveTextContent('A2,A1:2')
 })
 
+test('adds its play time to the facts when RA has one, and leaves it out for 0 or none', () => {
+  const { rerender } = render(<RaLibraryDetail {...props} game={PLAYED} data={{ ...DATA, UserTotalPlaytime: 7200 } as never} />)
+  expect(last().facts).toContainEqual({ label: en.steam.playtime, value: '2 h' })
+  rerender(<RaLibraryDetail {...props} game={PLAYED} data={{ ...DATA, UserTotalPlaytime: 0 } as never} />)
+  expect(last().facts).toHaveLength(1)
+})
+
 test('turns each achievement\'s awards into a rarity', () => {
   render(<RaLibraryDetail {...props} game={PLAYED} data={DATA} />)
   expect((last().items as { rarity: number }[]).map((i) => i.rarity)).toEqual([1, 1])
