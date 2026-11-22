@@ -33,6 +33,27 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — The wrap's way in: the seal, the banner and the account link (`feat/172-wrap-entry`)
+
+**Did** — Slice 5 of #172, from the approved canvas (concept A). `utils/wrapEntry.ts` (the window in the browser's zone), `GET /api/wrap/[year]/status`
+(+ `readWrapStatus`: counts and five covers out of the snapshot's JSON in SQL), `useWrapStatus`, `useWrapEntryYear`, `WrapEntryProvider` (in
+`MainProviders`), the seal in the top bar, the banner on the home (`MainPage`, `MainPageWithoutRa`), a "Your {year}" button in the account's
+identity card for after 6 January, and `T.wrap.entry` in the nine languages. Tests for each piece; the uiGuard's pulse exception now lists the seal's dot.
+**Why** — The wrap must be reachable from 25 December without the header ever reading the year or fetching outside the window.
+**Decisions** — Preview reaches the client as a prop (`MainProviders wrapPreview`, from the dynamic main layout), not an env var or a request:
+one variable, same value as the server's. One provider reads the status for all three readers (no double request); it reads again on leaving
+`/wrap/*`. `figures.covers` are game refs, not URLs, so `WrapCover` keeps each platform's ratio. The seal is `SLANT_PLATE` twice (no skewed
+element), so the text is upright by construction. On a phone the label is "2026" (the bar at 390 px has about 100 px spare: home, menu,
+search, streak and avatar take the rest). Nothing is drawn while the status loads (the right cluster grows leftwards, nothing else moves);
+the banner keeps a skeleton of its room instead.
+**Open** — Where the after-window link lives is a call for the owner: it is in the account's identity card beside "Change password" and "Sign out" (an
+addition to a built card, so worth a look or a canvas round). Not checked on screen (no data here): the owner should see it at 390, 1280x800, 800x450 and
+760x360 with `WRAP_PREVIEW=true`. The status SQL has not run against a database (tests mock it): try it on pre.
+**Watch out** — The status read detoasts the snapshot's jsonb inside Postgres (it never leaves it); it is one row by primary key. The window uses the
+instant the page loaded: a tab left open across 25 December catches up at the next load.
+
+---
+
 ## 2026-11-22 — The wrap's design approved for now (`feat/172-annual-wrap`)
 
 **Did** — The owner reviewed their own preview (slices 1, 2, 2b, 3) on localhost and approves the design for now; an

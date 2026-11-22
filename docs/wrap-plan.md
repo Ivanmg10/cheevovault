@@ -1,6 +1,6 @@
 # The annual wrap — build plan (#172)
 
-Status (2026-11-22): **slices 1, 2, 2b and 3 built** (slice 1: snapshot, job, comparisons, admin build, `migrations/051` applied to pre and production on 2026-11-21; slice 2: the page `/wrap/[year]` and `GET /api/wrap/[year]`; 2b: preview mode and snapshot version 2; slice 3: the story and `POST /api/wrap/[year]/seen`; the page and the story are to be checked on screen); slices 4 and 5 not started. Design approved: v5.1 on the
+Status (2026-11-22): **slices 1, 2, 2b, 3 and 5 built** (slice 5: the way in, below; slice 1: snapshot, job, comparisons, admin build, `migrations/051` applied to pre and production on 2026-11-21; slice 2: the page `/wrap/[year]` and `GET /api/wrap/[year]`; 2b: preview mode and snapshot version 2; slice 3: the story and `POST /api/wrap/[year]/seen`; the page and the story are to be checked on screen); slice 4 (the share image) is built on its own branch. Design approved: v5.1 on the
 [wrap canvas](https://claude.ai/artifact/P4EH6b81mF7NUKNytkUc4o#page-v5) (boards `V5`, `V5-pagina`, `V5-movil`,
 `V5-pagina-movil`, `V5-imagen`; every round in `docs/designs.md`). The owner's answers and decisions are on #172.
 Wanted live on **25 December 2026**. Built in slices by agents, reviewed between slices.
@@ -245,6 +245,36 @@ Slices 1 → 2 → 3 in order; 4 after 2; 5 after its canvas round. Aim: slices 
   platforms, the first and last and the rarest in the rhythm act), as the plan's table says, not the canvas's (platforms before rhythm). (3) No day-by-day
   calendar screen (the canvas has none either). (4) The curtain's marks are an act number or a platform logo; the canvas's "Compartir tu año" is slice 4.
   (5) The bar's acts are the page's five; the intro belongs to the first and the end to the last, as in the canvas.
+
+## Slice 5: the way in (2026-11-22)
+
+Built from the approved canvas (concept A only; `Entrada` pages of the wrap canvas).
+
+- **When it shows.** `wrapWindowOpen(now, zone)` (`src/utils/wrapEntry.ts`, tested at the edges, the year rollover, the zone and the
+  years with no pair): 25 December of a year to the whole of 6 January, in the **browser's** zone, using `WrapYear.opens` and
+  `closes`. `wrapEntryYear` adds the preview: with `WRAP_PREVIEW` on, the year being lived also counts. Outside it
+  `useWrapEntryYear` is `null` and **no request is made at all** (the header and the home read nothing).
+- **The light read.** `GET /api/wrap/[year]/status` gives `{ ready, seen, preview, figures? }`: `requireSession()`, database only,
+  `readWrapStatus` (`lib/wrapStore.ts`) takes the three counts and the five games with the most unlocks out of the snapshot's JSON
+  in SQL, never the snapshot; `ready: false` is a 200 (the entry just does not show). `figures.covers` are `{ source, id, console, art }`
+  (not bare URLs: `WrapCover` resolves each platform's cover and keeps its ratio).
+- **One reader, shared.** `WrapEntryProvider` (`context/WrapEntryContext.tsx`, inside `MainProviders`) calls `useWrapStatus` once for the
+  seal, the banner and the account link, and reads again when the player leaves `/wrap/*` (so the dot stops and the button says
+  "Back to your year" without a reload). **Preview reaches the client as a prop**: the main layout is dynamic already, so it passes
+  `wrapPreviewOn()` to `MainProviders` (`wrapPreview`). No public env var, no `headers()`.
+- **The seal** (`components/wrap-entry/wrap-seal/`): a real link to `/wrap/{year}`, `SLANT_PLATE` twice (the year's gradient 1.5 px, then a
+  card), text in the year's ink, a pulsing dot until seen (`motion-reduce:animate-none`: still under reduced motion), "Your 2026" from
+  `sm`, "2026" alone below it. It sets the year's colours itself (`.wrap-root` + `wrapStyle`). `relative tap-target`. Placed before the level
+  tag, so the right cluster grows leftwards and nothing else moves.
+- **The banner** (`wrap-entry-banner/`): above the home's content in `MainPage` and `MainPageWithoutRa` (never on someone else's page), framed by the
+  gradient, kicker, display-italic title, the figures as one sentence, five covers (`WrapCoverStrip`), the primary button and "Not now"
+  (sessionStorage `wrap-banner-dismissed:{year}`, the account untouched). A skeleton holds its room while the status is read; with
+  nothing to show it takes none. `enter-card`.
+- **After 6 January**: `WrapAccountLink`, a secondary `Button` "Your {year}" in the account page's identity card, in the row with "Change
+  password" and "Sign out". It reads the latest year's status itself (`useWrapAccountLink`, `wrapLatestYear`) only on that page, or takes
+  the provider's answer inside the window. **It is an addition to a built card: the owner should look at it** (a canvas round if they
+  want it elsewhere).
+- **Not in the canvas**: the banner's sentence has the note "until 6 January, then on your account page" (the canvas said "on your profile").
 
 ## Left to decide
 

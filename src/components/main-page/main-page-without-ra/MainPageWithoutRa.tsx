@@ -1,5 +1,6 @@
 'use client'
 
+import WrapEntryBanner from '@/components/wrap-entry/wrap-entry-banner/WrapEntryBanner'
 import RecentGamesList from '@/components/recent-games-list/RecentGamesList'
 import MainPageProfile from '../main-page-profile/MainPageProfile'
 import MainPageCharts from '../main-page-charts/MainPageCharts'
@@ -14,6 +15,7 @@ import MainPageCharts from '../main-page-charts/MainPageCharts'
 export default function MainPageWithoutRa() {
   return (
     <main className="flex flex-col min-h-full text-text-main">
+      <WrapEntryBanner />
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[2fr_1fr]">
         {/* Profile first in DOM → top on mobile; placed col-2 on desktop */}
         <div className="lg:col-start-2 lg:row-start-1 m-3 flex flex-col gap-3">

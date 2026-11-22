@@ -9,6 +9,7 @@ import MainPageProfile from './main-page-profile/MainPageProfile'
 import ConnectAccounts from '@/components/connect-accounts/ConnectAccounts'
 import MainPageWithoutRa from './main-page-without-ra/MainPageWithoutRa'
 import MainPageCharts from './main-page-charts/MainPageCharts'
+import WrapEntryBanner from '@/components/wrap-entry/wrap-entry-banner/WrapEntryBanner'
 import RaKeyInvalidNotice from '@/components/ra-key-invalid-notice/RaKeyInvalidNotice'
 import RecentlyPlayedFeed from '@/components/recently-played-feed/RecentlyPlayedFeed'
 import { useMainView } from '@/context/MainViewContext'
@@ -41,6 +42,7 @@ export default function MainPage() {
   return (
     <main ref={homeFit} className="home-fit flex flex-col min-h-full text-text-main">
       <RaKeyInvalidNotice />
+      <WrapEntryBanner />
       <MainPageBody />
     </main>
   )
