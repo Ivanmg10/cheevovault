@@ -1,4 +1,4 @@
-import { addDays, dateFormat, formatDate, formatDateTime, formatDay, formatWeekdayDay, upperFirst, localDay, parseUnlockTime, relativeTime, unlockIso, utcDay, weekDays, mondayOf, dayIn, unlockDay, isTimeZone, parseStoreDay, formatStoreDate, latestUnlock, hourIn } from './dates'
+import { formatMonth, addDays, dateFormat, formatDate, formatDateTime, formatDay, formatWeekdayDay, upperFirst, localDay, parseUnlockTime, relativeTime, unlockIso, utcDay, weekDays, mondayOf, dayIn, unlockDay, isTimeZone, parseStoreDay, formatStoreDate, latestUnlock, hourIn } from './dates'
 
 describe('parseUnlockTime', () => {
   test('a zone-less platform date is UTC, whatever the browser zone is', () => {
@@ -212,5 +212,19 @@ describe('hourIn: the hour on a person own clock', () => {
 
   test('without a zone it is the browsers own', () => {
     expect(hourIn(t)).toBe(new Date(t).getHours())
+  })
+})
+
+describe('formatMonth', () => {
+  test('a month with its year as a heading, in the reader language, only its first letter in capitals', () => {
+    expect(formatMonth('2026-03-14', 'en')).toBe('March 2026')
+    expect(formatMonth('2026-03', 'es')).toBe('Marzo de 2026')
+    expect(formatMonth('2025-12-31', 'en')).toBe('December 2025')
+  })
+
+  test('short and narrow are the month alone, for a calendar head', () => {
+    expect(formatMonth('2026-03', 'en', 'short')).toBe('Mar')
+    expect(formatMonth('2026-03', 'en', 'narrow')).toBe('M')
+    expect(formatMonth('2026-03-30', 'es', 'short')).toBe('mar')
   })
 })
