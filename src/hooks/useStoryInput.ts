@@ -3,8 +3,10 @@ import { useEffect, useRef, type PointerEvent } from 'react'
 /** How far a finger or a pointer must travel sideways to be a swipe rather than a tap, in px. */
 export const SWIPE_PX = 48
 
-/** What a key does, or nothing: arrows move, Space and Enter go on (unless a control has the focus, which keeps them), Escape leaves. */
+/** What a key does, or nothing (nothing while a dialog is open): arrows move, Space and Enter go on (unless a control has the focus, which keeps them), Escape leaves. */
 function actionOf(e: KeyboardEvent): 'next' | 'prev' | 'skip' | null {
+  // A dialog on top (the share dialog) owns the keys: the story under it stays where it is.
+  if (document.querySelector('[role=dialog], [role=alertdialog]')) return null
   if (e.altKey || e.ctrlKey || e.metaKey) return null
   if (e.key === 'ArrowRight') return 'next'
   if (e.key === 'ArrowLeft') return 'prev'
@@ -41,6 +43,8 @@ export function useStoryInput({ next, prev, skip }: { next: () => void; prev: ()
 
   return {
     onPointerDown: (e: PointerEvent) => {
+      // Events inside a dialog opened from the story bubble up through React's tree: they are not swipes of the story.
+      if (e.target instanceof Element && e.target.closest('[role=dialog], [role=alertdialog]')) return
       start.current = { x: e.clientX, y: e.clientY }
       swiped.current = false
     },

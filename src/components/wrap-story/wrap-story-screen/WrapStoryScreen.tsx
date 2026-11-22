@@ -30,12 +30,13 @@ import WrapXbox from '@/components/wrap-page/wrap-xbox/WrapXbox'
 import WrapYearSplit from '@/components/wrap-page/wrap-year-split/WrapYearSplit'
 import WrapYearTotal from '@/components/wrap-page/wrap-year-total/WrapYearTotal'
 import WrapFinished from '@/components/wrap-page/wrap-finished/WrapFinished'
+import WrapShareButton from '@/components/wrap-share/wrap-share-button/WrapShareButton'
 import WrapStoryFinished from '../wrap-story-finished/WrapStoryFinished'
 
 /**
  * One screen of the story: the page's own block for it, drawn alone (the story's context makes a block skip its card). Nothing
  * here is a second drawing of a figure. The intro is the page's top and the end the page's end, with the way out under it:
- * "See your whole year" (sharing is a later slice, so no button stands in for it). Which screens exist, and that each has data,
+ * "Share your year" (the primary one, opening the share dialog) beside "See your whole year". Which screens exist, and that each has data,
  * was decided by `storyScreens`; a screen asked for without its platform's block draws nothing.
  */
 export default function WrapStoryScreen({ screen, view, onSeeAll }: { screen: WrapScreen; view: WrapView; onSeeAll: () => void }) {
@@ -80,7 +81,8 @@ export default function WrapStoryScreen({ screen, view, onSeeAll }: { screen: Wr
     case 'end':
       return (
         <WrapEnd view={view}>
-          <Button onClick={onSeeAll}>{T.wrap.story.seeAll}</Button>
+          <WrapShareButton view={view} />
+          <Button variant="secondary" onClick={onSeeAll}>{T.wrap.story.seeAll}</Button>
         </WrapEnd>
       )
   }
