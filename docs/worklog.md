@@ -297,6 +297,20 @@ day figures are derived in the browser's zone (the server keeps none), compariso
 least, two build passes (24 Dec 10:00 UTC and 25 Dec 12:00 UTC).
 **Open** — the top bar entry and banner need a canvas round before slice 5; the archetype's thresholds are checked on
 real data in slice 1; hours exist only from the day #208 reaches production.
+## 2026-11-22 — Next 16.4.6 and patched dependencies (`fix/224-next-advisories`)
+
+**Did** — `next` and `eslint-config-next` 16.4.3 → 16.4.6, and `npm audit fix` (no breaking changes): `zod` 4.6.7 and
+`source-map-js` 1.2.4. #224.
+**Why** — moderate advisories on Next ≤ 16.4.4 (cache leaks across root params with `'use cache'`, an SVG bypass in the
+image optimizer, an HttpOnly cookie exposure) and two high ones in build tooling; every `npm run build` also printed
+Next's security notice and exited 1 on its first run. After the upgrade it builds on the first run.
+**Decisions** — the moderate findings left are all in Jest's tooling (`glob`, `minimatch`), dev-only and fixed only by a
+major Jest upgrade: not worth it here.
+**Watch out** — CLAUDE.md's floor (16.4.3, Vercel's Sofia Sans font build failures before it) still holds; check the first
+Vercel build after the merge.
+
+---
+
 ## 2026-11-21 — Hours played per game and day (`feat/208-playtime-history`)
 
 **Did** — `migrations/050_playtime_days.sql` (`playtime_days`: user, source steam|psn, game key, UTC day, minutes) and
