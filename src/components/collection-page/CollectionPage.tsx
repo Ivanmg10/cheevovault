@@ -8,6 +8,11 @@ import { localDay } from '@/utils/dates'
 import { calendarRows, growthByMonth, longestGap, monthRun, paceOf, spans, weekdayCounts, yearCounts } from '@/utils/collectionStats'
 import { ChartCard } from '@/components/ui/ChartCard'
 import { SectionFallback } from '@/components/ui/SectionFallback'
+import Button from '@/components/ui/Button'
+import Notice from '@/components/ui/Notice'
+import { useLanguage } from '@/context/LanguageContext'
+import { PLATFORM_NAME } from '@/utils/gameRef'
+import { fill, listOf } from '@/utils/wrapText'
 import CollectionNumbers from '@/components/main-page/main-page-collection/collection-numbers/CollectionNumbers'
 import CollectionHero from './collection-hero/CollectionHero'
 import CollectionCalendar from './collection-calendar/CollectionCalendar'
@@ -28,6 +33,7 @@ import CollectionPageSkeleton, { COLLECTION_FRAME } from './collection-page-skel
  * It lands whole, once every linked platform is in.
  */
 export default function CollectionPage() {
+  const { T, lang } = useLanguage()
   const data = useCollectionData()
   const firsts = useCollectionFirsts()
   const [today] = useState(() => localDay(new Date()))
@@ -49,6 +55,11 @@ export default function CollectionPage() {
   return (
     <div className={COLLECTION_FRAME}>
       <SectionFallback error={data.error} onRefresh={data.retry}>
+        {data.failedSources.length > 0 && (
+          <Notice tone="warning" action={<Button variant="secondary" size="sm" onClick={data.retry}>{T.collectionPage.partialRetry}</Button>}>
+            {fill(T.collectionPage.partial, { platforms: listOf(data.failedSources.map((s) => PLATFORM_NAME[s]), lang) })}
+          </Notice>
+        )}
         <CollectionHero latest={data.latest} counts={data.counts} total={data.games.length} thisYear={pace.count} year={year} />
 
         <ChartCard>

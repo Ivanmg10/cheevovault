@@ -2101,6 +2101,8 @@ export const pl: Translations = {
     },
   },
   collectionPage: {
+    partial: 'Nie udało się odczytać: {platforms}. Kolekcja jest pokazana bez tych gier.',
+    partialRetry: 'Spróbuj ponownie',
     title: 'Kolekcja',
     seeAll: 'Zobacz wszystko',
     seeAllAria: 'Zobacz całą kolekcję',

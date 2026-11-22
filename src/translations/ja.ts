@@ -2101,6 +2101,8 @@ export const ja: Translations = {
     },
   },
   collectionPage: {
+    partial: '{platforms}を読み込めませんでした。そのゲームを除いたコレクションを表示しています。',
+    partialRetry: '再試行',
     title: 'コレクション',
     seeAll: 'すべて見る',
     seeAllAria: 'コレクション全体を見る',

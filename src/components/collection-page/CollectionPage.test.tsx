@@ -41,6 +41,7 @@ const data = (over: Record<string, unknown> = {}) => ({
   xboxGames: [],
   isLoading: false,
   error: false,
+  failedSources: [],
   retry: jest.fn(),
   ...over,
 })
@@ -139,4 +140,14 @@ test('with nothing at 100% every section keeps its place and says what will come
   expect(screen.getByText(en.collectionPage.growth.empty)).toBeInTheDocument()
   expect(screen.getByText(en.collectionPage.span.empty)).toBeInTheDocument()
   expect(screen.getByText(en.collectionPage.gaps.longestNone)).toBeInTheDocument()
+})
+
+test('a platform that cannot be read is named over the page, which shows the rest, and its retry asks again', () => {
+  const retry = jest.fn()
+  ;(useCollectionData as jest.Mock).mockReturnValue(data({ failedSources: ['xbox'], retry }))
+  render(<CollectionPage />)
+  expect(screen.getByText(/Xbox could not be read/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(retry).toHaveBeenCalled()
+  expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
 })

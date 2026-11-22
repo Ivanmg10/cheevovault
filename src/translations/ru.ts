@@ -2101,6 +2101,8 @@ export const ru: Translations = {
     },
   },
   collectionPage: {
+    partial: 'Не удалось прочитать {platforms}; коллекция показана без этих игр.',
+    partialRetry: 'Повторить',
     title: 'Коллекция',
     seeAll: 'Смотреть все',
     seeAllAria: 'Посмотреть всю коллекцию',

@@ -2101,6 +2101,8 @@ export const it: Translations = {
     },
   },
   collectionPage: {
+    partial: 'Impossibile leggere {platforms}; la collezione appare senza i suoi giochi.',
+    partialRetry: 'Riprova',
     title: 'Collezione',
     seeAll: 'Vedi tutto',
     seeAllAria: 'Vedi tutta la tua collezione',

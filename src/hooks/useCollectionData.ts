@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import type { GameSource } from '@/types/game'
 import { useGamesData } from '@/context/GamesDataContext'
 import { useSteamGamesData } from '@/context/SteamGamesDataContext'
 import { usePsnGamesData } from '@/context/PsnGamesDataContext'
@@ -35,7 +36,14 @@ export function useCollectionData() {
     [awards, steam.library, psn.library, xbox.library],
   )
 
-  const failed = ra.error || awardsError || Boolean(steam.libraryError) || Boolean(psn.libraryError) || Boolean(xbox.libraryError)
+  // One platform that cannot be read leaves only itself out: the page shows the rest and says which one failed. Only
+  // when nothing could be read is the whole collection an error.
+  const failedSources: GameSource[] = [
+    ...(ra.error || awardsError ? ['ra' as const] : []),
+    ...(steam.libraryError ? ['steam' as const] : []),
+    ...(psn.libraryError ? ['psn' as const] : []),
+    ...(xbox.libraryError ? ['xbox' as const] : []),
+  ]
   const retry = () => {
     if (ra.error) ra.refetch()
     if (awardsError) refetchAwards()
@@ -60,7 +68,8 @@ export function useCollectionData() {
     psnGames: psn.library,
     xboxGames: xbox.library,
     isLoading: ra.isLoading || awardsLoading || steam.libraryLoading || psn.libraryLoading || xbox.libraryLoading,
-    error: failed,
+    error: failedSources.length > 0 && games.length === 0,
+    failedSources,
     retry,
   }
 }

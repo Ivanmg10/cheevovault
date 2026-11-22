@@ -47,13 +47,15 @@ test('it is loading while any linked platform, the awards or the library is', ()
   expect(renderHook(() => useCollectionData()).result.current.isLoading).toBe(false)
 })
 
-test('a failed read on any platform is an error, and retrying asks again only the ones that failed', () => {
+test('a platform that fails leaves only itself out: the rest shows, it is named, and retrying asks again only it', () => {
   const steamRefetch = jest.fn()
   const raRefetch = jest.fn()
   const psnRefetch = jest.fn()
   mocks({ steam: { libraryError: 'boom', refetch: steamRefetch }, ra: { refetch: raRefetch }, psn: { refetch: psnRefetch } })
   const { result } = renderHook(() => useCollectionData())
-  expect(result.current.error).toBe(true)
+  expect(result.current.error).toBe(false)
+  expect(result.current.failedSources).toEqual(['steam'])
+  expect(result.current.games.length).toBeGreaterThan(0)
   result.current.retry()
   expect(steamRefetch).toHaveBeenCalled()
   expect(raRefetch).not.toHaveBeenCalled()
@@ -64,4 +66,11 @@ test('with no platform linked it is empty, not loading and not an error', () => 
   mocks({ ra: { all: [] }, awards: { awards: null } })
   const { result } = renderHook(() => useCollectionData())
   expect(result.current).toMatchObject({ games: [], dated: [], latest: [], isLoading: false, error: false })
+})
+
+test('only when nothing could be read is the whole collection an error', () => {
+  mocks({ ra: { all: [], error: true }, steam: { libraryError: 'boom' } })
+  const { result } = renderHook(() => useCollectionData())
+  expect(result.current.failedSources).toEqual(['ra', 'steam'])
+  expect(result.current.error).toBe(true)
 })

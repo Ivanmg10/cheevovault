@@ -2101,6 +2101,8 @@ export const de: Translations = {
     },
   },
   collectionPage: {
+    partial: '{platforms} konnte nicht gelesen werden; die Sammlung erscheint ohne diese Spiele.',
+    partialRetry: 'Erneut versuchen',
     title: 'Sammlung',
     seeAll: 'Alle ansehen',
     seeAllAria: 'Deine ganze Sammlung ansehen',

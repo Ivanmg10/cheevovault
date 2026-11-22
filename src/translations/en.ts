@@ -2102,6 +2102,8 @@ export const en = {
     },
   },
   collectionPage: {
+    partial: '{platforms} could not be read; the collection shows without its games.',
+    partialRetry: 'Try again',
     title: 'Collection',
     seeAll: 'See all',
     seeAllAria: 'See your whole collection',
