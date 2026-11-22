@@ -49,3 +49,8 @@ test('stored preferences are cleaned to the allowed keys and string values', () 
 test('the home layout follows the account', () => {
   expect(isSyncedKey('home-layout')).toBe(true)
 })
+
+test('how the collection page lists its games follows the account', () => {
+  expect(isSyncedKey('collection-view')).toBe(true)
+  expect(isSyncedKey('collection-views')).toBe(false)
+})

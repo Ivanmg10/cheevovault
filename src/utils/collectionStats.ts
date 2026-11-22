@@ -157,10 +157,14 @@ export type MonthRun = { length: number; from: string; to: string }
 export function monthRun(dated: DatedGame[]): { run: MonthRun | null; months: number; since: string | null } {
   const months = [...new Set(dated.map((d) => d.day.slice(0, 7)))].sort()
   let run: MonthRun | null = null
-  let current: MonthRun | null = null
+  let length = 0
+  let from = ''
+  let previous = ''
   for (const month of months) {
-    current = current && monthAfter(current.to) === month ? { ...current, length: current.length + 1, to: month } : { length: 1, from: month, to: month }
-    if (!run || current.length >= run.length) run = current
+    if (previous && monthAfter(previous) === month) length++
+    else [length, from] = [1, month]
+    if (!run || length >= run.length) run = { length, from, to: month }
+    previous = month
   }
   return { run, months: months.length, since: months[0] ?? null }
 }

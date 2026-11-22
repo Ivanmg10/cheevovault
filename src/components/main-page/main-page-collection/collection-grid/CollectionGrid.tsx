@@ -7,14 +7,12 @@ import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
 import { useLanguage } from '@/context/LanguageContext'
 import { filterPerfects, groupPerfectsByYear, PerfectFilter, PerfectGame } from '@/utils/perfectGames'
 import BrowseSearchChips from '@/components/main-page/main-page-browse/browse-search-chips/BrowseSearchChips'
-import CollectionTile from '../collection-tile/CollectionTile'
+import CollectionTile, { COLLECTION_GRID } from '../collection-tile/CollectionTile'
 
 // Downloaded the first time it opens, not with the page.
 const PerfectGamesOrderModal = dynamic(() => import('@/components/main-page/perfect-games-order-modal/PerfectGamesOrderModal'), { loading: () => null })
 
 type View = 'year' | 'order'
-
-const GRID = 'grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-x-2 gap-y-3'
 
 /**
  * Every game at 100%, as covers with their names. By default in the user's
@@ -92,7 +90,7 @@ export default function CollectionGrid({
       {shown.length === 0 ? (
         <p className="text-xs text-text-secondary py-6 text-center">{T.cards.noMatches}</p>
       ) : view === 'order' ? (
-        <ul className={`${GRID} enter-cards`}>
+        <ul className={`${COLLECTION_GRID} enter-cards`}>
           {shown.map((g) => (
             <li key={g.key}>
               <CollectionTile game={g} date={dates.get(g.key)} />
@@ -108,7 +106,7 @@ export default function CollectionGrid({
                 <span className="tabular-nums">· {group.games.length}</span>
                 <span aria-hidden="true" className="h-px flex-1 bg-ink/[0.06]" />
               </h4>
-              <ul className={`${GRID} enter-cards`}>
+              <ul className={`${COLLECTION_GRID} enter-cards`}>
                 {group.games.map((g) => (
                   <li key={g.key}>
                     <CollectionTile game={g} date={dates.get(g.key)} />

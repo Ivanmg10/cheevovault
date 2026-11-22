@@ -1,0 +1,26 @@
+import DataBar from '@/components/ui/DataBar'
+
+/**
+ * A little column chart: a bar per entry on a base line, its count above it and its label under it. Upright, as data
+ * (`DataBar`); the bars grow from their base as they enter. The whole is one image for a screen reader (`label`).
+ */
+export default function CollectionBars({ bars, label }: { bars: { key: string | number; label: string; count: number; accent?: boolean }[]; label: string }) {
+  const max = Math.max(1, ...bars.map((b) => b.count))
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div role="img" aria-label={label} className="h-32 flex items-end gap-2 shadow-hairline-b">
+        {bars.map(({ key, count, accent }) => (
+          <div key={key} className="flex-1 min-w-0 h-full flex flex-col justify-end items-center gap-1">
+            <span className="text-[0.6875rem] font-bold tabular-nums text-text-main">{count || ''}</span>
+            <DataBar axis="y" share={count / max} min={count ? 4 : 2} tone={accent ? 'accent' : 'muted'} grow className="w-full max-w-11" />
+          </div>
+        ))}
+      </div>
+      <div aria-hidden="true" className="flex gap-2">
+        {bars.map(({ key, label: text }) => (
+          <span key={key} className="flex-1 min-w-0 text-center text-[0.6875rem] text-text-secondary whitespace-nowrap">{text}</span>
+        ))}
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,67 @@
+import { renderHook } from '@testing-library/react'
+import { useCollectionData, LATEST_SHOWN } from './useCollectionData'
+import { useGamesData } from '@/context/GamesDataContext'
+import { useSteamGamesData } from '@/context/SteamGamesDataContext'
+import { usePsnGamesData } from '@/context/PsnGamesDataContext'
+import { useXboxGamesData } from '@/context/XboxGamesDataContext'
+import { useUserAwards } from '@/hooks/useUserAwards'
+import { usePerfectGamesOrder } from '@/hooks/usePerfectGamesOrder'
+
+jest.mock('@/context/GamesDataContext', () => ({ useGamesData: jest.fn() }))
+jest.mock('@/context/SteamGamesDataContext', () => ({ useSteamGamesData: jest.fn() }))
+jest.mock('@/context/PsnGamesDataContext', () => ({ usePsnGamesData: jest.fn() }))
+jest.mock('@/context/XboxGamesDataContext', () => ({ useXboxGamesData: jest.fn() }))
+jest.mock('@/hooks/useUserAwards', () => ({ useUserAwards: jest.fn() }))
+jest.mock('@/hooks/usePerfectGamesOrder', () => ({ usePerfectGamesOrder: jest.fn() }))
+
+const ra = (id: number, title: string, pct = '1.0') => ({ GameID: id, Title: title, ImageIcon: `/Images/${id}.png`, ConsoleID: 1, ConsoleName: 'SNES', MaxPossible: 10, NumAwarded: 10, PctWon: pct, HardcoreMode: '1' })
+const award = (id: number, at: string) => ({ AwardType: 'Mastery/Completion', AwardData: id, AwardedAt: at, AwardDataExtra: 1, Title: `Game ${id}`, ConsoleName: 'SNES', ImageIcon: `/Images/${id}.png` })
+const library = (over: object = {}) => ({ library: [], libraryLoading: false, libraryError: null, refetch: jest.fn(), ...over })
+
+function mocks(over: { ra?: object; steam?: object; psn?: object; xbox?: object; awards?: object } = {}) {
+  ;(useGamesData as jest.Mock).mockReturnValue({ all: [ra(1, 'Zelda'), ra(2, 'Metroid'), ra(3, 'Kirby', '0.5')], isLoading: false, error: false, refetch: jest.fn(), ...over.ra })
+  ;(useSteamGamesData as jest.Mock).mockReturnValue(library(over.steam))
+  ;(usePsnGamesData as jest.Mock).mockReturnValue(library(over.psn))
+  ;(useXboxGamesData as jest.Mock).mockReturnValue(library(over.xbox))
+  ;(useUserAwards as jest.Mock).mockReturnValue({ awards: { VisibleUserAwards: [award(2, '2026-03-14 10:00:00'), award(1, '2026-03-09 10:00:00')] }, isLoading: false, error: false, refetch: jest.fn(), ...over.awards })
+  ;(usePerfectGamesOrder as jest.Mock).mockReturnValue({ order: ['ra:2'], saveOrder: jest.fn(), error: false, retry: jest.fn() })
+}
+
+test('the games at 100% by the home rule, in the player order, with their days and the latest first', () => {
+  mocks()
+  const { result } = renderHook(() => useCollectionData())
+  expect(result.current.games.map((g) => g.key)).toEqual(['ra:1', 'ra:2'])
+  expect(result.current.ordered.map((g) => g.key)).toEqual(['ra:2', 'ra:1'])
+  expect(result.current.counts).toMatchObject({ hc: 2, sc: 0 })
+  expect(result.current.dated.map((d) => [d.game.key, d.day])).toEqual([['ra:1', '2026-03-09'], ['ra:2', '2026-03-14']])
+  expect(result.current.latest.map((l) => l.id)).toEqual([2, 1])
+  expect(LATEST_SHOWN).toBe(5)
+})
+
+test('it is loading while any linked platform, the awards or the library is', () => {
+  for (const over of [{ ra: { isLoading: true } }, { awards: { isLoading: true } }, { steam: { libraryLoading: true } }, { psn: { libraryLoading: true } }, { xbox: { libraryLoading: true } }]) {
+    mocks(over)
+    expect(renderHook(() => useCollectionData()).result.current.isLoading).toBe(true)
+  }
+  mocks()
+  expect(renderHook(() => useCollectionData()).result.current.isLoading).toBe(false)
+})
+
+test('a failed read on any platform is an error, and retrying asks again only the ones that failed', () => {
+  const steamRefetch = jest.fn()
+  const raRefetch = jest.fn()
+  const psnRefetch = jest.fn()
+  mocks({ steam: { libraryError: 'boom', refetch: steamRefetch }, ra: { refetch: raRefetch }, psn: { refetch: psnRefetch } })
+  const { result } = renderHook(() => useCollectionData())
+  expect(result.current.error).toBe(true)
+  result.current.retry()
+  expect(steamRefetch).toHaveBeenCalled()
+  expect(raRefetch).not.toHaveBeenCalled()
+  expect(psnRefetch).not.toHaveBeenCalled()
+})
+
+test('with no platform linked it is empty, not loading and not an error', () => {
+  mocks({ ra: { all: [] }, awards: { awards: null } })
+  const { result } = renderHook(() => useCollectionData())
+  expect(result.current).toMatchObject({ games: [], dated: [], latest: [], isLoading: false, error: false })
+})

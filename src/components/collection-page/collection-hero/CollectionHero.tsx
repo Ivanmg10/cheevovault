@@ -1,0 +1,91 @@
+'use client'
+
+import Link from 'next/link'
+import { IconChevronLeft, IconTrophy } from '@tabler/icons-react'
+import { useLanguage } from '@/context/LanguageContext'
+import { useSubject } from '@/context/SubjectContext'
+import { formatDate } from '@/utils/dates'
+import { gameHref, PLATFORM_NAME } from '@/utils/gameRef'
+import { plural } from '@/utils/utils'
+import type { LatestPerfect, PerfectCounts } from '@/utils/perfectGames'
+import GameCover from '@/components/game-cover/GameCover'
+import Figure, { FIGURES_BY_THREE } from '@/components/ui/Figure'
+import Kicker from '@/components/ui/Kicker'
+import Facts from '@/components/ui/Facts'
+import DateText from '@/components/ui/DateText'
+import { TOOLTIP_SURFACE } from '@/components/ui/tooltip'
+import FinishedWord from '../finished-word/FinishedWord'
+
+// The picture melts into the text beside it (from the top when it is stacked under it), in every theme: a mask, so
+// there is no colour to match.
+const FADE_STACKED = '[mask-image:linear-gradient(to_bottom,transparent_0,rgb(0_0_0/0.45)_10%,rgb(0_0_0/0.85)_21%,#000_32%)]'
+const FADE_BESIDE = '@min-[52rem]:[mask-image:linear-gradient(to_right,transparent_0,rgb(0_0_0/0.45)_14%,rgb(0_0_0/0.85)_28%,#000_46%)]'
+
+/**
+ * The top of the collection page: its title and figures and the latest games at 100 % on the left, and the
+ * latest one's cover on the right at its own proportions (never cropped), fading into the text. With nothing at
+ * 100 % yet it keeps its room, with a trophy where the cover would be.
+ */
+export default function CollectionHero({ latest, counts, total, thisYear, year }: { latest: LatestPerfect[]; counts: PerfectCounts; total: number; thisYear: number; year: number }) {
+  const { T, lang } = useLanguage()
+  const subject = useSubject()
+  const top = latest[0]
+  const figure = (n: number) => (n > 0 ? 'main' : 'muted')
+
+  return (
+    <section aria-labelledby="collection-title" className="@container grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] rounded-tile overflow-hidden bg-bg-card enter-card">
+      <div className="min-w-0 p-4 sm:p-6 lg:p-8 flex flex-col gap-4 enter-rows">
+        <Link href="/" className="self-start inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-text-secondary hover:text-text-main transition-colors rounded-chip focus-ring">
+          <IconChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          {T.header.home}
+        </Link>
+        <div className="flex flex-col gap-1">
+          <Kicker tone="accent" size="sm">{T.collectionPage.kicker}</Kicker>
+          <h1 id="collection-title" className="font-display italic font-extrabold text-[clamp(2.75rem,4.4vw,4.5rem)] leading-[0.95] pr-1 text-text-main">{T.collectionPage.title}</h1>
+        </div>
+        <dl className={FIGURES_BY_THREE}>
+          <Figure term label={plural(total, T.collectionPage.gamesWord, lang)} value={total} tone={figure(total)} />
+          <Figure term label={T.achievement.hardcore} value={counts.hc} tone={counts.hc > 0 ? 'hardcore' : 'muted'} />
+          <Figure term label={PLATFORM_NAME.psn} value={counts.psn} tone={counts.psn > 0 ? 'psn' : 'muted'} />
+          {counts.xbox > 0 && <Figure term label={PLATFORM_NAME.xbox} value={counts.xbox} tone="xbox" />}
+          <Figure term label={T.collectionPage.inYear.replace('{year}', String(year))} value={thisYear} tone={thisYear > 0 ? 'accent' : 'muted'} />
+        </dl>
+        <div className="flex flex-col gap-2 mt-auto">
+          <Kicker size="xs">{T.collectionPage.latest}</Kicker>
+          {latest.length === 0 ? (
+            <p className="text-[0.8125rem] text-text-secondary min-h-16 flex items-center">{T.cards.noCompletedGamesSub}</p>
+          ) : (
+            <ul className="flex items-end gap-2.5 min-h-16">
+              {latest.map((game) => (
+                <li key={game.key}>
+                  <Link href={gameHref(game.source, game.id, subject)} aria-label={`${game.title}, ${formatDate(game.date, lang)}`} className="block rounded-box focus-ring">
+                    <GameCover source={game.source} id={game.id} iconUrl={game.iconUrl} className="h-16" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      <div className="relative min-h-56 @min-[52rem]:min-h-[clamp(14rem,20vw,22rem)] flex items-center justify-center p-4">
+        {top ? (
+          <>
+            <div className={`${FADE_STACKED} ${FADE_BESIDE}`}>
+              <GameCover source={top.source} id={top.id} iconUrl={top.iconUrl} className="h-48 @min-[52rem]:h-[clamp(12rem,18vw,20rem)]" />
+            </div>
+            <Link
+              href={gameHref(top.source, top.id, subject)}
+              className={`absolute right-4 bottom-4 max-w-[calc(100%-2rem)] flex flex-wrap items-center gap-x-2 px-3.5 py-2 text-[0.8125rem] focus-ring ${TOOLTIP_SURFACE}`}
+            >
+              <span className="text-text-secondary">{T.collectionPage.latestBadge}</span>
+              <Facts items={[<span key="t" className="font-bold truncate">{top.title}</span>, <DateText key="d" value={top.date} />, <FinishedWord key="f" game={top} />]} />
+            </Link>
+          </>
+        ) : (
+          <IconTrophy className="w-24 h-24 text-text-secondary/40" strokeWidth={1.5} aria-hidden="true" />
+        )}
+      </div>
+    </section>
+  )
+}
