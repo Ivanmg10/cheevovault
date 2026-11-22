@@ -37,6 +37,7 @@ function chapterScreens(view: WrapView, source: GameSource): WrapScreenId[] {
     const { ra } = snapshot
     return present([
       view.raTop.length > 1 && 'ra-top',
+      (view.played.ra?.length ?? 0) > 0 && 'played',
       ra.hardcore + ra.softcore > 0 && 'ra-modes',
       ra.mostValuable && 'ra-valuable',
       ra.points > 0 && ra.retroRatio !== null && 'ra-ratio',

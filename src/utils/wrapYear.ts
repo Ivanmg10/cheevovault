@@ -149,7 +149,7 @@ export function mostUnlocked(games: WrapGame[], source?: GameSource, count = 8):
   return games.filter((g) => g.unlocks > 0 && (!source || g.source === source)).sort(byUnlocks).slice(0, count)
 }
 
-/** Games with hours in the year, most first; one platform, or all (RA keeps none). */
+/** Games with hours in the year, most first; one platform, or all. */
 export function mostPlayed(games: WrapGame[], source?: GameSource, count = 8): WrapGame[] {
   return games.filter((g) => (g.minutes ?? 0) > 0 && (!source || g.source === source)).sort(byMinutes).slice(0, count)
 }

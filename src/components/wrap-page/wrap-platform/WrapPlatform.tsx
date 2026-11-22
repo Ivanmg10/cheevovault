@@ -18,7 +18,7 @@ import WrapXbox from '../wrap-xbox/WrapXbox'
 
 /**
  * One platform's chapter of the page, in its own colour: the curtain, then what only happens there. RetroAchievements: most
- * achievements, hardcore or softcore, the most valuable, its consoles. Steam: most played, rarity. PlayStation: most
+ * achievements, most played, hardcore or softcore, the most valuable, its consoles. Steam: most played, rarity. PlayStation: most
  * played, by grade, PS4 or PS5. Xbox only when the snapshot carries it (an admin's own). A block with no data is left out,
  * and a pair of narrow blocks with one missing takes the whole row.
  */
@@ -40,6 +40,7 @@ export default function WrapPlatform({ view, source, n, total }: { view: WrapVie
       <>
         {chapter(ra.unlocks)}
         <WrapRaTop view={view} />
+        <WrapPlayed view={view} source="ra" />
         <WrapRaModes ra={ra} wide={alone} />
         <WrapRaValuable ra={ra} wide={alone} />
         <WrapRaRatio ra={ra} />

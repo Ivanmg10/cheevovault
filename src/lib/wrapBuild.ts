@@ -1,4 +1,4 @@
-import { loadHidden, loadHours, loadPeriods, loadScore, loadWrapUser, psnMinutes, type ScoreRead, type WrapUser } from '@/lib/wrapInputs'
+import { loadHidden, loadHours, loadPeriods, loadScore, loadWrapUser, psnMinutes, raMinutes, type ScoreRead, type WrapUser } from '@/lib/wrapInputs'
 import { raCredentials, raRarest, readRa } from '@/lib/wrapRa'
 import { readSteam, steamNamedEnds, steamRarity } from '@/lib/wrapSteam'
 import { psnRarest, readPsn, type PsnYear } from '@/lib/wrapPsn'
@@ -92,6 +92,7 @@ export async function buildWrap(userId: number, year: number, pass: WrapSnapshot
 
   const toDay = utcDay(window.cut * 1000 - 1)
   const minutes = new Map<string, number>([...hours.minutes].map(([id, m]) => [gameKey('steam', Number(id)), m]))
+  for (const [key, m] of raMinutes(hours, year, toDay)) minutes.set(key, m)
   if (psn) for (const [key, m] of psnMinutes(hours, year, toDay, psn.playedAs)) minutes.set(key, m)
   const meta = new Map<string, GameMeta>((psn?.meta ?? []).map((m) => [gameKey(m.source, m.id), m]))
   for (const g of score.steam) meta.set(gameKey('steam', g.id), { source: 'steam', id: g.id, title: g.title, console: null, art: steamAssetUrl(g.id, 'cover') })

@@ -85,3 +85,17 @@ test('a platform with nothing in the snapshot draws nothing, and Xbox only when 
   show({ ...s, xbox: { unlocks: 40, games: 3 } }, 'xbox')
   expect(screen.getByText('Your Xbox year')).toBeInTheDocument()
 })
+
+test('RA: with hours kept for three games or more, "Most played" lists them by hours, after the achievements (#227)', () => {
+  const s = wrapSnapshot()
+  const hours: Record<number, number> = { 1: 600, 2: 300, 3: 120 }
+  show({ ...s, games: s.games.map((g) => (g.source === 'ra' && hours[g.id] ? { ...g, minutes: hours[g.id] } : g)) }, 'ra')
+  expect(names()).toEqual(['Each platform', 'Fully finished on RetroAchievements', '', 'Most achievements', 'Most played', 'Hardcore or softcore', 'The most valuable achievement', 'Points and RetroRatio', 'Your consoles'])
+  expect(screen.getByRole('region', { name: 'Most played' })).toHaveTextContent('10 h')
+})
+
+test('RA: with fewer than three games with hours there is no "Most played"', () => {
+  const s = wrapSnapshot()
+  show({ ...s, games: s.games.map((g) => (g.source === 'ra' && g.id === 1 ? { ...g, minutes: 600 } : g)) }, 'ra')
+  expect(screen.queryByRole('region', { name: 'Most played' })).not.toBeInTheDocument()
+})

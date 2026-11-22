@@ -79,3 +79,11 @@ test('the curtain passes when the act or the platform changes, and not inside on
   expect(crossesCurtain(at('ra-consoles:ra'), at('chapter:psn'))).toBe(true)
   expect(crossesCurtain(at('rarest'), at('chapter:ra'))).toBe(true)
 })
+
+test('RA has a "played" screen after its top only when hours are kept for three games or more (#227)', () => {
+  const full = wrapSnapshot()
+  expect(ids(full)).not.toContain('played:ra')
+  const hours: Record<number, number> = { 1: 600, 2: 300, 3: 120 }
+  const keys = ids({ ...full, games: full.games.map((g) => (g.source === 'ra' && hours[g.id] ? { ...g, minutes: hours[g.id] } : g)) })
+  expect(keys.indexOf('played:ra')).toBe(keys.indexOf('ra-top:ra') + 1)
+})

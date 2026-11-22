@@ -5,7 +5,7 @@ jest.mock('@/lib/publicUser', () => ({ hiddenGameKeys: jest.fn() }))
 import { queryRows } from '@/lib/queryRows'
 import { loadPlaytimeRows } from '@/lib/playtimeDays'
 import { hiddenGameKeys } from '@/lib/publicUser'
-import { loadHidden, loadHours, loadPeriods, loadScore, loadWrapUser, psnMinutes, type WrapUser } from './wrapInputs'
+import { loadHidden, loadHours, loadPeriods, loadScore, loadWrapUser, psnMinutes, raMinutes, type WrapUser } from './wrapInputs'
 
 const query = queryRows as jest.Mock
 const CUT = Date.parse('2026-12-24T10:00:00Z') / 1000
@@ -57,6 +57,16 @@ describe('hours', () => {
     expect(hours.minutes.get('620')).toBe(60)
     expect(hours.since).toBe('2026-11-21')
     expect(psnMinutes(hours, 2026, '2026-12-24', new Map([['psn:1', ['CUSA1_00', 'CUSA2_00']], ['psn:2', ['NONE']]]))).toEqual(new Map([['psn:1', 60]]))
+  })
+
+  test("RA's rows are read too, its minutes are keyed ra:<id>, and its first day counts for the start of the hours (#227)", async () => {
+    const raRows = [{ gameKey: '5', day: '2026-11-20', minutes: 1000 }, { gameKey: '5', day: '2026-12-01', minutes: 1090 }, { gameKey: '6', day: '2026-12-01', minutes: 10 }]
+    ;(loadPlaytimeRows as jest.Mock).mockImplementation(async (_u: number, source: string) => (source === 'ra' ? raRows : []))
+    const hours = await loadHours(4, 2026, CUT)
+    expect(loadPlaytimeRows).toHaveBeenCalledWith(4, 'ra', '2026-12-24')
+    expect(hours.since).toBe('2026-11-20')
+    // Game 6's only row is its baseline: no hours.
+    expect(raMinutes(hours, 2026, '2026-12-24')).toEqual(new Map([['ra:5', 90]]))
   })
 
   test('a table that cannot be read leaves the wrap without hours, never without a wrap', async () => {

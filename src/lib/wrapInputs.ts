@@ -1,5 +1,5 @@
 import { queryRows } from '@/lib/queryRows'
-import { loadPlaytimeRows } from '@/lib/playtimeDays'
+import { loadPlaytimeRows, type PlaytimeSource } from '@/lib/playtimeDays'
 import { psnVerifiedFor } from '@/lib/vaultGate'
 import { notHidden } from '@/lib/gameVisibility'
 import { hiddenGameKeys } from '@/lib/publicUser'
@@ -66,20 +66,26 @@ export async function loadScore(userId: number, from: number): Promise<ScoreRead
   }
 }
 
-export type Hours = { minutes: Map<string, number>; since: string | null; rows: Map<'steam' | 'psn', PlaytimeRow[]> }
+export type Hours = { minutes: Map<string, number>; since: string | null; rows: Map<PlaytimeSource, PlaytimeRow[]> }
 
 /** The hours kept per game and day (`playtime_days`); when the table cannot be read the wrap has no hours (logged), never no wrap. */
 export async function loadHours(userId: number, year: number, cut: number): Promise<Hours> {
   const toDay = utcDay(cut * 1000 - 1)
-  const rows = new Map<'steam' | 'psn', PlaytimeRow[]>()
+  const rows = new Map<PlaytimeSource, PlaytimeRow[]>()
   try {
-    for (const source of ['steam', 'psn'] as const) rows.set(source, await loadPlaytimeRows(userId, source, toDay))
+    for (const source of ['steam', 'psn', 'ra'] as const) rows.set(source, await loadPlaytimeRows(userId, source, toDay))
   } catch (err) {
     console.error('[wrap] hours', userId, err)
     return { minutes: new Map(), since: null, rows: new Map() }
   }
   const days = [...rows.values()].flat().map((r) => r.day).sort()
   return { minutes: minutesInRange(rows.get('steam') ?? [], `${year}-01-01`, toDay), since: days[0] ?? null, rows }
+}
+
+/** RA's minutes per game of the year, keyed `ra:<id>` as the wrap's games are (the hours come from `UserTotalPlaytime`, #227). */
+export function raMinutes(hours: Hours, year: number, toDay: string): Map<string, number> {
+  const played = minutesInRange(hours.rows.get('ra') ?? [], `${year}-01-01`, toDay)
+  return new Map([...played].map(([id, m]) => [gameKey('ra', Number(id)), m]))
 }
 
 /** A PSN trophy set's minutes: its played titles' minutes added (`playedAs` keys in `playtime_days`). */

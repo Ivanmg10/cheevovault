@@ -26,7 +26,7 @@ export type WrapGame = {
   art: string | null
   /** Unlocks of the year. */
   unlocks: number
-  /** Minutes played in the year (`playtime_days`); null when no hours are kept for it (RA, or no rows yet). */
+  /** Minutes played in the year (`playtime_days`); null when no hours are kept for it (no rows yet; RA's come from #227). */
   minutes: number | null
   /** No unlock of this game before the year. */
   isNew: boolean

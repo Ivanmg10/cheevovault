@@ -1,6 +1,7 @@
 jest.mock('@/lib/wrapInputs', () => ({
   loadWrapUser: jest.fn(), loadHidden: jest.fn(), loadScore: jest.fn(), loadHours: jest.fn(), loadPeriods: jest.fn(),
   psnMinutes: jest.fn(() => new Map([['psn:2018800', 45]])),
+  raMinutes: jest.fn(() => new Map([['ra:1', 90]])),
 }))
 jest.mock('@/lib/wrapRa', () => ({ raCredentials: jest.fn(), readRa: jest.fn(), raRarest: jest.fn() }))
 jest.mock('@/lib/wrapSteam', () => ({ readSteam: jest.fn(), steamRarity: jest.fn(), steamNamedEnds: jest.fn() }))
@@ -51,6 +52,7 @@ test('builds a snapshot from every linked platform, with the hours, the points a
   expect(snap.cut).toBe(T('2026-12-24T10:00:00Z'))
   expect(snap.games.find((g) => g.id === 620)?.minutes).toBe(120)
   expect(snap.games.find((g) => g.id === 2018800)?.minutes).toBe(45)
+  expect(snap.games.find((g) => g.source === 'ra' && g.id === 1)?.minutes).toBe(90)
   expect(snap.points.total).toBe(80)
   expect(snap.hoursSince).toBe('2026-11-21')
   expect(snap.joinedThisYear).toBe(false)

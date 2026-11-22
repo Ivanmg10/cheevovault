@@ -47,7 +47,7 @@ export function buildWrapView(snapshot: WrapSnapshot, zone?: string): WrapView {
     byHours: hours[0] ? { game: hours[0], next: hours.slice(1), since: hoursStartedThisYear(snapshot) } : null,
     finished: [...snapshot.completed].sort((a, b) => a.at.localeCompare(b.at)),
     raTop: mostUnlocked(snapshot.games, 'ra').map((game) => ({ game, span: spanOf(game) })),
-    played: Object.fromEntries((['steam', 'psn'] as const).map((s) => [s, mostPlayedOf(snapshot.games, s)]).filter(([, g]) => g.length)),
+    played: Object.fromEntries((['steam', 'psn', 'ra'] as const).map((s) => [s, mostPlayedOf(snapshot.games, s)]).filter(([, g]) => g.length)),
     archetype: archetypeOf(snapshot, year),
     comparisons: COMPARED.flatMap((f) => (snapshot.comparisons[f] ? [[f, snapshot.comparisons[f]!] as [WrapFigure, WrapComparison]] : [])),
     wall: coverWall(snapshot, 10),

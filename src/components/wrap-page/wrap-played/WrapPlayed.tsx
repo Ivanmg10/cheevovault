@@ -8,7 +8,7 @@ import type { GameSource } from '@/types/game'
 import type { WrapView } from '@/utils/wrapView'
 import WrapTopGames, { type WrapTopRow } from '../wrap-top-games/WrapTopGames'
 
-/** Steam's and PlayStation's "Most played": the games with hours, most first, and the hours and games of the platform in the title. None when fewer than three games have hours. */
+/** Steam's, PlayStation's and RetroAchievements' "Most played": the games with hours, most first, and the hours and games of the platform in the title. None when fewer than three games have hours. */
 export default function WrapPlayed({ view, source }: { view: WrapView; source: GameSource }) {
   const { T, lang } = useLanguage()
   const games = view.played[source] ?? []
