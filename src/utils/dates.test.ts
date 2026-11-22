@@ -227,4 +227,9 @@ describe('formatMonth', () => {
     expect(formatMonth('2026-03', 'en', 'narrow')).toBe('M')
     expect(formatMonth('2026-03-30', 'es', 'short')).toBe('mar')
   })
+
+  test('name is the month alone in full', () => {
+    expect(formatMonth('2026-04', 'es', 'name')).toBe('abril')
+    expect(formatMonth('2026-07-09', 'en', 'name')).toBe('July')
+  })
 })

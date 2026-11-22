@@ -164,10 +164,11 @@ export function formatDay(day: string, lang: string, options?: Intl.DateTimeForm
 /**
  * A month of a calendar day or month key ("2026-03-14", "2026-03") in the reader's language: `long` is the month with its
  * year as a heading ("Marzo de 2026", "March 2026"; only its first letter in capitals), `short` and `narrow` the month
- * alone for a calendar's head ("mar", "M"). Never a month written by hand: the guard refuses it.
+ * alone for a calendar head ("mar", "M"); `name` is the month alone in full ("marzo"). Never a month written by hand: the guard refuses it.
  */
-export function formatMonth(day: string, lang: string, width: 'long' | 'short' | 'narrow' = 'long'): string {
+export function formatMonth(day: string, lang: string, width: 'long' | 'name' | 'short' | 'narrow' = 'long'): string {
   const d = new Date(`${day.slice(0, 7)}-01T00:00:00`)
+  if (width === 'name') return d.toLocaleDateString(lang, { month: 'long' })
   if (width !== 'long') return d.toLocaleDateString(lang, { month: width })
   return upperFirst(d.toLocaleDateString(lang, { month: 'long', year: 'numeric' }), lang)
 }
