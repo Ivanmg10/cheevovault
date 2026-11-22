@@ -84,3 +84,18 @@ export async function readWrapSnapshot(userId: number, year: number): Promise<St
   if (!row || row.data?.version !== WRAP_VERSION) return null
   return { data: row.data, storySeenAt: row.story_seen_at ? new Date(row.story_seen_at).toISOString() : null }
 }
+
+/**
+ * The player saw (or skipped) the story of `year`: sets `story_seen_at` only while it is still NULL, so the first time
+ * is the one kept and asking again changes nothing. `none` is "no row to mark" (a wrap that was never built), `already`
+ * a story that had been seen.
+ */
+export async function markWrapStorySeen(userId: number, year: number): Promise<'marked' | 'already' | 'none'> {
+  const { rowCount } = await pool.query(
+    `UPDATE wrap_snapshots SET story_seen_at = now() WHERE user_id = $1 AND year = $2 AND story_seen_at IS NULL`,
+    [userId, year],
+  )
+  if ((rowCount ?? 0) > 0) return 'marked'
+  const [row] = await queryRows<{ one: number }>(`SELECT 1 AS one FROM wrap_snapshots WHERE user_id = $1 AND year = $2`, [userId, year])
+  return row ? 'already' : 'none'
+}

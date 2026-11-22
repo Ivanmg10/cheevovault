@@ -3,7 +3,7 @@ jest.mock('@/lib/queryRows', () => ({ queryRows: jest.fn() }))
 
 import pool from '@/lib/db'
 import { queryRows } from '@/lib/queryRows'
-import { nextWrapPlayer, readWrapSnapshot, saveWrapSnapshot, writeComparisons } from './wrapStore'
+import { markWrapStorySeen, nextWrapPlayer, readWrapSnapshot, saveWrapSnapshot, writeComparisons } from './wrapStore'
 import { WRAP_VERSION, type WrapSnapshot } from '@/types/wrap'
 
 const query = pool.query as jest.Mock
@@ -86,4 +86,20 @@ test('a player reads only their own row, with when the story was seen; none, or 
   expect(await readWrapSnapshot(4, 2026)).toBeNull()
   rows.mockResolvedValueOnce([])
   expect(await readWrapSnapshot(4, 2026)).toBeNull()
+})
+
+test('the story is marked seen only while it is unmarked, for the player\'s own row', async () => {
+  expect(await markWrapStorySeen(4, 2026)).toBe('marked')
+  expect(query.mock.calls[0][0]).toContain('SET story_seen_at = now()')
+  expect(query.mock.calls[0][0]).toContain('story_seen_at IS NULL')
+  expect(query.mock.calls[0][1]).toEqual([4, 2026])
+})
+
+test('a story already seen is left as it was, and a wrap that was never built has nothing to mark', async () => {
+  query.mockResolvedValueOnce({ rowCount: 0, rows: [] })
+  rows.mockResolvedValueOnce([{ one: 1 }])
+  expect(await markWrapStorySeen(4, 2026)).toBe('already')
+  query.mockResolvedValueOnce({ rowCount: 0, rows: [] })
+  rows.mockResolvedValueOnce([])
+  expect(await markWrapStorySeen(4, 2026)).toBe('none')
 })
