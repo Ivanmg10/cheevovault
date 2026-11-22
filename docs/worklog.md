@@ -33,6 +33,33 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — RetroAchievements play time: the game page, per day, the totals and the wrap (`feat/172-annual-wrap`, #227)
+
+**Did** — RA's `UserTotalPlaytime` (seconds, checked on the owner's real answers) is now used. `raPlaytimeMinutes` (`utils/raPlaytime.ts`) is the one
+place that knows the unit. `migrations/052_playtime_days_ra.sql` lets `playtime_days.source` be `'ra'` (**not applied yet: apply to pre and prod before
+the code**; the table in `docs/releases.md` says so). Recorded by `raPlan` (the score refresh's per-game read) and by `/api/getGameProgression` (after
+the answer, the session user's own), forgotten on unlinking RA (`unlinkPlatform`). Shown: a tile on the RA game page header and a fact in
+`RaLibraryDetail` (nothing for 0 or missing), the collection's "Total play time" (`CollectionNumbers`, with a skeleton while the RA read is loading so the
+number never jumps; `T.cards.playtimeSources` now names RetroAchievements) and a wide fifth figure on the RA profile stats card. `GET /api/ra/playtime`
+(database only, own rows, `loadKnownPlaytime`) and `hooks/useRaPlaytime.ts` feed the last two. The wrap reads the `'ra'` rows (`loadHours`,
+`raMinutes`), RA games carry `minutes`, and the RA chapter gets "Most played" (`played:ra` in `storyScreens`, `WrapPlayed` in `WrapPlatform`).
+`T.privacy` says RA hours are kept per day, in nine languages.
+**Why** — The owner wants RA hours in the wrap and the totals (2026-11-22); RA does give them, one game per call.
+**Decisions** — No new RA call anywhere. Existing accounts are backfilled with the score refresh's own read: for RA only, a current game with no
+`playtime_days` row is "pending" (`Candidate.needsRead`), so it is read once more at `PACE`; its baseline row (even 0 minutes) makes it done. If the
+"which games have hours" query fails, nothing is re-read. Not in `wrapRa.ts` (its cache is per game, shared between users). No `WRAP_VERSION` bump:
+`WrapGame.minutes` already existed. RA hours in the totals leave out the games the player hid; the known hours are only the viewer's own, so a public
+profile never reads them (`useRaPlaytime` is off when `useSubject()` is set).
+**Open** — Games with no unlock are never read by the score refresh, so they have no hours: the totals are close to complete, not exact (the owner
+accepted it). RA hours of a game with hours but no unlock in the year are not in "Most played" (no title or art to name it). The hidden consoles are not
+applied to the RA total (the rows have no console). While the backfill runs an existing account's fill status reads "reading" again. A game whose answer
+has no `UserTotalPlaytime` would be re-read every pass (RA sends 0, so it should not happen).
+**Watch out** — The wrap's RA hours of 2026 start from each game's first row (the backfill day for old accounts): a baseline is never played time, so
+the page says "Hours are counted from ..." (`hoursSince` already includes RA's first day). The RA stats card gains a row for those with hours: the
+owner reviews screenshots of it.
+
+---
+
 ## 2026-11-22 — Slices 4 and 5 joined, the share image without Xbox (`feat/172-annual-wrap`)
 
 **Did** — Merged `feat/172-wrap-entry` (slice 5: the top bar seal, the home banner, the account link) and

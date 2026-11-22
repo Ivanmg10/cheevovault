@@ -69,3 +69,22 @@ export async function loadPlaytimeRows(userId: number | string, source: Playtime
   )
   return rows.map((r: { game_key: string; day: string; minutes: number }) => ({ gameKey: r.game_key, day: r.day, minutes: r.minutes }))
 }
+
+/** The latest total kept for each game of one platform, and their sum. */
+export type KnownPlaytime = { total: number; games: Record<string, number> }
+
+/** What is known of a person's hours on one platform (the latest row of each game), database only. Throws when the table cannot be read. */
+export async function loadKnownPlaytime(userId: number | string, source: PlaytimeSource): Promise<KnownPlaytime> {
+  const { rows } = await pool.query(
+    `SELECT DISTINCT ON (game_key) game_key, minutes FROM playtime_days
+      WHERE user_id = $1 AND source = $2 ORDER BY game_key, day DESC`,
+    [userId, source],
+  )
+  const games: Record<string, number> = {}
+  let total = 0
+  for (const r of rows as { game_key: string; minutes: number }[]) {
+    games[r.game_key] = r.minutes
+    total += r.minutes
+  }
+  return { total, games }
+}

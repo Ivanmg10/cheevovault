@@ -30,3 +30,29 @@ Moved out of `CLAUDE.md` on 2026-11-07 (#124). Sign-up with an RA key: `../accou
   why the key is asked for. **Open:** a viewer with no RA account is served with the page owner's key
   (above); ask RA whether that counts, and if not, ask the viewer to link their own. Revisit when OAuth lands.
 - **RA game pictures are kept in the browser** and **RA unlocks are sent slim**: see `../performance.md`.
+
+## Play time (#227, `migrations/052`)
+
+- **RA does give play time**, one game per call: `UserTotalPlaytime` in `API_GetGameInfoAndUserProgress`
+  (`getGameInfoAndUserProgress`), and nowhere else. **The unit is seconds**, checked on the owner's real answers on
+  2026-11-22 (Pokémon FireRed, mastered: 59,616 = 16.6 h, which the owner confirmed). `raPlaytimeMinutes`
+  (`src/utils/raPlaytime.ts`) is the one place that knows it and turns it into the minutes the app keeps (null when
+  the value is missing, not a number or negative; 0 stays 0). `docs/archive/steam-integration-v2-plan.md` still says
+  "RA has no playtime": that no longer holds (the archive is not edited).
+- **Where it is shown:** the game page's header (a tile, `T.steam.playtime`, same formatter as the other platforms;
+  nothing for 0 or missing), the RA library detail (a fact), the collection's "Total play time" and the RA stats card
+  (the known hours, `GET /api/ra/playtime`, database only), and the wrap's "Most played" of the RA chapter.
+- **Where it is recorded** (`recordPlaytime(userId, 'ra', …)`, the table of `docs/platforms/steam.md` → Hours per
+  day, `playtime_days.source = 'ra'`): the score refresh's per-game read (`raPlan` in `src/lib/scoreRefresh.ts`) and
+  `/api/getGameProgression` (after the answer, the session user's own progress only). Never in `src/lib/wrapRa.ts`:
+  its cache is per game and shared between users. A game's first row is its baseline, so hours before the tracking
+  began are never put on a day: the wrap counts RA hours from the day each game was first read.
+- **Backfill for accounts that already existed, with no new call.** The score refresh reads a game only when its
+  `change_key` (last unlock) moved. For RA only, a game with **no `playtime_days` row** is also treated as pending
+  (`Candidate.needsRead`; the set of games with hours is one query per RA pass), so each RA game is read once more,
+  at the existing `PACE` (one at a time, 300 ms apart) and per-pass limits; the baseline row it writes (even with 0
+  minutes) makes it done again. A new account needs nothing special: its first pass reads every game anyway. If that
+  query fails (migration 052 not applied) it is logged and nothing is re-read. **Not covered:** games with no
+  unlock at all (the score never reads them), so the totals are close to complete, not exact. A fill's progress
+  shows "reading" again for existing accounts while the backfill runs.
+- Unlinking RA deletes its rows (`unlinkPlatform` → `forgetPlaytime(userId, 'ra')`); `T.privacy` says so.

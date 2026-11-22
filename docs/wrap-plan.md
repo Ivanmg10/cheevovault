@@ -44,7 +44,7 @@ with the player's own credentials:
 | RA | the year's unlocks, raw | `src/lib/raYear.ts` (the player's own key through `readRaKey`; cached, 3 calls at once) |
 | Steam | the year's unlocks | `steam_unlocks` (kept by the score refresh, which reads every played game) |
 | PSN | the year's trophies | `psn_player_trophies` + `psn_trophies` (grade, rarity), store only, **no Sony call** |
-| Hours | minutes per game in the year | `playtime_days` + `minutesInRange` (#208: **only from 21-22 November 2026**, see Watch out) |
+| Hours | minutes per game in the year | `playtime_days` + `minutesInRange` (#208: **only from 21-22 November 2026**, see Watch out; RetroAchievements' too since #227, from `UserTotalPlaytime`, so its chapter has "Most played" by hours, only for games with an unlock in the year) |
 | 100 % of the year | completion dates | `src/utils/completionDates.ts` (the one rule per platform), never `lastPlayed` |
 | Vault Points of the year | the year's months | `score_periods` (`kind = 'm'`), through `vaultGate` (only verified PSN) |
 | Names, art | games and achievements | what each platform's store or cache already holds; RA through `raAssets` |
