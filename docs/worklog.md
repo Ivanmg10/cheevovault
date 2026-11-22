@@ -33,6 +33,15 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — The wrap's design approved for now (`feat/172-annual-wrap`)
+
+**Did** — The owner reviewed their own preview (slices 1, 2, 2b, 3) on localhost and approves the design for now; an
+agent will review it in detail in a few weeks. The streak plate's padding was uneven (the big figure's `pr-2` won over
+the plate's right padding): `WRAP_BIG_TYPE` is the type alone, the plate has 0.3em on both sides.
+**Open** — slice 4 (share image), slice 5 (the top bar seal and the home banner); the branch is not pushed.
+
+---
+
 ## 2026-11-22 — The wrap: PSN completions, the year as title, a preview rebuild (`feat/172-annual-wrap`)
 
 **Did** — The owner's preview showed 13 games at 100 % for 2026 against their 19 or 20, and "Tus primeros días" as the
