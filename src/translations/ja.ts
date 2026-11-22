@@ -2187,11 +2187,11 @@ export const ja: Translations = {
       hardest: {
         title: '最も難しかったゲーム',
         platinum: 'のプレイヤーが{game}のプラチナを持っています',
-        rarest: 'のプレイヤーが{game}の最もレアなトロフィーを持っています',
+        rarest: 'のプレイヤーが{game}の最もレアな実績を持っています',
         line: 'あなたの誇り: ほとんど誰もクリアしないものが一番上です。',
-        note: 'PlayStationの{total}本のうち{n}本。SteamとRetroAchievementsはまだゲームごとには保存していません。',
+        note: '{total}本のうち{n}本: 実績のレア度が分かるゲームです。',
         aria: '持っているプレイヤーの割合: {list}',
-        empty: 'PlayStationのゲームのトロフィーが保存されると表示されます',
+        empty: 'クリアしたゲームのレア度が分かると表示されます',
       },
       hour: {
         title: '何時に仕上げるか',
@@ -2232,7 +2232,7 @@ export const ja: Translations = {
         figure: { other: '{n}年' },
         sub: '仕上げた時点の年齢の中央値',
         line: 'RetroAchievementsのアプリらしく: 仕上げたもののうち、どれだけが別の時代のものか。',
-        note: '{total}本のうち{n}本: 発売年が分かるゲームです(グループが年代フィルターのためにすでに調べたもの)。',
+        note: '{total}本のうち{n}本: 発売年が分かるゲームです。',
         aria: '仕上げた時点の年齢別のゲーム: {list}',
         bucket: '{from}年から{to}年: {n}',
         open: '{from}年以上: {n}',

@@ -2188,11 +2188,11 @@ export const en = {
       hardest: {
         title: 'The hardest you have finished',
         platinum: 'of players have the platinum of {game}',
-        rarest: 'of players have the rarest trophy of {game}',
+        rarest: 'of players have the rarest achievement of {game}',
         line: 'Your pride: what almost nobody finishes, at the top.',
-        note: 'Of {n} of your {total} PlayStation games. Steam and RetroAchievements do not keep it for each game yet.',
+        note: 'Of {n} of your {total} games: those whose achievements say how rare they are.',
         aria: 'Share of players who have it: {list}',
-        empty: 'It will show once the trophies of your PlayStation games are saved',
+        empty: 'It will show once the rarity of your finished games is known',
       },
       hour: {
         title: 'What time you finish',
@@ -2233,7 +2233,7 @@ export const en = {
         figure: { one: '{n} year', other: '{n} years' } as PluralForms,
         sub: 'the median age when you finished it',
         line: 'For a RetroAchievements app: how much of what you finish is from another era.',
-        note: 'Of {n} of your {total} games: those with a known release year (the ones a group already looked up for its decade filter).',
+        note: 'Of {n} of your {total} games: those with a known release year.',
         aria: 'Games by age when finished: {list}',
         bucket: '{from} to {to} years: {n}',
         open: '{from} years or more: {n}',

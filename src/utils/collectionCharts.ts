@@ -44,14 +44,14 @@ export function hoursOf(games: PerfectGame[], minutes: Map<string, number>): { l
   }
 }
 
-/** How rare the hardest trophy of a finished game is: its platinum when it has one, else its rarest earned one (share of players, 0 to 100). */
+/** How rare the hardest achievement of a finished game is: a PlayStation game's platinum when it has one, else its rarest earned achievement (share of players, 0 to 100). */
 export type HardFacts = Record<string, { rarity: number; platinum: boolean }>
 export type HardGame = { game: PerfectGame; rarity: number; platinum: boolean }
 
-/** The rarest finished games, rarest first, with how many finished games of the platforms that keep it have the data. */
-export function hardestOf(games: PerfectGame[], facts: HardFacts | null, limit = 6, platforms: GameSource[] = ['psn']): { list: HardGame[]; of: number; count: number } {
+/** The rarest finished games of every platform, rarest first, with how many of the finished games have the data. */
+export function hardestOf(games: PerfectGame[], facts: HardFacts | null, limit = 6): { list: HardGame[]; of: number; count: number } {
   const known = games.flatMap((game) => (facts?.[game.key] ? [{ game, ...facts[game.key] }] : [])).sort((a, b) => a.rarity - b.rarity || a.game.title.localeCompare(b.game.title))
-  return { list: known.slice(0, limit), of: known.length, count: games.filter((g) => platforms.includes(g.source)).length }
+  return { list: known.slice(0, limit), of: known.length, count: games.length }
 }
 
 /** Slots of the day, three hours each. */
@@ -108,7 +108,7 @@ export function monthTotals(dated: DatedGame[]): { counts: number[]; top: number
 export const AGE_STEP = 5
 export const AGE_BUCKETS = 7
 
-/** Release year by game key, as the app already keeps it (the games of the player's groups); no year is 0 or absent. */
+/** Release year by game key, as the app keeps it (`game_release`, then the years the player's groups looked up); no year is 0 or absent. */
 export type ReleaseYears = Record<string, number>
 
 /** How old each game was when it got to 100 %, in steps of five years, with the middle age; only for games with a known release year. */

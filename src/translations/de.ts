@@ -2187,11 +2187,11 @@ export const de: Translations = {
       hardest: {
         title: 'Das Schwierigste, das du geschafft hast',
         platinum: 'der Spielenden haben die Platin-Trophäe von {game}',
-        rarest: 'der Spielenden haben die seltenste Trophäe von {game}',
+        rarest: 'der Spielenden haben den seltensten Erfolg von {game}',
         line: 'Dein Stolz: was fast niemand schafft, ganz oben.',
-        note: 'Von {n} deiner {total} PlayStation-Spiele. Steam und RetroAchievements speichern es noch nicht pro Spiel.',
+        note: 'Von {n} deiner {total} Spiele: die, deren Erfolge ihre Seltenheit angeben.',
         aria: 'Anteil der Spielenden, die sie haben: {list}',
-        empty: 'Wird angezeigt, sobald die Trophäen deiner PlayStation-Spiele gespeichert sind',
+        empty: 'Wird angezeigt, sobald die Seltenheit deiner abgeschlossenen Spiele bekannt ist',
       },
       hour: {
         title: 'Um welche Uhrzeit du abschließt',
@@ -2232,7 +2232,7 @@ export const de: Translations = {
         figure: { one: '{n} Jahr', other: '{n} Jahre' },
         sub: 'das mittlere Alter beim Abschluss',
         line: 'Für eine RetroAchievements-App: wie viel von dem, was du abschließt, aus einer anderen Zeit stammt.',
-        note: 'Von {n} deiner {total} Spiele: die mit bekanntem Erscheinungsjahr (das eine Gruppe schon für ihren Jahrzehntfilter nachgeschlagen hat).',
+        note: 'Von {n} deiner {total} Spiele: die mit bekanntem Erscheinungsjahr.',
         aria: 'Spiele nach Alter beim Abschluss: {list}',
         bucket: '{from} bis {to} Jahre: {n}',
         open: '{from} Jahre oder mehr: {n}',
