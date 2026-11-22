@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useCollectionData } from '@/hooks/useCollectionData'
 import { useCollectionFirsts } from '@/hooks/useCollectionFirsts'
+import { useCollectionCharts } from '@/hooks/useCollectionCharts'
 import { localDay } from '@/utils/dates'
 import { calendarRows, growthByMonth, longestGap, monthRun, paceOf, spans, weekdayCounts, yearCounts } from '@/utils/collectionStats'
 import { ChartCard } from '@/components/ui/ChartCard'
@@ -15,13 +16,14 @@ import CollectionGrowth from './collection-growth/CollectionGrowth'
 import CollectionWeekday from './collection-weekday/CollectionWeekday'
 import CollectionGaps from './collection-gaps/CollectionGaps'
 import CollectionSpan from './collection-span/CollectionSpan'
+import CollectionCharts from './collection-charts/CollectionCharts'
 import CollectionAllGames from './collection-all-games/CollectionAllGames'
 import CollectionPageSkeleton, { COLLECTION_FRAME } from './collection-page-skeleton/CollectionPageSkeleton'
 
 /**
  * `/coleccion`, the player's own page for the games at 100 %: the latest one in big, the numbers behind the
  * collection (the home's strip), when they finish games (a year by month calendar, this year's pace, how the
- * collection grew, the weekday, the gaps and the streaks, how long each took) and every game in their order, by
+ * collection grew, the weekday, the gaps and the streaks, how long each took), seven charts (the hours each took, the hardest, the time of day, the console, the platform of each year, the months, the age of the game) and every game in their order, by
  * year or by month. Private, and built from what the home already reads: the finished games are `perfectGames.ts`'s.
  * It lands whole, once every linked platform is in.
  */
@@ -40,6 +42,7 @@ export default function CollectionPage() {
   const gap = useMemo(() => longestGap(dated), [dated])
   const months = useMemo(() => monthRun(dated), [dated])
   const taken = useMemo(() => spans(dated, firsts.firsts), [dated, firsts.firsts])
+  const charts = useCollectionCharts(data, year)
 
   if (data.isLoading) return <CollectionPageSkeleton />
 
@@ -76,6 +79,8 @@ export default function CollectionPage() {
             <CollectionSpan spans={taken} total={dated.length} isLoading={firsts.isLoading} error={firsts.error} onRetry={firsts.refetch} />
           </ChartCard>
         </div>
+
+        <CollectionCharts charts={charts} />
 
         <ChartCard>
           {/* A failed read of the player's order must not pass for their order (the games would show in the default one). */}

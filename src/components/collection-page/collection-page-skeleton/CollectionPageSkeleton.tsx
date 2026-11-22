@@ -3,6 +3,7 @@
 import { useLanguage } from '@/context/LanguageContext'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { LineChartSkeleton } from '@/components/ui/ChartSkeleton'
+import { CHART_GRID, CHART_LAST } from '../collection-charts/chartGrid'
 
 /** The page's frame, shared by the page and its skeleton so nothing moves when the data lands. */
 export const COLLECTION_FRAME = 'w-full max-w-[110rem] mx-auto flex flex-col gap-4 px-4 sm:px-6 lg:px-8 py-6'
@@ -22,7 +23,7 @@ function BarsSkeleton() {
 
 /**
  * The collection page while it loads, box for box: the hero with its title, figures and strip and the picture's
- * place, the numbers, the calendar beside this year, the growth line, the three small cards and the grid of games.
+ * place, the numbers, the calendar beside this year, the growth line, the three small cards, the seven charts and the grid of games.
  * The page lands whole: nothing of it shows until every platform is in.
  */
 export default function CollectionPageSkeleton() {
@@ -128,6 +129,21 @@ export default function CollectionPageSkeleton() {
             ))}
           </div>
         ))}
+      </div>
+
+      <div aria-hidden="true" className="flex flex-col gap-3">
+        <Skeleton className="h-5 w-56" />
+        <div className={CHART_GRID}>
+          {Array.from({ length: 7 }, (_, i) => (
+            <div key={i} className={`${CARD} ${i === 6 ? CHART_LAST : ''}`}>
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-7 w-24" />
+              <Skeleton radius="tile" className="flex-1 min-h-40" />
+              <Skeleton className="h-3.5 w-3/4" />
+              <Skeleton className="h-3 w-full" />
+            </div>
+          ))}
+        </div>
       </div>
 
       <div aria-hidden="true" className={CARD}>

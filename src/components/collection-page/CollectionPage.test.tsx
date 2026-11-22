@@ -2,12 +2,16 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import CollectionPage from './CollectionPage'
 import { useCollectionData } from '@/hooks/useCollectionData'
 import { useCollectionFirsts } from '@/hooks/useCollectionFirsts'
+import { useCollectionFacts } from '@/hooks/useCollectionFacts'
+import { useRaPlaytime } from '@/hooks/useRaPlaytime'
 import { datedGames } from '@/utils/collectionStats'
 import { applyPerfectOrder, countPerfectGames, type PerfectGame } from '@/utils/perfectGames'
 import { en } from '@/translations/en'
 
 jest.mock('@/hooks/useCollectionData', () => ({ useCollectionData: jest.fn() }))
 jest.mock('@/hooks/useCollectionFirsts', () => ({ useCollectionFirsts: jest.fn() }))
+jest.mock('@/hooks/useCollectionFacts', () => ({ useCollectionFacts: jest.fn() }))
+jest.mock('@/hooks/useRaPlaytime', () => ({ useRaPlaytime: jest.fn() }))
 jest.mock('@/components/game-cover/GameCover', () => ({ __esModule: true, default: ({ id }: { id: number }) => <span data-testid={`cover-${id}`} /> }))
 jest.mock('@/components/game-icon/GameIcon', () => ({ __esModule: true, default: ({ id }: { id: number }) => <span data-testid={`icon-${id}`} /> }))
 jest.mock('@/components/main-page/main-page-collection/collection-numbers/CollectionNumbers', () => ({ __esModule: true, default: () => <div data-testid="numbers" /> }))
@@ -42,7 +46,12 @@ const data = (over: Record<string, unknown> = {}) => ({
 })
 const firsts = (over: Record<string, unknown> = {}) => ({ firsts: { 'ra:1': '2026-03-07', 'ra:2': '2026-03-09' }, isLoading: false, error: false, refetch: jest.fn(), ...over })
 
+const facts = (over: Record<string, unknown> = {}) => ({ facts: { hardest: { 'psn:9': { rarity: 2, platinum: true } }, years: { 'ra:1': 1998 } }, isLoading: false, error: false, refetch: jest.fn(), ...over })
+const playtime = (over: Record<string, unknown> = {}) => ({ games: { '1': 600 }, minutes: 600, isLoading: false, error: false, refetch: jest.fn(), ...over })
+
 beforeEach(() => {
+  ;(useCollectionFacts as jest.Mock).mockReturnValue(facts())
+  ;(useRaPlaytime as jest.Mock).mockReturnValue(playtime())
   ;(useCollectionData as jest.Mock).mockReturnValue(data())
   ;(useCollectionFirsts as jest.Mock).mockReturnValue(firsts())
 })
@@ -58,6 +67,23 @@ test('every section of the page, top to bottom, from the finished games', () => 
   expect(screen.getByRole('heading', { level: 2, name: en.collectionPage.gaps.title })).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 2, name: en.collectionPage.span.title })).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 2, name: en.collectionPage.all.title })).toBeInTheDocument()
+})
+
+test('the seven charts come after the numbers, from the games at 100% and what the app keeps', () => {
+  render(<CollectionPage />)
+  const charts = screen.getByRole('region', { name: en.collectionPage.charts.title })
+  for (const title of Object.values({ a: en.collectionPage.charts.hours.title, b: en.collectionPage.charts.hardest.title, c: en.collectionPage.charts.hour.title, d: en.collectionPage.charts.consoles.title, e: en.collectionPage.charts.years.title, f: en.collectionPage.charts.months.title, g: en.collectionPage.charts.age.title })) {
+    expect(within(charts).getByRole('heading', { level: 2, name: title })).toBeInTheDocument()
+  }
+  expect(within(charts).getByRole('img', { name: /Hours of each game at 100 %: Zelda: 10 h/ })).toBeInTheDocument()
+})
+
+test('the two charts that wait on a read of their own keep their boxes meanwhile, and the others do not wait', () => {
+  ;(useCollectionFacts as jest.Mock).mockReturnValue(facts({ facts: null, isLoading: true }))
+  render(<CollectionPage />)
+  const charts = screen.getByRole('region', { name: en.collectionPage.charts.title })
+  expect(within(charts).queryByText(en.collectionPage.charts.hardest.empty)).not.toBeInTheDocument()
+  expect(within(charts).getByRole('img', { name: /Games at 100 % by console/ })).toBeInTheDocument()
 })
 
 test('this year is counted on the player own calendar from the finished games (2 of 3 are in 2026)', () => {
