@@ -15,7 +15,7 @@ import { TabMark } from '@/components/ui/Tabs'
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'))
 // One, two, three or more: the accent at three strengths (the figure inside says the number too).
 const SHADE = ['', 'bg-accent/30 text-text-main', 'bg-accent/60 text-text-main', 'bg-accent text-bg-main']
-const CELL = 'h-6 w-full rounded-cell flex items-center justify-center text-[0.6875rem] font-bold tabular-nums'
+const CELL = 'h-6 any-pointer-coarse:h-9 w-full rounded-cell flex items-center justify-center text-[0.6875rem] font-bold tabular-nums'
 
 /**
  * The year by month calendar of the games at 100 %: a row per year, a cell per month shaded by how many, the
@@ -31,18 +31,18 @@ export default function CollectionCalendar({ rows, dated, thisYear, thisMonth }:
   return (
     <div className="flex flex-col gap-3 flex-1">
       <SectionHead title={T.collectionPage.calendar.title} hint={T.collectionPage.calendar.hint} size="md" />
-      <table className="w-full table-fixed border-separate border-spacing-1">
+      <table className="w-full table-fixed border-separate border-spacing-0.5 sm:border-spacing-1">
         <caption className="sr-only">{T.collectionPage.calendar.title}</caption>
         <thead>
           <tr>
-            <td className="w-12" />
+            <td className="w-10 sm:w-12" />
             {MONTHS.map((m) => (
               <th key={m} scope="col" className="text-[0.6875rem] font-normal text-text-secondary">
                 <span aria-hidden="true">{formatMonth(`2000-${m}`, lang, 'narrow')}</span>
                 <span className="sr-only">{formatMonth(`2000-${m}`, lang, 'short')}</span>
               </th>
             ))}
-            <td className="w-8" />
+            <td className="w-6 sm:w-8" />
           </tr>
         </thead>
         <tbody>
@@ -51,7 +51,7 @@ export default function CollectionCalendar({ rows, dated, thisYear, thisMonth }:
             return (
               <tr key={row.year}>
                 <th scope="row" className="text-left font-normal">
-                  <button type="button" aria-pressed={on} onClick={() => setYear(row.year)} className={`h-6 inline-flex items-center gap-1 rounded-chip text-xs cursor-pointer transition-colors focus-ring ${on ? 'font-bold text-accent' : 'font-semibold text-text-secondary hover:text-text-main'}`}>
+                  <button type="button" aria-pressed={on} onClick={() => setYear(row.year)} className={`relative tap-target h-6 any-pointer-coarse:h-9 inline-flex items-center gap-1 rounded-chip text-xs cursor-pointer transition-colors focus-ring ${on ? 'font-bold text-accent' : 'font-semibold text-text-secondary hover:text-text-main'}`}>
                     <TabMark on={on} />
                     {row.year}
                   </button>

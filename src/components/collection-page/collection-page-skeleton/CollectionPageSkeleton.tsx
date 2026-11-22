@@ -29,7 +29,8 @@ export default function CollectionPageSkeleton() {
   const { T } = useLanguage()
   return (
     <div role="status" aria-busy="true" aria-label={T.collectionPage.title} className={COLLECTION_FRAME}>
-      <section aria-hidden="true" className="@container grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] rounded-tile overflow-hidden bg-bg-card enter-card">
+      <section aria-hidden="true" className="@container rounded-tile overflow-hidden bg-bg-card enter-card">
+        <div className="grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
         <div className="p-4 sm:p-6 lg:p-8 flex flex-col gap-4">
           <Skeleton className="h-4 w-14" />
           <div className="flex flex-col gap-2">
@@ -53,8 +54,9 @@ export default function CollectionPageSkeleton() {
             </div>
           </div>
         </div>
-        <div className="min-h-56 @min-[52rem]:min-h-[clamp(14rem,20vw,22rem)] flex items-center justify-center p-4">
-          <Skeleton radius="tile" className="h-48 @min-[52rem]:h-[clamp(12rem,18vw,20rem)] w-32 @min-[52rem]:w-[clamp(8rem,12vw,13rem)]" />
+        <div className="min-h-56 short:min-h-48 @min-[52rem]:min-h-[clamp(14rem,20vw,22rem)] flex items-center justify-center p-4">
+          <Skeleton radius="tile" className="h-48 short:h-36 @min-[52rem]:h-[clamp(12rem,18vw,20rem)] w-32 @min-[52rem]:w-[clamp(8rem,12vw,13rem)]" />
+        </div>
         </div>
       </section>
 

@@ -33,7 +33,9 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
   const figure = (n: number) => (n > 0 ? 'main' : 'muted')
 
   return (
-    <section aria-labelledby="collection-title" className="@container grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] rounded-tile overflow-hidden bg-bg-card enter-card">
+    <section aria-labelledby="collection-title" className="@container rounded-tile overflow-hidden bg-bg-card enter-card">
+      {/* A container's own layout cannot answer its own width: the grid is inside it. */}
+      <div className="grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <div className="min-w-0 p-4 sm:p-6 lg:p-8 flex flex-col gap-4 enter-rows">
         <Link href="/" className="self-start inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-text-secondary hover:text-text-main transition-colors rounded-chip focus-ring">
           <IconChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -68,11 +70,11 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
         </div>
       </div>
 
-      <div className="relative min-h-56 @min-[52rem]:min-h-[clamp(14rem,20vw,22rem)] flex items-center justify-center p-4">
+      <div className="relative min-h-56 short:min-h-48 @min-[52rem]:min-h-[clamp(14rem,20vw,22rem)] flex items-center justify-center p-4">
         {top ? (
           <>
             <div className={`${FADE_STACKED} ${FADE_BESIDE}`}>
-              <GameCover source={top.source} id={top.id} iconUrl={top.iconUrl} className="h-48 @min-[52rem]:h-[clamp(12rem,18vw,20rem)]" />
+              <GameCover source={top.source} id={top.id} iconUrl={top.iconUrl} className="h-48 short:h-36 @min-[52rem]:h-[clamp(12rem,18vw,20rem)]" />
             </div>
             <Link
               href={gameHref(top.source, top.id, subject)}
@@ -85,6 +87,7 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
         ) : (
           <IconTrophy className="w-24 h-24 text-text-secondary/40" strokeWidth={1.5} aria-hidden="true" />
         )}
+      </div>
       </div>
     </section>
   )
