@@ -219,6 +219,9 @@ const OWN_COLOURS = [
   'components/welcome-page/welcome-page-ra-guide/WelcomePageRaGuide.tsx',
   'components/welcome-curtain/WelcomeCurtain.tsx',
   'lib/siteUrl.ts',
+  // The share image: drawn on the server with fixed colours (no theme), its platform and tier hues written once.
+  'lib/wrapShareImage.tsx',
+  'utils/wrapShareContent.ts',
   // The wrap's year colours, the one place they are written (docs/wrap-plan.md): the components read them as tokens.
   'utils/wrap.ts',
 ]
