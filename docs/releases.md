@@ -102,7 +102,7 @@ reads it runs. What each breaks without it, as `CLAUDE.md` used to say section b
 | `050_playtime_days` | Hours played per game and day, Steam and PlayStation (#208) | pre and prod 2026-11-21 (ahead of the code; additive, nothing reads it before #208) | Each Steam read and PSN enrichment logs the missing table; nothing fails, the hours just are not kept |
 | `051_wrap` | The annual wrap's snapshots, `wrap_snapshots` (#172) | pre and prod 2026-11-21 (ahead of the code; additive, nothing reads it before #172) | The wrap's cron and admin build answer 500; nothing else reads it. Idempotent (`IF NOT EXISTS`) |
 | `052_playtime_days_ra` | `playtime_days.source` accepts `'ra'` (RA hours, #227) | pre and prod 2026-11-22 (ahead of the code; only widens the check) | Every RA hours write fails the table's check and is logged; nothing else fails, the hours just are not kept |
-| `053_collection_facts` | `score_games.rarest` and the `game_release` table (#171) | not applied yet | `score_games` reads and writes of the score refresh fail (Vault Points stop updating) until the column exists: apply it before the code |
+| `053_collection_facts` | `score_games.rarest` and the `game_release` table (#171) | pre and prod 2026-11-22 (ahead of the code; additive) | `score_games` reads and writes of the score refresh fail (Vault Points stop updating) until the column exists: apply it before the code |
 
 `—`: not written down in `CLAUDE.md` (the worklog archive may say). All of `041`–`044` are in production since the 1.7.0
 release (2026-11-02).
