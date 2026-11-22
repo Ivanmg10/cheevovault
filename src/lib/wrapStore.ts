@@ -111,6 +111,13 @@ export type WrapEntryFigures = {
 
 export type WrapStatus = { seen: boolean; figures: WrapEntryFigures }
 
+/** A game of the year needs this many unlocks to be one of the banner's covers (or to be finished at 100 %). */
+export const BANNER_MIN_UNLOCKS = 25
+/** How many covers the banner is handed: more than fit, so the strip fills any width. */
+export const BANNER_COVERS = 12
+/** A snapshot game's (or finished game's) cover reference, as the banner takes it. */
+const COVER_OF = (g: string) => `jsonb_build_object('source', ${g}->'source', 'id', ${g}->'id', 'console', ${g}->'console', 'art', ${g}->'art')`
+
 /**
  * The light read behind the top bar's seal and the home's banner: only whether the player saw the story and the few figures
  * the banner says, taken out of the snapshot's JSON in SQL (its counts, and the five games with the most unlocks), never the
@@ -129,13 +136,27 @@ export async function readWrapStatus(userId: number, year: number): Promise<Wrap
             (w.data->>'gamesPlayed')::int AS games,
             jsonb_array_length(w.data->'completed') AS finished,
             COALESCE((
-              SELECT jsonb_agg(jsonb_build_object('source', t.g->'source', 'id', t.g->'id', 'console', t.g->'console', 'art', t.g->'art')
-                               ORDER BY (t.g->>'unlocks')::int DESC)
+              -- The banner's covers: a fresh handful each read from the games of the year with BANNER_MIN_UNLOCKS or more,
+              -- and every game finished at 100 % (not only the busiest, which are nearly always RA's).
+              SELECT jsonb_agg(p.c) FROM (
+                SELECT d.c FROM (
+                  SELECT DISTINCT ON (x.k) x.c FROM (
+                    SELECT (g->>'source') || ':' || (g->>'id') AS k, ${COVER_OF('g')} AS c
+                      FROM jsonb_array_elements(w.data->'games') AS e(g) WHERE (g->>'unlocks')::int >= $4
+                    UNION ALL
+                    SELECT (f->>'source') || ':' || (f->>'id'), ${COVER_OF('f')}
+                      FROM jsonb_array_elements(w.data->'completed') AS e(f)
+                  ) x ORDER BY x.k
+                ) d ORDER BY random() LIMIT $5
+              ) p
+            ), (
+              -- Nothing that qualifies (a short year): the five with the most unlocks.
+              SELECT jsonb_agg(${COVER_OF('t.g')} ORDER BY (t.g->>'unlocks')::int DESC)
                 FROM (SELECT e.g FROM jsonb_array_elements(w.data->'games') AS e(g) ORDER BY (e.g->>'unlocks')::int DESC LIMIT 5) t
             ), '[]'::jsonb) AS covers
        FROM wrap_snapshots w
       WHERE w.user_id = $1 AND w.year = $2 AND (w.data->>'version')::int = $3`,
-    [userId, year, WRAP_VERSION],
+    [userId, year, WRAP_VERSION, BANNER_MIN_UNLOCKS, BANNER_COVERS],
   )
   if (!row) return null
   return {

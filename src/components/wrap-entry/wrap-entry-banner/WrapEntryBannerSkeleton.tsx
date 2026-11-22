@@ -15,7 +15,7 @@ export default function WrapEntryBannerSkeleton({ label }: { label: string }) {
             <Skeleton radius="button" className="h-12 w-24" />
           </div>
         </div>
-        <Skeleton radius="tile" className={`${BANNER_COVERS} w-full lg:w-[46%] shrink-0`} />
+        <Skeleton radius="tile" className={`${BANNER_COVERS} w-full lg:w-[40%] shrink-0`} />
       </div>
     </div>
   )

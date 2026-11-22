@@ -10,14 +10,14 @@ import Button from '@/components/ui/Button'
 import Kicker from '@/components/ui/Kicker'
 import WrapCoverStrip from '@/components/wrap-page/wrap-cover-strip/WrapCoverStrip'
 import WrapEntryBannerSkeleton from './WrapEntryBannerSkeleton'
-import { BANNER_COVERS, BANNER_FRAME, BANNER_PANEL } from './wrapEntryBannerStyles'
+import { BANNER_COVER_BOX, BANNER_COVERS, BANNER_FRAME, BANNER_PANEL } from './wrapEntryBannerStyles'
 
 /**
  * The home's banner for the wrap, above the content from 25 December to 6 January (or with the preview on): the year's
- * figures, five covers of the year, "See your year" (or "Back to your year" once the story is seen) and "Not now", which
+ * figures, covers of the year (a fresh handful each visit, from the games with 25 unlocks or more and the ones finished), "See your year" (or "Back to your year" once the story is seen) and "Not now", which
  * hides it for this browser session only and never touches the account. It holds its room while the status is read and takes
  * none when there is nothing to show (no wrap yet, outside the window, dismissed). Framed by the year's gradient, the panel
- * washed in it and glowing behind the covers, which are the banner's picture (the owner found the first version plain, 2026-11-22).
+ * washed in it and glowing behind the covers, which are the banner's picture and fade into it (the owner found the first version plain, 2026-11-22).
  */
 export default function WrapEntryBanner() {
   const { T, lang } = useLanguage()
@@ -41,7 +41,7 @@ export default function WrapEntryBanner() {
       <div className={BANNER_PANEL}>
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-wrap-gradient opacity-[0.09]" />
         <div aria-hidden="true" className="absolute inset-y-0 right-0 w-full lg:w-3/5 -z-10 opacity-30 bg-[radial-gradient(ellipse_at_75%_50%,var(--wrap-a),transparent_65%)]" />
-        <div className="flex flex-col gap-2.5 min-w-0 flex-1">
+        <div className="relative z-10 flex flex-col gap-2.5 min-w-0 flex-1 lg:max-w-[46%]">
           <Kicker tone="accent" size="md">{T.wrap.entry.kicker}</Kicker>
           <h2 id="wrap-banner-title" className="font-display italic font-extrabold leading-[0.95] pr-2 text-[clamp(1.875rem,2.8vw,2.75rem)]">
             {fill(T.wrap.entry.title, { year })}
@@ -55,7 +55,7 @@ export default function WrapEntryBanner() {
           </div>
         </div>
         {covers.length > 0 && (
-          <div className="min-w-0 lg:w-[46%] lg:shrink-0">
+          <div className={BANNER_COVER_BOX}>
             <WrapCoverStrip games={covers.map((c) => ({ ...c, title: '' }))} height={BANNER_COVERS} justify="justify-start lg:justify-end" />
           </div>
         )}
