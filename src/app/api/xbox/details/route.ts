@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireXboxSession } from '@/lib/apiAuth'
 import { findXboxGame, isTitleId, xboxFailure } from '@/lib/xboxClient'
 import { igdbXboxArt, igdbXboxDetails } from '@/lib/igdbClient'
+import { recordReleases } from '@/lib/gameRelease'
+import { parseReleaseYear } from '@/utils/utils'
 import { cachedJson } from '@/lib/httpCache'
 import { TTL } from '@/lib/steamCache'
 import { withXboxTelemetry } from '@/lib/xboxTelemetry'
@@ -38,6 +40,8 @@ async function get(req: NextRequest) {
       console.error('[xbox/details] art', titleId, err)
       return null
     })
+    // IGDB's date is in hand: keep its year for the collection page (best effort).
+    await recordReleases('xbox', [{ gameId: game.id, year: parseReleaseYear(details.releaseDate) }])
     return cachedJson({ ...details, heroUrl: art?.heroUrl ?? null, coverUrl: art?.coverUrl ?? null }, TTL.schema)
   } catch (err) {
     console.error('[xbox/details]', titleId, err)
