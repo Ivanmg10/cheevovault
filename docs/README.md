@@ -16,6 +16,7 @@ What to read, and when.
 | [`social.md`](social.md) | Before touching presence, follows, the showcase, Vault Points or the rankings. |
 | [`rankings-plan.md`](rankings-plan.md) | Before changing the Vault Points formula, levels or account verification: the decisions and balance tests. |
 | [`wrap-plan.md`](wrap-plan.md) | Before building the annual wrap (#172): the snapshot built ahead, the screens, the archetype, the slices. |
+| [`collection-plan.md`](collection-plan.md) | Before building the collection page (#171): what counts, the page, the data, the slices. |
 | [`psn-scaling-and-rate-limits.md`](psn-scaling-and-rate-limits.md) | Before touching PSN sync, the single NPSSO, onboarding at scale or rate limits. |
 | [`psn-multi-account-pool.md`](psn-multi-account-pool.md) | Before adding more PSN service accounts, designing the pool or the sync UX. |
 | [`psn-implementation-brief.md`](psn-implementation-brief.md) | When another agent is going to implement the PSN verification, pool, queue or UX work. |

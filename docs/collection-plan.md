@@ -1,0 +1,64 @@
+# The collection page — build plan (#171)
+
+Status (2026-11-22): **plan, nothing built.** Design approved: **v4**, variant b "El ritmo", on the
+[collection canvas](https://claude.ai/artifact/4S4wdVf6yhgWH8WpX4q8iF#page-v4) (boards `C4`, `C4-movil`, `C4Juegos`,
+`C4Ideas`; every round in `docs/designs.md`). The owner's answers are on #171.
+
+## What it is
+
+`/coleccion`: a page of its own for the player's games finished at 100 %. The home's Collection section stays and gets a
+"Ver todo" that opens it, as groups do. **Private** (only the player; the public profile keeps its completed strip).
+**Separate from groups** (no filter, no shelf).
+
+What counts as finished is the one rule per platform already in `docs/library.md` and `src/utils/completionDates.ts` /
+`src/utils/perfectGames.ts` (RA mastery or completion, PSN platinum or the whole base set, Steam and Xbox the current set at
+100 %). Never a second definition. Hidden games and consoles never count; Xbox only for an admin.
+
+## The page (v4 "El ritmo", top to bottom)
+
+1. **Hero:** the latest 100 %, its picture fading into the text column through a soft mask, in both designs and themes.
+2. **Numbers** (grows out of the home's `CollectionNumbers`):
+   - a year × month calendar of the 100 %;
+   - this year's pace and its projection;
+   - "Cómo ha crecido": cumulative growth with milestones and a point per month; hover, tap and keyboard show the month,
+     "+N en el mes / total" and up to 3 games with cover and day (the line is `AchievementsLinePlot`'s family: recharts only
+     through the lazy chart);
+   - the weekday, the longest gap, the month streak;
+   - "Del primer logro al último": how long each 100 % took.
+3. **Charts** (the owner's pick, 2026-11-22, from the `C4Ideas` board): 1 Las horas de cada 100 %, 2 Lo más difícil que has
+   acabado, 3 A qué hora lo cierras, 4 Por consola, 5 Cada año, de dónde, 6 Tus meses del año, 8 Lo retro: la edad del juego.
+   **Not** 7 (Los siguientes) nor the donut that replaced it.
+4. **All games:** Mi orden / Por año / Por mes, each top to bottom with one heading per year or month; the chosen mode is a
+   synced preference (`src/utils/syncedPreferences.ts`). "Mi orden" is the home's own order (`usePerfectGamesOrder`).
+
+## Data
+
+- **The finished games, their dates and order:** what the home's section already builds client-side (`buildPerfectGames`,
+  `perfectDates`, `usePerfectGamesOrder` in `MainPageCollection.tsx`). The page reuses it; no new platform call.
+- **"Del primer logro al último" — the first unlock per game:** `score_games.unlocks` already holds `[unix day, points]`
+  pairs per scored game (migrations/040), so the first unlock day is the smallest non-zero day. A DB-only route
+  (`GET /api/collection/firsts`, `requireSession`, the player's own rows, hidden games out) answers
+  `{ [gameKey]: firstDayIso }`. No new storage.
+- **Hours (chart 1):** Steam `playtime_forever`, PSN `playtimeMinutes`, RA `useRaPlaytime` (#227). A game with no hours is
+  left out of the chart and the count says so ("de 28 con horas").
+- **Rarity (chart 2):** PSN platinum rarity and Steam's rarest achievement of the game from what the app already stores or
+  reads (the library and game data); RA's masters share only if already in hand. A platform with nothing in hand is left out.
+- **Hour of the day (chart 3):** the time of each game's completion date, in the reader's zone (`dates.ts`).
+- **Console (4), year by platform (5), months (6):** from the finished games' console and date.
+- **Release year (8):** RA's `Released`, IGDB's `first_release_date` where the app already reads it (PSN/Xbox enrichment,
+  `igdbClient.ts`), Steam's store date only if already in hand. Games with no known year are left out and the chart says
+  "de N con año conocido". No new provider, no bulk IGDB read (CLAUDE.md).
+
+## Rules that apply
+
+The library and the slant grammar; data never leans; one date format; nine languages, gender-neutral, no em dash;
+composed skeletons on the real boxes and a section lands whole; entrances by class; cards sharing a row are one height
+with no blank inside; 390, 1440, 2560 and the handhelds (1280×800, ~800×450, 760×360); the route is lazy and private
+(`requireSession`); the home's section gets its "Ver todo".
+
+## Slices
+
+1. **The page:** route, hero, numbers (calendar, pace, growth chart with its hover, weekday, gap, streak, first-to-last),
+   all games with the three modes and the synced preference, "Ver todo" on the home, skeleton, entrance, the firsts route.
+2. **The charts:** the seven picked on `C4Ideas`, as one section, each a block from the library with its own data util
+   (tested) and its "of N with data" line.
