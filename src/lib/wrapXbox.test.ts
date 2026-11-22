@@ -1,6 +1,7 @@
-jest.mock('@/lib/xboxClient', () => ({ xboxRecentAchievements: jest.fn(), xboxLanguage: jest.fn((lang: string) => `${lang}-X`) }))
+jest.mock('@/lib/xboxClient', () => ({ xboxRecentAchievements: jest.fn(), xboxLibrary: jest.fn(async () => []), xboxLanguage: jest.fn((lang: string) => `${lang}-X`) }))
 
-import { xboxRecentAchievements } from '@/lib/xboxClient'
+import { xboxLibrary, xboxRecentAchievements } from '@/lib/xboxClient'
+import { visibleUnlocks } from '@/utils/wrapUnlocks'
 import { readXbox } from './wrapXbox'
 
 test('reads the year through the cached reader and turns it into unlocks; it has no finished games', async () => {
@@ -16,4 +17,17 @@ test('reads the year through the cached reader and turns it into unlocks; it has
 test('a failing read is thrown, so Xbox is left out', async () => {
   ;(xboxRecentAchievements as jest.Mock).mockRejectedValue(new Error('quota'))
   await expect(readXbox('4', 'xuid', 'en')).rejects.toThrow('quota')
+})
+
+test('each unlock takes its game consoles from the library, so an unticked console leaves it out', async () => {
+  ;(xboxRecentAchievements as jest.Mock).mockResolvedValue([
+    { earnedAt: '2026-11-21T18:00:00.000Z', gameId: 1, gameTitle: 'Assassin’s Creed Shadows', gameIconUrl: null, achievementId: 'r', name: 'The Ronin', iconUrl: null },
+    { earnedAt: '2026-10-02T18:00:00.000Z', gameId: 2, gameTitle: 'Halo 3', gameIconUrl: null, achievementId: 'h', name: 'Finish', iconUrl: null },
+  ])
+  ;(xboxLibrary as jest.Mock).mockResolvedValue([{ id: 1, consoleName: 'Xbox Series · PC' }, { id: 2, consoleName: 'Xbox 360' }])
+  const read = await readXbox('4', 'xuid', 'en')
+  expect(read.unlocks.map((u) => u.console)).toEqual(['Xbox Series · PC', 'Xbox 360'])
+  const window = { from: 0, cut: Date.parse('2027-01-01T00:00:00Z') / 1000 }
+  const kept = visibleUnlocks(read.unlocks, window, new Set(), new Set(['Xbox Series', 'Xbox One', 'PC']))
+  expect(kept.map((u) => u.title)).toEqual(['Finish'])
 })
