@@ -70,11 +70,13 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
         </div>
       </div>
 
-      <div className="relative min-h-56 short:min-h-48 @min-[52rem]:min-h-[clamp(14rem,20vw,22rem)] flex items-center justify-center p-4">
+      <div className="relative min-h-64 short:min-h-48 @min-[52rem]:min-h-[clamp(16rem,26vw,34rem)]">
         {top ? (
           <>
-            <div className={`${FADE_STACKED} ${FADE_BESIDE}`}>
-              <GameCover source={top.source} id={top.id} iconUrl={top.iconUrl} className="h-48 short:h-36 @min-[52rem]:h-[clamp(12rem,18vw,20rem)]" />
+            <div className="absolute inset-0 flex justify-center @min-[52rem]:justify-end">
+              <div className={`h-full max-w-full ${FADE_STACKED} ${FADE_BESIDE}`}>
+                <GameCover source={top.source} id={top.id} iconUrl={top.iconUrl} className="h-full" />
+              </div>
             </div>
             <Link
               href={gameHref(top.source, top.id, subject)}
@@ -85,7 +87,9 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
             </Link>
           </>
         ) : (
-          <IconTrophy className="w-24 h-24 text-text-secondary/40" strokeWidth={1.5} aria-hidden="true" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <IconTrophy className="w-24 h-24 text-text-secondary/40" strokeWidth={1.5} aria-hidden="true" />
+          </div>
         )}
       </div>
       </div>

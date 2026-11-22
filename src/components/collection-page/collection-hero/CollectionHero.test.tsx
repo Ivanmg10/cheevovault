@@ -34,7 +34,7 @@ test('the strip shows each of the latest games as a link named with its date', (
 
 test('the picture is never cropped: the cover is the library one, sized by height', () => {
   render(<CollectionHero latest={[game(1)]} counts={counts} total={1} thisYear={1} year={2026} />)
-  const big = screen.getAllByTestId('cover-1').find((c) => c.className.includes('h-48'))!
+  const big = screen.getAllByTestId('cover-1').find((c) => c.className.includes('h-full'))!
   expect(big.className).not.toMatch(/object-cover|w-full/)
   expect(big.parentElement?.className).toMatch(/mask-image/)
 })

@@ -28,9 +28,9 @@ export default function CollectionGaps({ gap, run, months, since }: { gap: Gap |
   const n = (value: number) => value.toLocaleString(lang)
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 flex-1">
       <SectionHead title={t.title} size="md" />
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 flex-1 justify-between">
         <GapLine
           value={gap ? n(gap.days) : '0'}
           label={plural(gap?.days ?? 0, t.longest, lang)}

@@ -35,9 +35,10 @@ export default function CollectionPace({ pace, years }: { pace: Pace; years: { y
         <Figure label={fill(t.averageGap)} value={pace.averageGap === null ? t.needTwo : days(pace.averageGap)} sub={pace.averageGap === null ? undefined : t.averageGapSub} />
       </div>
 
-      <div className="mt-auto flex flex-col gap-1.5">
+      <div className="flex-1 flex flex-col gap-1.5">
         <Kicker>{t.byYear}</Kicker>
         <CollectionBars
+          fill
           label={t.byYearAria.replace('{list}', years.map((y) => `${y.year}: ${y.count}`).join(', '))}
           bars={years.map(({ year, count }) => ({ key: year, label: `'${String(year).slice(2)}`, count, accent: year === pace.year }))}
         />

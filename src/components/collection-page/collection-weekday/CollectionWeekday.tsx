@@ -18,8 +18,9 @@ export default function CollectionWeekday({ counts }: { counts: number[] }) {
   return (
     <div className="flex flex-col gap-3 flex-1">
       <SectionHead title={t.title} size="md" />
-      <div className="mt-auto flex flex-col gap-3">
+      <div className="flex-1 flex flex-col gap-3">
         <CollectionBars
+          fill
           label={t.aria.replace('{list}', names.map((n, i) => `${n}: ${counts[i]}`).join(', '))}
           bars={names.map((label, i) => ({ key: i, label, count: counts[i], accent: top > 0 && counts[i] === top }))}
         />
