@@ -1873,7 +1873,6 @@ export const en = {
   wrap: {
     kicker: 'Year in review',
     title: 'Your {year}',
-    titleNew: 'Your first days',
     line: 'From 1 Jan to 24 Dec, on {platforms}. Only you see it.',
     lineNew: 'Since your first achievement, on {date}. Only you see it.',
     loading: 'Loading your year',
@@ -1883,6 +1882,7 @@ export const en = {
     retry: 'Try again',
     preview: {
       build: 'Prepare my wrap now',
+      rebuild: 'Make it again with today’s data',
       hint: 'It uses your data up to today. The real one is made on 24 December.',
       notice: 'Preview with your data up to {date}. The real wrap is made on 24 December.',
       errors: {

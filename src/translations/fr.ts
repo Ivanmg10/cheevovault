@@ -1872,7 +1872,6 @@ export const fr: Translations = {
   wrap: {
     kicker: 'Bilan de l’année',
     title: 'Ton {year}',
-    titleNew: 'Tes premiers jours',
     line: 'Du 1er janv. au 24 déc., sur {platforms}. Personne d’autre que toi ne le voit.',
     lineNew: 'Depuis ton premier succès, le {date}. Personne d’autre ne le voit.',
     loading: 'Chargement de ton année',
@@ -1882,6 +1881,7 @@ export const fr: Translations = {
     retry: 'Réessayer',
     preview: {
       build: 'Préparer mon bilan maintenant',
+      rebuild: 'Refaire avec les données du jour',
       hint: 'Il utilise tes données jusqu’à aujourd’hui. Le vrai est préparé le 24 décembre.',
       notice: 'Aperçu avec tes données jusqu’au {date}. Le vrai bilan est préparé le 24 décembre.',
       errors: {

@@ -30,7 +30,7 @@ import { WRAP_PAGE } from '../wrapStyles'
  * data is left out, an act with no blocks too, and the acts are numbered by those that are left. `onReplay` is the top's
  * "Watch the story again".
  */
-export default function WrapPageBody({ snapshot, onReplay }: { snapshot: WrapSnapshot; onReplay?: () => void }) {
+export default function WrapPageBody({ snapshot, onReplay, onRebuilt }: { snapshot: WrapSnapshot; onReplay?: () => void; onRebuilt?: () => void }) {
   const { T } = useLanguage()
   // The browser's own zone: undefined means "this one" for every helper below.
   const view = useMemo(() => buildWrapView(snapshot), [snapshot])
@@ -60,7 +60,7 @@ export default function WrapPageBody({ snapshot, onReplay }: { snapshot: WrapSna
 
   return (
     <div className={WRAP_PAGE}>
-      {snapshot.pass === 0 && <WrapPreviewNotice builtAt={snapshot.builtAt} />}
+      {snapshot.pass === 0 && <WrapPreviewNotice year={snapshot.year} builtAt={snapshot.builtAt} onRebuilt={onRebuilt} />}
       <WrapPageHero view={view} onReplay={onReplay} />
       {shown.map(([name, blocks], i) => (
         <WrapPageAct key={name} n={i + 1} name={name}>

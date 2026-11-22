@@ -1872,7 +1872,6 @@ export const it: Translations = {
   wrap: {
     kicker: 'Riepilogo dell\'anno',
     title: 'Il tuo {year}',
-    titleNew: 'I tuoi primi giorni',
     line: 'Dal 1 gen al 24 dic, su {platforms}. Lo vedi solo tu.',
     lineNew: 'Dal tuo primo obiettivo, il {date}. Lo vedi solo tu.',
     loading: 'Caricamento del tuo anno',
@@ -1882,6 +1881,7 @@ export const it: Translations = {
     retry: 'Riprova',
     preview: {
       build: 'Prepara il mio riepilogo ora',
+      rebuild: 'Rifallo con i dati di oggi',
       hint: 'Usa i tuoi dati fino a oggi. Quello vero viene preparato il 24 dicembre.',
       notice: 'Anteprima con i tuoi dati fino al {date}. Il riepilogo vero viene preparato il 24 dicembre.',
       errors: {

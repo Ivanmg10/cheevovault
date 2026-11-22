@@ -12,7 +12,7 @@ import type { WrapView } from '@/utils/wrapView'
 
 /**
  * The page's top: the year's title in the display italic, who sees it, and the year's biggest covers. A player who joined
- * this year gets "Your first days" and the day they began instead of the year's span. The year's gradient is the rule over it.
+ * this year gets the day they began instead of the year's span; the title is always the year. The year's gradient is the rule over it.
  * With `onReplay` it offers to watch the story again (the page does; the story's own intro, which reuses this top, does not).
  */
 export default function WrapPageHero({ view, onReplay }: { view: WrapView; onReplay?: () => void }) {
@@ -29,7 +29,7 @@ export default function WrapPageHero({ view, onReplay }: { view: WrapView; onRep
         <span aria-hidden="true" className="block h-1.5 w-24 rounded-(--bar-radius) bg-wrap-gradient enter-rise [--i:0]" />
         <Kicker tone="accent" size="md">{T.wrap.kicker}</Kicker>
         <h1 id="wrap-title" className="font-display italic font-extrabold leading-[0.88] pr-3 text-[clamp(3.5rem,7.4vw,8.5rem)] short:text-[3.5rem]">
-          {joined ? T.wrap.titleNew : fill(T.wrap.title, { year: snapshot.year })}
+          {fill(T.wrap.title, { year: snapshot.year })}
         </h1>
         <p className="text-[clamp(1rem,1.6vw,1.5rem)] text-text-secondary max-w-prose">{line}</p>
         {onReplay && (

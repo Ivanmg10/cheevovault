@@ -167,11 +167,11 @@ describe('a short year is a short page, never an empty one', () => {
     expect(screen.getByRole('region', { name: 'Your style' })).toBeInTheDocument()
   })
 
-  test('a player who joined this year gets "your first days" and the day they began', () => {
+  test('a player who began this year keeps the year as the title and gets the day they began', () => {
     const full = wrapSnapshot()
     mockWrap.mockReturnValue(loaded(wrapSnapshot({ joinedThisYear: true, unlocks: full.unlocks.filter((u) => u[0] > Date.UTC(2026, 9, 1) / 1000), hoursSince: null })))
     render(<WrapPage year={2026} />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Your first days' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Your 2026' })).toBeInTheDocument()
     expect(screen.getByText(/Since your first achievement, on/)).toBeInTheDocument()
     expect(screen.getByText(/All of them, since/)).toBeInTheDocument()
   })

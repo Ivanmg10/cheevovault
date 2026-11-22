@@ -43,7 +43,7 @@ export default function WrapPage({ year }: { year: number }) {
         }}
       />
     )
-  } else body = <WrapPageBody snapshot={wrap.data} onReplay={() => setReplay(true)} />
+  } else body = <WrapPageBody snapshot={wrap.data} onReplay={() => setReplay(true)} onRebuilt={refetch} />
 
   return (
     <div className="wrap-root bg-bg-main text-text-main min-h-full" style={style ? wrapStyle(style) : undefined}>

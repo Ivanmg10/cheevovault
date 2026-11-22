@@ -21,18 +21,15 @@ export type WrapUser = {
   xboxxuid: string | null
   admin: boolean
   psnVerified: boolean
-  /** No wrap of an earlier year is kept: this is the player's first (the users table keeps no sign-up date). */
-  firstWrap: boolean
   preferences: Record<string, unknown> | null
 }
 
-export async function loadWrapUser(userId: number, year: number): Promise<WrapUser | null> {
+export async function loadWrapUser(userId: number): Promise<WrapUser | null> {
   const [row] = await queryRows<Omit<WrapUser, 'admin'> & { admin: boolean | null }>(
     `SELECT id, rausername, raid, steamid, psnaccountid, xboxxuid, admin, preferences,
-            (psn_verified_at IS NOT NULL) AS "psnVerified",
-            NOT EXISTS (SELECT 1 FROM wrap_snapshots w WHERE w.user_id = users.id AND w.year < $2) AS "firstWrap"
+            (psn_verified_at IS NOT NULL) AS "psnVerified"
        FROM users WHERE id = $1`,
-    [userId, year],
+    [userId],
   )
   return row ? { ...row, admin: row.admin === true } : null
 }

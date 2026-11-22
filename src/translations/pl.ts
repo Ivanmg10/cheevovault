@@ -1872,7 +1872,6 @@ export const pl: Translations = {
   wrap: {
     kicker: 'Podsumowanie roku',
     title: 'Twój {year}',
-    titleNew: 'Twoje pierwsze dni',
     line: 'Od 1 sty do 24 gru, na {platforms}. Widzisz to tylko Ty.',
     lineNew: 'Od Twojego pierwszego osiągnięcia, {date}. Widzisz to tylko Ty.',
     loading: 'Wczytywanie Twojego roku',
@@ -1882,6 +1881,7 @@ export const pl: Translations = {
     retry: 'Spróbuj ponownie',
     preview: {
       build: 'Przygotuj moje podsumowanie teraz',
+      rebuild: 'Utwórz ponownie z dzisiejszymi danymi',
       hint: 'Używa twoich danych do dziś. Prawdziwe powstaje 24 grudnia.',
       notice: 'Podgląd z twoimi danymi do {date}. Prawdziwe podsumowanie powstaje 24 grudnia.',
       errors: {

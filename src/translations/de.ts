@@ -1872,7 +1872,6 @@ export const de: Translations = {
   wrap: {
     kicker: 'Jahresrückblick',
     title: 'Dein {year}',
-    titleNew: 'Deine ersten Tage',
     line: 'Vom 1. Jan. bis 24. Dez., auf {platforms}. Nur du siehst es.',
     lineNew: 'Seit deinem ersten Erfolg, am {date}. Nur du siehst es.',
     loading: 'Dein Jahr wird geladen',
@@ -1882,6 +1881,7 @@ export const de: Translations = {
     retry: 'Erneut versuchen',
     preview: {
       build: 'Meinen Rückblick jetzt erstellen',
+      rebuild: 'Mit den heutigen Daten neu erstellen',
       hint: 'Er nutzt deine Daten bis heute. Der echte entsteht am 24. Dezember.',
       notice: 'Vorschau mit deinen Daten bis {date}. Der echte Rückblick entsteht am 24. Dezember.',
       errors: {

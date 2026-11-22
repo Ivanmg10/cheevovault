@@ -1872,7 +1872,6 @@ export const pt: Translations = {
   wrap: {
     kicker: 'Resumo do ano',
     title: 'O teu {year}',
-    titleNew: 'Os teus primeiros dias',
     line: 'De 1 jan a 24 dez, em {platforms}. Só tu vês.',
     lineNew: 'Desde a tua primeira conquista, a {date}. Só tu vês.',
     loading: 'A carregar o teu ano',
@@ -1882,6 +1881,7 @@ export const pt: Translations = {
     retry: 'Tentar de novo',
     preview: {
       build: 'Preparar o meu resumo agora',
+      rebuild: 'Refazer com os dados de hoje',
       hint: 'Usa os teus dados até hoje. O verdadeiro é preparado a 24 de dezembro.',
       notice: 'Pré-visualização com os teus dados até {date}. O resumo verdadeiro é preparado a 24 de dezembro.',
       errors: {

@@ -33,6 +33,21 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — The wrap: PSN completions, the year as title, a preview rebuild (`feat/172-annual-wrap`)
+
+**Did** — The owner's preview showed 13 games at 100 % for 2026 against their 19 or 20, and "Tus primeros días" as the
+title. PSN: `wrapPsn` called `withEnrichment` without the completion rule, so only games with DLC (whose base date is
+stored in `completed_at`) counted; every platinum without DLC (dated by its last trophy, as `psnLibrary` does) was
+missed: 1 of 8 in 2026. It now passes the stored dates as `psnLibrary` does, and its test runs the real
+`withCompletion` (the mock that handed games back hid this). Steam (3) and RA (9) were checked against the database
+and were right. The title is always "Tu {year}"; "since your first achievement" now shows only for a real newcomer
+(nothing in the score played before the year), not for everyone's first wrap (`firstWrap`, added the day before, is
+gone; `users` has no sign-up date). The preview notice offers "Rehacer con mis datos de hoy" (`Notice`'s action),
+since a kept preview had no way to be made again.
+**Watch out** — A build failure no longer spends one of the three hourly tries.
+
+---
+
 ## 2026-11-22 — Annual wrap: the story, slice 3 (`feat/172-annual-wrap`)
 
 **Did** — The story of the wrap (#172): on `/wrap/[year]` the first visit (`storySeenAt` null, a preview too) opens it full screen, lazily, and the page

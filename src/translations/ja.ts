@@ -1872,7 +1872,6 @@ export const ja: Translations = {
   wrap: {
     kicker: '1年のまとめ',
     title: 'あなたの{year}年',
-    titleNew: 'はじめの数日',
     line: '1月1日から12月24日まで、{platforms}。あなただけに表示されます。',
     lineNew: '最初の実績の{date}から。あなただけに表示されます。',
     loading: 'あなたの1年を読み込み中',
@@ -1882,6 +1881,7 @@ export const ja: Translations = {
     retry: '再試行',
     preview: {
       build: '今すぐ1年のまとめを作成',
+      rebuild: '今日のデータで作り直す',
       hint: '今日までのデータを使います。本番のまとめは12月24日に作成されます。',
       notice: '{date}までのデータによるプレビューです。本番のまとめは12月24日に作成されます。',
       errors: {

@@ -16,7 +16,7 @@ import { buildWrap, WrapUnavailable } from './wrapBuild'
 
 const T = (iso: string) => Date.parse(iso) / 1000
 const user = (over: Record<string, unknown> = {}) => ({
-  id: 4, rausername: 'me', raid: 'k', steamid: '7656', psnaccountid: 'acc', xboxxuid: 'x1', admin: false, psnVerified: true, firstWrap: false, preferences: null, ...over,
+  id: 4, rausername: 'me', raid: 'k', steamid: '7656', psnaccountid: 'acc', xboxxuid: 'x1', admin: false, psnVerified: true, preferences: null, ...over,
 })
 const unlock = (over: Record<string, unknown>) => ({
   source: 'ra', t: T('2026-03-01T10:00:00Z'), gameId: 1, key: '1', title: 'T', gameTitle: 'G', console: 'SNES', gameArt: null, badge: null, points: 5, trueRatio: 10, hardcore: true, grade: null, rarity: null, ...over,
@@ -27,7 +27,7 @@ beforeEach(() => {
   jest.spyOn(console, 'error').mockImplementation(() => {})
   ;(loadWrapUser as jest.Mock).mockResolvedValue(user())
   ;(loadHidden as jest.Mock).mockResolvedValue({ games: new Set(), consoles: {} })
-  ;(loadScore as jest.Mock).mockResolvedValue({ steam: [{ id: 620, title: 'Portal 2', total: 3, completed: false }], known: new Set(['ra:1']), before: new Set() })
+  ;(loadScore as jest.Mock).mockResolvedValue({ steam: [{ id: 620, title: 'Portal 2', total: 3, completed: false }], known: new Set(['ra:1']), before: new Set(['ra:1']) })
   ;(loadHours as jest.Mock).mockResolvedValue({ minutes: new Map([['620', 120]]), since: '2026-11-21', rows: new Map() })
   ;(loadPeriods as jest.Mock).mockResolvedValue([{ source: 'ra', start: '2026-03-01', points: 80 }])
   ;(raCredentials as jest.Mock).mockReturnValue({ rausername: 'me', key: 'k' })
@@ -105,8 +105,8 @@ test('a player with nothing linked, or no player, has no snapshot', async () => 
   expect(await buildWrap(4, 2026, 1)).toBeNull()
 })
 
-test('a player with no earlier wrap says it is their first, and the second pass cuts later', async () => {
-  ;(loadWrapUser as jest.Mock).mockResolvedValue(user({ firstWrap: true }))
+test('a player with nothing played before the year is a newcomer, and the second pass cuts later', async () => {
+  ;(loadScore as jest.Mock).mockResolvedValue({ steam: [], known: new Set(['ra:1']), before: new Set() })
   const snap = (await buildWrap(4, 2026, 2))!
   expect(snap.joinedThisYear).toBe(true)
   expect(snap.pass).toBe(2)
