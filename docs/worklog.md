@@ -45,6 +45,11 @@ and were right. The title is always "Tu {year}"; "since your first achievement" 
 gone; `users` has no sign-up date). The preview notice offers "Rehacer con mis datos de hoy" (`Notice`'s action),
 since a kept preview had no way to be made again.
 **Watch out** — A build failure no longer spends one of the three hourly tries.
+**Later the same day** — Xbox unlocks now take their game's consoles from the library (`xboxLibrary`, as
+`useConsoleVisibility` does): the feed only says "Xbox", so a player who ticks only Xbox 360 still got Series
+achievements (the owner's "The Ronin"). The story's "Terminados del todo" (owner: "soso") is the count big over the
+year's covers going by in two rows, the landing's closing band (`CoverReel`, `WrapStoryReel`) tinted in the year's
+colours; the dated list stays on the page.
 
 ---
 
