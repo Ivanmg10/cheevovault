@@ -4,7 +4,10 @@
  */
 export const WRAP_ACT_TITLE = 'font-display italic font-extrabold leading-none pr-2 text-[clamp(2.5rem,4.4vw,4.5rem)]'
 export const WRAP_TITLE = 'font-display italic font-extrabold leading-[0.95] pr-2 text-[clamp(1.75rem,3.4vw,3.5rem)]'
-export const WRAP_BIG = 'font-display italic font-extrabold leading-[0.85] pr-2 tabular-nums text-[clamp(4.5rem,11vw,10rem)] short:text-[4.5rem]'
+/** The big figure's type alone, for a figure that brings its own padding (the streak's plate). */
+export const WRAP_BIG_TYPE = 'font-display italic font-extrabold leading-[0.85] tabular-nums text-[clamp(4.5rem,11vw,10rem)] short:text-[4.5rem]'
+/** The big figure: its type, and room on the right so the italic is never cut. */
+export const WRAP_BIG = `${WRAP_BIG_TYPE} pr-2`
 export const WRAP_FIGURE = 'font-display italic font-extrabold leading-[0.9] pr-1 tabular-nums text-[clamp(2.5rem,5vw,5rem)] short:text-[2.5rem]'
 export const WRAP_LINE = 'text-[clamp(0.9375rem,1.3vw,1.375rem)] text-text-secondary'
 

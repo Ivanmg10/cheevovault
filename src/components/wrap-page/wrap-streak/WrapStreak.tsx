@@ -12,11 +12,12 @@ import { plural } from '@/utils/utils'
 import { fill } from '@/utils/wrapText'
 import type { WrapView } from '@/utils/wrapView'
 import WrapBlock from '../wrap-block/WrapBlock'
-import { WRAP_BIG, WRAP_LINE } from '../wrapStyles'
+import { WRAP_BIG_TYPE, WRAP_LINE } from '../wrapStyles'
 
 /**
  * "Your longest streak": the days on a slanted plate in the streak's own tier colour (never the year's), as everywhere a
- * streak is coloured. The streak is the player's own mark, so it leans; the text stays upright. Under it, each platform's own
+ * streak is coloured. The streak is the player's own mark, so it leans; the text stays upright, with the same room on both
+ * sides of the plate (the big figure's own `pr-2` used to win over the plate's padding on the right). Under it, each platform's own
  * longest streak (when there are two or more) and the year's days with an achievement, so the card holds as much as the one beside it.
  */
 export default function WrapStreak({ view, wide = false }: { view: WrapView; wide?: boolean }) {
@@ -29,7 +30,7 @@ export default function WrapStreak({ view, wide = false }: { view: WrapView; wid
     <WrapBlock kicker={T.wrap.rhythm.streak} wide={wide}>
       <span
         data-tier={tier.id}
-        className={`${SLANT_PLATE} before:bg-(--plate) self-start inline-flex items-center px-[0.34em] py-[0.06em] ${WRAP_BIG} enter-rise`}
+        className={`${SLANT_PLATE} before:bg-(--plate) self-start inline-flex items-center px-[0.3em] py-[0.06em] ${WRAP_BIG_TYPE} enter-rise`}
         style={{ '--plate': `rgb(${tier.color} / 0.16)`, color: streakInk(tier) } as CSSProperties}
       >
         {plural(streak.days, T.plurals.days, lang)}
