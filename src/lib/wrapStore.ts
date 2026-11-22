@@ -1,4 +1,5 @@
 import pool from '@/lib/db'
+import type { GameSource } from '@/types/game'
 import { queryRows } from '@/lib/queryRows'
 import { compareAll } from '@/utils/wrapComparisons'
 import { WRAP_VERSION, type WrapComparisons, type WrapFigures, type WrapSnapshot } from '@/types/wrap'
@@ -98,4 +99,47 @@ export async function markWrapStorySeen(userId: number, year: number): Promise<'
   if ((rowCount ?? 0) > 0) return 'marked'
   const [row] = await queryRows<{ one: number }>(`SELECT 1 AS one FROM wrap_snapshots WHERE user_id = $1 AND year = $2`, [userId, year])
   return row ? 'already' : 'none'
+}
+
+/** What the way in shows of a wrap: the three figures of the banner and up to five covers (the year's biggest games). */
+export type WrapEntryFigures = {
+  achievements: number
+  games: number
+  finished: number
+  covers: { source: GameSource; id: number; console: string | null; art: string | null }[]
+}
+
+export type WrapStatus = { seen: boolean; figures: WrapEntryFigures }
+
+/**
+ * The light read behind the top bar's seal and the home's banner: only whether the player saw the story and the few figures
+ * the banner says, taken out of the snapshot's JSON in SQL (its counts, and the five games with the most unlocks), never the
+ * snapshot itself. Null when there is none, or one of an older shape (the same "not ready" as `readWrapSnapshot`).
+ */
+export async function readWrapStatus(userId: number, year: number): Promise<WrapStatus | null> {
+  const [row] = await queryRows<{
+    story_seen_at: Date | string | null
+    achievements: number
+    games: number | null
+    finished: number
+    covers: WrapEntryFigures['covers']
+  }>(
+    `SELECT w.story_seen_at,
+            jsonb_array_length(w.data->'unlocks') AS achievements,
+            (w.data->>'gamesPlayed')::int AS games,
+            jsonb_array_length(w.data->'completed') AS finished,
+            COALESCE((
+              SELECT jsonb_agg(jsonb_build_object('source', t.g->'source', 'id', t.g->'id', 'console', t.g->'console', 'art', t.g->'art')
+                               ORDER BY (t.g->>'unlocks')::int DESC)
+                FROM (SELECT e.g FROM jsonb_array_elements(w.data->'games') AS e(g) ORDER BY (e.g->>'unlocks')::int DESC LIMIT 5) t
+            ), '[]'::jsonb) AS covers
+       FROM wrap_snapshots w
+      WHERE w.user_id = $1 AND w.year = $2 AND (w.data->>'version')::int = $3`,
+    [userId, year, WRAP_VERSION],
+  )
+  if (!row) return null
+  return {
+    seen: row.story_seen_at !== null,
+    figures: { achievements: row.achievements, games: row.games ?? 0, finished: row.finished, covers: row.covers },
+  }
 }

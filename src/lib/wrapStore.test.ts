@@ -3,7 +3,7 @@ jest.mock('@/lib/queryRows', () => ({ queryRows: jest.fn() }))
 
 import pool from '@/lib/db'
 import { queryRows } from '@/lib/queryRows'
-import { markWrapStorySeen, nextWrapPlayer, readWrapSnapshot, saveWrapSnapshot, writeComparisons } from './wrapStore'
+import { markWrapStorySeen, nextWrapPlayer, readWrapSnapshot, readWrapStatus, saveWrapSnapshot, writeComparisons } from './wrapStore'
 import { WRAP_VERSION, type WrapSnapshot } from '@/types/wrap'
 
 const query = pool.query as jest.Mock
@@ -102,4 +102,22 @@ test('a story already seen is left as it was, and a wrap that was never built ha
   query.mockResolvedValueOnce({ rowCount: 0, rows: [] })
   rows.mockResolvedValueOnce([])
   expect(await markWrapStorySeen(4, 2026)).toBe('none')
+})
+
+test('the way in\'s status reads the counts and five covers in SQL, for the player\'s own row and the current shape only', async () => {
+  const covers = [{ source: 'ra', id: 1, console: 'SNES', art: '/a.png' }]
+  rows.mockResolvedValue([{ story_seen_at: null, achievements: 2102, games: 64, finished: 11, covers }])
+  expect(await readWrapStatus(4, 2026)).toEqual({ seen: false, figures: { achievements: 2102, games: 64, finished: 11, covers } })
+  const [sql, params] = rows.mock.calls[0]
+  expect(params).toEqual([4, 2026, WRAP_VERSION])
+  expect(sql).toContain("jsonb_array_length(w.data->'unlocks')")
+  expect(sql).toContain('LIMIT 5')
+  expect(sql).not.toMatch(/SELECT\s+(w\.)?data\b/)
+})
+
+test('the status says seen when the story was, and none (or an older shape) is not ready', async () => {
+  rows.mockResolvedValue([{ story_seen_at: '2026-12-25T10:00:00Z', achievements: 1, games: null, finished: 0, covers: [] }])
+  expect(await readWrapStatus(4, 2026)).toEqual({ seen: true, figures: { achievements: 1, games: 0, finished: 0, covers: [] } })
+  rows.mockResolvedValue([])
+  expect(await readWrapStatus(4, 2026)).toBeNull()
 })
