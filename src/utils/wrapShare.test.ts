@@ -1,5 +1,5 @@
 import { wrapSnapshot } from '@/test-utils/wrapFixtures'
-import { availablePicks, blocksOf, DEFAULT_PICKS, fitCovers, MAX_BLOCKS, parsePicks, shareFileName, shareImageUrl, startingPicks, togglePick } from './wrapShare'
+import { availablePicks, blocksOf, DEFAULT_PICKS, fitCovers, MAX_BLOCKS, parsePicks, shareFileName, shareImageUrl, startingPicks, togglePick, withoutXbox } from './wrapShare'
 import { buildWrapView } from './wrapView'
 
 describe('parsePicks', () => {
@@ -80,4 +80,15 @@ describe('fitCovers', () => {
     expect(fitCovers([{ ratio: 3 }], 100, 200, 8)).toHaveLength(1)
     expect(fitCovers([], 100, 200, 8)).toEqual([])
   })
+})
+
+test('the image never carries Xbox, which is shown to nobody but admins', () => {
+  const s = wrapSnapshot()
+  const x = { ...s, platforms: [...s.platforms, 'xbox' as const], unlocks: [...s.unlocks, [s.unlocks[0][0], 'xbox', 9, 'a'] as typeof s.unlocks[number]], games: [...s.games, { ...s.games[0], source: 'xbox' as const, id: 9 }], gamesPlayed: s.gamesPlayed + 1 }
+  const out = withoutXbox(x)
+  expect(out.platforms).not.toContain('xbox')
+  expect(out.unlocks.some((u) => u[1] === 'xbox')).toBe(false)
+  expect(out.games.some((g) => g.source === 'xbox')).toBe(false)
+  expect(out.gamesPlayed).toBe(s.gamesPlayed)
+  expect(withoutXbox(s)).toBe(s)
 })

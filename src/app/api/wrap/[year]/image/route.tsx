@@ -8,7 +8,7 @@ import { loadMessages } from '@/translations/load'
 import { isTimeZone } from '@/utils/dates'
 import { isLang, type Lang } from '@/utils/languages'
 import { wrapYear } from '@/utils/wrap'
-import { parsePicks } from '@/utils/wrapShare'
+import { parsePicks, withoutXbox } from '@/utils/wrapShare'
 import { artsOf, buildShareContent, textOf } from '@/utils/wrapShareContent'
 import { buildWrapView } from '@/utils/wrapView'
 
@@ -37,7 +37,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ year: st
     const stored = await readWrapSnapshot(Number(auth.id), year)
     if (!stored) return NextResponse.json({ error: 'wrap-not-ready', retryable: false }, { status: 404 })
 
-    const view = buildWrapView(stored.data, tz ?? 'UTC')
+    const view = buildWrapView(withoutXbox(stored.data), tz ?? 'UTC')
     const content = buildShareContent(view, picks, await loadMessages(lang), lang, auth.user.name)
     const [fonts, arts] = await Promise.all([loadFonts(lang, textOf(content)), loadArt(artsOf(content))])
     // Drawn here, not streamed: a failure while drawing is a 500 below, never a broken image.

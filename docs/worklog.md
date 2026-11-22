@@ -33,6 +33,18 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — Slices 4 and 5 joined, the share image without Xbox (`feat/172-annual-wrap`)
+
+**Did** — Merged `feat/172-wrap-entry` (slice 5: the top bar seal, the home banner, the account link) and
+`feat/172-wrap-share` (slice 4: the share image and its dialog) into the wrap branch. Checked on the owner's localhost
+with their real preview: the seal and banner at 1440 and 390, the status SQL on pre (2201 / 69 / 19, five covers), the
+image at 1080 x 1920. The image is drawn from `withoutXbox(snapshot)`: it is made to be shown to others, and Xbox is shown
+to nobody but admins.
+**Open** — the owner to decide on the account page's "Tu 2026" button (an addition to a built card); a detailed review by
+an agent in a few weeks; the PR into `develop` once the owner wants it live on pre.
+
+---
+
 ## 2026-11-22 — The wrap's way in: the seal, the banner and the account link (`feat/172-wrap-entry`)
 
 **Did** — Slice 5 of #172, from the approved canvas (concept A). `utils/wrapEntry.ts` (the window in the browser's zone), `GET /api/wrap/[year]/status`

@@ -1,3 +1,4 @@
+import type { WrapSnapshot } from '@/types/wrap'
 import type { WrapView } from '@/utils/wrapView'
 
 /**
@@ -82,4 +83,24 @@ export function fitCovers<T extends { ratio: number }>(items: readonly T[], heig
     width = next
   }
   return row
+}
+
+/**
+ * The snapshot an image is drawn from, Xbox taken out: the image is made to be shown to others, and Xbox is shown to nobody
+ * but admins while it is admin-only (CLAUDE.md). An admin's own wrap page keeps it.
+ */
+export function withoutXbox(snapshot: WrapSnapshot): WrapSnapshot {
+  if (!snapshot.platforms.includes('xbox')) return snapshot
+  const keep = <T extends { source: string }>(list: T[]) => list.filter((x) => x.source !== 'xbox')
+  return {
+    ...snapshot,
+    platforms: snapshot.platforms.filter((p) => p !== 'xbox'),
+    unlocks: snapshot.unlocks.filter((u) => u[1] !== 'xbox'),
+    games: keep(snapshot.games),
+    gamesPlayed: snapshot.gamesPlayed - snapshot.games.filter((g) => g.source === 'xbox').length,
+    gamesNew: snapshot.gamesNew - snapshot.games.filter((g) => g.source === 'xbox' && g.isNew).length,
+    completed: keep(snapshot.completed),
+    rarest: keep(snapshot.rarest),
+    xbox: undefined,
+  }
 }
