@@ -23,8 +23,10 @@ export async function readPsn(accountId: string, window: { from: number; cut: nu
   const player = await loadPsnPlayer(accountId)
   if (!player || player.state !== 'ok' || !player.titlesAt || player.yearAt === null) throw new Error('psn-snapshot-not-ready')
   const stored = await loadPsnGames(accountId)
-  const completedAt = new Map(stored.map((s) => [s.game.titleId, validCompletionDate(s.completedAt)]))
-  const games = withEnrichment(stored.map((s) => s.game), player.enrichment)
+  // The library's own completion rule (`withCompletion` through `withEnrichment`, as `psnLibrary`): a game with no DLC
+  // is complete at its last trophy, one with DLC at its base set's stored date. The store keeps only the latter.
+  const storedAt = new Map(stored.map((s) => [s.game.titleId, s.completedAt]))
+  const games = withEnrichment(stored.map((s) => s.game), player.enrichment, (g) => storedAt.get(g.titleId) ?? null)
   const byId = new Map(games.map((g) => [g.id, g]))
 
   const trophies = await loadPsnEarnedSince(accountId, new Date(window.from * 1000).toISOString(), player.language)
@@ -45,7 +47,7 @@ export async function readPsn(accountId: string, window: { from: number; cut: nu
     rarity: t.rarity,
   }))
   const completed: WrapCompleted[] = games.flatMap((g) => {
-    const at = completedAt.get(g.titleId)
+    const at = validCompletionDate(g.completedAt)
     const t = at ? Date.parse(at) / 1000 : NaN
     return at && t >= window.from && t < window.cut
       ? [{ source: 'psn' as const, id: g.id, title: g.title, console: g.consoleName || null, art: g.coverUrl ?? g.imageIcon ?? null, at: new Date(at).toISOString(), kind: g.earned.platinum > 0 ? ('platinum' as const) : ('completion' as const) }]
