@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { IconChevronLeft, IconTrophy } from '@tabler/icons-react'
+import { IconTrophy } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useSubject } from '@/context/SubjectContext'
 import { formatDate } from '@/utils/dates'
@@ -21,6 +21,10 @@ import FinishedWord from '../finished-word/FinishedWord'
 const FADE_STACKED = '[mask-image:linear-gradient(to_bottom,transparent_0,rgb(0_0_0/0.45)_10%,rgb(0_0_0/0.85)_21%,#000_32%)]'
 const FADE_BESIDE = '@min-[52rem]:[mask-image:linear-gradient(to_right,transparent_0,rgb(0_0_0/0.45)_14%,rgb(0_0_0/0.85)_28%,#000_46%)]'
 
+/** The heroes' shell (the streak's and the following's): the card radius, its ring, and the accent's wash from the top left. */
+export const HERO = 'relative rounded-card overflow-hidden ring-1 ring-inset ring-ink/[0.06] bg-bg-card enter-card'
+export const HERO_WASH = { backgroundImage: 'radial-gradient(ellipse at top left, rgb(var(--accent) / 0.25), transparent 60%)' }
+
 /**
  * The top of the collection page: its title and figures and the latest games at 100 % on the left, and the
  * latest one's cover on the right at its own proportions (never cropped), fading into the text. With nothing at
@@ -33,14 +37,10 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
   const figure = (n: number) => (n > 0 ? 'main' : 'muted')
 
   return (
-    <section aria-labelledby="collection-title" className="@container rounded-tile overflow-hidden bg-bg-card enter-card">
+    <section aria-labelledby="collection-title" className={`@container ${HERO}`} style={HERO_WASH}>
       {/* A container's own layout cannot answer its own width: the grid is inside it. */}
       <div className="grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-      <div className="min-w-0 p-4 sm:p-6 lg:p-8 flex flex-col gap-4 enter-rows">
-        <Link href="/" className="self-start inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-text-secondary hover:text-text-main transition-colors rounded-chip focus-ring">
-          <IconChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
-          {T.header.home}
-        </Link>
+      <div className="min-w-0 p-6 sm:p-[2.375rem] flex flex-col gap-4 enter-rows">
         <div className="flex flex-col gap-1">
           <Kicker tone="accent" size="sm">{T.collectionPage.kicker}</Kicker>
           <h1 id="collection-title" className="font-display italic font-extrabold text-[clamp(2.75rem,4.4vw,4.5rem)] leading-[0.95] pr-1 text-text-main">{T.collectionPage.title}</h1>

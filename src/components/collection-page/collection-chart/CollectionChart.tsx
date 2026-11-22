@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { ChartCard } from '@/components/ui/ChartCard'
+import CollectionCard from '../collection-card/CollectionCard'
 import SectionHead from '@/components/ui/SectionHead'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { SectionFallback } from '@/components/ui/SectionFallback'
@@ -43,8 +43,8 @@ export default function CollectionChart({
   children: ReactNode
 }) {
   return (
-    <ChartCard className={className}>
-      <SectionHead title={title} size="md" />
+    <CollectionCard className={className}>
+      <SectionHead title={title} size="lg" />
       <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-h-8" aria-busy={loading || undefined}>
         {loading ? (
           <Skeleton className="h-7 w-24" />
@@ -68,6 +68,6 @@ export default function CollectionChart({
       </SectionFallback>
       <p className="text-[0.8125rem] leading-snug text-text-main">{line}</p>
       {!loading && <p className="text-[0.6875rem] leading-snug text-text-secondary">{note}</p>}
-    </ChartCard>
+    </CollectionCard>
   )
 }

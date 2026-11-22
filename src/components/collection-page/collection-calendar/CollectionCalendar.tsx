@@ -30,7 +30,7 @@ export default function CollectionCalendar({ rows, dated, thisYear, thisMonth }:
 
   return (
     <div className="flex flex-col gap-3 flex-1">
-      <SectionHead title={T.collectionPage.calendar.title} hint={T.collectionPage.calendar.hint} size="md" />
+      <SectionHead title={T.collectionPage.calendar.title} hint={T.collectionPage.calendar.hint} size="lg" />
       <table className="w-full table-fixed border-separate border-spacing-0.5 sm:border-spacing-1">
         <caption className="sr-only">{T.collectionPage.calendar.title}</caption>
         <thead>

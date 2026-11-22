@@ -4,11 +4,13 @@ import { useLanguage } from '@/context/LanguageContext'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { LineChartSkeleton } from '@/components/ui/ChartSkeleton'
 import { CHART_GRID, CHART_LAST } from '../collection-charts/chartGrid'
+import { COLLECTION_CARD } from '../collection-card/CollectionCard'
+import { HERO, HERO_WASH } from '../collection-hero/CollectionHero'
 
 /** The page's frame, shared by the page and its skeleton so nothing moves when the data lands. */
-export const COLLECTION_FRAME = 'w-full max-w-[110rem] mx-auto flex flex-col gap-4 px-4 sm:px-6 lg:px-8 py-6'
+export const COLLECTION_FRAME = 'flex flex-col gap-4 px-3 py-4 w-full mx-auto'
 
-const CARD = 'bg-bg-card rounded-tile p-4 flex flex-col gap-3 enter-card'
+const CARD = COLLECTION_CARD
 const TILES = 24
 
 function BarsSkeleton() {
@@ -30,9 +32,9 @@ export default function CollectionPageSkeleton() {
   const { T } = useLanguage()
   return (
     <div role="status" aria-busy="true" aria-label={T.collectionPage.title} className={COLLECTION_FRAME}>
-      <section aria-hidden="true" className="@container rounded-tile overflow-hidden bg-bg-card enter-card">
+      <section aria-hidden="true" className={`@container ${HERO}`} style={HERO_WASH}>
         <div className="grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-        <div className="p-4 sm:p-6 lg:p-8 flex flex-col gap-4">
+        <div className="p-6 sm:p-[2.375rem] flex flex-col gap-4">
           <Skeleton className="h-4 w-14" />
           <div className="flex flex-col gap-2">
             <Skeleton className="h-3.5 w-28" />
@@ -70,7 +72,7 @@ export default function CollectionPageSkeleton() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="flex flex-col gap-2 rounded-tile bg-bg-main p-3">
+            <div key={i} className="flex flex-col gap-2 rounded-box bg-bg-main p-3">
               <Skeleton className="h-4 w-24" />
               <Skeleton className="h-6 w-28" />
               <Skeleton className="h-3 w-20" />

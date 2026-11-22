@@ -23,7 +23,7 @@ export default function CollectionPace({ pace, years }: { pace: Pace; years: { y
 
   return (
     <div className="flex flex-col gap-4 flex-1">
-      <SectionHead title={t.title} size="md" />
+      <SectionHead title={t.title} size="lg" />
       <p className="flex items-baseline gap-2.5">
         <span className="font-display italic font-extrabold text-[clamp(3.5rem,5vw,5rem)] leading-[0.9] pr-1 tabular-nums text-accent">{pace.count.toLocaleString(lang)}</span>
         <span className="text-sm text-text-main">{fill(plural(pace.count, t.gamesIn, lang))}</span>

@@ -58,6 +58,7 @@ export default function CollectionAllGames({
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <SectionHead
+          size="lg"
           title={T.collectionPage.all.title}
           hint={<span className="tabular-nums">{games.length.toLocaleString(lang)}</span>}
         />

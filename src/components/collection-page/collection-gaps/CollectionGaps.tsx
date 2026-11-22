@@ -29,7 +29,7 @@ export default function CollectionGaps({ gap, run, months, since }: { gap: Gap |
 
   return (
     <div className="flex flex-col gap-3 flex-1">
-      <SectionHead title={t.title} size="md" />
+      <SectionHead title={t.title} size="lg" />
       <div className="flex flex-col gap-4 flex-1 justify-between">
         <GapLine
           value={gap ? n(gap.days) : '0'}

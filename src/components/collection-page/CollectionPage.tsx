@@ -6,7 +6,7 @@ import { useCollectionFirsts } from '@/hooks/useCollectionFirsts'
 import { useCollectionCharts } from '@/hooks/useCollectionCharts'
 import { localDay } from '@/utils/dates'
 import { calendarRows, growthByMonth, longestGap, monthRun, paceOf, spans, weekdayCounts, yearCounts } from '@/utils/collectionStats'
-import { ChartCard } from '@/components/ui/ChartCard'
+import CollectionCard from './collection-card/CollectionCard'
 import { SectionFallback } from '@/components/ui/SectionFallback'
 import Button from '@/components/ui/Button'
 import Notice from '@/components/ui/Notice'
@@ -62,43 +62,43 @@ export default function CollectionPage() {
         )}
         <CollectionHero latest={data.latest} counts={data.counts} total={data.games.length} thisYear={pace.count} year={year} />
 
-        <ChartCard>
-          <CollectionNumbers awards={data.awards} steamGames={data.steamGames} psnGames={data.psnGames} xboxGames={data.xboxGames} />
-        </ChartCard>
+        <CollectionCard>
+          <CollectionNumbers large awards={data.awards} steamGames={data.steamGames} psnGames={data.psnGames} xboxGames={data.xboxGames} />
+        </CollectionCard>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <ChartCard className="xl:col-span-2">
+          <CollectionCard className="xl:col-span-2">
             <CollectionCalendar rows={rows} dated={dated} thisYear={year} thisMonth={+today.slice(5, 7) - 1} />
-          </ChartCard>
-          <ChartCard>
+          </CollectionCard>
+          <CollectionCard>
             <CollectionPace pace={pace} years={years} />
-          </ChartCard>
+          </CollectionCard>
         </div>
 
-        <ChartCard>
+        <CollectionCard>
           <CollectionGrowth points={points} dated={dated} />
-        </ChartCard>
+        </CollectionCard>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <ChartCard>
+          <CollectionCard>
             <CollectionWeekday counts={weekdays} />
-          </ChartCard>
-          <ChartCard>
+          </CollectionCard>
+          <CollectionCard>
             <CollectionGaps gap={gap} run={months.run} months={months.months} since={months.since} />
-          </ChartCard>
-          <ChartCard>
+          </CollectionCard>
+          <CollectionCard>
             <CollectionSpan spans={taken} total={dated.length} isLoading={firsts.isLoading} error={firsts.error} onRetry={firsts.refetch} />
-          </ChartCard>
+          </CollectionCard>
         </div>
 
         <CollectionCharts charts={charts} />
 
-        <ChartCard>
+        <CollectionCard>
           {/* A failed read of the player's order must not pass for their order (the games would show in the default one). */}
           <SectionFallback error={data.orderError} onRefresh={data.retryOrder}>
             <CollectionAllGames games={data.ordered} allGames={data.games} dates={data.dates} order={data.order} onSaveOrder={data.saveOrder} />
           </SectionFallback>
-        </ChartCard>
+        </CollectionCard>
       </SectionFallback>
     </div>
   )

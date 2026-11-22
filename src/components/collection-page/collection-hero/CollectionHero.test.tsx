@@ -52,3 +52,11 @@ test('with nothing at 100% yet it keeps its room and says what will come', () =>
   expect(screen.getByText(en.cards.noCompletedGamesSub)).toBeInTheDocument()
   expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
 })
+
+test('it is a hero like the other pages: the card radius, the accent wash and no way back of its own', () => {
+  render(<CollectionHero latest={[game(1)]} counts={counts} total={1} thisYear={1} year={2026} />)
+  const hero = screen.getByRole('heading', { level: 1 }).closest('section')!
+  expect(hero).toHaveClass('rounded-card', 'ring-1')
+  expect(hero.style.backgroundImage).toContain('--accent')
+  expect(screen.queryByRole('link', { name: en.header.home })).not.toBeInTheDocument()
+})

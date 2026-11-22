@@ -34,7 +34,7 @@ export default function CollectionSpan({ spans, total, isLoading, error, onRetry
 
   return (
     <div className="flex flex-col gap-3">
-      <SectionHead title={t.title} size="md" />
+      <SectionHead title={t.title} size="lg" />
       <SectionFallback error={error} onRefresh={onRetry}>
         <div className={STACKED} aria-busy={isLoading || undefined}>
           {rows.map(([label, value, sub]) => (

@@ -33,6 +33,16 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — The collection in the top bar and in the site's frame (`feat/171-collection`, #171)
+
+**Did** — "Colección" (`T.collectionPage.title`, already in the nine languages) is a link in the main bar between Siguiendo and Rankings (`MainHeader` and the phone's `MobileNavModal`, with `IconBooks`), active and `aria-current` on `/coleccion`. The page now has `/racha`'s frame (`flex flex-col gap-4 px-3 py-4 w-full mx-auto`, no 110rem cap), a hero with the shell of the streak's and following's (`rounded-card`, the ring, the accent's wash from the top left, the streak hero's padding) and no "Inicio" back link, and every card is the new `CollectionCard` (`SURFACE`, `p-5 sm:p-[1.375rem]`, `gap-4`, `h-full`) in place of `ChartCard`; card titles are `SectionHead size="lg"` like the streak's (`CollectionNumbers` got a `large` prop for it, the home keeps its own). The skeleton follows the same frame, hero shell and card.
+**Why** — The owner: the page "no parece que vaya de la mano con las demás" (it was capped and its cards were the home's smaller radius).
+**Decisions** — No shared page frame exists (`/racha` px-3, `/following` 98 % column, `/rankings` px-4 sm:px-8): took `/racha`'s, which the coordinator measured. `ChartCard` stays the home's card; the collection has its own because the radius and padding differ. From `lg` to `xl` (1024 to 1279 px) the bar's search shows only its icon (`aria-label` keeps its name): with one more link it was squeezed to 48 px and its text overlapped the streak tag (it was already 149 px and wrapping before).
+**Open** — At 2560 the hero's text column keeps a tall blank between the figures and the strip, because the cover sets the height (`clamp(16rem,26vw,34rem)`); the same as before, not touched.
+**Watch out** — Checked in the browser as the owner with every non-GET `/api` aborted and `/api/xbox/titles` fulfilled with `[]`.
+
+---
+
 ## 2026-11-22 — The collection page, slice 2: the charts (`feat/171-collection`, #171)
 
 **Did** — Three review fixes: the hero's cover now fills its panel's height at its own ratio and its inner edge fades into the card through the mask (on the cover's own box, so the fade is on the picture, not the panel); the "This year" bars (`CollectionBars fill`), the weekday bars and the gaps card take the room the row gives them, so no card has a blank inside. Then the seven picked charts as one section "More about your collection" between the small cards and "All games" (`collection-charts/`, a card per chart over `collection-chart/CollectionChart`: title, big figure, drawing, line, "of N with data" note): 1 hours of each 100 % (bar per game in its platform colour, median, total), 2 the hardest finished (PlayStation), 3 the time of day (3 h slots), 4 by console, 5 every year by platform (stacked, upright), 6 months of the year, 8 the age of the game. Data: `utils/collectionCharts.ts` (pure, tested), `hooks/useCollectionCharts.ts`, `GET /api/collection/facts` (`lib/collectionFacts.ts`) + `useCollectionFacts`. `DataBar` got platform tones; `formatMonth` got `'name'`; `T.collectionPage.charts` in nine languages; the page skeleton has the section.

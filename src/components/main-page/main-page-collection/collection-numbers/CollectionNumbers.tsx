@@ -12,6 +12,7 @@ import { formatPlaytime, hasUnloadedProgress, summarizeSteamLibrary } from '@/ut
 import { classifyPsnGame, totalPlaytime } from '@/utils/psnTitles'
 import { classifyXboxGame, totalXboxPlaytime, xboxHasAchievements } from '@/utils/xboxTitles'
 import { Skeleton } from '@/components/ui/Skeleton'
+import SectionHead from '@/components/ui/SectionHead'
 import RaLogo from '@/components/ra-logo/RaLogo'
 import SteamLogo from '@/components/steam-logo/SteamLogo'
 import PlaystationLogo from '@/components/playstation-logo/PlaystationLogo'
@@ -47,11 +48,14 @@ export default function CollectionNumbers({
   steamGames = [],
   psnGames = [],
   xboxGames = [],
+  large = false,
 }: {
   awards: UserAwards | null
   steamGames?: SteamGameProgress[]
   psnGames?: PsnGameProgress[]
   xboxGames?: XboxGameProgress[]
+  /** The title at a page card's size (the collection page's), not the home strip's. */
+  large?: boolean
 }) {
   const { T, lang } = useLanguage()
 
@@ -77,7 +81,7 @@ export default function CollectionNumbers({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-sm font-semibold text-text-main">{T.cards.yourNumbers}</h3>
+        {large ? <SectionHead as="h3" size="lg" title={T.cards.yourNumbers} /> : <h3 className="text-sm font-semibold text-text-main">{T.cards.yourNumbers}</h3>}
         {ra.isLoading ? (
           <div role="status" aria-busy="true" aria-label={T.steam.totalPlaytime}>
             <Skeleton className="h-7 w-44" />

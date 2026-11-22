@@ -44,7 +44,7 @@ export default function CollectionGrowth({ points, dated }: { points: GrowthPoin
 
   return (
     <div className="flex flex-col gap-3">
-      <SectionHead title={t.title} aside={t.nextMark.replace('{mark}', String(next.mark)).replace('{missing}', String(next.missing))} size="md" />
+      <SectionHead title={t.title} aside={t.nextMark.replace('{mark}', String(next.mark)).replace('{missing}', String(next.missing))} size="lg" />
 
       <div role="group" aria-label={dated.length ? t.aria.replace('{count}', plural(dated.length, T.plurals.games, lang)).replace('{month}', formatMonth(points[0].month, lang).toLocaleLowerCase(lang)) : t.empty} className="relative h-56 shadow-hairline-b">
         {points.length === 0 ? (

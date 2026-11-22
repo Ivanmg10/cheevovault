@@ -17,7 +17,7 @@ export default function CollectionWeekday({ counts }: { counts: number[] }) {
 
   return (
     <div className="flex flex-col gap-3 flex-1">
-      <SectionHead title={t.title} size="md" />
+      <SectionHead title={t.title} size="lg" />
       <div className="flex-1 flex flex-col gap-3">
         <CollectionBars
           fill
