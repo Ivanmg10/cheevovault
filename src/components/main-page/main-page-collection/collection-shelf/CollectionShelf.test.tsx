@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import CollectionShelf from './CollectionShelf'
 import { en } from '@/translations/en'
 import type { LatestPerfect } from '@/utils/perfectGames'
+import { SubjectContext } from '@/context/SubjectContext'
 
 jest.mock('@/components/game-cover/GameCover', () => ({
   __esModule: true,
@@ -46,4 +47,15 @@ test('nothing at 100% yet says so', () => {
   render(<CollectionShelf games={[]} counts={{ hc: 0, sc: 0, steam: 0, psn: 0, xbox: 0 }} />)
   expect(screen.getByText(en.cards.noCompletedGames)).toBeInTheDocument()
   expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+})
+
+test('"See all" opens the collection page, the way Groups opens its page', () => {
+  render(<CollectionShelf games={[game(1)]} counts={counts} />)
+  expect(screen.getByRole('link', { name: en.collectionPage.seeAllAria })).toHaveAttribute('href', '/coleccion')
+  expect(screen.getByRole('link', { name: en.collectionPage.seeAllAria })).toHaveTextContent(en.collectionPage.seeAll)
+})
+
+test("on someone else's profile there is no link: the collection page is the player's own", () => {
+  render(<SubjectContext.Provider value="Venom"><CollectionShelf games={[game(1)]} counts={counts} /></SubjectContext.Provider>)
+  expect(screen.queryByRole('link', { name: en.collectionPage.seeAllAria })).not.toBeInTheDocument()
 })

@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { IconTrophy } from '@tabler/icons-react'
+import { IconChevronRight, IconTrophy } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { gameHref } from '@/utils/gameRef'
 import type { LatestPerfect, PerfectCounts } from '@/utils/perfectGames'
 import GameCover from '@/components/game-cover/GameCover'
 import EmptyState from '@/components/empty-state/EmptyState'
 import { useSubject } from '@/context/SubjectContext'
+import Button from '@/components/ui/Button'
 import Facts from '@/components/ui/Facts'
 import SectionHead from '@/components/ui/SectionHead'
 import DateText from '@/components/ui/DateText'
@@ -36,15 +37,26 @@ export default function CollectionShelf({ games, counts }: { games: LatestPerfec
         size="lg"
         title={T.cards.trophyCabinet}
         aside={
-          <Facts
-            items={[
-              <span key="hc" className="text-hardcore font-semibold">{counts.hc} {T.achievement.hardcore}</span>,
-              <span key="sc">{counts.sc} {T.achievement.softcore}</span>,
-              counts.steam > 0 && <span key="st" className="text-steam font-semibold">{counts.steam} Steam</span>,
-              counts.psn > 0 && <span key="psn" className="text-psn font-semibold">{counts.psn} PlayStation</span>,
-              counts.xbox > 0 && <span key="xb" className="text-success font-semibold">{counts.xbox} Xbox</span>,
-            ]}
-          />
+          <span className="flex flex-wrap items-center justify-end gap-x-3">
+            <span>
+              <Facts
+                items={[
+                  <span key="hc" className="text-hardcore font-semibold">{counts.hc} {T.achievement.hardcore}</span>,
+                  <span key="sc">{counts.sc} {T.achievement.softcore}</span>,
+                  counts.steam > 0 && <span key="st" className="text-steam font-semibold">{counts.steam} Steam</span>,
+                  counts.psn > 0 && <span key="psn" className="text-psn font-semibold">{counts.psn} PlayStation</span>,
+                  counts.xbox > 0 && <span key="xb" className="text-success font-semibold">{counts.xbox} Xbox</span>,
+                ]}
+              />
+            </span>
+            {/* The collection page is the player's own: on someone else's profile there is nothing to open. */}
+            {!subject && (
+              <Button href="/coleccion" variant="quiet" size="sm" aria-label={T.collectionPage.seeAllAria}>
+                {T.collectionPage.seeAll}
+                <IconChevronRight className="w-4 h-4" aria-hidden="true" />
+              </Button>
+            )}
+          </span>
         }
       />
 
