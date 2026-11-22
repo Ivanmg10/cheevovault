@@ -31,6 +31,18 @@ Moved out of `CLAUDE.md` on 2026-11-07 (#124). Sign-up with an RA key: `../accou
   (above); ask RA whether that counts, and if not, ask the viewer to link their own. Revisit when OAuth lands.
 - **RA game pictures are kept in the browser** and **RA unlocks are sent slim**: see `../performance.md`.
 
+## Release year and rarest achievement (#171, `migrations/053`)
+
+- **`Released` comes with the same per-game answer** as the hours (`API_GetGameInfoAndUserProgress`): a date text
+  ("1998-03-05", "March 1998"). The score refresh's `raPlan.read()` records its year in `game_release`
+  (`recordReleases('ra', …)`, `src/lib/gameRelease.ts`, parsed by `parseReleaseYear`; a missing date is a NULL year,
+  "checked, unknown"). It is the same for everyone, so one row per game serves every player. No new call: games that
+  were scored before 053 are read once more by the rarity backfill (below), which records their year on the way.
+- **The rarest earned achievement** (`score_games.rarest`) is the lowest `NumAwarded / NumDistinctPlayers` among the
+  achievements the player earned (the raw share, not the few-players softened one that scores the game). Written by the
+  same read. A game scored before 053 has it NULL and is read once more; -1 means read and no rarity known (details in
+  `docs/collection-plan.md`).
+
 ## Play time (#227, `migrations/052`)
 
 - **RA does give play time**, one game per call: `UserTotalPlaytime` in `API_GetGameInfoAndUserProgress`
