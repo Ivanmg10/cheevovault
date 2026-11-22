@@ -63,7 +63,7 @@ export async function saveLink(userId: UserId, platform: Exclude<GameSource, 'ra
 }
 
 /**
- * Unlinks a platform: clears its columns, then the cached data (and Steam's kept unlocks and play time)
+ * Unlinks a platform: clears its columns, then the cached data (and Steam's kept unlocks, and the play time of Steam, PSN and RA)
  * and the cached user row. Throws only when the write fails, before anything else is touched; the
  * housekeeping is best effort, since the link is already gone. Answers the row `returning` read.
  */
@@ -75,7 +75,7 @@ export async function unlinkPlatform(
   const { rows } = await pool.query(unlinkSql(platform, returning), [userId])
   await clearUserCache(String(userId))
   if (platform === 'steam') await forgetUnlocks(String(userId))
-  if (platform === 'psn') await forgetPlaytime(userId, 'psn')
+  if (platform === 'psn' || platform === 'ra') await forgetPlaytime(userId, platform)
   forgetUser(userId)
   return rows?.[0] ?? null
 }

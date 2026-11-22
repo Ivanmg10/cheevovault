@@ -56,11 +56,12 @@ test.each(['ra', 'psn', 'xbox'] as const)('unlinking %s clears the cache and the
   expect(forgetUnlocks).not.toHaveBeenCalled()
 })
 
-test('unlinking PlayStation forgets its hours per day, the others do not', async () => {
+test('unlinking PlayStation or RetroAchievements forgets its hours per day, Xbox does not', async () => {
   await unlinkPlatform(7, 'psn')
   expect(forgetPlaytime).toHaveBeenCalledWith(7, 'psn')
-  ;(forgetPlaytime as jest.Mock).mockClear()
   await unlinkPlatform(7, 'ra')
+  expect(forgetPlaytime).toHaveBeenCalledWith(7, 'ra')
+  ;(forgetPlaytime as jest.Mock).mockClear()
   await unlinkPlatform(7, 'xbox')
   expect(forgetPlaytime).not.toHaveBeenCalled()
 })

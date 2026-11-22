@@ -2,7 +2,7 @@ import pool from '@/lib/db'
 import { utcDay } from '@/utils/dates'
 import type { PlaytimeRow } from '@/utils/playtime'
 
-export type PlaytimeSource = 'steam' | 'psn'
+export type PlaytimeSource = 'steam' | 'psn' | 'ra'
 export type PlaytimeTotal = { gameKey: string; minutes: number }
 
 /** What one person keeps per platform: the oldest days beyond it are dropped (a daily player writes about a thousand a year). */

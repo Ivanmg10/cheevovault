@@ -8,6 +8,8 @@ import { readCache, withSteamCache, writeCache } from '@/lib/steamCache'
 import { fetchPlayerAchievements, isNoStats, loadGlobalPct, withLastPlayed } from '@/lib/steamProgress'
 import { steamBudgetLow } from '@/lib/upstreamCount'
 import { readRaKey } from '@/lib/raKey'
+import { recordPlaytime } from '@/lib/playtimeDays'
+import { raPlaytimeMinutes } from '@/utils/raPlaytime'
 import { PRIVATE_CODE, PsnError, PsnSyncing } from '@/lib/psnErrors'
 import { loadPsnGames, loadPsnGameTrophies, loadPsnPlayer } from '@/lib/psnStore'
 import { XboxError, xboxGameAchievements, xboxLibrary } from '@/lib/xboxClient'
@@ -92,6 +94,8 @@ type Candidate = {
   changeKey: string
   /** From the list alone; null when the list does not say what was earned (Steam). */
   provisional: GameScore | null
+  /** Read again even if the score is current: RA games with no hours kept yet (the #227 backfill). */
+  needsRead?: boolean
   read: () => Promise<{ score: GameScore; suspect: boolean }>
 }
 
@@ -124,7 +128,21 @@ class SteamLibraryPrivate extends Error {}
 const sum = (c: TrophyCounts) => c.bronze + c.silver + c.gold + c.platinum
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-function raPlan(username: string, apiKey: string): Plan {
+/**
+ * The RA games that already have hours kept (#227). Null when it cannot be read (migration 052 not applied, a
+ * database blip): then nothing counts as missing, so a failure never re-reads the whole library.
+ */
+async function raGamesWithHours(userId: number): Promise<Set<string> | null> {
+  try {
+    const rows = await queryRows<{ game_key: string }>(`SELECT DISTINCT game_key FROM playtime_days WHERE user_id = $1 AND source = 'ra'`, [userId])
+    return new Set(rows.map((r) => r.game_key))
+  } catch (err) {
+    console.error('[scoreRefresh] ra hours', userId, err)
+    return null
+  }
+}
+
+function raPlan(userId: number, username: string, apiKey: string): Plan {
   type Progress = { GameID: number; Title: string; ConsoleName: string; MaxPossible: number; NumAwarded: number; NumAwardedHardcore: number; MostRecentAwardedDate?: string | null }
   return {
     source: 'ra',
@@ -137,9 +155,12 @@ function raPlan(username: string, apiKey: string): Plan {
         games.push(...results)
         if (results.length < RA_PAGE || games.length >= (page?.Total ?? 0)) break
       }
+      // Existing accounts are backfilled at the pace of this refresh: a game with no hours kept is read once more.
+      const withHours = await raGamesWithHours(userId)
       return games
         .filter((g) => g.NumAwarded > 0 && g.MaxPossible > 0)
         .map((g) => ({
+          needsRead: withHours !== null && !withHours.has(String(g.GameID)),
           id: g.GameID,
           title: g.Title,
           console: g.ConsoleName ?? '',
@@ -157,7 +178,10 @@ function raPlan(username: string, apiKey: string): Plan {
               NumDistinctPlayers?: number
               HighestAwardKind?: string | null
               HighestAwardDate?: string | null
+              UserTotalPlaytime?: number
             } | null
+            const minutes = raPlaytimeMinutes(data?.UserTotalPlaytime)
+            if (minutes !== null) await recordPlaytime(userId, 'ra', [{ gameKey: String(g.GameID), minutes }])
             const players = data?.NumDistinctPlayers ?? 0
             return { score: scoreGame(raScoreInputs(data?.Achievements ?? {}, players), players, data ? raAwardCompletedAt(data) : null), suspect: false }
           },
@@ -261,7 +285,7 @@ function xboxPlan(userId: number, xuid: string): Plan {
 function plansFor(user: UserRow): Plan[] {
   const plans: Plan[] = []
   const raKey = readRaKey(user.raid)
-  if (user.rausername && raKey) plans.push(raPlan(user.rausername, raKey))
+  if (user.rausername && raKey) plans.push(raPlan(user.id, user.rausername, raKey))
   const steamKey = process.env.STEAM_API_KEY?.trim()
   if (user.steamid && steamKey) plans.push(steamPlan(user.id, user.steamid, steamKey))
   if (user.psnaccountid) plans.push(psnPlan(user.psnaccountid))
@@ -323,7 +347,7 @@ async function refreshSource(
   const stored = new Map(rows.map((r) => [Number(r.game_id), r]))
   const isCurrent = (c: Candidate) => {
     const row = stored.get(c.id)
-    return row !== undefined && row.account === plan.account && row.change_key === c.changeKey && row.rules_version === RULES_VERSION && !row.provisional
+    return row !== undefined && row.account === plan.account && row.change_key === c.changeKey && row.rules_version === RULES_VERSION && !row.provisional && !c.needsRead
   }
   const todo = eligible.filter((c) => !isCurrent(c))
   const progress: FillPlatform = { read: eligible.length - todo.length, total: eligible.length, state: todo.length ? 'reading' : 'done' }
