@@ -33,6 +33,30 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — Annual wrap: the story, slice 3 (`feat/172-annual-wrap`)
+
+**Did** — The story of the wrap (#172): on `/wrap/[year]` the first visit (`storySeenAt` null, a preview too) opens it full screen, lazily, and the page
+then opens every time, with "Watch the story again" in its top (marks nothing). `POST /api/wrap/[year]/seen` (`markWrapStorySeen`, `story_seen_at` only while
+NULL, idempotent, `404 wrap-not-ready`) through `useWrapSeen` (once, at the end screen or on Skip / Escape / "See your whole year", never on a replay;
+a failure is logged and a 5xx retried once). The story is `src/components/wrap-story/`: the page's blocks one at a time from the same view model
+(`utils/wrapStory.ts` lists the screens, each only with its data), the welcome's curtain between acts and platforms (`WelcomeCurtain` got an `accent`
+prop; same 2.2 s), `.enter-slide` inside an act, tap halves, swipe, arrows, Space/Enter, Escape, progress segments in the year's gradient, a floating
+act bar, a polite live region, a tint per year / platform / game, and a type fit that steps the root font down in rem. Nine languages (`T.wrap.story`).
+**Why** — the owner built their preview and said "solo veo el resumen, no el propio wrap": the page existed, the experience did not.
+**Decisions** — A screen is the page's block without its card (`WrapStoryContext` read by `WrapBlock`), not the canvas's second layout per type: the plan says a
+story screen is a block shown alone and big, never a second implementation. Order is the page's (the plan's table). `WrapPlatform` was split into
+`wrap-ra-top` and `wrap-played` so each list can be a screen. The screens' data guards are in `storyScreens`, one list; a test walks every screen of the
+owner's fixture and a Steam-only year so a block cannot go blank unnoticed. Taps are two real buttons under the stage (`tabIndex -1`; the bar has the
+labelled ones) and the stage lets pointers through except on controls and scroll boxes. Fit steps are 1, .9, .8, .7 on `html` (`--wrap-fit`), never `zoom`.
+**Open** — Not seen in a browser (none available to the agent): check on screen at 390, 1440, 2560, 1280×800, ~800×450 and 760×360, in Firefox too (the curtain,
+the drift, the tint's `color-mix` transition). On a very short handheld a dense block may still overflow at 0.7 and scroll inside the stage. Slice 4 puts "Share your
+year" in `WrapEnd`'s children slot. The canvas's per-type bespoke layouts (a huge figure beside covers, the runners-up strip) were not drawn.
+**Watch out** — `useStoryFit` writes `--wrap-fit` on `<html>` and removes it on unmount; the story's `<style>` also sets `html { font-size }`. The curtain is on
+`body` (a portal), so the year's ink is passed to it, not inherited. `next build` printed a Next `SecurityFatalError` advisory on its first run and passed on
+the retry, as the brief said; nothing was acted on.
+
+---
+
 ## 2026-11-22 — Annual wrap: snapshot version 2 and a preview (`feat/172-annual-wrap`)
 
 **Did** — (A) `WRAP_VERSION` 2: the snapshot keeps `named` (title and badge of the first and last five unlocks), RA's `truePoints` and

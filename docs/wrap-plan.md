@@ -1,6 +1,6 @@
 # The annual wrap — build plan (#172)
 
-Status (2026-11-21): **slices 1 and 2 built** (slice 1: snapshot, job, comparisons, admin build, `migrations/051` applied to pre and production on 2026-11-21; slice 2: the page `/wrap/[year]` and `GET /api/wrap/[year]`, to be checked on screen); slices 3 to 5 not started. Design approved: v5.1 on the
+Status (2026-11-22): **slices 1, 2, 2b and 3 built** (slice 1: snapshot, job, comparisons, admin build, `migrations/051` applied to pre and production on 2026-11-21; slice 2: the page `/wrap/[year]` and `GET /api/wrap/[year]`; 2b: preview mode and snapshot version 2; slice 3: the story and `POST /api/wrap/[year]/seen`; the page and the story are to be checked on screen); slices 4 and 5 not started. Design approved: v5.1 on the
 [wrap canvas](https://claude.ai/artifact/P4EH6b81mF7NUKNytkUc4o#page-v5) (boards `V5`, `V5-pagina`, `V5-movil`,
 `V5-pagina-movil`, `V5-imagen`; every round in `docs/designs.md`). The owner's answers and decisions are on #172.
 Wanted live on **25 December 2026**. Built in slices by agents, reviewed between slices.
@@ -214,6 +214,37 @@ Slices 1 → 2 → 3 in order; 4 after 2; 5 after its canvas round. Aim: slices 
   preview, never a real snapshot.
 - `fetchWithRetry` now carries a 4xx's JSON body on the error (`body`) and `useRetryingRead` exposes it (`errorBody`): that is how
   the page learns the 404's `preview` flag.
+
+## Slice 3: the story (2026-11-22)
+
+- **When it shows.** `WrapPage` opens the story full screen while the snapshot's `storySeenAt` is null (a preview follows the same rule); once
+  it is seen the page opens, with "Watch the story again" in its top (`onReplay`), which marks nothing. Lazy (`next/dynamic`, `loading: () => null`).
+- **Marking it seen.** `POST /api/wrap/[year]/seen` (`requireSession`, the session's own row, `markWrapStorySeen`: `story_seen_at = now()` only
+  while NULL, idempotent, `404 wrap-not-ready` with no row, `400 invalid-year`). `useWrapSeen` sends it once, when the player reaches the end
+  screen or leaves (Skip, Escape, "See your whole year"), never on a replay. A failure is logged and a 5xx or network error tried once more;
+  the player never sees it (the story simply opens again next time).
+- **Screens are the page's blocks, one at a time.** `utils/wrapStory.ts` (`storyScreens(view)`) lists them in the page's order from the same view
+  model, each only when its data is there; `WrapStoryScreen` draws the block itself inside `WrapStoryContext`, which makes `WrapBlock` skip its card
+  (surface and padding): a figure is never drawn twice. The intro is `WrapPageHero`, the end `WrapEnd` with "See your whole year" under it
+  (its `children` slot is where slice 4's share goes). `WrapPlatform` was split so each ranked list (`wrap-ra-top`, `wrap-played`) is a block of its own.
+- **Moving.** `useWrapStory` (index, direction, curtain), `useStoryInput` (arrows, Space and Enter go on unless a control has the focus, Escape leaves,
+  swipe sideways), two real half-screen buttons (`tabIndex -1`) for taps, and the bar's labelled previous and next. The bar is a floating pill bar
+  (`wrap-story-bar`) of the acts the story has, `aria-current="step"` plus the mark; the header (`wrap-story-header`) has a segment per screen in
+  `bg-wrap-gradient` and "Skip". A polite live region says "n of N" and the screen's main figure (`wrapStoryLabels.ts`).
+- **Motion.** The welcome's curtain itself (`WelcomeCurtain`, same 2.2 s and swap at 1.1 s, `CURTAIN_MS` / `CURTAIN_SWAP_MS` from `useWelcomeSteps`),
+  given an `accent` prop because it sits on body outside `.wrap-root`; it passes when the act or the platform changes. Inside an act a screen
+  slides in (`.enter-slide` / `.enter-slide-back`, globals.css; under reduced motion the token is 0 and it is a 200 ms fade, no curtain, no count-up).
+  The act's (or platform's) name drifts behind (`WrapStory.module.css`, still under reduced motion).
+- **Tint.** The stage takes `--wrap-a` at 10 % over the ground, a chapter's screens their platform's colour at 18 %, and the two game-of-the-year
+  screens the cover's own tint (`useImageTint`, none with the flat game card style, as `GameCardBackdrop`).
+- **Sizes.** While it is open the root font size is 100 / 120 / 140 % (below 1536 px / from 1536 / from 2200, as the welcome) times `--wrap-fit`;
+  `useStoryFit` steps that down 1, 0.9, 0.8, 0.7 until the stage no longer scrolls (measured before paint, DOM only). If even 0.7 overflows
+  (a very short handheld), the stage takes the pointer (`data-overflow`) and scrolls.
+- **Deviations from the canvas.** (1) A story screen is the page's block without its card, not the canvas's bespoke layout per type: the canvas
+  drew each screen twice (story and page) and the plan says never a second implementation. (2) The order is the page's (rhythm before the
+  platforms, the first and last and the rarest in the rhythm act), as the plan's table says, not the canvas's (platforms before rhythm). (3) No day-by-day
+  calendar screen (the canvas has none either). (4) The curtain's marks are an act number or a platform logo; the canvas's "Compartir tu año" is slice 4.
+  (5) The bar's acts are the page's five; the intro belongs to the first and the end to the last, as in the canvas.
 
 ## Left to decide
 

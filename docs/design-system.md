@@ -129,6 +129,7 @@ One set of CSS classes in `globals.css` for the whole site (issue #61; families 
 | Lists and tables | `.enter-rows` on the `ul` / `ol` / `tbody` | Rows 40 ms apart, only the first 12 |
 | Cards and tiles | `.enter-card` on one, `.enter-cards` on a grid | Fade + scale 0.98 → 1 (a grid: first 12, 40 ms apart) |
 | Charts and figures | `.enter-grow-x` / `-y`; `animateIn` on `CircularProgress`; `CountUp` | Bars grow, rings fill, numbers count. A `ProgressBar` inside any entering element grows by itself |
+| A screen that replaces another in place | `.enter-slide` / `.enter-slide-back` (`--enter-slide`, 3.5rem) | Fade + slide in from the right, or from the left going back (the annual wrap's story). Reduced motion sets the token to 0: a plain 200 ms fade |
 | Overlays, page transitions | none | As they were |
 
 - **A page that waits for nothing may take longer:** `.enter-slow` on its root (800 ms, 70 ms apart; `/user`, the user's call, 2026-10-31). It has no skeleton to soften its arrival, so the general timing reads as abrupt. It only applies without reduced motion.
@@ -141,6 +142,7 @@ One set of CSS classes in `globals.css` for the whole site (issue #61; families 
   passed plays nothing. A page with `data-motion="still"` (the landing's stop button) shows it at once. This is the one exception to
   "no scroll triggers" below, and only for whole sections under a first screen (the landing, and the annual wrap's acts: `/wrap/[year]`, #172).
 - **Only for what appears on its own.** A list that is mounted with its skeleton inside would play on the skeleton: keep the skeleton outside. What opens on a click may stay in Framer (dialogs, toasts, the library's swaps and opened rows); the guard in `uiGuard.test.ts` lists those. No `whileInView`: entrances are not scroll-triggered, but for `EnterOnView` above.
+- **The welcome's curtain is shared** (the wrap's story plays `WelcomeCurtain` itself, never a second copy): same 2.2 s and swap at 1.1 s (`CURTAIN_MS`, `CURTAIN_SWAP_MS`), dressed by its `from`, `to` and `word` and, outside the root that sets `--accent`, its `accent` prop. A new place that needs a curtain reuses it.
 - The home's left card (`ViewEntrance`) and profile column (`MainPageProfile.module.css`) came first and keep their own keyframes (the user confirmed it on 2026-10-31). The welcome keeps its own too (`WelcomePage.module.css`): they are timed to its curtain.
 
 ## The slant grammar (identity B v2, #127, 2026-11-09)
