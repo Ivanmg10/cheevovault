@@ -1,6 +1,7 @@
 import pool from '@/lib/db'
 import { sealRaKey } from '@/lib/raKey'
 import { clearUserCache } from '@/lib/steamCache'
+import { forgetPlaytime } from '@/lib/playtimeDays'
 import { forgetUnlocks } from '@/lib/steamUnlocks'
 import { forgetUser } from '@/lib/userRecord'
 import type { GameSource } from '@/types/game'
@@ -74,6 +75,7 @@ export async function unlinkPlatform(
   const { rows } = await pool.query(unlinkSql(platform, returning), [userId])
   await clearUserCache(String(userId))
   if (platform === 'steam') await forgetUnlocks(String(userId))
+  if (platform === 'psn') await forgetPlaytime(userId, 'psn')
   forgetUser(userId)
   return rows?.[0] ?? null
 }

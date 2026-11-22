@@ -5,6 +5,7 @@ jest.mock('@/lib/psnQueue', () => ({
   ...jest.requireActual('@/test-utils/memoryPsn').memoryPsnQueue,
   drainPsnQueue: jest.fn(async () => 0),
 }))
+jest.mock('@/lib/playtimeDays', () => ({ recordPlaytime: jest.fn() }))
 jest.mock('@/lib/queryRows', () => ({ queryRows: jest.fn() }))
 jest.mock('@/lib/scoreRefresh', () => ({ runScoreAfterSync: jest.fn(async () => true) }))
 jest.mock('@/lib/runLater', () => ({ runLater: jest.fn() }))
@@ -20,6 +21,7 @@ import { memoryPsnQueue as queue, memoryPsnStore as store } from '@/test-utils/m
 import { psnGameFixture } from '@/test-utils/psnFixtures'
 import { fetchPsnEnrichment, fetchPsnGame, fetchPsnSummary, fetchPsnTitles } from '@/lib/psnClient'
 import { PsnBusyError, PsnError } from '@/lib/psnErrors'
+import { recordPlaytime } from '@/lib/playtimeDays'
 import { queryRows } from '@/lib/queryRows'
 import { runScoreAfterSync } from '@/lib/scoreRefresh'
 import { runLater } from '@/lib/runLater'
@@ -79,12 +81,22 @@ test('titles: stores the list, then play data when something moved and the delta
   expect(await runPsnJob(job('titles', 3))).toEqual([])
 })
 
+test('enrich: keeps the hours of each played title for the user, skipping those without play time', async () => {
+  ;(fetchPsnTitles as jest.Mock).mockResolvedValue([game(1)])
+  await runPsnJob(job('titles'))
+  const played = (titleId: string, playtimeMinutes: number | null) => ({ titleId, playtimeMinutes })
+  ;(fetchPsnEnrichment as jest.Mock).mockResolvedValueOnce({ played: [played('CUSA1', 90), played('CUSA2', null)], sets: {}, art: {} })
+  await runPsnJob(job('enrich'))
+  expect(recordPlaytime).toHaveBeenCalledWith(7, 'psn', [{ gameKey: 'CUSA1', minutes: 90 }])
+})
+
 test('a failed enrichment keeps the list and ends quietly', async () => {
   jest.spyOn(console, 'error').mockImplementation(() => {})
   ;(fetchPsnTitles as jest.Mock).mockResolvedValue([game(1)])
   await runPsnJob(job('titles'))
   ;(fetchPsnEnrichment as jest.Mock).mockRejectedValueOnce(new Error('played list down'))
   expect(await runPsnJob(job('enrich'))).toEqual([])
+  expect(recordPlaytime).not.toHaveBeenCalled()
   expect((await store.loadPsnGames('acc')).length).toBe(1)
   ;(console.error as jest.Mock).mockRestore()
 })

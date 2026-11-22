@@ -1,6 +1,8 @@
 jest.mock('@/lib/db', () => ({ __esModule: true, default: { query: jest.fn() } }))
+jest.mock('@/lib/playtimeDays', () => ({ forgetPlaytime: jest.fn(async () => {}) }))
 
 import pool from '@/lib/db'
+import { forgetPlaytime } from '@/lib/playtimeDays'
 import { forgetUnlocks, latestUnlocks, observePlaytime, playtimeChanges, recordUnlocks, storedUnlocks } from './steamUnlocks'
 import { TWO_WEEKS_S } from '@/utils/steamMappers'
 
@@ -108,4 +110,9 @@ test('nothing changed, nothing written; no games, no query; no table, no dates',
   query.mockRejectedValue(new Error('relation "steam_playtime" does not exist'))
   expect(await observePlaytime('7', '765', [{ appid: 1, playtime_forever: 100 }])).toEqual(new Map())
   expect(console.error).toHaveBeenCalled()
+})
+
+test('unlinking clears the hours per day too', async () => {
+  await forgetUnlocks('7')
+  expect(forgetPlaytime).toHaveBeenCalledWith('7', 'steam')
 })

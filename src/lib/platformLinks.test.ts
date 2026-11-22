@@ -1,11 +1,13 @@
 jest.mock('@/lib/db', () => ({ __esModule: true, default: { query: jest.fn() } }))
 jest.mock('@/lib/raKey', () => ({ sealRaKey: (key: string) => ({ sealed: `sealed:${key}`, hash: `hash:${key}` }) }))
+jest.mock('@/lib/playtimeDays', () => ({ forgetPlaytime: jest.fn() }))
 jest.mock('@/lib/steamCache', () => ({ clearUserCache: jest.fn() }))
 jest.mock('@/lib/steamUnlocks', () => ({ forgetUnlocks: jest.fn() }))
 jest.mock('@/lib/userRecord', () => ({ forgetUser: jest.fn() }))
 
 import pool from '@/lib/db'
 import { clearUserCache } from '@/lib/steamCache'
+import { forgetPlaytime } from '@/lib/playtimeDays'
 import { forgetUnlocks } from '@/lib/steamUnlocks'
 import { forgetUser } from '@/lib/userRecord'
 import { PSN_ONLINE_ID, linkSql, saveLink, saveRaLink, unlinkPlatform, unlinkSql } from './platformLinks'
@@ -52,6 +54,15 @@ test.each(['ra', 'psn', 'xbox'] as const)('unlinking %s clears the cache and the
   expect(clearUserCache).toHaveBeenCalledWith('7')
   expect(forgetUser).toHaveBeenCalledWith(7)
   expect(forgetUnlocks).not.toHaveBeenCalled()
+})
+
+test('unlinking PlayStation forgets its hours per day, the others do not', async () => {
+  await unlinkPlatform(7, 'psn')
+  expect(forgetPlaytime).toHaveBeenCalledWith(7, 'psn')
+  ;(forgetPlaytime as jest.Mock).mockClear()
+  await unlinkPlatform(7, 'ra')
+  await unlinkPlatform(7, 'xbox')
+  expect(forgetPlaytime).not.toHaveBeenCalled()
 })
 
 test('unlinking Steam also forgets its kept unlocks and play time, and answers the row read back', async () => {

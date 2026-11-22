@@ -47,6 +47,14 @@ dates), and a date only chooses which games' unlocks are read. A game with no ac
 `steam_playtime` started stays undated and sorts last. Without migration 045 the hours are not kept (each read
 logs it) and steps 1, 2 (unlocks) and 3 still work.
 
+**Hours per day (#208, `migrations/050`, `playtime_days`, `src/lib/playtimeDays.ts`).** Every read of the owned list
+(`withLastPlayed`, for every game, the API key owner's too) also calls `recordPlaytime`: one row per game and UTC day on which the game's `playtime_forever` rose (the
+total seen that day; the last read of the day wins). A game's first row is its baseline, so hours from before the
+tracking began are never attributed to a day; fewer minutes than the last row (a refund, a family share) write
+nothing. A rise is dated by when the app read it, not when it was played. At most 20,000 rows per person; unlinking
+Steam deletes them (`forgetUnlocks`) and the user's deletion cascades. No new Steam call. The reader is
+`minutesInRange` (`src/utils/playtime.ts`) over `loadPlaytimeRows`.
+
 The game page's "last played" fact shows **only step 1** (`lastPlayedBySteam` on `SteamGameProgress`, owned list
 `steamOwned4:`, #167): steps 2 and 3 are good for sorting, not a date to show as "played on". Everyone else sees the
 last achievement, which every game page shows.
