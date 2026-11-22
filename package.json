@@ -1,6 +1,6 @@
 {
   "name": "cheevovault",
-  "version": "1.8.67",
+  "version": "1.8.68",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",

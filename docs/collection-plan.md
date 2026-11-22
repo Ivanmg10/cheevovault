@@ -1,6 +1,6 @@
 # The collection page — build plan (#171)
 
-Status (2026-11-22): **slice 1 built (the page, #171, `feat/171-collection`); slice 2 (the charts) not started.** Design approved: **v4**, variant b "El ritmo", on the
+Status (2026-11-22): **slice 1 and slice 2 built (the page and its seven charts, #171, `feat/171-collection`).** Design approved: **v4**, variant b "El ritmo", on the
 [collection canvas](https://claude.ai/artifact/4S4wdVf6yhgWH8WpX4q8iF#page-v4) (boards `C4`, `C4-movil`, `C4Juegos`,
 `C4Ideas`; every round in `docs/designs.md`). The owner's answers are on #171. Where slice 1 lives: `src/components/collection-page/`
 (one folder per block), `src/app/(main)/coleccion/`, `src/utils/collectionStats.ts`, `GET /api/collection/firsts` (`docs/architecture.md`).
@@ -43,13 +43,10 @@ What counts as finished is the one rule per platform already in `docs/library.md
   `{ [gameKey]: firstDayIso }`. No new storage.
 - **Hours (chart 1):** Steam `playtime_forever`, PSN `playtimeMinutes`, RA `useRaPlaytime` (#227). A game with no hours is
   left out of the chart and the count says so ("de 28 con horas").
-- **Rarity (chart 2):** PSN platinum rarity and Steam's rarest achievement of the game from what the app already stores or
-  reads (the library and game data); RA's masters share only if already in hand. A platform with nothing in hand is left out.
+- **Rarity (chart 2):** nothing in the libraries carries it, so `GET /api/collection/facts` (DB only, `lib/collectionFacts.ts`) answers the PlayStation platinum rarity (or the rarest earned trophy) from the stored trophy lists (`psn_trophies.rarity`, migrations/048). Steam and RA keep it per game nowhere: left out, and the card says so.
 - **Hour of the day (chart 3):** the time of each game's completion date, in the reader's zone (`dates.ts`).
 - **Console (4), year by platform (5), months (6):** from the finished games' console and date.
-- **Release year (8):** RA's `Released`, IGDB's `first_release_date` where the app already reads it (PSN/Xbox enrichment,
-  `igdbClient.ts`), Steam's store date only if already in hand. Games with no known year are left out and the chart says
-  "de N con año conocido". No new provider, no bulk IGDB read (CLAUDE.md).
+- **Release year (8):** only what the app already keeps: `game_group_items.release_year` of the games in the player's groups (the same route). The libraries, RA's completed list and the PSN rows carry none, so the card says "of N with a known year"; it fills as groups look years up. Reading RA `Released` or IGDB per finished game would be a new read: not done.
 
 ## Rules that apply
 
@@ -62,5 +59,5 @@ with no blank inside; 390, 1440, 2560 and the handhelds (1280×800, ~800×450, 7
 
 1. **The page:** route, hero, numbers (calendar, pace, growth chart with its hover, weekday, gap, streak, first-to-last),
    all games with the three modes and the synced preference, "Ver todo" on the home, skeleton, entrance, the firsts route.
-2. **The charts:** the seven picked on `C4Ideas`, as one section, each a block from the library with its own data util
+2. **The charts (built 2026-11-22, `collection-charts/`, data in `utils/collectionCharts.ts`):** the seven picked on `C4Ideas`, as one section, each a block from the library with its own data util
    (tested) and its "of N with data" line.

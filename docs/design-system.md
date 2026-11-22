@@ -366,7 +366,7 @@ guard test (`src/components/ui/uiGuard.test.ts`) fails when one appears outside 
   number: `bare` has no box and, slanted only, the mark between figures, `tile` a small box, `card` the label first
   and the figure big, `compact` the account page's platform cards; `tone` from the theme, `color` for a tier's
   hue, `term` inside a `<dl>`; `StatPill` / `StatCard` are gone and the guard refuses their names),
-  `DataBar` (a chart bar as long or as tall as its share, upright, optional track), `RarityBadge` (a tinted figure, never a bar), `ProgressBar` upright and
+  `DataBar` (a chart bar as long or as tall as its share, upright, optional track, `tone` of a platform for a chart that compares them: RA is the charts' amber `--chart-2`), `RarityBadge` (a tinted figure, never a bar), `ProgressBar` upright and
   glowing only when finished, `GameCardBackdrop` = a flat tint of the game's colour behind the
   same neutral hairline as a flat card (`useImageTint`; never the blurred art again, the user's
   choice). The art is read through

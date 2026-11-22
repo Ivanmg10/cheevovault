@@ -33,6 +33,21 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — The collection page, slice 2: the charts (`feat/171-collection`, #171)
+
+**Did** — Three review fixes: the hero's cover now fills its panel's height at its own ratio and its inner edge fades into the card through the mask (on the cover's own box, so the fade is on the picture, not the panel); the "This year" bars (`CollectionBars fill`), the weekday bars and the gaps card take the room the row gives them, so no card has a blank inside. Then the seven picked charts as one section "More about your collection" between the small cards and "All games" (`collection-charts/`, a card per chart over `collection-chart/CollectionChart`: title, big figure, drawing, line, "of N with data" note): 1 hours of each 100 % (bar per game in its platform colour, median, total), 2 the hardest finished (PlayStation), 3 the time of day (3 h slots), 4 by console, 5 every year by platform (stacked, upright), 6 months of the year, 8 the age of the game. Data: `utils/collectionCharts.ts` (pure, tested), `hooks/useCollectionCharts.ts`, `GET /api/collection/facts` (`lib/collectionFacts.ts`) + `useCollectionFacts`. `DataBar` got platform tones; `formatMonth` got `'name'`; `T.collectionPage.charts` in nine languages; the page skeleton has the section.
+**Why** — #171 slice 2; the owner picked 1, 2, 3, 4, 5, 6 and 8 (not 7).
+**Decisions** —
+- **Chart 2 and 8 needed a read the libraries do not have, so a DB-only route** (no platform): PSN platinum rarity (else the rarest earned trophy) from the stored trophy lists, and release years from the player's groups (`release_year`). Steam and RA keep rarity per game nowhere (the Steam global percentages are a TTL cache, per-game schema reads would be new calls), so they are left out and the card's note says "PlayStation only for now". Chart 8 only has the games a group's decade filter already looked up (the owner's account: 1 of 37); the card says "of N with a known year" and fills up as groups look years up. RA `Released` / IGDB per finished game would be new reads: not done.
+- Chart 1 is all the hours played (the platforms keep no hours up to the 100 %); RA's from `useRaPlaytime`, Xbox's only if the library has minutes (it has none yet).
+- RA's colour in the platform charts is `--chart-2` (amber, as the activity line uses): its brand blue is too close to PlayStation's. The hardest card scales its bars to 10 % of players, so a rarer game has a shorter bar (as on the canvas).
+- The two cards that wait on the facts / RA hours read keep their boxes (loading) and have their own retry; the page does not wait for them.
+- Grid: 1 column, 2 from md, 4 from xl; seven cards, the last takes two columns so no row has a hole. Bar charts take the card's room (`fill`), rows spread.
+**Open** — Chart 2 for Steam and RA, and chart 8 for most games, need data nobody stores per game: a sync of Steam's rarest achievement per finished game (`steam_unlocks` plus the cached global percentages) and of RA/IGDB release years would be a new storage and a new read (ask first). The age card's median is of the few games with a year. Not checked: the cards in the light themes and the round design, a screen reader on the real page.
+**Watch out** — The facts route has no live-DB test (the SQL is checked against migrations/048, 023 and 003 by column name, and mocked); first look at pre. The dev Xbox library 502s now and then, which blurs the whole page through the page's `SectionFallback`; that is the existing slice-1 behaviour.
+
+---
+
 ## 2026-11-22 — The collection page, slice 1 (`feat/171-collection`, #171)
 
 **Did** — `/coleccion` (private, `noindex`, its title in the reader's language; `loading.tsx` with a composed skeleton): the hero (the latest 100 %
