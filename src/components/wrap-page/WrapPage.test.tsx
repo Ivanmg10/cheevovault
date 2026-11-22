@@ -134,9 +134,9 @@ describe('the owner\'s year', () => {
     expect(screen.getByRole('region', { name: 'Your style' })).toBeInTheDocument()
   })
 
-  test('the one button is "Watch the story again": the share image is a later slice, so nothing stands in for it', () => {
+  test('its two buttons are "Watch the story again" and "Share your year"', () => {
     render(<WrapPage year={2026} />)
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Watch the story again'])
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Watch the story again', 'Share your year'])
   })
 })
 

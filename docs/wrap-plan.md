@@ -163,7 +163,7 @@ snapshot at all.
 3. **The story**: the same blocks one screen at a time, the curtain between acts (`lookTransition` rules; Framer only
    where the welcome uses it), keyboard, swipe, reduced motion (a fade), checked in Firefox; `story_seen_at` written on
    the last screen or "skip", `POST /api/wrap/[year]/seen`.
-4. **The share image**: the picks dialog (`Modal`, `Checkbox`), the `next/og` route, the download and the Web Share
+4. **The share image** (built 2026-11-22, see Slice 4): the picks dialog (`Modal`, `Checkbox`), the `next/og` route, the download and the Web Share
    API where the browser has it.
 5. **The way in** (after its canvas round): the home banner and the top bar entry with the year's frame, both by date
    in the browser's zone; the profile link after 6 January.
@@ -275,6 +275,21 @@ Built from the approved canvas (concept A only; `Entrada` pages of the wrap canv
   the provider's answer inside the window. **It is an addition to a built card: the owner should look at it** (a canvas round if they
   want it elsewhere).
 - **Not in the canvas**: the banner's sentence has the note "until 6 January, then on your account page" (the canvas said "on your profile").
+
+## Slice 4: the share image (2026-11-22)
+
+- **The route.** `GET /api/wrap/[year]/image?picks=&tz=&lang=` (`requireSession`, the session's own snapshot, `404 wrap-not-ready`, `400 invalid-year` / `invalid-tz`,
+  a retryable `500 upstream`): a 1080 x 1920 PNG, `Cache-Control: private, max-age=300`. `picks` is validated against `SHARE_PICKS`
+  (`utils/wrapShare.ts`: unknown dropped, none left = the defaults, four blocks at most); `tz` is the browser's zone (`isTimeZone`) for the days; `lang` picks the texts.
+  Every figure is the server's: the client sends only what to show and its zone.
+- **What it draws.** `utils/wrapShareContent.ts` turns the view and the picks into data (kicker, title, covers, blocks); `lib/wrapShareImage.tsx` lays it
+  out (flexbox only, fixed colours: no theme on the server; both files are in the guard's `OWN_COLOURS`); `lib/wrapShareAssets.ts` loads the fonts and
+  covers. Picks: achievements, game, finished, streak, rarest, platforms, ra, psn, steam, archetype and `name` (the username as the title; otherwise "My year in
+  achievements"). Defaults: achievements, game, finished, streak, name. Nothing private is in the snapshot, and nothing but the title, figures and public art is on the image.
+- **The dialog.** `components/wrap-share/` (`WrapShareButton` lazy-loads `WrapShareDialog`; `WrapSharePicks`, `WrapSharePreview`) over `hooks/useWrapShare.ts`.
+  Opened from the story's end and the page's end card. A dialog over the story owns the keys and swipes (`useStoryInput`).
+- **Fonts and covers fail soft.** See the worklog entry of 2026-11-22 for the decisions (Google Fonts at request time, a Noto face for ru and ja, covers fetched by the route
+  as data URIs and read for their size).
 
 ## Left to decide
 

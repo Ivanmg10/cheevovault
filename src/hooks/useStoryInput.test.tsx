@@ -75,3 +75,32 @@ test('the click that ends a swipe is not a tap', () => {
   fireEvent.click(screen.getByRole('button'))
   expect(calls.next).toHaveBeenCalledTimes(2)
 })
+
+describe('with a dialog open on top of the story (the share dialog)', () => {
+  function StoryWithDialog() {
+    const input = useStoryInput(calls)
+    return (
+      <div data-testid="root" onPointerDown={input.onPointerDown} onPointerUp={input.onPointerUp} onPointerCancel={input.onPointerCancel}>
+        <div role="dialog" aria-label="Share">
+          <span data-testid="inside">inside</span>
+        </div>
+      </div>
+    )
+  }
+
+  test('the keys are the dialog\'s: the story does not move or leave', () => {
+    render(<StoryWithDialog />)
+    for (const key of ['ArrowRight', 'ArrowLeft', 'Escape', 'Enter']) fireEvent.keyDown(window, { key })
+    expect(calls.next).not.toHaveBeenCalled()
+    expect(calls.prev).not.toHaveBeenCalled()
+    expect(calls.skip).not.toHaveBeenCalled()
+  })
+
+  test('a drag inside it is no swipe of the story', () => {
+    render(<StoryWithDialog />)
+    const inside = screen.getByTestId('inside')
+    fireEvent.pointerDown(inside, { clientX: 300, clientY: 100 })
+    fireEvent.pointerUp(inside, { clientX: 100, clientY: 100 })
+    expect(calls.next).not.toHaveBeenCalled()
+  })
+})

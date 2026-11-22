@@ -51,6 +51,40 @@ addition to a built card, so worth a look or a canvas round). Not checked on scr
 760x360 with `WRAP_PREVIEW=true`. The status SQL has not run against a database (tests mock it): try it on pre.
 **Watch out** — The status read detoasts the snapshot's jsonb inside Postgres (it never leaves it); it is one row by primary key. The window uses the
 instant the page loaded: a tab left open across 25 December catches up at the next load.
+## 2026-11-22 — The wrap's share image and its dialog, slice 4 (`feat/172-wrap-share`)
+
+**Did** — `GET /api/wrap/[year]/image?picks=&tz=&lang=` draws a 1080 x 1920 PNG with `next/og` from the session's own snapshot,
+as the approved canvas (`V5-imagen`, tinted Hielo) does: the kicker and the title (the username only when the `name` pick is
+on), the covers of the year's games, up to four blocks (achievements with games played and new, game of the year, games at 100 %,
+longest streak, rarest, by platform, RetroAchievements, PlayStation, Steam, the archetype) and `cheevovault.com` at the foot.
+`picks` is a closed list (`SHARE_PICKS`): unknown values are dropped and none left means the defaults. `tz` (a bad one is
+`400 invalid-tz`) lets the route count the streak's days with the page's own utils (`buildWrapView(snapshot, zone)`); `lang`
+loads the texts server-side (`loadMessages`). The content is data first (`utils/wrapShareContent.ts`, tested); `lib/wrapShareImage.tsx`
+only lays it out. The dialog (`components/wrap-share/`, a lazy `Modal` `md`, `useWrapShare`) has a tick per pick the wrap has data
+for, a live preview of the route's own URL a moment after the last tick, "Download image" and, where `navigator.canShare({ files })`
+allows it, "Share…". It opens from the story's end (primary, beside "See your whole year") and the page's end card. Nine languages
+(`T.wrap.share`).
+**Why** — Slice 4 of #172: the wrap is private, and this is how a player shares part of it on their terms.
+**Decisions** — Fonts: Barlow 400/700 and Barlow Condensed 800 italic are fetched from Google Fonts at request time (the stylesheet
+answers TrueType to a client with no browser agent) and kept in module scope; a failure drops them and the renderer's default draws.
+Barlow has no Cyrillic or Japanese, so ru and ja add a Noto face cut to the text the image uses (`&text=`), fetched per image. Not
+vendored: the docs vendor a file, but a request-time fetch with a fallback needs no tracing of a binary on Vercel. Covers and badges
+are fetched by the route itself (image-proxy's host list, https, no redirect, 4 s, 2 MB), read for their real size from the PNG,
+JPEG or GIF header and handed to the renderer as data URIs: a cover that fails is left out, never fails the image. RA covers are the
+game's icon (the box art needs a client hook). The route draws the PNG before it answers (`arrayBuffer()`), so a drawing failure
+is a retryable 500 and never a broken image. At most four blocks, enforced in the parser, the content and the dialog (a fifth box is
+disabled; the last tick stays). `Cache-Control: private, max-age=300`. While a dialog is open over the story, `useStoryInput`
+ignores the keys and the swipes: the dialog is rendered through React's tree, and the story's window listener would otherwise go
+back under it (and unmount it).
+**Deviations from the canvas** — The game block is a flat card, not tinted with the cover's own colour (the canvas had hand-picked
+tints per game). The canvas's "Mi nombre" is the account's username (`session.user.name`). "Tu estilo" (the archetype) is new, off by
+default (the owner's decision on the issue). The image's first-person texts ("My game of the year") are the six lines the canvas had; the
+rest reuse the page's own keys. The preview is 10 rem wide in an `md` dialog: small, as the brief sized it; say if it should be bigger.
+**Open** — A look at the dialog and the image on a real screen (390 and 2560 px, the handhelds) is still to do: the image was only
+rendered here with a fixture. Whether the image should be offered after 6 January too is a slice 5 question (it is on the page's end card already).
+**Watch out** — `next dev` rewrites `AGENTS.md`, which is not committed. The `SecurityFatalError` text the first build or dev run
+prints is the known advisory: retry. Tests mock `next/og` (satori does not run in jsdom); the render itself was checked with a
+throwaway route and real fonts and covers, in English, Spanish, Russian and Japanese.
 
 ---
 

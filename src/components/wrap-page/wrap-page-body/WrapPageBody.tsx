@@ -5,6 +5,7 @@ import { useLanguage } from '@/context/LanguageContext'
 import { buildWrapView } from '@/utils/wrapView'
 import type { WrapSnapshot } from '@/types/wrap'
 import WrapArchetype from '../wrap-archetype/WrapArchetype'
+import WrapShareButton from '@/components/wrap-share/wrap-share-button/WrapShareButton'
 import WrapEnd from '../wrap-end/WrapEnd'
 import WrapEnds from '../wrap-ends/WrapEnds'
 import WrapFinished from '../wrap-finished/WrapFinished'
@@ -67,7 +68,9 @@ export default function WrapPageBody({ snapshot, onReplay, onRebuilt }: { snapsh
           {blocks}
         </WrapPageAct>
       ))}
-      <WrapEnd view={view} />
+      <WrapEnd view={view}>
+        <WrapShareButton view={view} />
+      </WrapEnd>
     </div>
   )
 }

@@ -153,12 +153,12 @@ describe('the end and leaving', () => {
     walk(total - 1)
   }
 
-  test('the end offers "See your whole year" and nothing to share yet; going there marks the story seen once and hands back the page', async () => {
+  test('the end offers "Share your year" and "See your whole year"; going there marks the story seen once and hands back the page', async () => {
     mockReduced = true
     const { onClose } = open()
     toTheEnd()
     expect(live()).toContain('Until 2027')
-    expect(screen.queryByRole('button', { name: /share/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Share your year' })).toBeInTheDocument()
     expect(bar().getByRole('button', { name: 'Next screen' })).toBeDisabled()
     await act(async () => {})
     expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -167,6 +167,19 @@ describe('the end and leaving', () => {
     await act(async () => {})
     expect(onClose).toHaveBeenCalledTimes(1)
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  test('"Share your year" opens the share dialog over the end: the story under it neither goes back nor leaves', async () => {
+    mockReduced = true
+    const { onClose } = open()
+    toTheEnd()
+    fireEvent.click(screen.getByRole('button', { name: 'Share your year' }))
+    expect(await screen.findByRole('dialog', { name: 'Your year in one image' })).toBeInTheDocument()
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft' })
+    expect(live()).toContain('Until 2027')
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(onClose).not.toHaveBeenCalled()
+    expect(live()).toContain('Until 2027')
   })
 
   test('"Skip" is always there: it marks the story seen and leaves, from the first screen too', async () => {
