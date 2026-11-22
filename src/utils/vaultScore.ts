@@ -34,6 +34,17 @@ export type GameScore = {
   total: number
   completed: boolean
   unlocks: ScoreUnlock[]
+  /** The lowest rarity (0-100) among the earned achievements that have one; null when none does. */
+  rarest: number | null
+}
+
+/** What `score_games.rarest` holds for a game read with no rarity known, so it is not read again for that alone (NULL = not read yet). */
+export const RARITY_UNKNOWN = -1
+
+/** The rarest earned achievement's share of players, as the platform gives it (not softened); null when none of them has one. */
+export function rarestEarned(list: ScoreAchievement[]): number | null {
+  const known = list.flatMap((a) => (a.earned && a.rarity !== null && a.rarity > 0 ? [a.rarity] : []))
+  return known.length ? Math.min(...known) : null
 }
 
 const BASE = 1000
@@ -82,7 +93,7 @@ export function difficultyMultiplier(rarestRelative: number): number {
 export function scoreGame(list: ScoreAchievement[], players?: number, completedAt: string | null = null): GameScore {
   const total = list.length
   const earnedList = list.filter((a) => a.earned)
-  if (total === 0 || earnedList.length === 0) return { points: 0, earned: earnedList.length, total, completed: false, unlocks: [] }
+  if (total === 0 || earnedList.length === 0) return { points: 0, earned: earnedList.length, total, completed: false, unlocks: [], rarest: null }
 
   const rarities = list.map((a) => (a.rarity === null || a.rarity <= 0 ? null : players !== undefined ? shrinkRarity(a.rarity, players) : a.rarity))
   const known = rarities.filter((r): r is number => r !== null)
@@ -118,7 +129,7 @@ export function scoreGame(list: ScoreAchievement[], players?: number, completedA
     byDay.set(day, (byDay.get(day) ?? 0) + p)
   }
   const rounded = [...byDay].sort((a, b) => a[0] - b[0]).map(([t, p]): ScoreUnlock => [t, Math.round(p)])
-  return { points: rounded.reduce((s, [, p]) => s + p, 0), earned: earnedList.length, total, completed, unlocks: rounded }
+  return { points: rounded.reduce((s, [, p]) => s + p, 0), earned: earnedList.length, total, completed, unlocks: rounded, rarest: rarestEarned(list) }
 }
 
 /**
@@ -127,9 +138,9 @@ export function scoreGame(list: ScoreAchievement[], players?: number, completedA
  * Its date is unknown, so it counts for all time and in no week or month.
  */
 export function provisionalScore(share: number, earned: number, total: number, completed: boolean): GameScore {
-  if (earned <= 0 || share <= 0) return { points: 0, earned: Math.max(0, earned), total, completed: false, unlocks: [] }
+  if (earned <= 0 || share <= 0) return { points: 0, earned: Math.max(0, earned), total, completed: false, unlocks: [], rarest: null }
   const points = Math.round(BASE * Math.min(1, share) * MISSING_RARITY * MISSING_DIFFICULTY * (completed ? 1 + COMPLETION_BONUS : 1))
-  return { points, earned, total, completed, unlocks: [[0, points]] }
+  return { points, earned, total, completed, unlocks: [[0, points]], rarest: null }
 }
 
 /**

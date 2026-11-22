@@ -33,10 +33,16 @@ describe('hoursOf', () => {
 describe('hardestOf', () => {
   const games = [game('psn', 1), game('psn', 2), game('psn', 3), game('steam', 4)]
   const facts = { 'psn:1': { rarity: 4.2, platinum: true }, 'psn:2': { rarity: 1.6, platinum: true }, 'steam:9': { rarity: 0.1, platinum: false } }
-  test('the rarest first, counting the games of the platforms that keep it', () => {
+  test('the rarest first, counting every finished game', () => {
     const r = hardestOf(games, facts)
     expect(r.list.map((h) => h.game.key)).toEqual(['psn:2', 'psn:1'])
-    expect(r).toMatchObject({ of: 2, count: 3 })
+    expect(r).toMatchObject({ of: 2, count: 4 })
+  })
+  test('every platform takes part: a Steam and an RA game rank beside the PlayStation ones', () => {
+    const all = [...games, game('ra', 5, 'Zelda')]
+    const r = hardestOf(all, { ...facts, 'steam:4': { rarity: 0.7, platinum: false }, 'ra:5': { rarity: 2.5, platinum: false } })
+    expect(r.list.map((h) => h.game.key)).toEqual(['steam:4', 'psn:2', 'ra:5', 'psn:1'])
+    expect(r).toMatchObject({ of: 4, count: 5 })
   })
   test('a fact for a game that is not finished is ignored, and the list is capped', () => {
     expect(hardestOf(games, facts, 1).list).toHaveLength(1)

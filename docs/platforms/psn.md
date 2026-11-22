@@ -578,6 +578,18 @@ new links told 429 `busy`, never 5xx), a dead worker (synced users 200, new ones
 
 Still to do with real accounts: whether Sony's 429 is per account or per IP (two accounts needed), and PSN-4 / PSN-5.
 
+## Release years and rarest trophy (#171, `migrations/053`)
+
+- **PS3 and Vita:** the enrichment phase already asks IGDB for the art of games with no cover (`igdbArtFor`, cached six
+  months), and IGDB's answer carries the release year: `recordReleases('psn', …)` keeps it in `game_release`, the same
+  for every player. No new call.
+- **PS4 and PS5: no year is kept.** Nothing the sync already reads carries a release date (Sony's trophy data has none;
+  the Store page that has it, `psnReleaseYear`, is a separate fetch). No Sony call was added; the age chart counts these
+  games as "no known year" unless a group's decade filter looked it up (`game_group_items.release_year`).
+- **Rarest trophy:** `score_games.rarest` is the lowest rarity among the earned trophies of the stored list the score
+  already reads (no call). The collection's "hardest" chart still prefers the platinum's rarity from `psn_trophies`
+  when the game has it.
+
 ## Runbook
 
 **Renew an account** (an alert "caduca en N días", or the panel's "Next renewal"): admin panel → PlayStation → Renew

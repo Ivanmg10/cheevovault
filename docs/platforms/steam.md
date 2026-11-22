@@ -66,6 +66,20 @@ were never read again). The derived date is left out of the key on purpose: its 
 its unlock part is written by the refresh's own read (one useless re-read each), and a rise in hours already
 moves the minutes.
 
+## Release year (#171, `migrations/053`)
+
+- Steam's Web API has no release date, so the **store's `appdetails`** gives it: `getAppDetails(appId, 'english',
+  'release_date')` (`https://store.steampowered.com/api/appdetails?appids=<id>&l=english&filters=release_date`, no
+  key, through `fetchSteam` so it has the 8 s deadline and counts as Steam traffic). `release_date.date` is localised text
+  ("15 Jan, 2014", "Q4 2020", "Coming soon"); `parseReleaseYear` keeps the year and returns null for no date.
+- **The bound:** the score pass's Steam step (`recordSteamReleases`, run in `refreshSource` after the games are written) asks about **at most 10 games per
+  pass** (`STEAM_LOOKUPS_PER_PASS`), one at a time, only games with earned achievements, finished ones first, that
+  have no `game_release` row. The year is kept forever (one row per game, shared by every player). A failure
+  leaves no row (asked again next pass; a 429 ends the step); "no date" and a delisted app (`success: false`) store a
+  NULL year and are asked again only after 90 days (`UNKNOWN_RECHECK_DAYS`). A library of 500 games fills in about 50 passes.
+- `score_games.rarest` for Steam is the lowest **global percentage** among the unlocked achievements (the same
+  `loadGlobalPct` the score already reads: no new call); a game whose percentages Steam does not give stores -1.
+
 ## Pictures (#203, measured 2026-11-20)
 
 `steamAssetUrl` (`src/lib/steamAssets.ts`) builds the CDN's fixed paths. Despite its name, `library_600x900.jpg` is

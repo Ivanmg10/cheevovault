@@ -2187,11 +2187,11 @@ export const es: Translations = {
       hardest: {
         title: 'Lo más difícil que has acabado',
         platinum: 'de los jugadores tiene el platino de {game}',
-        rarest: 'de los jugadores tiene el trofeo más raro de {game}',
+        rarest: 'de los jugadores tiene el logro más raro de {game}',
         line: 'El orgullo: lo que casi nadie termina, arriba del todo.',
-        note: 'De {n} de tus {total} juegos de PlayStation. Steam y RetroAchievements aún no lo guardan por juego.',
+        note: 'De {n} de tus {total} juegos: los que tienen la rareza de sus logros.',
         aria: 'Parte de los jugadores que lo tiene: {list}',
-        empty: 'Saldrá cuando se guarden los trofeos de tus juegos de PlayStation',
+        empty: 'Saldrá cuando se conozca la rareza de tus juegos acabados',
       },
       hour: {
         title: 'A qué hora lo cierras',
@@ -2232,7 +2232,7 @@ export const es: Translations = {
         figure: { one: '{n} año', other: '{n} años' },
         sub: 'la mediana de edad al acabarlos',
         line: 'Para una app de RetroAchievements: cuánto de lo que acabas es de otra época.',
-        note: 'De {n} de tus {total} juegos: los que tienen año de salida conocido (el que un grupo ya buscó para su filtro por décadas).',
+        note: 'De {n} de tus {total} juegos: los que tienen año de salida conocido.',
         aria: 'Juegos por edad al acabarlos: {list}',
         bucket: 'de {from} a {to} años: {n}',
         open: '{from} años o más: {n}',

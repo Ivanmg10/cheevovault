@@ -3,6 +3,8 @@ import {
   looksUnlockedByTool,
   RULES_VERSION,
   provisionalScore,
+  rarestEarned,
+  RARITY_UNKNOWN,
   rarityMultiplier,
   scoreGame,
   shrinkRarity,
@@ -34,7 +36,7 @@ describe('scoreGame balance', () => {
 
 describe('scoreGame', () => {
   it('is zero with nothing earned', () => {
-    expect(scoreGame([{ native: 10, rarity: 50, earned: false, earnedAt: null }])).toEqual({ points: 0, earned: 0, total: 1, completed: false, unlocks: [] })
+    expect(scoreGame([{ native: 10, rarity: 50, earned: false, earnedAt: null }])).toEqual({ points: 0, earned: 0, total: 1, completed: false, unlocks: [], rarest: null })
   })
 
   it('adds a fifth for a finished game on the supplied base date, not the latest DLC unlock', () => {
@@ -99,9 +101,35 @@ describe('multipliers', () => {
   })
 })
 
+describe('rarest earned', () => {
+  const a = (rarity: number | null, earned = true): ScoreAchievement => ({ native: 1, rarity, earned, earnedAt: null })
+
+  it('is the lowest rarity among the earned achievements, whatever the platform gave', () => {
+    expect(rarestEarned([a(40), a(3.5), a(0.8, false), a(12)])).toBe(3.5)
+  })
+
+  it('leaves out achievements with no rarity (null or 0) and says null when none has one', () => {
+    expect(rarestEarned([a(null), a(0), a(9)])).toBe(9)
+    expect(rarestEarned([a(null), a(0)])).toBeNull()
+    expect(rarestEarned([a(2, false)])).toBeNull()
+  })
+
+  it('scoreGame carries it, not softened by the few-players rule', () => {
+    const list = [a(2), a(30), a(50)]
+    expect(scoreGame(list).rarest).toBe(2)
+    expect(scoreGame(list, 5).rarest).toBe(2)
+  })
+
+  it('is null for a game with nothing earned and for a provisional stand-in; the stored sentinel is below zero', () => {
+    expect(scoreGame([a(5, false)]).rarest).toBeNull()
+    expect(provisionalScore(0.5, 3, 6, false).rarest).toBeNull()
+    expect(RARITY_UNKNOWN).toBeLessThan(0)
+  })
+})
+
 describe('provisionalScore', () => {
   it('uses the median multipliers and no date', () => {
-    expect(provisionalScore(0.5, 10, 20, false)).toEqual({ points: 525, earned: 10, total: 20, completed: false, unlocks: [[0, 525]] })
+    expect(provisionalScore(0.5, 10, 20, false)).toEqual({ points: 525, earned: 10, total: 20, completed: false, unlocks: [[0, 525]], rarest: null })
     expect(provisionalScore(0, 0, 20, false).points).toBe(0)
   })
 })

@@ -6,6 +6,7 @@ jest.mock('@/lib/xboxClient', () => ({
   findXboxGame: jest.fn(),
 }))
 jest.mock('@/lib/igdbClient', () => ({ igdbXboxDetails: jest.fn(), igdbXboxArt: jest.fn() }))
+jest.mock('@/lib/gameRelease', () => ({ recordReleases: jest.fn(async () => {}) }))
 
 import { NextRequest } from 'next/server'
 import { GET } from './route'
@@ -13,6 +14,7 @@ import { getServerSession } from 'next-auth'
 import { XboxError, findXboxGame } from '@/lib/xboxClient'
 import { igdbXboxArt, igdbXboxDetails } from '@/lib/igdbClient'
 import { xboxGameFixture } from '@/test-utils/xboxFixtures'
+import { recordReleases } from '@/lib/gameRelease'
 
 const GAME = xboxGameFixture({ title: 'Halo', consoleName: 'Xbox Series' })
 const DETAILS = { summary: 'S', developers: ['D'], publishers: [], genres: [], releaseDate: '2021-12-08', screenshots: [] }
@@ -56,6 +58,8 @@ test("IGDB's facts, a backdrop and the box art, searched by the title in the use
   expect(await call('id=1738914043')).toEqual({ status: 200, body: { ...DETAILS, heroUrl: 'https://img/hero.jpg', coverUrl: 'https://img/cover.jpg' } })
   expect(igdbXboxDetails).toHaveBeenCalledWith('Halo', 'Xbox Series')
   expect(igdbXboxArt).toHaveBeenCalledWith('Halo', 'Xbox Series')
+  // IGDB's date is in hand, so its year is kept for the collection page.
+  expect(recordReleases).toHaveBeenCalledWith('xbox', [{ gameId: GAME.id, year: 2021 }])
 })
 
 test('the facts still come when only the pictures fail', async () => {

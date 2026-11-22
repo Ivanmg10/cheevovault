@@ -2187,11 +2187,11 @@ export const pl: Translations = {
       hardest: {
         title: 'Najtrudniejsza ukończona gra',
         platinum: 'graczy ma platynę w {game}',
-        rarest: 'graczy ma najrzadsze trofeum w {game}',
+        rarest: 'graczy ma najrzadsze osiągnięcie w {game}',
         line: 'Twoja duma: to, czego prawie nikt nie kończy, na samej górze.',
-        note: 'Z {n} Twoich {total} gier na PlayStation. Steam i RetroAchievements jeszcze nie zapisują tego dla każdej gry.',
+        note: 'Z {n} Twoich {total} gier: te, których osiągnięcia mają znaną rzadkość.',
         aria: 'Odsetek graczy, którzy to mają: {list}',
-        empty: 'Pojawi się, gdy trofea Twoich gier na PlayStation zostaną zapisane',
+        empty: 'Pojawi się, gdy znana będzie rzadkość Twoich ukończonych gier',
       },
       hour: {
         title: 'O której kończysz',
@@ -2237,7 +2237,7 @@ export const pl: Translations = {
         figure: { one: '{n} rok', few: '{n} lata', many: '{n} lat', other: '{n} roku' },
         sub: 'mediana wieku w chwili ukończenia',
         line: 'Dla aplikacji RetroAchievements: ile z tego, co kończysz, pochodzi z innej epoki.',
-        note: 'Z {n} Twoich {total} gier: te ze znanym rokiem wydania (tym, który grupa już sprawdziła dla filtra dekad).',
+        note: 'Z {n} Twoich {total} gier: te ze znanym rokiem wydania.',
         aria: 'Gry według wieku w chwili ukończenia: {list}',
         bucket: '{from}-{to} lat: {n}',
         open: '{from} lat lub więcej: {n}',

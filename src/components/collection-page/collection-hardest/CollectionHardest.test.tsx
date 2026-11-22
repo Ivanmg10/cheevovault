@@ -13,17 +13,17 @@ test('the rarest first: its share in the figure, a row per game, how many of the
   expect(screen.getByText('1.6%', { selector: 'span.font-display' })).toBeInTheDocument()
   expect(screen.getByText('of players have the platinum of Saints Row IV')).toBeInTheDocument()
   expect(screen.getByRole('img', { name: 'Share of players who have it: Saints Row IV: 1.6%, Jak 3: 4.2%' })).toBeInTheDocument()
-  expect(screen.getByText(/Of 2 of your 3 PlayStation games/)).toBeInTheDocument()
+  expect(screen.getByText(/Of 2 of your 3 games/)).toBeInTheDocument()
 })
 
-test('a game with no platinum says it is its rarest trophy', () => {
+test('a game with no platinum says it is its rarest achievement', () => {
   draw({ 'psn:3': { rarity: 7.5, platinum: false } })
-  expect(screen.getByText('of players have the rarest trophy of Daxter')).toBeInTheDocument()
+  expect(screen.getByText('of players have the rarest achievement of Daxter')).toBeInTheDocument()
 })
 
 test('with nothing kept it says when it will show', () => {
   draw(null)
-  expect(screen.getByText('It will show once the trophies of your PlayStation games are saved')).toBeInTheDocument()
+  expect(screen.getByText('It will show once the rarity of your finished games is known')).toBeInTheDocument()
 })
 
 test('while it is read it keeps its room', () => {

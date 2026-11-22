@@ -11,8 +11,8 @@ const SCALE = 10
 
 /**
  * "The hardest you have finished": the games whose hardest trophy the fewest players have, the rarest first. It is
- * the platinum's share when the game has one and the rarest earned trophy's otherwise, read from the PlayStation trophy
- * lists the app keeps (Steam and RetroAchievements keep nothing like it per game, and the note says so).
+ * a PlayStation game's platinum share when it has one and the rarest earned achievement's otherwise, on every platform
+ * (`score_games.rarest`, kept by the score refresh); the note says how many finished games have it.
  */
 export default function CollectionHardest({ hardest, loading, error, onRetry }: { hardest: ReturnType<typeof hardestOf>; loading: boolean; error: boolean; onRetry: () => void }) {
   const { T, lang } = useLanguage()

@@ -16,6 +16,7 @@ import {
 } from 'psn-api'
 import { readCache, readCacheMany, withSteamCache, writeCache } from '@/lib/steamCache'
 import { igdbArt, igdbConfigured, igdbPlatforms, type IgdbArt } from '@/lib/igdbClient'
+import { recordReleases, type ReleaseRow } from '@/lib/gameRelease'
 import type { Enrichment, GameSnapshot, GroupDef, GroupEarned, KnownSet, PlayedGame, PsnSummaryCore, TrophyDef } from '@/lib/psnStore'
 import type { PoolAccount } from '@/lib/psnAccounts'
 import { psnPoolConfigured, withPsnAccount } from '@/lib/psnPool'
@@ -375,10 +376,16 @@ async function igdbArtFor(games: PsnGameProgress[]): Promise<Record<string, Igdb
   // ponytail: IGDB allows 4 requests a second; PARALLEL in flight stays under it in practice. A queue if it ever 429s.
   const results = await mapLimit(old, PARALLEL, (g) => igdbArt(g.title, g.consoleName))
   const art: Record<string, IgdbArt> = {}
+  const released: ReleaseRow[] = []
   results.forEach((r, i) => {
     if (r.status === 'rejected') console.error('[psn] IGDB art', old[i].titleId, r.reason)
-    else if (r.value) art[old[i].titleId] = r.value
+    else {
+      if (r.value) art[old[i].titleId] = r.value
+      // The year IGDB gave comes with the art, so it is kept for the collection page (PS4 and PS5 have no such read).
+      released.push({ gameId: old[i].id, year: r.value?.releaseYear ?? null })
+    }
   })
+  await recordReleases('psn', released)
   return art
 }
 

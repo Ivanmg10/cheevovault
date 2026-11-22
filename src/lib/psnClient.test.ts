@@ -16,6 +16,7 @@ jest.mock('psn-api', () => ({
 jest.mock('@/lib/attemptLimit', () => ({ reserveAttempt: jest.fn(async () => ({ allowed: true, release: async () => {} })) }))
 jest.mock('@/lib/psnAccounts', () => jest.requireActual('@/test-utils/fakePsnAccounts').fakePsnStore)
 jest.mock('@/lib/psnMaintenance', () => ({ maybeMaintainPsnPool: jest.fn() }))
+jest.mock('@/lib/gameRelease', () => ({ recordReleases: jest.fn(async () => {}) }))
 jest.mock('@/lib/steamCache', () => ({
   withSteamCache: jest.fn((_key: string, _ttl: number, fetcher: () => Promise<unknown>) => fetcher()),
   readCacheMany: jest.fn(async () => new Map()),
@@ -30,6 +31,7 @@ jest.mock('@/lib/igdbClient', () => ({
 
 import * as psn from 'psn-api'
 import { igdbArt, igdbConfigured } from '@/lib/igdbClient'
+import { recordReleases } from '@/lib/gameRelease'
 import { readCache, readCacheMany, withSteamCache, writeCache } from '@/lib/steamCache'
 import { fakePsnStore } from '@/test-utils/fakePsnAccounts'
 import {
@@ -591,6 +593,8 @@ test('PS3/Vita games take their cover and backdrop from IGDB; a failed lookup le
   expect(igdbArt).toHaveBeenCalledWith('Game NPWR00001_00', 'PS3')
   expect(igdbArt).toHaveBeenCalledWith('Game NPWR00002_00', 'PS Vita')
   expect(games[1].consoleName).toBe('PS Vita')
+  // The year IGDB gave is kept for the collection page; the failed lookup keeps nothing.
+  expect(recordReleases).toHaveBeenCalledWith('psn', [{ gameId: games[0].id, year: 2010 }])
   mock(igdbConfigured).mockReturnValue(false)
   ;(console.error as jest.Mock).mockRestore()
 })
