@@ -29,7 +29,7 @@ then `CLAUDE.md` → "The design system and the library" for the hard rules (one
 - **One date format** (#129, #130; the owner on the canvas, 2026-11-07): day and short month in the reader's
   language, **the year only when it is not the current one** ("23 oct", "Oct 23", "3 oct 2025"; `dateFormat`
   in `utils/dates.ts`). On screen it is `ui/DateText` (a `<time>`); where JSX cannot go, `formatDate(s, lang)`
-  or `formatDay(day, lang)` with no options. The guard refuses a numeric date (`formatDate(…, lang, {})`), the
+  or `formatDay(day, lang)` with no options; a month heading ("March 2026", the collection page's) is `formatMonth(day, lang)` (`'short'` / `'narrow'` for a calendar's head). The guard refuses a numeric date (`formatDate(…, lang, {})`), the
   format written by hand (`{ day: 'numeric', month: 'short' }`, with or without a year), any
   `toLocaleDateString` outside `utils/dates.ts`, and a `toLocaleString` or `Intl.DateTimeFormat` given a day,
   month or year anywhere else (the admin panel is exempt). A date with its time (the unlock tooltip, RA's

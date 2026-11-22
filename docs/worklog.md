@@ -33,6 +33,37 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — The collection page, slice 1 (`feat/171-collection`, #171)
+
+**Did** — `/coleccion` (private, `noindex`, its title in the reader's language; `loading.tsx` with a composed skeleton): the hero (the latest 100 %
+at its own ratio, fading into the text), the home's `CollectionNumbers`, a year by month calendar (a table), this year's pace with its projection and
+a bar per year, "how your collection has grown" (the home's lazy line, a dot per month that gained, milestones ringed and listed, a tooltip with the
+month, "+N in the month / total" and up to three games), the weekday, the longest gap and the month streak, "first to last", and all the games in
+three ways (my order / by year / by month, a `SegmentedControl` kept as the synced `collection-view`). New: `utils/collectionStats.ts` (pure, 27 tests),
+`formatMonth` in `utils/dates.ts`, `groupPerfectsByMonth`, `GET /api/collection/firsts` (`lib/collectionFirsts.ts`) + `useCollectionFirsts`,
+`useCollectionData` (what the page reads, from the home's providers and `perfectGames.ts`: one rule for "finished"), `T.collectionPage` in nine
+languages, `components/collection-page/` (one folder per block), and a "See all" on the home shelf (`CollectionShelf`).
+**Why** — #171: the owner approved v4 "El ritmo"; this is its slice 1 (`docs/collection-plan.md`). Slice 2 (the seven picked charts) is not started.
+**Decisions (where it differs from the canvas)** —
+- **Hero:** the figures are games / hardcore / PlayStation / "In 2026" (Xbox only with Xbox games): "platinos" would need a platinum flag that `PerfectGame` lacks, and a
+  PSN game counts as finished with its whole base set too. The picture is `GameCover` (natural ratio, never cropped) with a mask on its own box, from the left beside the text and from the top when stacked
+  (a container query at 52rem), not a cover-fit photo.
+- **Growth line:** `AchievementsLinePlot` grew `ticks`, `dotWhen` and `marks` and its `onPick` became optional, instead of a sibling chart. Its x is a calendar month (every month from the first game to
+  today, true to time), not the canvas's continuous axis with steps; the milestones are the 10th, the 25th and every 50th (the canvas: 1, 10, 25, last), ringed on the line and said under it. Keyboard is recharts'
+  own (arrow keys), plus an `sr-only` list of the months that gained; the canvas's hidden range input was not copied.
+- **Calendar:** a real `<table>` (rows are years, columns months); a cell with games is a button that opens that year, one with none says so to a screen reader. Year buttons carry `tap-target` and the rows grow on touch screens.
+- **"This year":** bare `Figure`s two by two (the canvas had rows with rules); a figure with nothing to say says "None yet" or "With two games", never a made-up number.
+- **First to last:** the median of an even count is the mean of the two in the middle; the first day is a UTC day and the last the player's own, so a game of one local day can read 0 or 1 day, and a first day more than a day after the last (the dates disagree) leaves the game out. A game whose score holds only its completion bonus has first = last.
+- **"Mi orden"** keeps the order modal (button "Sort"); a failed read of the order is the `SectionFallback`, as on the home.
+- **See all** sits in the shelf's head, after the counts, as a quiet `Button` with a chevron; it is not drawn on someone else's profile (the page is private).
+- The page waits for every linked platform's library (`libraryLoading`), so it lands whole; Steam keeps filling counts in the background afterwards, as on the home, so a 100 % can still appear after it landed.
+**Open** — check on screen at 390, 1440, 2560 and the handhelds (1280x800, ~800x450, 760x360), with real data: the hero's fade (every theme, both designs), the calendar's width at 390 (cells ~16 px; 4 px spacing from sm), the growth line's ticks and tooltip placement,
+and the cards sharing a row (calendar + this year; weekday, gaps, first-to-last) for blank inside. The new props of `AchievementsLinePlot` are not unit-tested (jsdom does not draw recharts); the growth test checks what it is given. Slice 2 (charts) next.
+**Watch out** — the earlier commit `feat(collection): the numbers of the collection and its months` has a type error that the next commit fixes (`monthRun`). `formatMonth` is the one way to write "March 2026": lower-case it only mid-sentence.
+`/api/collection/firsts` needs `score_games` to have been refreshed for the player (Vault Points' refresh); a player never scored has no first days and the card says it will show.
+
+---
+
 ## 2026-11-22 — RA hours wherever the other platforms show a game's hours (`feat/172-annual-wrap`, #227)
 
 **Did** — `useRaPlaytime` became a provider (`context/RaPlaytimeContext.tsx`, in `MainProviders` inside `HiddenGamesProvider`): one read of

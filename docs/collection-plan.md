@@ -1,8 +1,10 @@
 # The collection page — build plan (#171)
 
-Status (2026-11-22): **plan, nothing built.** Design approved: **v4**, variant b "El ritmo", on the
+Status (2026-11-22): **slice 1 built (the page, #171, `feat/171-collection`); slice 2 (the charts) not started.** Design approved: **v4**, variant b "El ritmo", on the
 [collection canvas](https://claude.ai/artifact/4S4wdVf6yhgWH8WpX4q8iF#page-v4) (boards `C4`, `C4-movil`, `C4Juegos`,
-`C4Ideas`; every round in `docs/designs.md`). The owner's answers are on #171.
+`C4Ideas`; every round in `docs/designs.md`). The owner's answers are on #171. Where slice 1 lives: `src/components/collection-page/`
+(one folder per block), `src/app/(main)/coleccion/`, `src/utils/collectionStats.ts`, `GET /api/collection/firsts` (`docs/architecture.md`).
+What slice 1 changed from the canvas is in `docs/worklog.md` (2026-11-22, the collection page).
 
 ## What it is
 
