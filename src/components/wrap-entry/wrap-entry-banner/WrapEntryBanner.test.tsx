@@ -28,7 +28,8 @@ test('says the year figures, its title and the way in, framed in the year colour
   expect(screen.getByRole('link', { name: 'See your year' })).toHaveAttribute('href', '/wrap/2026')
   expect(container.firstElementChild).toHaveClass('bg-wrap-gradient', 'enter-card')
   expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--wrap-a')).toBe('#6ff0de')
-  expect(container.querySelectorAll('li')).toHaveLength(1)
+  // The covers are the card's background, a wall of tiles (WrapBannerWall), not a row beside the text.
+  expect(container.querySelector('[aria-hidden="true"] img')).toBeInTheDocument()
 })
 
 test('once the story is seen the button says "Back to your year"', () => {
