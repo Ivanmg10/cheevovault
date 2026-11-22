@@ -9,6 +9,7 @@ import { BackInterceptProvider } from '@/context/BackInterceptContext'
 import { MainPlatformProvider } from '@/context/MainPlatformContext'
 import { PinnedGamesProvider } from '@/context/PinnedGamesContext'
 import { HiddenGamesProvider } from '@/context/HiddenGamesContext'
+import { RaPlaytimeProvider } from '@/context/RaPlaytimeContext'
 import { SteamGamesDataProvider } from '@/context/SteamGamesDataContext'
 import { PsnGamesDataProvider } from '@/context/PsnGamesDataContext'
 import { XboxGamesDataProvider } from '@/context/XboxGamesDataContext'
@@ -26,6 +27,7 @@ export function MainProviders({ children, wrapPreview = false }: { children: Rea
       <PresenceHeartbeat />
       <BackInterceptProvider>
       <HiddenGamesProvider>
+      <RaPlaytimeProvider>
       <RecentAchievementsProvider>
         <RecentlyPlayedGamesProvider>
           <ActivityHeatmapYearProvider>
@@ -50,6 +52,7 @@ export function MainProviders({ children, wrapPreview = false }: { children: Rea
           </ActivityHeatmapYearProvider>
         </RecentlyPlayedGamesProvider>
       </RecentAchievementsProvider>
+      </RaPlaytimeProvider>
       </HiddenGamesProvider>
       </BackInterceptProvider>
     </MainViewProvider>

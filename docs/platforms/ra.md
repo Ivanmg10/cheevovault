@@ -41,7 +41,16 @@ Moved out of `CLAUDE.md` on 2026-11-07 (#124). Sign-up with an RA key: `../accou
   "RA has no playtime": that no longer holds (the archive is not edited).
 - **Where it is shown:** the game page's header (a tile, `T.steam.playtime`, same formatter as the other platforms;
   nothing for 0 or missing), the RA library detail (a fact), the collection's "Total play time" and the RA stats card
-  (the known hours, `GET /api/ra/playtime`, database only), and the wrap's "Most played" of the RA chapter.
+  (the known hours, `GET /api/ra/playtime`, database only), and the wrap's "Most played" of the RA chapter. Wherever
+  Steam, PSN and Xbox show a game's hours (2026-11-22): the home's recent feed row (`RaGameItem`, a clock fact before the
+  date), the category cards' points line (`StatusGameItemLines`), a group card's points line (`SortableItem`) and the
+  "playing now" card (`MainPageProfileRaGame`, after the console). A row never asks: it reads
+  `useRaGameMinutes(gameId)`, which draws on the **one** read held by `RaPlaytimeProvider` (`context/RaPlaytimeContext.tsx`,
+  in `MainProviders`, loaded on its first reader, `/api/ra/playtime` once per page). It is the viewer's own: on
+  someone else's profile (`useSubject()`) every reader gets nothing, whatever the provider above holds. Not shown
+  where the others do not: the pinned rows' line, the expanded panels (Steam's replaces points with hours; RA's
+  stats keep the points) and the library list rows. A new place that shows an RA game's hours uses the hook, never
+  its own fetch.
 - **Where it is recorded** (`recordPlaytime(userId, 'ra', …)`, the table of `docs/platforms/steam.md` → Hours per
   day, `playtime_days.source = 'ra'`): the score refresh's per-game read (`raPlan` in `src/lib/scoreRefresh.ts`) and
   `/api/getGameProgression` (after the answer, the session user's own progress only). Never in `src/lib/wrapRa.ts`:

@@ -33,6 +33,22 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-22 — RA hours wherever the other platforms show a game's hours (`feat/172-annual-wrap`, #227)
+
+**Did** — `useRaPlaytime` became a provider (`context/RaPlaytimeContext.tsx`, in `MainProviders` inside `HiddenGamesProvider`): one read of
+`/api/ra/playtime` for the whole page, started by its first reader; `hooks/useRaPlaytime.ts` re-exports it plus `useRaGameMinutes(id)`. RA hours now
+show in the home's recent feed row (`RaGameItem`, clock fact before the date), the category cards (`StatusGameItemLines`) and group cards
+(`SortableItem`) on their points line (`GameCardLine` takes `minutes` and joins them with `Facts`, so no new line), and the "playing now" card
+(`MainPageProfileRaGame`, console / hours). Docs: `docs/platforms/ra.md`, `docs/architecture.md`.
+**Why** — The owner wants RA hours wherever Steam, PSN and Xbox show them (a PSN row read "33 h", an RA row none).
+**Decisions** — A provider and not a hook per row: `fetchWithRetry` only dedupes requests in flight, so rows mounting at different moments would each
+have asked. The provider sits above `SubjectProviders`, so the reader (`useRaPlaytime`) applies the `useSubject()` check itself. Skipped, because
+the other platforms do not show hours there either: pinned rows, the library list rows and the expanded panels (Steam's stats swap points for hours).
+Want-to-play cards have no hours line (never played). The AI export has no RA hours (it is not a screen).
+**Watch out** — A card's points line now holds two facts when there are hours; if the owner finds it tight at 390 px it wraps (`flex-wrap`).
+
+---
+
 ## 2026-11-22 — RetroAchievements play time: the game page, per day, the totals and the wrap (`feat/172-annual-wrap`, #227)
 
 **Did** — RA's `UserTotalPlaytime` (seconds, checked on the owner's real answers) is now used. `raPlaytimeMinutes` (`utils/raPlaytime.ts`) is the one
