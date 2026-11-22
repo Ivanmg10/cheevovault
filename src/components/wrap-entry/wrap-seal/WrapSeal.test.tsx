@@ -53,8 +53,10 @@ test('until the story is seen it pulses a dot and says it is new; once seen, nei
 test('leans like the level and the streak with the text upright, and the dot stands still under reduced motion', () => {
   ;(useWrapEntry as jest.Mock).mockReturnValue(entry({}))
   const { container } = render(<WrapSeal />)
-  // The lean is the plate's own pseudo-element (SLANT_PLATE, twice), so no element is skewed and the text stays upright.
-  expect(container.querySelectorAll('.isolate')).toHaveLength(2)
+  // The lean is one plate's own pseudo-element (SLANT_PLATE), tinted in the year's pair, at the streak tag's height: no
+  // element is skewed, so the text stays upright (two stacked plates for a 1.5px frame aliased into jagged edges).
+  expect(container.querySelectorAll('.isolate')).toHaveLength(1)
+  expect(container.querySelector('.isolate')).toHaveClass('before:wrap-tag', 'h-[1.5rem]')
   expect(container.querySelector('.skew-x-\\(--slant\\)')).toBeNull()
   expect(container.querySelector('.animate-pulse')).toHaveClass('motion-reduce:animate-none')
 })
