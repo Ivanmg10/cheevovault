@@ -155,7 +155,8 @@ test('a bare rounded is only ever a focus ring: anything painted takes a token',
 
 test('a loading block comes from Skeleton, never a hand-made pulse', () => {
   // Not a skeleton: the status badge's glow is decoration. An image's placeholder uses SKELETON_PULSE.
-  const allowed = [path.join('components', 'status-badge', 'StatusBadge.tsx')]
+  // The wrap seal's dot is decoration too: a pulse that tells the wrap is new (still under reduced motion).
+  const allowed = [path.join('components', 'status-badge', 'StatusBadge.tsx'), path.join('components', 'wrap-entry', 'wrap-seal', 'WrapSeal.tsx')]
   expect(offenders(/\banimate-pulse\b/).filter((f) => !allowed.includes(f))).toEqual([])
 })
 
