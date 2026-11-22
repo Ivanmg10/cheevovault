@@ -290,6 +290,7 @@
   --enter-rise: 12px;
   --enter-scale: 0.98;
   --enter-grow: 0;
+  --enter-slide: 3.5rem;
 }
 
 /* Less motion: the entrances below stay, as a plain fade. Stated here, so every one of them follows. */
@@ -301,6 +302,7 @@
     --enter-rise: 0px;
     --enter-scale: 1;
     --enter-grow: 1;
+    --enter-slide: 0px;
   }
 }
 
@@ -1033,6 +1035,7 @@ html[data-font="fira"],
    .enter-rows   on a list or a <tbody>: its first 12 rows rise, one after another.
    .enter-cards  on a grid: its first 12 cards scale in, one after another.
    .enter-grow-x / -y  a bar or a podium step growing from its base.
+   .enter-slide / -back  a screen that replaces another in place (the wrap story's): fade and slide in from the right, or from the left going back.
    A progress bar inside any of them grows on its own ([data-fill]).
 
    CSS, never Framer: it plays on the compositor while a first load keeps the main
@@ -1054,6 +1057,9 @@ html[data-font="fira"],
 @keyframes enter-grow-y {
   from { transform: scaleY(var(--enter-grow)); }
 }
+@keyframes enter-slide {
+  from { opacity: 0; transform: translateX(var(--enter-slide-from)); }
+}
 
 .enter-rise,
 .enter-rows:not([data-entered]) > :nth-child(-n + 12) { --enter-name: enter-rise; }
@@ -1061,11 +1067,15 @@ html[data-font="fira"],
 .enter-cards:not([data-entered]) > :nth-child(-n + 12) { --enter-name: enter-card; }
 .enter-grow-x { --enter-name: enter-grow-x; transform-origin: left; }
 .enter-grow-y { --enter-name: enter-grow-y; transform-origin: bottom; }
+.enter-slide { --enter-name: enter-slide; --enter-slide-from: var(--enter-slide); }
+.enter-slide-back { --enter-name: enter-slide; --enter-slide-from: calc(var(--enter-slide) * -1); }
 
 .enter-rise,
 .enter-card,
 .enter-grow-x,
 .enter-grow-y,
+.enter-slide,
+.enter-slide-back,
 .enter-rows:not([data-entered]) > :nth-child(-n + 12),
 .enter-cards:not([data-entered]) > :nth-child(-n + 12) {
   animation: var(--enter-name) var(--enter-duration) var(--enter-ease) calc(var(--i, 0) * var(--enter-stagger)) backwards;
