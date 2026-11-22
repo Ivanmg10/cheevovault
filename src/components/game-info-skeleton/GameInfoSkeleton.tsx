@@ -52,9 +52,9 @@ export default function GameInfoSkeleton({ ratio = PORTRAIT }: { ratio?: number 
               <Skeleton radius="tile" className="h-[4.6875rem]" />
               <Skeleton radius="tile" className="h-[4.6875rem]" />
             </div>
-            <div className={`${MEDIA_GRID} ${MEDIA_ROWS[1]}`}>
-              <Skeleton radius="tile" className={`${MEDIA_BOX} lg:col-span-2`} />
-              <Skeleton radius="tile" className={`${MEDIA_BOX} lg:col-span-2`} />
+            <div className={`${MEDIA_GRID} ${MEDIA_ROWS}`}>
+              <Skeleton radius="tile" className={MEDIA_BOX} />
+              <Skeleton radius="tile" className={MEDIA_BOX} />
             </div>
           </div>
         </section>

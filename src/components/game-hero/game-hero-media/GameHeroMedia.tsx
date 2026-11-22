@@ -7,15 +7,8 @@ export type GameHeroShot = { src: string; alt: string; caption?: string; full?: 
 /** The pictures' grid: from lg it takes the column's room left under the tiles. `GameInfoSkeleton` draws the same. */
 export const MEDIA_GRID = 'grid grid-cols-2 gap-2 lg:flex-1 lg:min-h-0'
 
-/**
- * Its rows from lg, by how many pictures there are: one fills the room, two share it, a third pair sits under the
- * first. A row that grows is 8.75rem at least, so the column never folds to nothing beside a short hero.
- */
-export const MEDIA_ROWS = [
-  'lg:grid-rows-[minmax(8.75rem,1fr)]',
-  'lg:grid-rows-[repeat(2,minmax(8.75rem,1fr))]',
-  'lg:grid-rows-[minmax(8.75rem,1fr)_auto]',
-]
+/** Its row from lg: one row that takes the room left under the tiles, 8.75rem at least, so it never folds to nothing. */
+export const MEDIA_ROWS = 'lg:grid-rows-[minmax(8.75rem,1fr)]'
 
 /** A picture's box: 320:224 on a phone; from lg, one that grows fills its row across the column. */
 export const MEDIA_BOX = 'aspect-[320/224] lg:aspect-auto lg:h-full'
@@ -25,43 +18,39 @@ export const MEDIA_BOX = 'aspect-[320/224] lg:aspect-auto lg:h-full'
  * their captions; a store's screenshots, with none); a picture with a larger
  * version opens it.
  *
- * On a phone, two side by side. From lg the column is as tall as the hero (#167:
- * it left a hole beside a long title), so the pictures grow to fill it: two are
- * stacked, each as wide as the column; with a third, the first fills the room
- * and the other two sit under it. A picture that grows is shown whole over a
- * blurred copy of itself, never cropped, as the cover is.
+ * Two at most, side by side, half the column each, on every screen (the owner,
+ * 2026-11-22: the stacked layout of #192, and a third picture under the first,
+ * are gone). From lg they grow to the height left in the column; a picture that
+ * grows is shown whole over a blurred copy of itself, never cropped, as the cover
+ * is. A single picture takes the whole row.
  */
 export default function GameHeroMedia({ shots }: { shots: (GameHeroShot | null)[] }) {
-  const shown = shots.filter((s): s is GameHeroShot => s !== null).slice(0, 3)
+  const shown = shots.filter((s): s is GameHeroShot => s !== null).slice(0, 2)
   if (shown.length === 0) return null
-  const three = shown.length === 3
 
   return (
-    <div className={`${MEDIA_GRID} ${MEDIA_ROWS[shown.length - 1]}`}>
-      {shown.map((s, i) => {
-        const grows = !three || i === 0
+    <div className={`${MEDIA_GRID} ${MEDIA_ROWS}`}>
+      {shown.map((s) => {
         const img = (
           <span
-            className={`relative block w-full rounded-tile overflow-hidden ring-1 ring-inset ring-ink/10 ${grows ? MEDIA_BOX : 'aspect-[320/224]'}`}
+            className={`relative block w-full rounded-tile overflow-hidden ring-1 ring-inset ring-ink/10 ${MEDIA_BOX}`}
           >
-            {grows && (
-              <Image src={s.src} alt="" aria-hidden="true" fill sizes="420px" unoptimized className="max-lg:hidden object-cover scale-125 blur-xl brightness-[0.45]" />
-            )}
+            <Image src={s.src} alt="" aria-hidden="true" fill sizes="420px" unoptimized className="max-lg:hidden object-cover scale-125 blur-xl brightness-[0.45]" />
             <FadeImage
               src={s.src}
               alt={s.alt}
               fill
-              sizes="(min-width: 1024px) 420px, 50vw"
+              sizes="(min-width: 1024px) 220px, 50vw"
               unoptimized
               className="absolute! inset-0"
-              imgClassName={`w-full h-full object-cover ${grows ? 'lg:object-contain' : ''}`}
+              imgClassName="w-full h-full object-cover lg:object-contain"
             />
           </span>
         )
         return (
           <figure
             key={s.src}
-            className={`flex flex-col gap-1.5 m-0 min-w-0 lg:min-h-0 ${grows && shown.length > 1 ? 'lg:col-span-2' : ''} ${i === 2 ? 'max-lg:hidden' : ''}`}
+            className={`flex flex-col gap-1.5 m-0 min-w-0 lg:min-h-0 ${shown.length === 1 ? 'col-span-2' : ''}`}
           >
             {s.full ? (
               <a href={s.full} target="_blank" rel="noopener noreferrer" className="block flex-1 min-h-0 rounded-tile hover:ring-2 hover:ring-accent/60 focus-ring transition-shadow">
