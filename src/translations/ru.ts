@@ -1940,6 +1940,7 @@ export const ru: Translations = {
       hoursSince: 'Часы считаются с {date}.',
       next: 'Следом',
       finished: 'Пройдено на 100 %',
+      finishedOn: 'Пройдено полностью на {platform}',
       finishedLine: 'По дате.',
       kinds: {
         mastery: 'Мастерство',

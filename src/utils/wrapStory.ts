@@ -13,7 +13,7 @@ export type WrapScreenId =
   | 'intro' | 'total' | 'split'
   | 'goty-achievements' | 'goty-hours' | 'finished'
   | 'months' | 'streak' | 'hours' | 'ends' | 'rarest'
-  | 'chapter' | 'ra-top' | 'ra-modes' | 'ra-valuable' | 'ra-ratio' | 'ra-consoles'
+  | 'chapter' | 'platform-finished' | 'ra-top' | 'ra-modes' | 'ra-valuable' | 'ra-ratio' | 'ra-consoles'
   | 'played' | 'steam-figures' | 'steam-rare' | 'psn-grades' | 'psn-consoles' | 'xbox'
   | 'place' | 'points' | 'archetype' | 'end'
 
@@ -77,6 +77,7 @@ export function storyScreens(view: WrapView): WrapScreen[] {
   const chapters = view.platforms.filter((p) => (p === 'xbox' ? snapshot.xbox : snapshot[p]))
   chapters.forEach((source, i) => {
     add('platforms', 'chapter', { source, chapter: { n: i + 1, total: chapters.length } })
+    if (view.finished.some((g) => g.source === source)) add('platforms', 'platform-finished', { source })
     for (const id of chapterScreens(view, source)) add('platforms', id, { source })
   })
   if (view.comparisons.length > 0) add('place', 'place')

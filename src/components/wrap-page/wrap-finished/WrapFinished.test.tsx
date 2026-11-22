@@ -22,3 +22,11 @@ test('each one wears what finished it, with its day and platform, in order of da
   expect(items[0]).toContain('Steam')
   expect(items.map((t) => ['Perfect', 'Mastery', 'Completed', 'Platinum'].find((k) => t.includes(k)))).toEqual(['Perfect', 'Mastery', 'Completed', 'Platinum'])
 })
+
+test('in a platform chapter it lists only that platform, under its name; a platform with none draws nothing', () => {
+  render(<WrapFinished view={view} source="ra" />)
+  const box = screen.getByRole('region', { name: 'Fully finished on RetroAchievements, In order of date' })
+  expect(within(box).getAllByRole('listitem')).toHaveLength(2)
+  const { container } = render(<WrapFinished view={view} source="xbox" />)
+  expect(container).toBeEmptyDOMElement()
+})

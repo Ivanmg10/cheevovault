@@ -1941,6 +1941,7 @@ export const en = {
       hoursSince: 'Hours are counted from {date}.',
       next: 'The ones after it',
       finished: 'Fully finished',
+      finishedOn: 'Fully finished on {platform}',
       finishedLine: 'In order of date.',
       kinds: {
         mastery: 'Mastery',

@@ -3,6 +3,7 @@
 import type { GameSource } from '@/types/game'
 import type { WrapView } from '@/utils/wrapView'
 import WrapChapter from '../wrap-chapter/WrapChapter'
+import WrapFinished from '../wrap-finished/WrapFinished'
 import WrapPlayed from '../wrap-played/WrapPlayed'
 import WrapPsnConsoles from '../wrap-psn-consoles/WrapPsnConsoles'
 import WrapPsnGrades from '../wrap-psn-grades/WrapPsnGrades'
@@ -23,7 +24,13 @@ import WrapXbox from '../wrap-xbox/WrapXbox'
  */
 export default function WrapPlatform({ view, source, n, total }: { view: WrapView; source: GameSource; n: number; total: number }) {
   const { snapshot } = view
-  const chapter = (unlocks: number) => <WrapChapter view={view} source={source} n={n} total={total} unlocks={unlocks} />
+  // The chapter's title, then the games finished on that platform this year (none: nothing).
+  const chapter = (unlocks: number) => (
+    <>
+      <WrapChapter view={view} source={source} n={n} total={total} unlocks={unlocks} />
+      <WrapFinished view={view} source={source} />
+    </>
+  )
 
   if (source === 'ra' && snapshot.ra) {
     const { ra } = snapshot

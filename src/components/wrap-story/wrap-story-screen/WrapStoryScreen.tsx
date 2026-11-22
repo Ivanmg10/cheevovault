@@ -29,6 +29,7 @@ import WrapStreak from '@/components/wrap-page/wrap-streak/WrapStreak'
 import WrapXbox from '@/components/wrap-page/wrap-xbox/WrapXbox'
 import WrapYearSplit from '@/components/wrap-page/wrap-year-split/WrapYearSplit'
 import WrapYearTotal from '@/components/wrap-page/wrap-year-total/WrapYearTotal'
+import WrapFinished from '@/components/wrap-page/wrap-finished/WrapFinished'
 import WrapStoryFinished from '../wrap-story-finished/WrapStoryFinished'
 
 /**
@@ -61,6 +62,7 @@ export default function WrapStoryScreen({ screen, view, onSeeAll }: { screen: Wr
     case 'ends': return <WrapEnds view={view} />
     case 'rarest': return <WrapRarest view={view} />
     case 'chapter': return source && screen.chapter ? <WrapChapter view={view} source={source} n={screen.chapter.n} total={screen.chapter.total} unlocks={snapshot[source]?.unlocks ?? 0} /> : null
+    case 'platform-finished': return source ? <WrapFinished view={view} source={source} /> : null
     case 'ra-top': return <WrapRaTop view={view} />
     case 'ra-modes': return snapshot.ra ? <WrapRaModes ra={snapshot.ra} /> : null
     case 'ra-valuable': return snapshot.ra ? <WrapRaValuable ra={snapshot.ra} /> : null

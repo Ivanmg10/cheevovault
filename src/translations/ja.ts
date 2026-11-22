@@ -1940,6 +1940,7 @@ export const ja: Translations = {
       hoursSince: 'プレイ時間は{date}から集計しています。',
       next: '次点',
       finished: '完全クリア',
+      finishedOn: '{platform}で完全クリア',
       finishedLine: '日付順。',
       kinds: {
         mastery: 'マスタリー',

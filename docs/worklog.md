@@ -50,6 +50,9 @@ since a kept preview had no way to be made again.
 achievements (the owner's "The Ronin"). The story's "Terminados del todo" (owner: "soso") is the count big over the
 year's covers going by in two rows, the landing's closing band (`CoverReel`, `WrapStoryReel`) tinted in the year's
 colours; the dated list stays on the page.
+Each platform's chapter now opens with its own "Terminados del todo en <plataforma>" (`WrapFinished` with `source`;
+in the story a `platform-finished` screen after the chapter's title), so it is said exactly which games were
+platinumed, mastered, completed or made perfect on each one.
 
 ---
 

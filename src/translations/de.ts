@@ -1940,6 +1940,7 @@ export const de: Translations = {
       hoursSince: 'Die Stunden zählen ab dem {date}.',
       next: 'Die nächsten',
       finished: 'Ganz abgeschlossen',
+      finishedOn: 'Ganz abgeschlossen auf {platform}',
       finishedLine: 'Nach Datum.',
       kinds: {
         mastery: 'Meisterschaft',

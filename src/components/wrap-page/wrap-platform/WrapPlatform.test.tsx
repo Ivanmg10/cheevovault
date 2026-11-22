@@ -11,7 +11,8 @@ const names = () => screen.getAllByRole('region').map((r) => (r.querySelector('[
 
 test('RA: the chapter, most achievements, the two modes, the most valuable and its consoles', () => {
   show(wrapSnapshot(), 'ra')
-  expect(names()).toEqual(['Each platform', 'Most achievements', 'Hardcore or softcore', 'The most valuable achievement', 'Points and RetroRatio', 'Your consoles'])
+  // The inner scrolling list of the finished games is a region too, with no id inside it: ''.
+  expect(names()).toEqual(['Each platform', 'Fully finished on RetroAchievements', '', 'Most achievements', 'Hardcore or softcore', 'The most valuable achievement', 'Points and RetroRatio', 'Your consoles'])
   expect(screen.getByRole('heading', { name: 'Up to 121 in one game' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: '90 % in hardcore' })).toBeInTheDocument()
 })
@@ -70,7 +71,7 @@ test('PlayStation: most played, by grade and PS4 or PS5, the bigger console name
   expect(screen.getByRole('region', { name: 'Most played' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: '379 trophies this year' })).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'More on PS4' })).toBeInTheDocument()
-  expect(screen.getByText('Platinum')).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'By grade' })).toHaveTextContent('Platinum')
 })
 
 test('a platform with nothing in the snapshot draws nothing, and Xbox only when it is there', () => {

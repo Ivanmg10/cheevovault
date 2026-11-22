@@ -9,9 +9,9 @@ test('the owner year is every screen, in the page order, a chapter per platform 
   expect(ids(wrapSnapshot())).toEqual([
     'intro', 'total', 'split', 'goty-achievements', 'goty-hours', 'finished',
     'months', 'streak', 'hours', 'ends', 'rarest',
-    'chapter:ra', 'ra-top:ra', 'ra-modes:ra', 'ra-valuable:ra', 'ra-ratio:ra', 'ra-consoles:ra',
-    'chapter:psn', 'played:psn', 'psn-grades:psn', 'psn-consoles:psn',
-    'chapter:steam', 'played:steam', 'steam-figures:steam', 'steam-rare:steam',
+    'chapter:ra', 'platform-finished:ra', 'ra-top:ra', 'ra-modes:ra', 'ra-valuable:ra', 'ra-ratio:ra', 'ra-consoles:ra',
+    'chapter:psn', 'platform-finished:psn', 'played:psn', 'psn-grades:psn', 'psn-consoles:psn',
+    'chapter:steam', 'platform-finished:steam', 'played:steam', 'steam-figures:steam', 'steam-rare:steam',
     'place', 'points', 'archetype', 'end',
   ])
 })
