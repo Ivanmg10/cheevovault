@@ -8,7 +8,6 @@ import WrapArchetype from '@/components/wrap-page/wrap-archetype/WrapArchetype'
 import WrapChapter from '@/components/wrap-page/wrap-chapter/WrapChapter'
 import WrapEnd from '@/components/wrap-page/wrap-end/WrapEnd'
 import WrapEnds from '@/components/wrap-page/wrap-ends/WrapEnds'
-import WrapFinished from '@/components/wrap-page/wrap-finished/WrapFinished'
 import WrapGameOfYear from '@/components/wrap-page/wrap-game-of-year/WrapGameOfYear'
 import WrapHours from '@/components/wrap-page/wrap-hours/WrapHours'
 import WrapMonths from '@/components/wrap-page/wrap-months/WrapMonths'
@@ -30,6 +29,7 @@ import WrapStreak from '@/components/wrap-page/wrap-streak/WrapStreak'
 import WrapXbox from '@/components/wrap-page/wrap-xbox/WrapXbox'
 import WrapYearSplit from '@/components/wrap-page/wrap-year-split/WrapYearSplit'
 import WrapYearTotal from '@/components/wrap-page/wrap-year-total/WrapYearTotal'
+import WrapStoryFinished from '../wrap-story-finished/WrapStoryFinished'
 
 /**
  * One screen of the story: the page's own block for it, drawn alone (the story's context makes a block skip its card). Nothing
@@ -54,7 +54,7 @@ export default function WrapStoryScreen({ screen, view, onSeeAll }: { screen: Wr
     case 'split': return <WrapYearSplit view={view} />
     case 'goty-achievements': return <WrapGameOfYear view={view} by="achievements" />
     case 'goty-hours': return <WrapGameOfYear view={view} by="hours" />
-    case 'finished': return <WrapFinished view={view} />
+    case 'finished': return <WrapStoryFinished view={view} />
     case 'months': return <WrapMonths view={view} />
     case 'streak': return <WrapStreak view={view} />
     case 'hours': return <WrapHours view={view} />

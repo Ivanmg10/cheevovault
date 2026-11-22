@@ -19,6 +19,7 @@ import WrapStoryBar from './wrap-story-bar/WrapStoryBar'
 import WrapStoryCurtain from './wrap-story-curtain/WrapStoryCurtain'
 import WrapStoryHeader from './wrap-story-header/WrapStoryHeader'
 import WrapStoryScreen from './wrap-story-screen/WrapStoryScreen'
+import WrapStoryReel from './wrap-story-reel/WrapStoryReel'
 import { screenLabel } from './wrapStoryLabels'
 import { stageColor, tintArt } from './wrapStoryStage'
 import styles from './WrapStory.module.css'
@@ -91,6 +92,7 @@ export default function WrapStory({ snapshot, year, replay, onClose }: { snapsho
 
       <WrapStoryHeader index={story.index} total={screens.length} onSkip={leave} />
 
+      {screen.id === 'finished' && <WrapStoryReel key={screen.key} covers={view.finished.flatMap((g) => (g.art ? [g.art] : []))} />}
       <button type="button" tabIndex={-1} aria-label={T.wrap.story.prev} onClick={tap(story.prev)} className={`${ZONE} left-0 cursor-w-resize`} />
       <button type="button" tabIndex={-1} aria-label={T.wrap.story.next} onClick={tap(story.next)} className={`${ZONE} right-0 cursor-e-resize`} />
 
