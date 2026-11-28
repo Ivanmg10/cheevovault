@@ -4,6 +4,8 @@ import Link from 'next/link'
 import { IconTrophy } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useSubject } from '@/context/SubjectContext'
+import { useCoverTint } from '@/hooks/useCoverTint'
+import { NEUTRAL_TINT } from '@/hooks/useImageTint'
 import { formatDate } from '@/utils/dates'
 import { gameHref, PLATFORM_NAME } from '@/utils/gameRef'
 import type { LatestPerfect, PerfectCounts } from '@/utils/perfectGames'
@@ -24,6 +26,11 @@ const FADE_BESIDE = '@min-[52rem]:[mask-image:linear-gradient(to_right,transpare
 export const HERO = 'relative rounded-card overflow-hidden ring-1 ring-inset ring-ink/[0.06] bg-bg-card enter-card'
 export const HERO_WASH = { backgroundImage: 'radial-gradient(ellipse at top left, rgb(var(--accent) / 0.25), transparent 60%)' }
 
+/** The latest game's colour behind the whole hero: strongest where the cover melts in, a breath of it at the text's corner. */
+const coverWash = (rgb: string) => ({
+  backgroundImage: `radial-gradient(ellipse at 88% 45%, rgb(${rgb} / 0.42), transparent 62%), radial-gradient(ellipse at top left, rgb(${rgb} / 0.2), transparent 55%)`,
+})
+
 /**
  * The top of the collection page: its title and figures and the latest games at 100 % on the left, and the
  * latest one's cover on the right at its own proportions (never cropped), fading into the text. With nothing at
@@ -33,12 +40,16 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
   const { T, lang } = useLanguage()
   const subject = useSubject()
   const top = latest[0]
+  const tint = useCoverTint(top)
+  const wash = tint === null ? undefined : coverWash(tint === NEUTRAL_TINT ? 'var(--accent)' : tint)
   const figure = (n: number) => (n > 0 ? 'main' : 'muted')
 
   return (
-    <section aria-labelledby="collection-title" className={`@container ${HERO}`} style={HERO_WASH}>
+    <section aria-labelledby="collection-title" className={`@container ${HERO}`} style={top ? undefined : HERO_WASH}>
+      {/* The cover's colour fades in once it is read; until then the card is plain, and a cover with no colour of its own gets the accent. */}
+      {top && <div aria-hidden="true" data-testid="cover-wash" style={wash} className={`absolute inset-0 transition-opacity duration-(--motion-open) ${wash ? 'opacity-100' : 'opacity-0'}`} />}
       {/* A container's own layout cannot answer its own width: the grid is inside it. */}
-      <div className="grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+      <div className="relative grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <div className="min-w-0 p-5 sm:p-7 flex flex-col gap-3 enter-rows">
         <div className="flex flex-col gap-1">
           <Kicker tone="accent" size="sm">{T.collectionPage.kicker}</Kicker>

@@ -3,6 +3,8 @@ import CollectionHero from './CollectionHero'
 import { en } from '@/translations/en'
 import type { LatestPerfect } from '@/utils/perfectGames'
 
+const mockTint = jest.fn<string | null, []>(() => null)
+jest.mock('@/hooks/useCoverTint', () => ({ useCoverTint: () => mockTint() }))
 jest.mock('@/components/game-cover/GameCover', () => ({
   __esModule: true,
   default: ({ id, className }: { id: number; className?: string }) => <span data-testid={`cover-${id}`} className={className} />,
@@ -54,10 +56,29 @@ test('with nothing at 100% yet it keeps its room and says what will come', () =>
   expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
 })
 
-test('it is a hero like the other pages: the card radius, the accent wash and no way back of its own', () => {
-  render(<CollectionHero latest={[game(1)]} counts={counts} total={1} thisYear={1} year={2026} />)
+test('it is a hero like the other pages: the card radius, the accent wash (until a cover gives its colour) and no way back of its own', () => {
+  render(<CollectionHero latest={[]} counts={counts} total={0} thisYear={0} year={2026} />)
   const hero = screen.getByRole('heading', { level: 1 }).closest('section')!
   expect(hero).toHaveClass('rounded-card', 'ring-1')
   expect(hero.style.backgroundImage).toContain('--accent')
   expect(screen.queryByRole('link', { name: en.header.home })).not.toBeInTheDocument()
+})
+
+test('the hero takes the colour of the latest cover, the accent when the cover has none, and nothing while it is read', () => {
+  const hero = () => <CollectionHero latest={[game(1)]} counts={counts} total={1} thisYear={0} year={2026} />
+  mockTint.mockReturnValue(null)
+  const { rerender } = render(hero())
+  expect(screen.getByTestId('cover-wash')).toHaveClass('opacity-0')
+  mockTint.mockReturnValue('200 40 40')
+  rerender(hero())
+  expect(screen.getByTestId('cover-wash')).toHaveClass('opacity-100')
+  expect(screen.getByTestId('cover-wash').style.backgroundImage).toContain('200 40 40')
+  mockTint.mockReturnValue('148 163 184')
+  rerender(hero())
+  expect(screen.getByTestId('cover-wash').style.backgroundImage).toContain('var(--accent)')
+})
+
+test('with nothing at 100 % yet the hero keeps the accent wash and has no cover wash', () => {
+  render(<CollectionHero latest={[]} counts={counts} total={0} thisYear={0} year={2026} />)
+  expect(screen.queryByTestId('cover-wash')).not.toBeInTheDocument()
 })

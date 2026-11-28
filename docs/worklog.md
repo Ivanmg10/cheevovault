@@ -34,6 +34,16 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 ---
 
 
+
+## 2026-11-28 — Collection hero takes the cover's colour (`feat/171-collection`)
+
+**Did** — the `/coleccion` banner's wash now comes from the latest 100 %'s cover (`useCoverTint`, over the existing `useImageTint`: RA box art then icon, Steam's portrait, PSN's own art), strongest where the cover melts in and a breath at the text's corner. It fades in once read; a cover with no colour of its own gets the accent; with nothing at 100 % yet the hero keeps the accent wash.
+**Why** — the owner asked that the banner's colour follow the game on it (Jak 3 as the example).
+**Decisions** — only the wash changes; text, figures and the accent kicker keep the theme's colours, so contrast (`themes.test.ts`) is untouched. `HERO_WASH` stays for the other heroes.
+**Watch out** — an RA game reads its icon first and its box art when that comes, so the colour can shift once.
+
+---
+
 ## 2026-11-28 — Collection page: copy round 2, titles and labels (`feat/171-collection`)
 
 **Did** — every title and label of `/coleccion` rewritten in the nine languages, after round 1 had only covered the descriptive lines: chart titles ("Tu día de la semana", "Horas hasta el 100 %", "Tus 100 % más difíciles", "Plataforma por año", "Meses con más 100 %", "Edad del juego"…), the latest-100 % title and badge, and new `collectionPage.heroFigures` (Terminados / En hardcore / En PlayStation) for the hero's big figures, which no longer borrow `T.achievement.hardcore` or a plural.
