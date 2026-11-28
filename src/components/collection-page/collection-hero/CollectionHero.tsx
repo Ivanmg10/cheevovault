@@ -9,7 +9,7 @@ import { gameHref, PLATFORM_NAME } from '@/utils/gameRef'
 import { plural } from '@/utils/utils'
 import type { LatestPerfect, PerfectCounts } from '@/utils/perfectGames'
 import GameCover from '@/components/game-cover/GameCover'
-import Figure, { FIGURES_BY_THREE } from '@/components/ui/Figure'
+import Figure from '@/components/ui/Figure'
 import Kicker from '@/components/ui/Kicker'
 import Facts from '@/components/ui/Facts'
 import DateText from '@/components/ui/DateText'
@@ -40,28 +40,28 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
     <section aria-labelledby="collection-title" className={`@container ${HERO}`} style={HERO_WASH}>
       {/* A container's own layout cannot answer its own width: the grid is inside it. */}
       <div className="grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-      <div className="min-w-0 p-6 sm:p-[2.375rem] flex flex-col gap-4 enter-rows">
+      <div className="min-w-0 p-5 sm:p-7 flex flex-col gap-3 enter-rows">
         <div className="flex flex-col gap-1">
           <Kicker tone="accent" size="sm">{T.collectionPage.kicker}</Kicker>
-          <h1 id="collection-title" className="font-display italic font-extrabold text-[clamp(2.75rem,4.4vw,4.5rem)] leading-[0.95] pr-1 text-text-main">{T.collectionPage.title}</h1>
+          <h1 id="collection-title" className="font-display italic font-extrabold text-[clamp(2.25rem,3.4vw,3.5rem)] leading-[0.95] pr-1 text-text-main">{T.collectionPage.title}</h1>
         </div>
-        <dl className={FIGURES_BY_THREE}>
-          <Figure term label={plural(total, T.collectionPage.gamesWord, lang)} value={total} tone={figure(total)} />
-          <Figure term label={T.achievement.hardcore} value={counts.hc} tone={counts.hc > 0 ? 'hardcore' : 'muted'} />
-          <Figure term label={PLATFORM_NAME.psn} value={counts.psn} tone={counts.psn > 0 ? 'psn' : 'muted'} />
-          {counts.xbox > 0 && <Figure term label={PLATFORM_NAME.xbox} value={counts.xbox} tone="xbox" />}
-          <Figure term label={T.collectionPage.inYear.replace('{year}', String(year))} value={thisYear} tone={thisYear > 0 ? 'accent' : 'muted'} />
+        <dl className="flex flex-wrap gap-x-9 gap-y-3 py-1">
+          <Figure term look="display" label={plural(total, T.collectionPage.gamesWord, lang)} value={total} tone={figure(total)} />
+          <Figure term look="display" label={T.achievement.hardcore} value={counts.hc} tone={counts.hc > 0 ? 'hardcore' : 'muted'} />
+          <Figure term look="display" label={PLATFORM_NAME.psn} value={counts.psn} tone={counts.psn > 0 ? 'psn' : 'muted'} />
+          {counts.xbox > 0 && <Figure term look="display" label={PLATFORM_NAME.xbox} value={counts.xbox} tone="xbox" />}
+          <Figure term look="display" label={T.collectionPage.inYear.replace('{year}', String(year))} value={thisYear} tone={thisYear > 0 ? 'accent' : 'muted'} />
         </dl>
         <div className="flex flex-col gap-2 mt-auto">
           <Kicker size="xs">{T.collectionPage.latest}</Kicker>
           {latest.length === 0 ? (
             <p className="text-[0.8125rem] text-text-secondary min-h-16 flex items-center">{T.cards.noCompletedGamesSub}</p>
           ) : (
-            <ul className="flex items-end gap-2.5 min-h-16">
+            <ul className="flex items-end gap-2.5 min-h-12">
               {latest.map((game) => (
                 <li key={game.key}>
                   <Link href={gameHref(game.source, game.id, subject)} aria-label={`${game.title}, ${formatDate(game.date, lang)}`} className="block rounded-box focus-ring">
-                    <GameCover source={game.source} id={game.id} iconUrl={game.iconUrl} className="h-16" />
+                    <GameCover source={game.source} id={game.id} iconUrl={game.iconUrl} className="h-12" />
                   </Link>
                 </li>
               ))}
@@ -70,7 +70,7 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
         </div>
       </div>
 
-      <div className="relative min-h-64 short:min-h-48 @min-[52rem]:min-h-[clamp(16rem,22vw,24rem)]">
+      <div className="relative min-h-48 short:min-h-40 @min-[52rem]:min-h-[clamp(12rem,15vw,17rem)]">
         {top ? (
           <>
             <div className="absolute inset-0 flex justify-center @min-[52rem]:justify-end">

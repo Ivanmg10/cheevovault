@@ -50,14 +50,14 @@ export default function CollectionPageSkeleton() {
           </div>
           <div className="flex flex-col gap-2 mt-auto">
             <Skeleton className="h-3.5 w-20" />
-            <div className="flex items-end gap-2.5 min-h-16">
+            <div className="flex items-end gap-2.5 min-h-12">
               {[0, 1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} radius="chip" className="h-16 w-12" />
+                <Skeleton key={i} radius="chip" className="h-12 w-9" />
               ))}
             </div>
           </div>
         </div>
-        <div className="relative min-h-64 short:min-h-48 @min-[52rem]:min-h-[clamp(16rem,22vw,24rem)]">
+        <div className="relative min-h-48 short:min-h-40 @min-[52rem]:min-h-[clamp(12rem,15vw,17rem)]">
           <div className="absolute inset-0 flex justify-center @min-[52rem]:justify-end">
             <Skeleton radius="none" className="h-full w-44 @min-[52rem]:w-[clamp(10rem,18vw,24rem)]" />
           </div>
