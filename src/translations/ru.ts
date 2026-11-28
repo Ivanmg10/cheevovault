@@ -1876,7 +1876,7 @@ export const ru: Translations = {
       sealLabel: 'Ваш {year} в CheevoVault, итоги года',
       sealLabelNew: 'Ваш {year} в CheevoVault, итоги года. Новое.',
       kicker: 'Ваш год в CheevoVault',
-      title: 'Ваш {year} уже здесь',
+      title: 'Он уже здесь',
       figures: '{achievements}, {games} и {finished}.',
       finished: { one: '{n} пройдена полностью', few: '{n} пройдены полностью', many: '{n} пройдено полностью', other: '{n} пройдены полностью' },
       note: 'Он на главной до 6 января. Потом его можно найти на странице вашего аккаунта.',
@@ -2110,7 +2110,6 @@ export const ru: Translations = {
     gamesWord: { one: 'игра', few: 'игры', many: 'игр', other: 'игры' },
     inYear: 'В {year}',
     heroFigures: { total: 'Пройдено', hardcore: 'В хардкоре', psn: 'На PlayStation' },
-    latest: 'Последние 100 %',
     latestBadge: 'Последние 100 %',
     calendar: {
       title: 'Календарь ваших 100 %',

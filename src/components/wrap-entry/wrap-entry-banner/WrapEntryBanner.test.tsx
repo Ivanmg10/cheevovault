@@ -22,14 +22,15 @@ beforeEach(() => {
 
 test('says the year figures, its title and the way in, framed in the year colour', () => {
   const { container } = render(<WrapEntryBanner />)
-  expect(screen.getByRole('heading', { name: 'Your 2026 is here' })).toBeInTheDocument()
+  // The year is drawn in big beside the text, so the title says only that it is here (the year is read first, hidden).
+  expect(screen.getByRole('heading', { name: '2026 It\'s here' })).toBeInTheDocument()
   expect(screen.getByText('Your year in CheevoVault')).toBeInTheDocument()
   expect(screen.getByText(/2,102 achievements, 64 games and 11 finished completely\./)).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'See your year' })).toHaveAttribute('href', '/wrap/2026')
   expect(container.firstElementChild).toHaveClass('bg-wrap-gradient', 'enter-card')
   expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--wrap-a')).toBe('#6ff0de')
-  // The covers are the card's background, a wall of tiles (WrapBannerWall), not a row beside the text.
-  expect(container.querySelector('[aria-hidden="true"] img')).toBeInTheDocument()
+  // The year in big, its digits filled with the covers (WrapBannerYear), not a row beside the text.
+  expect(container.querySelector('svg[aria-hidden="true"] image')).toBeInTheDocument()
 })
 
 test('once the story is seen the button says "Back to your year"', () => {

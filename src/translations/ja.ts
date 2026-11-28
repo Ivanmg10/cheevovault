@@ -1876,7 +1876,7 @@ export const ja: Translations = {
       sealLabel: 'CheevoVaultでのあなたの{year}年、1年のまとめ',
       sealLabelNew: 'CheevoVaultでのあなたの{year}年、1年のまとめ。新着。',
       kicker: 'CheevoVaultでのあなたの1年',
-      title: 'あなたの{year}年が届きました',
+      title: '届きました',
       figures: '{achievements}、{games}、そして{finished}。',
       finished: { other: '{n}本を完全クリア' },
       note: '1月6日までホームに表示されます。その後はアカウントページで見られます。',
@@ -2110,7 +2110,6 @@ export const ja: Translations = {
     gamesWord: { other: 'ゲーム' },
     inYear: '{year}年',
     heroFigures: { total: 'クリア済み', hardcore: 'ハードコア', psn: 'PlayStation' },
-    latest: '最近の100%',
     latestBadge: '最新の100%',
     calendar: {
       title: '100%のカレンダー',

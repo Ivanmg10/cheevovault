@@ -1877,7 +1877,7 @@ export const en = {
       sealLabel: 'Your {year} in CheevoVault, your year in review',
       sealLabelNew: 'Your {year} in CheevoVault, your year in review. New.',
       kicker: 'Your year in CheevoVault',
-      title: 'Your {year} is here',
+      title: 'It\'s here',
       figures: '{achievements}, {games} and {finished}.',
       finished: { one: '{n} finished completely', other: '{n} finished completely' } as PluralForms,
       note: 'It stays on the home page until 6 January. After that, find it on your account page.',
@@ -2111,7 +2111,6 @@ export const en = {
     gamesWord: { one: 'game', other: 'games' } as PluralForms,
     inYear: 'In {year}',
     heroFigures: { total: 'Finished', hardcore: 'In hardcore', psn: 'On PlayStation' },
-    latest: 'Latest finishes',
     latestBadge: 'Latest 100 %',
     calendar: {
       title: 'Calendar of your 100 %',

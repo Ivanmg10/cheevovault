@@ -5,6 +5,7 @@ import { useCollectionData } from '@/hooks/useCollectionData'
 import { useCollectionFirsts } from '@/hooks/useCollectionFirsts'
 import { useCollectionCharts } from '@/hooks/useCollectionCharts'
 import { localDay } from '@/utils/dates'
+import { wallArt } from '@/utils/coverArt'
 import { calendarRows, growthByMonth, longestGap, monthRun, paceOf, spans, weekdayCounts, yearCounts } from '@/utils/collectionStats'
 import CollectionCard from './collection-card/CollectionCard'
 import { SectionFallback } from '@/components/ui/SectionFallback'
@@ -49,6 +50,7 @@ export default function CollectionPage() {
   const months = useMemo(() => monthRun(dated), [dated])
   const taken = useMemo(() => spans(dated, firsts.firsts), [dated, firsts.firsts])
   const charts = useCollectionCharts(data, year)
+  const arts = useMemo(() => data.ordered.flatMap((g) => wallArt(g) ?? []), [data.ordered])
 
   if (data.isLoading) return <CollectionPageSkeleton />
 
@@ -60,7 +62,7 @@ export default function CollectionPage() {
             {fill(T.collectionPage.partial, { platforms: listOf(data.failedSources.map((s) => PLATFORM_NAME[s]), lang) })}
           </Notice>
         )}
-        <CollectionHero latest={data.latest} counts={data.counts} total={data.games.length} thisYear={pace.count} year={year} />
+        <CollectionHero latest={data.latest} arts={arts} counts={data.counts} total={data.games.length} thisYear={pace.count} year={year} />
 
         <CollectionCard>
           <CollectionNumbers large awards={data.awards} steamGames={data.steamGames} psnGames={data.psnGames} xboxGames={data.xboxGames} />

@@ -1876,7 +1876,7 @@ export const pt: Translations = {
       sealLabel: 'O teu {year} no CheevoVault, o resumo do ano',
       sealLabelNew: 'O teu {year} no CheevoVault, o resumo do ano. Novo.',
       kicker: 'O teu ano no CheevoVault',
-      title: 'O teu {year} já está aqui',
+      title: 'Já está aqui',
       figures: '{achievements}, {games} e {finished}.',
       finished: { one: '{n} concluído por completo', other: '{n} concluídos por completo' },
       note: 'Fica na página inicial até 6 de janeiro. Depois, na página da tua conta.',
@@ -2110,7 +2110,6 @@ export const pt: Translations = {
     gamesWord: { one: 'jogo', other: 'jogos' },
     inYear: 'Em {year}',
     heroFigures: { total: 'Terminados', hardcore: 'No hardcore', psn: 'Na PlayStation' },
-    latest: 'Os últimos 100 %',
     latestBadge: 'Último 100 %',
     calendar: {
       title: 'Calendário dos teus 100 %',

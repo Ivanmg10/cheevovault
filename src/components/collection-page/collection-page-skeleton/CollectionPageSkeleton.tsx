@@ -32,32 +32,20 @@ export default function CollectionPageSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label={T.collectionPage.title} className={COLLECTION_FRAME}>
       <section aria-hidden="true" className={`@container ${HERO}`} style={HERO_WASH}>
-        <div className="grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[52rem]:min-h-[clamp(12rem,15vw,17rem)]">
-          <div className="p-5 sm:p-7 flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Skeleton className="h-3.5 w-28" />
-              <Skeleton className="h-[clamp(2.25rem,3.4vw,3.5rem)] w-3/4 max-w-sm" />
-            </div>
-            <div className="flex flex-col gap-2 mt-auto">
-              <Skeleton className="h-3.5 w-20" />
-              <div className="flex items-end gap-2.5 min-h-12">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} radius="chip" className="h-12 w-9" />
-                ))}
+        <div className="p-5 sm:p-8 flex flex-col justify-center gap-5 @min-[52rem]:max-w-[40rem] @min-[52rem]:min-h-[clamp(14rem,17vw,19rem)]">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-3.5 w-28" />
+            <Skeleton className="h-[clamp(2.25rem,3.4vw,3.5rem)] w-3/4 max-w-sm" />
+          </div>
+          <div className="flex flex-wrap gap-x-7 gap-y-3">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex flex-col gap-1.5">
+                <Skeleton className="h-3.5 w-14" />
+                <Skeleton className="h-[clamp(1.75rem,2.6vw,2.75rem)] w-12" />
               </div>
-            </div>
+            ))}
           </div>
-          <div className="p-5 sm:p-7 pt-0 @min-[52rem]:pt-7 flex flex-col gap-4 justify-center @min-[52rem]:items-end">
-            <div className="flex flex-wrap gap-x-9 gap-y-3 @min-[52rem]:justify-end">
-              {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="flex flex-col gap-1.5">
-                  <Skeleton className="h-3.5 w-14" />
-                  <Skeleton className="h-[clamp(2.25rem,3vw,3rem)] w-12" />
-                </div>
-              ))}
-            </div>
-            <Skeleton radius="chip" className="h-9 w-64 max-w-full" />
-          </div>
+          <Skeleton radius="chip" className="h-9 w-72 max-w-full" />
         </div>
       </section>
 
