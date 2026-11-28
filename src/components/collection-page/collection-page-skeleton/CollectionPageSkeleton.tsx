@@ -24,8 +24,7 @@ function BarsSkeleton() {
 }
 
 /**
- * The collection page while it loads, box for box: the hero with its title, figures and strip and the picture's
- * place, the numbers, the calendar beside this year, the growth line, the three small cards, the seven charts and the grid of games.
+ * The collection page while it loads, box for box: the hero with its title and strip and, where the figures and the latest game's badge go, the numbers, the calendar beside this year, the growth line, the three small cards, the seven charts and the grid of games.
  * The page lands whole: nothing of it shows until every platform is in.
  */
 export default function CollectionPageSkeleton() {
@@ -33,35 +32,32 @@ export default function CollectionPageSkeleton() {
   return (
     <div role="status" aria-busy="true" aria-label={T.collectionPage.title} className={COLLECTION_FRAME}>
       <section aria-hidden="true" className={`@container ${HERO}`} style={HERO_WASH}>
-        <div className="grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-        <div className="p-6 sm:p-[2.375rem] flex flex-col gap-4">
-          <Skeleton className="h-4 w-14" />
-          <div className="flex flex-col gap-2">
-            <Skeleton className="h-3.5 w-28" />
-            <Skeleton className="h-[clamp(2.75rem,4.4vw,4.5rem)] w-3/4 max-w-sm" />
-          </div>
-          <div className="flex gap-6">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="flex flex-col gap-1.5">
-                <Skeleton className="h-3.5 w-12" />
-                <Skeleton className="h-7 w-10" />
+        <div className="grid grid-cols-1 @min-[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[52rem]:min-h-[clamp(12rem,15vw,17rem)]">
+          <div className="p-5 sm:p-7 flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-3.5 w-28" />
+              <Skeleton className="h-[clamp(2.25rem,3.4vw,3.5rem)] w-3/4 max-w-sm" />
+            </div>
+            <div className="flex flex-col gap-2 mt-auto">
+              <Skeleton className="h-3.5 w-20" />
+              <div className="flex items-end gap-2.5 min-h-12">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} radius="chip" className="h-12 w-9" />
+                ))}
               </div>
-            ))}
-          </div>
-          <div className="flex flex-col gap-2 mt-auto">
-            <Skeleton className="h-3.5 w-20" />
-            <div className="flex items-end gap-2.5 min-h-12">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} radius="chip" className="h-12 w-9" />
-              ))}
             </div>
           </div>
-        </div>
-        <div className="relative min-h-48 short:min-h-40 @min-[52rem]:min-h-[clamp(12rem,15vw,17rem)]">
-          <div className="absolute inset-0 flex justify-center @min-[52rem]:justify-end">
-            <Skeleton radius="none" className="h-full w-44 @min-[52rem]:w-[clamp(10rem,18vw,24rem)]" />
+          <div className="p-5 sm:p-7 pt-0 @min-[52rem]:pt-7 flex flex-col gap-4 justify-center @min-[52rem]:items-end">
+            <div className="flex flex-wrap gap-x-9 gap-y-3 @min-[52rem]:justify-end">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="flex flex-col gap-1.5">
+                  <Skeleton className="h-3.5 w-14" />
+                  <Skeleton className="h-[clamp(2.25rem,3vw,3rem)] w-12" />
+                </div>
+              ))}
+            </div>
+            <Skeleton radius="chip" className="h-9 w-64 max-w-full" />
           </div>
-        </div>
         </div>
       </section>
 

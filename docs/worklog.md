@@ -35,6 +35,16 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 
 
+
+## 2026-11-28 — Collection hero on the blurred cover, figures on the right (`feat/171-collection`)
+
+**Did** — the `/coleccion` banner now rests on the latest 100 %'s cover, blurred (`collection-hero-backdrop/CollectionHeroBackdrop`, fed by `useCoverSrc`), and the figures and the latest game's link moved to the right, where the sharp cover was. Replaces the cover-colour wash made earlier the same day (`useCoverTint` removed). Skeleton redrawn to the new boxes.
+**Why** — the owner asked for the cover as the card's background and the figures where the picture was. This is a deliberate exception to "the game card's look is a flat tint, never the blurred art": it is the owner's choice for this banner only; game cards keep `GameCardBackdrop`.
+**Decisions** — a veil of `bg-card` (85 % left to 15 % right) over the picture keeps text contrast in every theme; the picture fades in on load, and until then (or if it never comes) the accent wash shows.
+**Open** — look at it in a light theme and on the handhelds (Steam Deck 1280×800, ~800×450) on the preview.
+
+---
+
 ## 2026-11-28 — Collection hero takes the cover's colour (`feat/171-collection`)
 
 **Did** — the `/coleccion` banner's wash now comes from the latest 100 %'s cover (`useCoverTint`, over the existing `useImageTint`: RA box art then icon, Steam's portrait, PSN's own art), strongest where the cover melts in and a breath at the text's corner. It fades in once read; a cover with no colour of its own gets the accent; with nothing at 100 % yet the hero keeps the accent wash.

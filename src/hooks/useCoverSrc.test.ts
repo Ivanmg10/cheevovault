@@ -1,16 +1,11 @@
 import { renderHook } from '@testing-library/react'
-import { useCoverTint } from './useCoverTint'
-import { useImageTint } from './useImageTint'
+import { useCoverSrc } from './useCoverSrc'
 
-jest.mock('./useImageTint', () => ({ useImageTint: jest.fn(() => 'tint') }))
 jest.mock('./useRaBoxArt', () => ({ useRaBoxArt: (ids: number[]) => (ids.includes(7) ? { 7: 'https://ra/box.png' } : {}) }))
 
-const read = (game: Parameters<typeof useCoverTint>[0]) => {
-  renderHook(() => useCoverTint(game))
-  return (useImageTint as jest.Mock).mock.calls.at(-1)![0]
-}
+const read = (game: Parameters<typeof useCoverSrc>[0]) => renderHook(() => useCoverSrc(game)).result.current
 
-describe('useCoverTint', () => {
+describe('useCoverSrc', () => {
   it('reads RA\'s box art, then its icon', () => {
     expect(read({ source: 'ra', id: 7, iconUrl: 'https://ra/icon.png' })).toBe('https://ra/box.png')
     expect(read({ source: 'ra', id: 8, iconUrl: 'https://ra/icon.png' })).toBe('https://ra/icon.png')
@@ -21,7 +16,8 @@ describe('useCoverTint', () => {
     expect(read({ source: 'psn', id: 1, iconUrl: 'https://psn/a.png' })).toBe('https://psn/a.png')
   })
 
-  it('reads nothing without a game', () => {
+  it('is null without a game or a picture', () => {
     expect(read(undefined)).toBeNull()
+    expect(read({ source: 'psn', id: 2 })).toBeNull()
   })
 })

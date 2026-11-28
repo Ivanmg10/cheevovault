@@ -3,8 +3,7 @@ import CollectionHero from './CollectionHero'
 import { en } from '@/translations/en'
 import type { LatestPerfect } from '@/utils/perfectGames'
 
-const mockTint = jest.fn<string | null, []>(() => null)
-jest.mock('@/hooks/useCoverTint', () => ({ useCoverTint: () => mockTint() }))
+jest.mock('@/hooks/useCoverSrc', () => ({ useCoverSrc: (g?: { id: number }) => (g ? `https://img/${g.id}.png` : null) }))
 jest.mock('@/components/game-cover/GameCover', () => ({
   __esModule: true,
   default: ({ id, className }: { id: number; className?: string }) => <span data-testid={`cover-${id}`} className={className} />,
@@ -35,13 +34,6 @@ test('the strip shows each of the latest games as a link named with its date', (
   expect(within(strip).getByRole('link', { name: 'Game 620, Aug 9, 2025' })).toHaveAttribute('href', '/steamGame/620')
 })
 
-test('the picture is never cropped: the cover is the library one, sized by height', () => {
-  render(<CollectionHero latest={[game(1)]} counts={counts} total={1} thisYear={1} year={2026} />)
-  const big = screen.getAllByTestId('cover-1').find((c) => c.className.includes('h-full'))!
-  expect(big.className).not.toMatch(/object-cover|w-full/)
-  expect(big.parentElement?.className).toMatch(/mask-image/)
-})
-
 test('Xbox only appears with Xbox games, and a figure of 0 is quiet', () => {
   const { rerender } = render(<CollectionHero latest={[]} counts={{ ...counts, hc: 0 }} total={0} thisYear={0} year={2026} />)
   expect(screen.queryByText('Xbox')).not.toBeInTheDocument()
@@ -64,21 +56,9 @@ test('it is a hero like the other pages: the card radius, the accent wash (until
   expect(screen.queryByRole('link', { name: en.header.home })).not.toBeInTheDocument()
 })
 
-test('the hero takes the colour of the latest cover, the accent when the cover has none, and nothing while it is read', () => {
-  const hero = () => <CollectionHero latest={[game(1)]} counts={counts} total={1} thisYear={0} year={2026} />
-  mockTint.mockReturnValue(null)
-  const { rerender } = render(hero())
-  expect(screen.getByTestId('cover-wash')).toHaveClass('opacity-0')
-  mockTint.mockReturnValue('200 40 40')
-  rerender(hero())
-  expect(screen.getByTestId('cover-wash')).toHaveClass('opacity-100')
-  expect(screen.getByTestId('cover-wash').style.backgroundImage).toContain('200 40 40')
-  mockTint.mockReturnValue('148 163 184')
-  rerender(hero())
-  expect(screen.getByTestId('cover-wash').style.backgroundImage).toContain('var(--accent)')
-})
-
-test('with nothing at 100 % yet the hero keeps the accent wash and has no cover wash', () => {
-  render(<CollectionHero latest={[]} counts={counts} total={0} thisYear={0} year={2026} />)
-  expect(screen.queryByTestId('cover-wash')).not.toBeInTheDocument()
+test('the hero rests on the latest cover, blurred, and has none with nothing at 100 %', () => {
+  const { rerender } = render(<CollectionHero latest={[game(1), game(2)]} counts={counts} total={2} thisYear={0} year={2026} />)
+  expect(screen.getByTestId('hero-backdrop').querySelector('img')).toHaveAttribute('src', 'https://img/1.png')
+  rerender(<CollectionHero latest={[]} counts={counts} total={0} thisYear={0} year={2026} />)
+  expect(screen.getByTestId('hero-backdrop').querySelector('img')).toBeNull()
 })

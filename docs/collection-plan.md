@@ -18,7 +18,9 @@ What counts as finished is the one rule per platform already in `docs/library.md
 
 ## The page (v4 "El ritmo", top to bottom)
 
-1. **Hero:** the latest 100 %, its picture fading into the text column through a soft mask, in both designs and themes.
+1. **Hero (2026-11-28):** the card rests on the latest 100 %'s cover, blurred (`CollectionHeroBackdrop`, a veil of the card's own colour keeps the
+   contrast in every theme); the title and the latest games on the left, the figures (finished, hardcore, PlayStation, this year) and the latest
+   game's link on the right where the picture used to be. Before the cover is in, or with nothing at 100 %, the accent wash.
 2. **Numbers** (grows out of the home's `CollectionNumbers`):
    - a year × month calendar of the 100 %;
    - this year's pace and its projection;
