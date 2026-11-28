@@ -26,3 +26,8 @@ test('a vertical bar takes its height, keeps a minimum, grows in and takes a col
   expect(bar).not.toHaveClass('bg-accent')
   expect(bar.style.backgroundColor).toBe('rgb(1, 2, 3)')
 })
+
+test('a platform has its own tone, a token and never a hex', () => {
+  const { container } = render(<DataBar share={0.5} tone="psn" className="h-2" />)
+  expect(container.firstElementChild).toHaveClass('bg-psn')
+})

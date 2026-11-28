@@ -9,6 +9,9 @@ import GameIcon from '@/components/game-icon/GameIcon'
 import PlatformMark from '@/components/platform-mark/PlatformMark'
 import { useSubject } from '@/context/SubjectContext'
 
+/** The collection's covers as a grid: as many 4.75rem columns as fit. */
+export const COLLECTION_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))] gap-x-2 gap-y-3'
+
 /**
  * One game at 100% in the collection: its cover at 56px with the name under
  * it, so the grid reads without hovering (there is no hover on a phone).

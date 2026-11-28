@@ -53,7 +53,7 @@ total seen that day; the last read of the day wins). A game's first row is its b
 tracking began are never attributed to a day; fewer minutes than the last row (a refund, a family share) write
 nothing. A rise is dated by when the app read it, not when it was played. At most 20,000 rows per person; unlinking
 Steam deletes them (`forgetUnlocks`) and the user's deletion cascades. No new Steam call. The reader is
-`minutesInRange` (`src/utils/playtime.ts`) over `loadPlaytimeRows`.
+`minutesInRange` (`src/utils/playtime.ts`) over `loadPlaytimeRows`. The collection page's hours chart (2026-11-28) reads a game's hours **at its 100 %** from the latest row on or before the completion day (`GET /api/collection/hours`, `hoursAtFinish`); a game finished before its first row is unknown, never given the lifetime total.
 
 The game page's "last played" fact shows **only step 1** (`lastPlayedBySteam` on `SteamGameProgress`, owned list
 `steamOwned4:`, #167): steps 2 and 3 are good for sorting, not a date to show as "played on". Everyone else sees the
@@ -65,6 +65,20 @@ game with minutes in the last two weeks gets the one-hour TTL; the score refresh
 were never read again). The derived date is left out of the key on purpose: its two-week part moves every read,
 its unlock part is written by the refresh's own read (one useless re-read each), and a rise in hours already
 moves the minutes.
+
+## Release year (#171, `migrations/053`)
+
+- Steam's Web API has no release date, so the **store's `appdetails`** gives it: `getAppDetails(appId, 'english',
+  'release_date')` (`https://store.steampowered.com/api/appdetails?appids=<id>&l=english&filters=release_date`, no
+  key, through `fetchSteam` so it has the 8 s deadline and counts as Steam traffic). `release_date.date` is localised text
+  ("15 Jan, 2014", "Q4 2020", "Coming soon"); `parseReleaseYear` keeps the year and returns null for no date.
+- **The bound:** the score pass's Steam step (`recordSteamReleases`, run in `refreshSource` after the games are written) asks about **at most 10 games per
+  pass** (`STEAM_LOOKUPS_PER_PASS`), one at a time, only games with earned achievements, finished ones first, that
+  have no `game_release` row. The year is kept forever (one row per game, shared by every player). A failure
+  leaves no row (asked again next pass; a 429 ends the step); "no date" and a delisted app (`success: false`) store a
+  NULL year and are asked again only after 90 days (`UNKNOWN_RECHECK_DAYS`). A library of 500 games fills in about 50 passes.
+- `score_games.rarest` for Steam is the lowest **global percentage** among the unlocked achievements (the same
+  `loadGlobalPct` the score already reads: no new call); a game whose percentages Steam does not give stores -1.
 
 ## Pictures (#203, measured 2026-11-20)
 

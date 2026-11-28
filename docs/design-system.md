@@ -29,7 +29,7 @@ then `CLAUDE.md` → "The design system and the library" for the hard rules (one
 - **One date format** (#129, #130; the owner on the canvas, 2026-11-07): day and short month in the reader's
   language, **the year only when it is not the current one** ("23 oct", "Oct 23", "3 oct 2025"; `dateFormat`
   in `utils/dates.ts`). On screen it is `ui/DateText` (a `<time>`); where JSX cannot go, `formatDate(s, lang)`
-  or `formatDay(day, lang)` with no options. The guard refuses a numeric date (`formatDate(…, lang, {})`), the
+  or `formatDay(day, lang)` with no options; a month heading ("March 2026", the collection page's) is `formatMonth(day, lang)` (`'short'` / `'narrow'` for a calendar's head). The guard refuses a numeric date (`formatDate(…, lang, {})`), the
   format written by hand (`{ day: 'numeric', month: 'short' }`, with or without a year), any
   `toLocaleDateString` outside `utils/dates.ts`, and a `toLocaleString` or `Intl.DateTimeFormat` given a day,
   month or year anywhere else (the admin panel is exempt). A date with its time (the unlock tooltip, RA's
@@ -301,6 +301,18 @@ flag is read from the database, never the session).
 - Entrance-only: no scroll triggers (but `EnterOnView`, the sections under the landing's first screen and the acts of the wrap page), no loops. The home keeps its own keyframes: do not fold
   them into the general families.
 
+### Chart tooltips: `ChartTip` and `ChartHits` (#171, 2026-11-22)
+
+Every bar, row or cell of a chart is a hit: `ChartTip` (`ui/`) shows its tooltip on hover, on keyboard focus and on a tap
+(it is `role="img"` with `tabIndex=0`, named by `label`; the tooltip is its `aria-describedby` while open; `as="button"` for
+a cell that also does something). The tooltip is a `TOOLTIP_SURFACE` on `<body>`, placed above the hit (below when there
+is no room) and **kept inside the nearest `[data-tip-bounds]`** (`CollectionCard` has it) and the screen; a scroll or a
+resize closes it. While one hit is open its siblings dim to 0.5 opacity and it brightens (`[data-chart-hit]` in
+`globals.css`; opacity and filter only, no layout change). `ChartHits` is the row: one `role="group"`, the hits its direct
+children, and its bars' `.enter-grow-*` stay paused until the chart is scrolled to (`useEnterOnView`; the entrance order is
+`index`, capped at 12). The collection page's content is `CollectionTip` (title, line, `CollectionTipGames`: up to three
+games, then "+N"; `CollectionTipPlatform`). `uiGuard.test.ts` refuses a `DataBar` in the collection page without a `ChartTip`.
+
 ### The library's pieces (`src/components/ui`, 2026-10-24)
 
 The site's controls come from the library, in the design agreed on the canvas
@@ -366,7 +378,7 @@ guard test (`src/components/ui/uiGuard.test.ts`) fails when one appears outside 
   number: `bare` has no box and, slanted only, the mark between figures, `tile` a small box, `card` the label first
   and the figure big, `compact` the account page's platform cards; `tone` from the theme, `color` for a tier's
   hue, `term` inside a `<dl>`; `StatPill` / `StatCard` are gone and the guard refuses their names),
-  `DataBar` (a chart bar as long or as tall as its share, upright, optional track), `RarityBadge` (a tinted figure, never a bar), `ProgressBar` upright and
+  `DataBar` (a chart bar as long or as tall as its share, upright, optional track, `tone` of a platform for a chart that compares them: RA is the charts' amber `--chart-2`), `RarityBadge` (a tinted figure, never a bar), `ProgressBar` upright and
   glowing only when finished, `GameCardBackdrop` = a flat tint of the game's colour behind the
   same neutral hairline as a flat card (`useImageTint`; never the blurred art again, the user's
   choice). The art is read through

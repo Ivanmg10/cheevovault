@@ -103,3 +103,10 @@ test('display is the page-sized look: the number in the display italic, counting
   expect(screen.getByText('in 3 platforms')).toHaveClass('text-xs')
   expect(container.querySelector('[data-figure-mark]')).toBeNull()
 })
+
+test('display compact keeps the display italic a size down', () => {
+  render(<dl><Figure look="display" compact term label="Finished" value="12" /></dl>)
+  const value = screen.getByText('12').closest('dd')!
+  expect(value).toHaveClass('font-display', 'italic')
+  expect(value.className).toContain('text-[clamp(1.75rem')
+})

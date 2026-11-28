@@ -33,6 +33,186 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+
+
+
+
+
+## 2026-11-28 — Collection hero on a cover wall, the wrap banner's year in big (`feat/171-collection`)
+
+**Did** — from the banner canvas (`docs/designs.md`, 2026-11-28): the `/coleccion` hero is now the owner's pick **A, a wall of the player's finished games' covers** (`cover-wall/CoverWall`, the old wrap banner's wall made general: accent tint, no wrap gradient; art from `utils/coverArt.wallArt`, in the player's order), the title, the figures and the latest 100 %'s link on the left; its skeleton redrawn; the strip of the latest five and the key `collectionPage.latest` removed. Because the wall is now the collection's, the **wrap banner** got a new picture, **Wrap 1 "El año gigante"** (`wrap-entry/wrap-banner-year/WrapBannerYear`): the year in display italic, huge, its digits an SVG clip filled with the year's covers and tinted with its pair, an outline in the pair; the title is now short in the nine languages ("Ya está aquí", the year read first by a screen reader, hidden); `BANNER_PANEL` is a row from lg, its skeleton holds the picture's box (`BANNER_YEAR`). `WrapBannerWall`, `useCoverTint`/`useCoverSrc` and `CollectionHeroBackdrop` (the blurred-cover and tint attempts of the same day) are gone.
+**Why** — the owner did not like the blurred-cover banner, liked the wall (A), and asked that the wrap not clash with it.
+**Decisions** — the wall is the collection's, the year in big is the wrap's: two banners, two looks. No fake data in the SVG: without art the digits are the pair alone.
+**Open** — the owner checks both on the preview; the wrap banner only shows from 25 December (or with `WRAP_PREVIEW`), so on 2026-11-28 it was checked locally with the date fixed to 26 December and the status answer faked in the browser (nothing written). The wrap's own pages did not change.
+**Watch out** — the year's SVG has a margin all round (`viewBox="0 40 640 270"`, text from x=20 to 620): the italic 6 overhangs its advance and the outline is 3 px, and both were cut in the first version (the owner saw it at 2560 px). The banner is about 255 px tall at 1440 and 2560 (the picture is `clamp(18rem, 32vw, 30rem)` wide).
+**Watch out (the year)** — the wrap banner's year is an SVG `<text>` with `textLength`: it needs the display font loaded to look right, and its cover tiles are the first 12 to 32 of `status.figures.covers` dealt in turn.
+
+---
+
+## 2026-11-28 — Collection hero figures a size smaller (`feat/171-collection`)
+
+**Did** — `Figure look="display"` gets `compact` (the same display italic, number `clamp(1.75rem, 2.6vw, 2.75rem)`); the collection hero's figures use it.
+**Why** — the owner found the numbers too big and asked whether to put them in chips.
+**Decisions** — kept them free, no chips: the blurred ground already carries the card, and a box per number would add four shapes over it. Chips remain a one-line change if the owner prefers them.
+
+---
+
+## 2026-11-28 — Collection hero on the blurred cover, figures on the right (`feat/171-collection`)
+
+**Did** — the `/coleccion` banner now rests on the latest 100 %'s cover, blurred (`collection-hero-backdrop/CollectionHeroBackdrop`, fed by `useCoverSrc`), and the figures and the latest game's link moved to the right, where the sharp cover was. Replaces the cover-colour wash made earlier the same day (`useCoverTint` removed). Skeleton redrawn to the new boxes.
+**Why** — the owner asked for the cover as the card's background and the figures where the picture was. This is a deliberate exception to "the game card's look is a flat tint, never the blurred art": it is the owner's choice for this banner only; game cards keep `GameCardBackdrop`.
+**Decisions** — a veil of `bg-card` (85 % left to 15 % right) over the picture keeps text contrast in every theme; the picture fades in on load, and until then (or if it never comes) the accent wash shows.
+**Open** — look at it in a light theme and on the handhelds (Steam Deck 1280×800, ~800×450) on the preview.
+
+---
+
+## 2026-11-28 — Collection hero takes the cover's colour (`feat/171-collection`)
+
+**Did** — the `/coleccion` banner's wash now comes from the latest 100 %'s cover (`useCoverTint`, over the existing `useImageTint`: RA box art then icon, Steam's portrait, PSN's own art), strongest where the cover melts in and a breath at the text's corner. It fades in once read; a cover with no colour of its own gets the accent; with nothing at 100 % yet the hero keeps the accent wash.
+**Why** — the owner asked that the banner's colour follow the game on it (Jak 3 as the example).
+**Decisions** — only the wash changes; text, figures and the accent kicker keep the theme's colours, so contrast (`themes.test.ts`) is untouched. `HERO_WASH` stays for the other heroes.
+**Watch out** — an RA game reads its icon first and its box art when that comes, so the colour can shift once.
+
+---
+
+## 2026-11-28 — Collection page: copy round 2, titles and labels (`feat/171-collection`)
+
+**Did** — every title and label of `/coleccion` rewritten in the nine languages, after round 1 had only covered the descriptive lines: chart titles ("Tu día de la semana", "Horas hasta el 100 %", "Tus 100 % más difíciles", "Plataforma por año", "Meses con más 100 %", "Edad del juego"…), the latest-100 % title and badge, and new `collectionPage.heroFigures` (Terminados / En hardcore / En PlayStation) for the hero's big figures, which no longer borrow `T.achievement.hardcore` or a plural.
+**Why** — the owner said the texts did not convince them and asked for the whole screen, titles included.
+**Decisions** — figure labels are one short phrase each so the three read the same; the hero reads them from `heroFigures`, never built from other keys.
+**Open** — ja `charts.age.title` ("age of the game when finished") was the least sure translation; de `heroFigures.total` could also be "Fertig".
+
+---
+
+## 2026-11-28 — The collection page's copy, reviewed (`feat/171-collection`)
+
+**Did** — An antislop and copy pass over `T.collectionPage` (the owner: the texts did not convince them). 22 strings in nine
+languages: the lines that explained the obvious or boasted ("El orgullo: lo que casi nadie termina", "Para una app de
+RetroAchievements…", "Tus temporadas: el calendario dice cuándo, esto dice qué meses te tiran") now say what the chart
+shows; the notes "De 3 de tus 4 juegos: los que tienen…" are "Año de salida conocido en 3 de 4 juegos."; the empty states
+no longer promise in the future ("Saldrá cuando…") but say what is missing; "Lo normal en ti" is "Lo habitual", "El que más
+tiempo llevó" is "El más largo", the calendar's title is "Calendario de tus 100 %". Spanish and English by hand, the other
+seven translated from them keeping each file's register. The charts' titles, the figures' labels and the tooltips were left alone.
+
+---
+
+## 2026-11-28 — The collection: "hardest" says it is being worked out; the hour chart's title (`feat/171-collection`)
+
+**Did** — "Lo más difícil que has acabado" used to show a quiet "it will show when…" while the difficulty of the finished
+games was still being filled in (migration 054, a few score passes), which read as a card that never loads. It now keeps
+its boxes (skeleton) with a `role="status"` line saying the difficulty is being worked out and will show in a few
+minutes (`CollectionChart`'s new `calculating` prop; the old text stays only for an account with no finished games). The
+hour chart's title "A qué hora lo cierras" (a question, owner: "no me parece muy adecuado") is "La hora de tus 100 %" in
+the nine languages.
+
+---
+
+## 2026-11-28 — Collection: hours until the 100 % and a difficulty that compares platforms (`feat/171-collection`, #171)
+
+**Did** — Two charts of `/coleccion` fixed on the owner's decisions of 2026-11-28.
+- *Hours of each 100 %* now shows the hours a game had **when it reached the 100 %**, not the lifetime total. New DB-only
+  `GET /api/collection/hours` (`src/lib/collectionHours.ts`, `useCollectionHours`): the player's `playtime_days` rows (Steam and RA of
+  finished, not hidden games; every PSN played title). `hoursAtFinish` / `minutesOnDay` / `hoursOf` (`utils/collectionCharts.ts`) take the latest
+  row on or before the completion day; no row that early = **unknown**, and the chart says so (figure "Unknown", the note "we know the hours of N
+  of your M games", an empty state that says new 100 % will fill it). RA's `useRaPlaytime` is no longer read by the charts.
+- *The hardest you have finished* now orders by `score_games.hardness`, a new column (**migrations/054**, not applied by this branch): the Vault
+  Points' own relative rarity, `log10(1 / rRel)` of the rarest earned achievement, from `scoreGame`'s own `rel` (no second formula). Written
+  beside `rarest` by the score refresh (`GameScore.hardness`), NULL = not read, -1 = no rarity. The facts route answers
+  `{ rarity, platinum, hardness }`; the bar follows hardness; the row keeps the real share; the tooltip says "N times rarer than the most common
+  achievement of the game". Nine languages.
+**Why** — A lifetime total counts hours played after the 100 %, and a trophy %, a Steam global % and an RA share are not comparable raw.
+**Decisions** — Unknown, never estimated (the owner: "podríamos indicar que se desconoce"). Day strings are compared as they are (the player's local
+completion day against the UTC day a row was read): a one-day ceiling at the edge. A row is dated by the day the app read the rise, so a game
+played for days without opening the app reads a little low. `rarityPending` also marks a **finished** game with a rarity and no hardness (one
+read fills both; unfinished games get theirs on their next read, no extra pass); migration 054 sets `hardness = -1` where `rarest = -1` already.
+Hardness is not capped (the points cap difficulty at 1; the chart wants the order above it). No Vault Points number nor `RULES_VERSION` moved.
+**Open** — Apply `migrations/054_collection_hardness.sql` to pre and prod **before** the code (the score refresh reads and writes the column).
+The first refresh after it re-reads each finished game that has a rarity, at the platforms' pace, so the hardest card fills in over a few passes
+("N of your M games have the data" meanwhile). The owner's account today shows hours only for games finished from 2026-11-21 (Steam, PSN) or
+2026-11-22 (RA); older ones are unknown until new 100 % arrive.
+**Watch out** — PSN `playtime_days` keys are played titles (`CUSA…`), not trophy sets: the page maps them with `playedAs`. Docs: `docs/collection-plan.md`,
+`docs/architecture.md`, `docs/releases.md` (row 054), `docs/platforms/steam.md`, `psn.md`, `ra.md`.
+
+---
+
+## 2026-11-22 — Tooltips and motion on the collection's charts (`feat/171-collection`, #171)
+
+**Did** — New library piece `ui/ChartTip` (+ `ChartHits`): every bar, row and calendar cell of `/coleccion` is a focusable hit with a tooltip on hover, focus and tap, kept inside its card (`data-tip-bounds` on `CollectionCard`) and the screen. Content (`collection-tip`, `-games`, `-platform`): hours chart = full title, platform, hours (`formatPlaytime`) and finish day; hardest = title, platform, share, "Platinum" (`T.psn.platinum`); hour slot = clock range (`formatHour`, new in `utils/dates.ts`), count, up to 3 games; console, month and calendar cell = count and up to 3 games (+N); age = bucket, count, games with release → finish year; year split = year and a swatch row per platform; weekday and "Por año" = name and count. The data utils carry what the tooltips need (`hourSlots.games`, `consolesOf` rows' `games`, `monthTotals.games`, `agesOf.games`, `hoursOf` day, `gamesOfMonth`). Motion: bars grow in once the chart is scrolled to, staggered (`--i`), the hovered bar brightens and the others dim (CSS only); consoles' figure and "Este año" count use `CountUp`. Catalogue specimen, design-system section, a `uiGuard` rule and tests added.
+**Why** — The owner: "quiero hover en los gráficos con sus tooltips correspondientes pls, algo más de dinamismo".
+**Decisions** — A new piece instead of `CursorTooltip` (pointer-placed): bars need a stable anchor, keyboard focus and card bounds. The chart containers went from `role="img"` to `role="group"` because focusable children inside an image are not reachable; each hit is the image. The dim is driven by `data-active` (state), not `:hover`, so touch and keyboard match. "+N" is the bare number (no string to translate).
+**Open** — The hours chart has one tab stop per game (100+ possible): a roving tabindex would be kinder. Firefox not tried (CSS is opacity/filter/animation-play-state only).
+**Watch out** — `.enter-wait` pauses `.enter-grow-*` animations (globals.css); a new chart must put its hits directly in `ChartHits` for the dim to work.
+
+---
+
+## 2026-11-22 — The collection in the top bar and in the site's frame (`feat/171-collection`, #171)
+
+**Did** — "Colección" (`T.collectionPage.title`, already in the nine languages) is a link in the main bar between Siguiendo and Rankings (`MainHeader` and the phone's `MobileNavModal`, with `IconBooks`), active and `aria-current` on `/coleccion`. The page now has `/racha`'s frame (`flex flex-col gap-4 px-3 py-4 w-full mx-auto`, no 110rem cap), a hero with the shell of the streak's and following's (`rounded-card`, the ring, the accent's wash from the top left, the streak hero's padding) and no "Inicio" back link, and every card is the new `CollectionCard` (`SURFACE`, `p-5 sm:p-[1.375rem]`, `gap-4`, `h-full`) in place of `ChartCard`; card titles are `SectionHead size="lg"` like the streak's (`CollectionNumbers` got a `large` prop for it, the home keeps its own). The skeleton follows the same frame, hero shell and card.
+**Why** — The owner: the page "no parece que vaya de la mano con las demás" (it was capped and its cards were the home's smaller radius).
+**Decisions** — No shared page frame exists (`/racha` px-3, `/following` 98 % column, `/rankings` px-4 sm:px-8): took `/racha`'s, which the coordinator measured. `ChartCard` stays the home's card; the collection has its own because the radius and padding differ. From `lg` to `xl` (1024 to 1279 px) the bar's search shows only its icon (`aria-label` keeps its name): with one more link it was squeezed to 48 px and its text overlapped the streak tag (it was already 149 px and wrapping before).
+**Open** — At 2560 the hero's text column keeps a tall blank between the figures and the strip, because the cover sets the height (`clamp(16rem,26vw,34rem)`); the same as before, not touched.
+**Watch out** — Checked in the browser as the owner with every non-GET `/api` aborted and `/api/xbox/titles` fulfilled with `[]`.
+## 2026-11-22 — Collection facts: rarity of every platform and release years (`feat/171-collection-facts`, #171)
+
+**Did** — `migrations/053_collection_facts.sql`: `score_games.rarest` (REAL) and the shared `game_release` table (source, game id, year, checked_at). `scoreGame` returns `rarest` (the lowest rarity among the earned achievements with one, not softened), the score refresh writes it for RA, Steam, PSN and Xbox and reads a game once more while it is NULL (`rarityPending`, the idea of the RA hours backfill). Release years go into `game_release` (`src/lib/gameRelease.ts`) from reads that already happen: RA's `Released` in `raPlan.read()`, IGDB's year for PS3/Vita in the PSN enrichment's art step, IGDB's date on an Xbox game's details route; and from a new bounded Steam step (store `appdetails`, `filters=release_date`, at most 10 games a pass, in `refreshSource` after the writes). `loadCollectionFacts` answers the hardest per finished game for every platform (a PSN game keeps its platinum's rarity) and the years from `game_release` first, then the groups'. `hardestOf` now counts every platform; the notes of charts 2 and 8 and the "rarest" line say it in nine languages. Docs: ra.md, steam.md, psn.md, architecture.md, collection-plan.md, releases.md (053 "not applied yet").
+**Why** — Slice 2 left chart 2 PlayStation-only and chart 8 at 1 game of 37; the owner wants both complete.
+**Decisions** —
+- **Sentinel, not a marker column:** `rarest` NULL = not read since 053 (pending); **-1 = read and no rarity known** (RULES_VERSION untouched: no number of the score changed). A write for a stand-in (provisional) is NULL, so it is read for real later. Readers use only values above 0. One column, no second "checked" flag, and a game with no rarity at all (Xbox 360, private Steam stats) is read once, not forever.
+- **Backfill at the existing pace:** the first pass after 053 reads every scored game once more (Steam 8 at once, RA one per 300 ms, PSN from its store with no Sony call, Xbox 2 a pass). The fill state shows "reading" again meanwhile, as it did for the RA hours.
+- `rarest` is the raw rarity, not RA's few-players softened one. It is the lowest among the achievements the player earned that have a rarity; a game whose earned achievements have none (Steam without global percentages, an Xbox 360 game) stores -1.
+- **PS4/PS5 get no release year**: nothing already read carries it (Sony's trophy data has none; the Store page is a separate fetch). No call added, as asked; the age chart says "of N with a known year". Games a group's decade filter looked up still count (the groups' years are the fallback).
+- Steam's store call: no key, `fetchSteam` (8 s deadline), 10 games a pass, kept forever; a failure leaves no row, a 429 ends the step, "no date" stores NULL and is asked again after 90 days. A permanently failing app takes one of the 10 slots each pass (`ponytail`: accepted, an attempt counter if it ever shows).
+**Open** — Apply `migrations/053` to pre and prod **before** the code reaches them (the refresh selects and writes `rarest`; without the column every score pass fails). The first passes after it re-read each user's library: watch Steam's daily budget (`steamBudgetLow` already holds fills back) and RA's pace on pre. PS4/PS5 years would need the Store concept read (`psnReleaseYear`) added to a sync phase: ask first. Not checked against a live database (the SQL is checked by column name against the migrations, and mocked).
+**Watch out** — `score_games` rows now carry `rarest` in the jsonb the upsert reads: a new field of `Write` must be added to the `jsonb_to_recordset` list too. `game_release.year` keeps a known year over a later "unknown" (COALESCE).
+
+---
+
+## 2026-11-22 — The collection page, slice 2: the charts (`feat/171-collection`, #171)
+
+**Did** — Three review fixes: the hero's cover now fills its panel's height at its own ratio and its inner edge fades into the card through the mask (on the cover's own box, so the fade is on the picture, not the panel); the "This year" bars (`CollectionBars fill`), the weekday bars and the gaps card take the room the row gives them, so no card has a blank inside. Then the seven picked charts as one section "More about your collection" between the small cards and "All games" (`collection-charts/`, a card per chart over `collection-chart/CollectionChart`: title, big figure, drawing, line, "of N with data" note): 1 hours of each 100 % (bar per game in its platform colour, median, total), 2 the hardest finished (PlayStation), 3 the time of day (3 h slots), 4 by console, 5 every year by platform (stacked, upright), 6 months of the year, 8 the age of the game. Data: `utils/collectionCharts.ts` (pure, tested), `hooks/useCollectionCharts.ts`, `GET /api/collection/facts` (`lib/collectionFacts.ts`) + `useCollectionFacts`. `DataBar` got platform tones; `formatMonth` got `'name'`; `T.collectionPage.charts` in nine languages; the page skeleton has the section.
+**Why** — #171 slice 2; the owner picked 1, 2, 3, 4, 5, 6 and 8 (not 7).
+**Decisions** —
+- **Chart 2 and 8 needed a read the libraries do not have, so a DB-only route** (no platform): PSN platinum rarity (else the rarest earned trophy) from the stored trophy lists, and release years from the player's groups (`release_year`). Steam and RA keep rarity per game nowhere (the Steam global percentages are a TTL cache, per-game schema reads would be new calls), so they are left out and the card's note says "PlayStation only for now". Chart 8 only has the games a group's decade filter already looked up (the owner's account: 1 of 37); the card says "of N with a known year" and fills up as groups look years up. RA `Released` / IGDB per finished game would be new reads: not done.
+- Chart 1 is all the hours played (the platforms keep no hours up to the 100 %); RA's from `useRaPlaytime`, Xbox's only if the library has minutes (it has none yet).
+- RA's colour in the platform charts is `--chart-2` (amber, as the activity line uses): its brand blue is too close to PlayStation's. The hardest card scales its bars to 10 % of players, so a rarer game has a shorter bar (as on the canvas).
+- The two cards that wait on the facts / RA hours read keep their boxes (loading) and have their own retry; the page does not wait for them.
+- Grid: 1 column, 2 from md, 4 from xl; seven cards, the last takes two columns so no row has a hole. Bar charts take the card's room (`fill`), rows spread.
+**Open** — Chart 2 for Steam and RA, and chart 8 for most games, need data nobody stores per game: a sync of Steam's rarest achievement per finished game (`steam_unlocks` plus the cached global percentages) and of RA/IGDB release years would be a new storage and a new read (ask first). The age card's median is of the few games with a year. Not checked: the cards in the light themes and the round design, a screen reader on the real page.
+**Watch out** — The facts route has no live-DB test (the SQL is checked against migrations/048, 023 and 003 by column name, and mocked); first look at pre. The dev Xbox library 502s now and then, which blurs the whole page through the page's `SectionFallback`; that is the existing slice-1 behaviour.
+
+---
+
+## 2026-11-22 — The collection page, slice 1 (`feat/171-collection`, #171)
+
+**Did** — `/coleccion` (private, `noindex`, its title in the reader's language; `loading.tsx` with a composed skeleton): the hero (the latest 100 %
+at its own ratio, fading into the text), the home's `CollectionNumbers`, a year by month calendar (a table), this year's pace with its projection and
+a bar per year, "how your collection has grown" (the home's lazy line, a dot per month that gained, milestones ringed and listed, a tooltip with the
+month, "+N in the month / total" and up to three games), the weekday, the longest gap and the month streak, "first to last", and all the games in
+three ways (my order / by year / by month, a `SegmentedControl` kept as the synced `collection-view`). New: `utils/collectionStats.ts` (pure, 27 tests),
+`formatMonth` in `utils/dates.ts`, `groupPerfectsByMonth`, `GET /api/collection/firsts` (`lib/collectionFirsts.ts`) + `useCollectionFirsts`,
+`useCollectionData` (what the page reads, from the home's providers and `perfectGames.ts`: one rule for "finished"), `T.collectionPage` in nine
+languages, `components/collection-page/` (one folder per block), and a "See all" on the home shelf (`CollectionShelf`).
+**Why** — #171: the owner approved v4 "El ritmo"; this is its slice 1 (`docs/collection-plan.md`). Slice 2 (the seven picked charts) is not started.
+**Decisions (where it differs from the canvas)** —
+- **Hero:** the figures are games / hardcore / PlayStation / "In 2026" (Xbox only with Xbox games): "platinos" would need a platinum flag that `PerfectGame` lacks, and a
+  PSN game counts as finished with its whole base set too. The picture is `GameCover` (natural ratio, never cropped) with a mask on its own box, from the left beside the text and from the top when stacked
+  (a container query at 52rem), not a cover-fit photo.
+- **Growth line:** `AchievementsLinePlot` grew `ticks`, `dotWhen` and `marks` and its `onPick` became optional, instead of a sibling chart. Its x is a calendar month (every month from the first game to
+  today, true to time), not the canvas's continuous axis with steps; the milestones are the 10th, the 25th and every 50th (the canvas: 1, 10, 25, last), ringed on the line and said under it. Keyboard is recharts'
+  own (arrow keys), plus an `sr-only` list of the months that gained; the canvas's hidden range input was not copied.
+- **Calendar:** a real `<table>` (rows are years, columns months); a cell with games is a button that opens that year, one with none says so to a screen reader. Year buttons carry `tap-target` and the rows grow on touch screens.
+- **"This year":** bare `Figure`s two by two (the canvas had rows with rules); a figure with nothing to say says "None yet" or "With two games", never a made-up number.
+- **First to last:** the median of an even count is the mean of the two in the middle; the first day is a UTC day and the last the player's own, so a game of one local day can read 0 or 1 day, and a first day more than a day after the last (the dates disagree) leaves the game out. A game whose score holds only its completion bonus has first = last.
+- **"Mi orden"** keeps the order modal (button "Sort"); a failed read of the order is the `SectionFallback`, as on the home.
+- **See all** sits in the shelf's head, after the counts, as a quiet `Button` with a chevron; it is not drawn on someone else's profile (the page is private).
+- The page waits for every linked platform's library (`libraryLoading`), so it lands whole; Steam keeps filling counts in the background afterwards, as on the home, so a 100 % can still appear after it landed.
+**Open** — check on screen at 390, 1440, 2560 and the handhelds (1280x800, ~800x450, 760x360), with real data: the hero's fade (every theme, both designs), the calendar's width at 390 (cells ~16 px; 4 px spacing from sm), the growth line's ticks and tooltip placement,
+and the cards sharing a row (calendar + this year; weekday, gaps, first-to-last) for blank inside. The new props of `AchievementsLinePlot` are not unit-tested (jsdom does not draw recharts); the growth test checks what it is given. Slice 2 (charts) next.
+**Watch out** — the earlier commit `feat(collection): the numbers of the collection and its months` has a type error that the next commit fixes (`monthRun`). `formatMonth` is the one way to write "March 2026": lower-case it only mid-sentence.
+`/api/collection/firsts` needs `score_games` to have been refreshed for the player (Vault Points' refresh); a player never scored has no first days and the card says it will show.
+
+---
+
 ## 2026-11-22 — RA hours wherever the other platforms show a game's hours (`feat/172-annual-wrap`, #227)
 
 **Did** — `useRaPlaytime` became a provider (`context/RaPlaytimeContext.tsx`, in `MainProviders` inside `HiddenGamesProvider`): one read of

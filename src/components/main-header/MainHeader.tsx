@@ -123,6 +123,7 @@ export default function MainHeader() {
   const navItems = [
     { href: '/groups', label: T.groups.title },
     { href: '/following', label: T.following.title },
+    { href: '/coleccion', label: T.collectionPage.title },
     { href: '/rankings', label: T.rankings.title },
   ]
   const isStatusActive = statusItems.some(({ href }) => pathname === href)
@@ -200,11 +201,12 @@ export default function MainHeader() {
         <div className="hidden lg:flex flex-[0_1_32.5rem] mx-auto min-w-0">
           <button
             onClick={openSearch}
+            aria-label={T.search.placeholder}
             className={`flex w-full h-11 rounded-field pl-3.5 pr-2 text-sm text-text-secondary text-left transition-[background-color,box-shadow] duration-(--motion-hover) focus-ring items-center gap-2.5 cursor-text ring-1 ring-inset pointer-events-auto ${isGameInfo ? 'bg-ink/10 backdrop-blur-sm ring-ink/20 hover:bg-ink/20' : 'bg-bg-main shadow-sunken ring-ink/[0.08] hover:ring-accent/50'}`}
           >
-            <span aria-hidden="true" className={`${MARK} shrink-0 text-xl font-extrabold leading-none text-accent`} />
+            <span aria-hidden="true" className={`${MARK} hidden xl:inline shrink-0 text-xl font-extrabold leading-none text-accent`} />
             <IconSearch className="w-4 h-4 shrink-0" aria-hidden />
-            <span>{T.search.placeholder}</span>
+            <span className="hidden xl:inline">{T.search.placeholder}</span>
           </button>
         </div>
         )}

@@ -8,16 +8,16 @@ import { plural } from '@/utils/utils'
 import { fill } from '@/utils/wrapText'
 import Button from '@/components/ui/Button'
 import Kicker from '@/components/ui/Kicker'
-import WrapBannerWall from '../wrap-banner-wall/WrapBannerWall'
+import WrapBannerYear from '../wrap-banner-year/WrapBannerYear'
 import WrapEntryBannerSkeleton from './WrapEntryBannerSkeleton'
-import { BANNER_FRAME, BANNER_PANEL } from './wrapEntryBannerStyles'
+import { BANNER_FRAME, BANNER_PANEL, BANNER_WASH, BANNER_YEAR } from './wrapEntryBannerStyles'
 
 /**
  * The home's banner for the wrap, above the content from 25 December to 6 January (or with the preview on): the year's
- * figures, covers of the year (a fresh handful each visit, from the games with 25 unlocks or more and the ones finished), "See your year" (or "Back to your year" once the story is seen) and "Not now", which
- * hides it for this browser session only and never touches the account. It holds its room while the status is read and takes
- * none when there is nothing to show (no wrap yet, outside the window, dismissed). Framed by the year's gradient; the
- * covers are its background, a tinted wall (`WrapBannerWall`, the canvas's concept A) (the owner found the first version plain, 2026-11-22).
+ * figures, the year itself in big, its digits filled with covers of the year (a fresh handful each visit, from the games with
+ * 25 unlocks or more and the ones finished: `WrapBannerYear`, the canvas's "El año gigante"), "See your year" (or "Back to your year" once the
+ * story is seen) and "Not now", which hides it for this browser session only and never touches the account. It holds its room while
+ * the status is read and takes none when there is nothing to show (no wrap yet, outside the window, dismissed). Framed by the year's gradient.
  */
 export default function WrapEntryBanner() {
   const { T, lang } = useLanguage()
@@ -38,12 +38,12 @@ export default function WrapEntryBanner() {
 
   return (
     <section aria-labelledby="wrap-banner-title" className={`${BANNER_FRAME} m-3 enter-card`} style={wrapStyle(colours)}>
-      <div className={BANNER_PANEL}>
-        <WrapBannerWall arts={covers.flatMap((c) => (c.art ? [c.art] : []))} />
-        <div className="relative z-10 flex flex-col gap-2.5 min-w-0 flex-1 lg:max-w-[46%] pb-24 lg:pb-0">
+      <div className={BANNER_PANEL} style={BANNER_WASH}>
+        <div className="relative z-10 flex flex-col gap-2.5 min-w-0 lg:max-w-[40%]">
           <Kicker tone="accent" size="md">{T.wrap.entry.kicker}</Kicker>
           <h2 id="wrap-banner-title" className="font-display italic font-extrabold leading-[0.95] pr-2 text-[clamp(1.875rem,2.8vw,2.75rem)]">
-            {fill(T.wrap.entry.title, { year })}
+            <span className="sr-only">{year} </span>
+            {T.wrap.entry.title}
           </h2>
           <p className="text-[0.9375rem] leading-normal text-text-secondary max-w-xl">
             {line} {T.wrap.entry.note}
@@ -53,6 +53,7 @@ export default function WrapEntryBanner() {
             <Button variant="quiet" size="lg" onClick={() => setDismissed('1')}>{T.wrap.entry.dismiss}</Button>
           </div>
         </div>
+        <WrapBannerYear year={year} arts={covers.flatMap((c) => (c.art ? [c.art] : []))} className={`relative ${BANNER_YEAR}`} />
       </div>
     </section>
   )

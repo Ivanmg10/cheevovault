@@ -33,6 +33,9 @@ Live at [www.cheevovault.com](https://www.cheevovault.com) · pre-production at
   achievements (no account data in it).
 - **Stats & activity** — heatmaps, streaks, best periods, rarest unlocks,
   perfect/almost-there/abandoned games, completion distribution.
+- **Collection** (`/coleccion`, yours alone) — every game you took to 100 %: the latest in big,
+  a year-by-month calendar, this year's pace, how the collection grew, the weekday you finish
+  on, gaps and streaks, how long each took, and all of them by your order, year or month.
 - **Groups** — named collections of games, public or private, shareable.
 - **Social** — public profiles (opt-in), follow users, a following feed and
   user search, compare a game with someone else's progress. An achievement

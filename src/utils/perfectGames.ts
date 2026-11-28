@@ -7,7 +7,7 @@ import { gameKey } from '@/utils/gameRef'
 import type { RetroAchievementsGameCompleted, UserAward } from '@/types/types'
 import type { SteamGameProgress } from '@/types/steam'
 import { validCompletionDate } from '@/utils/completionDates'
-import { parseUnlockTime } from '@/utils/dates'
+import { parseUnlockTime, unlockDay } from '@/utils/dates'
 import { raImageUrl } from '@/utils/raAssets'
 import type { GameSource } from '@/types/game'
 
@@ -270,4 +270,24 @@ export function groupPerfectsByYear(
   return [...byYear]
     .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : b - a))
     .map(([year, list]) => ({ year, games: year === null ? list : [...list].sort((x, y) => time(y) - time(x)) }))
+}
+
+/**
+ * Perfect games grouped by the month they got to 100 % ("2026-03", on the player's own calendar), newest month
+ * first and newest game first inside it, as `groupPerfectsByYear` does by year. Games with no known date go last,
+ * in a group of their own (month null), in the order given.
+ */
+export function groupPerfectsByMonth(
+  games: PerfectGame[],
+  dates: Map<string, string>,
+): { month: string | null; games: PerfectGame[] }[] {
+  const byMonth = new Map<string | null, PerfectGame[]>()
+  for (const g of games) {
+    const key = unlockDay(dates.get(g.key)).slice(0, 7) || null
+    byMonth.set(key, [...(byMonth.get(key) ?? []), g])
+  }
+  const time = (g: PerfectGame) => parseUnlockTime(dates.get(g.key))
+  return [...byMonth]
+    .sort(([a], [b]) => (a === null ? 1 : b === null ? -1 : b.localeCompare(a)))
+    .map(([month, list]) => ({ month, games: month === null ? list : [...list].sort((x, y) => time(y) - time(x)) }))
 }

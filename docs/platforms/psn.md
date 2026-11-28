@@ -72,7 +72,8 @@ Read through `psn-api` (Sony's unofficial mobile API), all in `src/lib/psnClient
   Rows are per CheevoVault user, so two users who link the same PSN account each keep their own. A rise is dated by
   the day the sync read it (the played list is read when a trophy moved or once a day). Capped at 20,000 rows;
   `unlinkPlatform(…, 'psn')` deletes them, the user's deletion cascades. A profile with a hidden gaming history has
-  no played list, so nothing is written.
+  no played list, so nothing is written. The collection's hours chart (2026-11-28, `GET /api/collection/hours`) adds the rows of a trophy
+  set's `playedAs` titles on its completion day; a set with a title not kept yet by then is unknown.
 - **Snapshots, not caches, since #179:** what pages read is in Postgres (`migrations/048`, "Snapshots and sync
   queue" below). `steam_cache` keeps only `psn:sets:<played id>` (a played game's trophy sets, everyone's, 90
   days), `psn:notfound:` (1 h) and `psn:release:` (the Store's year); the `psn:summary:`, `psn:titles:`,
@@ -577,6 +578,18 @@ of the list reads (retried until every core lands; reads never 5xx), every accou
 new links told 429 `busy`, never 5xx), a dead worker (synced users 200, new ones 202).
 
 Still to do with real accounts: whether Sony's 429 is per account or per IP (two accounts needed), and PSN-4 / PSN-5.
+
+## Release years and rarest trophy (#171, `migrations/053`)
+
+- **PS3 and Vita:** the enrichment phase already asks IGDB for the art of games with no cover (`igdbArtFor`, cached six
+  months), and IGDB's answer carries the release year: `recordReleases('psn', …)` keeps it in `game_release`, the same
+  for every player. No new call.
+- **PS4 and PS5: no year is kept.** Nothing the sync already reads carries a release date (Sony's trophy data has none;
+  the Store page that has it, `psnReleaseYear`, is a separate fetch). No Sony call was added; the age chart counts these
+  games as "no known year" unless a group's decade filter looked it up (`game_group_items.release_year`).
+- **Rarest trophy:** `score_games.rarest` is the lowest rarity among the earned trophies of the stored list the score
+  already reads (no call). The collection's "hardest" chart still prefers the platinum's rarity from `psn_trophies`
+  when the game has it.
 
 ## Runbook
 

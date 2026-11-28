@@ -67,6 +67,11 @@ export function hourIn(d: Date | number, timeZone?: string): number {
   return Number(format.format(new Date(d)))
 }
 
+/** An hour of the day (0 to 24) as a clock time in the reader's language ("21:00", "9:00 PM"); 24 is midnight. */
+export function formatHour(hour: number, lang: string): string {
+  return new Date(2000, 0, 1, hour % 24).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' })
+}
+
 /** The day of a platform date (its zone-less UTC string, or one with a zone) on a person's calendar; '' when unreadable. */
 export function unlockDay(s: string | null | undefined, timeZone?: string): string {
   const t = parseUnlockTime(s)
@@ -159,6 +164,18 @@ export function unlockSpan(dates: (string | null | undefined)[], labels: SpanLab
 export function formatDay(day: string, lang: string, options?: Intl.DateTimeFormatOptions): string {
   const d = new Date(`${day}T00:00:00`)
   return d.toLocaleDateString(lang, options ?? dateFormat(d))
+}
+
+/**
+ * A month of a calendar day or month key ("2026-03-14", "2026-03") in the reader's language: `long` is the month with its
+ * year as a heading ("Marzo de 2026", "March 2026"; only its first letter in capitals), `short` and `narrow` the month
+ * alone for a calendar head ("mar", "M"); `name` is the month alone in full ("marzo"). Never a month written by hand: the guard refuses it.
+ */
+export function formatMonth(day: string, lang: string, width: 'long' | 'name' | 'short' | 'narrow' = 'long'): string {
+  const d = new Date(`${day.slice(0, 7)}-01T00:00:00`)
+  if (width === 'name') return d.toLocaleDateString(lang, { month: 'long' })
+  if (width !== 'long') return d.toLocaleDateString(lang, { month: width })
+  return upperFirst(d.toLocaleDateString(lang, { month: 'long', year: 'numeric' }), lang)
 }
 
 const fold = (w: string) => w.normalize('NFD').replace(/[\p{M}.]/gu, '').toLowerCase()

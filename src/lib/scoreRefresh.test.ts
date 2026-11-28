@@ -1,6 +1,7 @@
 jest.mock('@/lib/db', () => ({ __esModule: true, default: { query: jest.fn(), connect: jest.fn() } }))
 jest.mock('@/lib/raClient', () => ({ getGameInfoAndUserProgress: jest.fn(), getUserCompletionProgress: jest.fn() }))
 jest.mock('@/lib/playtimeDays', () => ({ recordPlaytime: jest.fn(async () => {}) }))
+jest.mock('@/lib/gameRelease', () => ({ recordReleases: jest.fn(async () => {}), recordSteamReleases: jest.fn(async () => 0) }))
 jest.mock('@/lib/steamClient', () => ({ getOwnedGames: jest.fn() }))
 jest.mock('@/lib/steamCache', () => ({
   withSteamCache: jest.fn((_k: string, _t: number, f: () => unknown) => f()),
@@ -37,9 +38,10 @@ import { xboxGameFixture } from '@/test-utils/xboxFixtures'
 import { getGameInfoAndUserProgress, getUserCompletionProgress } from '@/lib/raClient'
 import { getOwnedGames } from '@/lib/steamClient'
 import { recordPlaytime } from '@/lib/playtimeDays'
+import { recordReleases, recordSteamReleases } from '@/lib/gameRelease'
 import { fetchPlayerAchievements, withLastPlayed } from '@/lib/steamProgress'
 import { RULES_VERSION } from '@/utils/vaultScore'
-import { classifyFailure, continueFill, onPlatformLinked, PACE, refreshScore, refreshScoreIfStale, runScorePass } from './scoreRefresh'
+import { classifyFailure, continueFill, onPlatformLinked, PACE, rarityPending, refreshScore, refreshScoreIfStale, runScorePass } from './scoreRefresh'
 
 const query = pool.query as jest.Mock
 const client = { query: jest.fn(), release: jest.fn() }
@@ -57,7 +59,7 @@ const storedTrophies = (trophies: unknown[]) => psnGameTrophies.mockResolvedValu
 const user = (over: Record<string, unknown>) => ({ id: 7, rausername: null, raid: null, steamid: null, psnaccountid: null, xboxxuid: null, preferences: {}, ...over })
 
 let stored: Record<string, unknown>[]
-let writes: { game_id: number; provisional: boolean; points: number; unlocks: [number, number][] }[]
+let writes: { game_id: number; provisional: boolean; points: number; unlocks: [number, number][]; rarest: number | null; hardness: number | null }[]
 let kept: number[] | null
 let userRow: Record<string, unknown>
 /** Null: the hours query fails (migration 052 not applied). */
@@ -67,8 +69,8 @@ beforeEach(() => {
   jest.clearAllMocks()
   jest.spyOn(console, 'error').mockImplementation(() => {})
   stored = [
-    { game_id: '2', account: 'acc', title: 'Game 2', points: 300, change_key: 'k2', rules_version: RULES_VERSION, provisional: false, flag: null },
-    { game_id: '9', account: 'acc', title: 'Gone', points: 100, change_key: 'k9', rules_version: RULES_VERSION, provisional: false, flag: null },
+    { game_id: '2', account: 'acc', title: 'Game 2', points: 300, change_key: 'k2', rules_version: RULES_VERSION, provisional: false, flag: null, rarest: 5 },
+    { game_id: '9', account: 'acc', title: 'Gone', points: 100, change_key: 'k9', rules_version: RULES_VERSION, provisional: false, flag: null, rarest: 5 },
   ]
   writes = []
   kept = null
@@ -99,6 +101,124 @@ beforeEach(() => {
   })
   psnTitlesCore.mockResolvedValue([game(1, 'PS5', 'k1-new'), game(2, 'PS4', 'k2'), game(3, 'PS5', 'k3'), game(4, 'PS3', 'k4')])
   storedTrophies([trophy(true, 60), trophy(true, 30), trophy(false, 5), trophy(false, 2), trophy(false, 1)])
+})
+
+describe('the rarest earned achievement and the release years (#171)', () => {
+  const noRarity = { ...trophy(true, 0), rarity: null }
+
+  it('writes the lowest rarity among the earned achievements of a game it reads', async () => {
+    await refreshScore(7, Date.now() + 10_000)
+    // Game 1 moved: it earned a 60 % and a 30 % one, and the unearned ones do not count.
+    expect(writes).toEqual([expect.objectContaining({ game_id: 1, rarest: 30 })])
+  })
+
+  it('writes its hardness with it: the rarest earned (30 %) against the commonest of the game (60 %), the points rule', async () => {
+    await refreshScore(7, Date.now() + 10_000)
+    expect(writes[0].hardness).toBeCloseTo(Math.log10(2))
+  })
+
+  it('a game read with no rarity known stores the sentinel, not NULL', async () => {
+    storedTrophies([noRarity])
+    await refreshScore(7, Date.now() + 10_000)
+    expect(writes[0].rarest).toBe(-1)
+    expect(writes[0].hardness).toBe(-1)
+  })
+
+  it('a stand-in from the list has no rarity yet (NULL)', async () => {
+    stored = []
+    await refreshScore(7, Date.now() - 1)
+    expect(writes.length).toBeGreaterThan(0)
+    expect(writes.every((w) => w.provisional && w.rarest === null && w.hardness === null)).toBe(true)
+  })
+
+  it('a current game scored before migration 053 (NULL) is read once more, and a game with the sentinel is not', async () => {
+    stored[0].rarest = null
+    await refreshScore(7, Date.now() + 10_000)
+    expect(writes.map((w) => w.game_id).sort()).toEqual([1, 2])
+    stored[0].rarest = -1
+    writes = []
+    await refreshScore(7, Date.now() + 10_000)
+    expect(writes.map((w) => w.game_id)).toEqual([1])
+  })
+
+  it('the pending rule is only about NULL: a stored 0 or -1 is a settled answer', () => {
+    expect(rarityPending({ rarest: null })).toBe(true)
+    expect(rarityPending({ rarest: -1 })).toBe(false)
+    expect(rarityPending({ rarest: 0.4 })).toBe(false)
+  })
+
+  it('a finished game with a rarity but no hardness (scored before migration 054) rides the same pending, once', () => {
+    expect(rarityPending({ rarest: 5, hardness: null, finished: true })).toBe(true)
+    expect(rarityPending({ rarest: 5, hardness: 0.3, finished: true })).toBe(false)
+    // No rarity at all was marked by the migration itself; an unfinished game is filled by its next read.
+    expect(rarityPending({ rarest: -1, hardness: -1, finished: true })).toBe(false)
+    expect(rarityPending({ rarest: 5, hardness: null, finished: false })).toBe(false)
+  })
+
+  it('a current finished game with no hardness is read once more, and then is current', async () => {
+    stored[0].hardness = null
+    stored[0].finished = true
+    await refreshScore(7, Date.now() + 10_000)
+    expect(writes.map((w) => w.game_id).sort()).toEqual([1, 2])
+    stored[0].hardness = 0.3
+    writes = []
+    await refreshScore(7, Date.now() + 10_000)
+    expect(writes.map((w) => w.game_id)).toEqual([1])
+  })
+
+  describe('RA', () => {
+    beforeEach(() => {
+      userRow = user({ rausername: 'ivan', raid: 'key' })
+      stored = []
+      ;(getUserCompletionProgress as jest.Mock).mockResolvedValue({ Total: 1, Results: [{ GameID: 5, Title: 'Zelda', ConsoleName: 'NES', MaxPossible: 2, NumAwarded: 1, NumAwardedHardcore: 1, MostRecentAwardedDate: '2026-10-20' }] })
+    })
+    const ach = (id: number, awards: number, earned: boolean) => ({ ID: id, Points: 5, NumAwarded: awards, DateEarnedHardcore: earned ? '2026-10-20 10:00:00' : undefined })
+
+    it('takes the rarity among everyone who loaded the game, of the earned ones only', async () => {
+      ;(getGameInfoAndUserProgress as jest.Mock).mockResolvedValue({ NumDistinctPlayers: 200, Released: 'March 1998', Achievements: { 1: ach(1, 100, true), 2: ach(2, 2, false) } })
+      await refreshScore(7, Date.now() + 10_000)
+      expect(writes[0].rarest).toBe(50)
+    })
+
+    it('records the release year of each game it reads', async () => {
+      ;(getGameInfoAndUserProgress as jest.Mock).mockResolvedValue({ NumDistinctPlayers: 200, Released: '1998-03-05', Achievements: {} })
+      await refreshScore(7, Date.now() + 10_000)
+      expect(recordReleases).toHaveBeenCalledWith('ra', [{ gameId: 5, year: 1998 }])
+    })
+
+    it('a game RA gives no date for is recorded as unknown, and an empty answer records nothing', async () => {
+      ;(getGameInfoAndUserProgress as jest.Mock).mockResolvedValue({ NumDistinctPlayers: 200, Released: null, Achievements: {} })
+      await refreshScore(7, Date.now() + 10_000)
+      expect(recordReleases).toHaveBeenCalledWith('ra', [{ gameId: 5, year: null }])
+      ;(recordReleases as jest.Mock).mockClear()
+      ;(getGameInfoAndUserProgress as jest.Mock).mockResolvedValue(null)
+      await refreshScore(7, Date.now() + 10_000)
+      expect(recordReleases).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('Steam', () => {
+    beforeEach(() => {
+      userRow = user({ steamid: 's1' })
+      process.env.STEAM_API_KEY = 'key'
+      stored = []
+      ;(getOwnedGames as jest.Mock).mockResolvedValue({ response: { game_count: 1, games: [{ appid: 1, name: 'Portal', playtime_forever: 5, has_community_visible_stats: true }] } })
+    })
+    afterEach(() => delete process.env.STEAM_API_KEY)
+
+    it('runs the bounded store step after the games are written, with the pass deadline', async () => {
+      ;(fetchPlayerAchievements as jest.Mock).mockResolvedValue([])
+      const deadline = Date.now() + 10_000
+      await refreshScore(7, deadline)
+      expect(recordSteamReleases).toHaveBeenCalledWith(7, deadline)
+    })
+
+    it('is not run for another platform', async () => {
+      userRow = user({ psnaccountid: 'acc' })
+      await refreshScore(7, Date.now() + 10_000)
+      expect(recordSteamReleases).not.toHaveBeenCalled()
+    })
+  })
 })
 
 describe('refreshScore', () => {
@@ -273,7 +393,7 @@ describe('refreshScore', () => {
 
   describe('RA hours (#227)', () => {
     const raGame = { GameID: 5, Title: 'Zelda', ConsoleName: 'NES', MaxPossible: 2, NumAwarded: 2, NumAwardedHardcore: 1, MostRecentAwardedDate: '2026-10-20' }
-    const current = { game_id: '5', account: 'ivan', title: 'Zelda', points: 10, change_key: '2026-10-20', rules_version: RULES_VERSION, provisional: false, flag: null }
+    const current = { game_id: '5', account: 'ivan', title: 'Zelda', points: 10, change_key: '2026-10-20', rules_version: RULES_VERSION, provisional: false, flag: null, rarest: 5 }
 
     beforeEach(() => {
       userRow = user({ rausername: 'ivan', raid: 'key' })

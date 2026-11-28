@@ -109,6 +109,8 @@ completion, while Steam/Xbox deliberately use full-current-set completion (user 
 
 **The Completed lists go by this date, not by activity (#99):** on `/completed` the mixed list orders by it by default (`completed` sort key, `mixedSortKeys`), the platforms' own lists too (`byCompletedDesc`), and rows and cards say "Finished" with it, falling back to the last session only when it is unknown. Playing a DLC later must not move a completed game. RA's own list keeps its orders: it has no such key.
 
+**The collection page (`/coleccion`, #171) counts nothing of its own:** the games are `buildPerfectGames`' and their days `perfectDates`' (the table above), so a game with no reliable date is in the lists ("No date") and in no count by time (calendar, pace, growth, weekday, gaps, "first to last"), never given today's. Its days are the player's own calendar (`unlockDay`); "first to last" takes the game's first day from `score_games.unlocks` (`/api/collection/firsts`), a UTC day, so a game that ends the same local day it began may show 0 or 1 day.
+
 Collection grids keep undated games in their existing **Undated** group and library details omit
 **Finished** when the date is unknown. Activity feeds, `/racha` and charts still show DLC on its real
 unlock day. Vault's completion bonus uses the same date (timestamp 0 when unknown), with
