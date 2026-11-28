@@ -2196,9 +2196,10 @@ export const en = {
         times: '{n} times rarer than the most common achievement of the game',
         aria: 'Share of players who have it: {list}',
         empty: 'It will show once the rarity of your finished games is known',
+        calculating: 'Working out how hard your games were. It will show in a few minutes, while the app goes over them.',
       },
       hour: {
-        title: 'What time you finish',
+        title: 'The hour of your 100 %',
         of: '{n} of {total}',
         sub: 'between {from} and {to} h',
         line: 'The hour of your last achievement, on your clock.',

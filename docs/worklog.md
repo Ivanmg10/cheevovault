@@ -33,6 +33,17 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-28 — The collection: "hardest" says it is being worked out; the hour chart's title (`feat/171-collection`)
+
+**Did** — "Lo más difícil que has acabado" used to show a quiet "it will show when…" while the difficulty of the finished
+games was still being filled in (migration 054, a few score passes), which read as a card that never loads. It now keeps
+its boxes (skeleton) with a `role="status"` line saying the difficulty is being worked out and will show in a few
+minutes (`CollectionChart`'s new `calculating` prop; the old text stays only for an account with no finished games). The
+hour chart's title "A qué hora lo cierras" (a question, owner: "no me parece muy adecuado") is "La hora de tus 100 %" in
+the nine languages.
+
+---
+
 ## 2026-11-28 — Collection: hours until the 100 % and a difficulty that compares platforms (`feat/171-collection`, #171)
 
 **Did** — Two charts of `/coleccion` fixed on the owner's decisions of 2026-11-28.

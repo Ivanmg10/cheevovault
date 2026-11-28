@@ -2195,9 +2195,10 @@ export const pt: Translations = {
         times: '{n} vezes mais rara do que a conquista mais comum do jogo',
         aria: 'Parte dos jogadores que o têm: {list}',
         empty: 'Aparece quando a raridade dos teus jogos acabados for conhecida',
+        calculating: 'A calcular a dificuldade dos teus jogos. Aparece dentro de alguns minutos, enquanto a app os revê.',
       },
       hour: {
-        title: 'A que horas os fechas',
+        title: 'A hora dos teus 100 %',
         of: '{n} de {total}',
         sub: 'entre as {from} e as {to} h',
         line: 'A hora da tua última conquista, na tua hora.',

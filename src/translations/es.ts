@@ -2195,9 +2195,10 @@ export const es: Translations = {
         times: '{n} veces más rara que su logro más común',
         aria: 'Parte de los jugadores que lo tiene: {list}',
         empty: 'Saldrá cuando se conozca la rareza de tus juegos acabados',
+        calculating: 'Calculando la dificultad de tus juegos. Aparecerá en unos minutos, mientras la app los repasa.',
       },
       hour: {
-        title: 'A qué hora lo cierras',
+        title: 'La hora de tus 100 %',
         of: '{n} de {total}',
         sub: 'entre las {from} y las {to} h',
         line: 'La hora de tu último logro, en tu hora.',

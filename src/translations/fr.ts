@@ -2195,9 +2195,10 @@ export const fr: Translations = {
         times: '{n} fois plus rare que le succès le plus courant du jeu',
         aria: 'Part des joueurs qui l’ont : {list}',
         empty: 'Il apparaîtra une fois la rareté de vos jeux terminés connue',
+        calculating: 'Calcul de la difficulté de vos jeux. Elle s’affichera dans quelques minutes, le temps que l’app les passe en revue.',
       },
       hour: {
-        title: 'À quelle heure vous finissez',
+        title: 'L’heure de vos 100 %',
         of: '{n} sur {total}',
         sub: 'entre {from} h et {to} h',
         line: 'L’heure de votre dernier succès, à votre heure.',

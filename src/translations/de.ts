@@ -2195,9 +2195,10 @@ export const de: Translations = {
         times: '{n}-mal seltener als der häufigste Erfolg des Spiels',
         aria: 'Anteil der Spielenden, die sie haben: {list}',
         empty: 'Wird angezeigt, sobald die Seltenheit deiner abgeschlossenen Spiele bekannt ist',
+        calculating: 'Die Schwierigkeit deiner Spiele wird berechnet. Sie erscheint in ein paar Minuten, während die App sie durchgeht.',
       },
       hour: {
-        title: 'Um welche Uhrzeit du abschließt',
+        title: 'Die Uhrzeit deiner 100 %',
         of: '{n} von {total}',
         sub: 'zwischen {from} und {to} Uhr',
         line: 'Die Uhrzeit deiner letzten Errungenschaft, nach deiner Uhr.',

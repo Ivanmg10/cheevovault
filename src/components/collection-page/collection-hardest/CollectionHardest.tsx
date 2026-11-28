@@ -38,7 +38,8 @@ export default function CollectionHardest({ hardest, loading, error, onRetry }: 
       loading={loading}
       error={error}
       onRetry={onRetry}
-      empty={top ? undefined : t.empty}
+      calculating={!top && !loading && !error && hardest.count > 0 ? t.calculating : undefined}
+      empty={top || hardest.count > 0 ? undefined : t.empty}
     >
       <CollectionRows
         label={t.aria.replace('{list}', hardest.list.map((r) => `${r.game.title}: ${share(r.rarity)}`).join(', '))}

@@ -2195,9 +2195,10 @@ export const it: Translations = {
         times: '{n} volte più raro dell’obiettivo più comune del gioco',
         aria: 'Quota di giocatori che lo hanno: {list}',
         empty: 'Comparirà quando sarà nota la rarità dei tuoi giochi finiti',
+        calculating: 'Sto calcolando la difficoltà dei tuoi giochi. Comparirà tra pochi minuti, mentre l’app li rivede.',
       },
       hour: {
-        title: 'A che ora li chiudi',
+        title: 'L’ora dei tuoi 100 %',
         of: '{n} su {total}',
         sub: 'tra le {from} e le {to}',
         line: 'L’ora del tuo ultimo obiettivo, secondo il tuo orario.',

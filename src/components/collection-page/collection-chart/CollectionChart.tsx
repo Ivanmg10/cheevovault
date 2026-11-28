@@ -22,6 +22,7 @@ export default function CollectionChart({
   line,
   note,
   loading = false,
+  calculating,
   error = false,
   onRetry = () => {},
   empty,
@@ -34,6 +35,8 @@ export default function CollectionChart({
   line: string
   note: string
   loading?: boolean
+  /** The data is being worked out in the background (not read): the boxes stay and this says so. */
+  calculating?: string
   error?: boolean
   onRetry?: () => void
   /** Said in the drawing's place when there is nothing to draw. */
@@ -45,8 +48,8 @@ export default function CollectionChart({
   return (
     <CollectionCard className={className}>
       <SectionHead title={title} size="lg" />
-      <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-h-8" aria-busy={loading || undefined}>
-        {loading ? (
+      <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-h-8" aria-busy={loading || calculating !== undefined || undefined}>
+        {loading || calculating !== undefined ? (
           <Skeleton className="h-7 w-24" />
         ) : (
           <>
@@ -59,6 +62,11 @@ export default function CollectionChart({
         <div className={CHART_ROOM}>
           {loading ? (
             <Skeleton radius="tile" className="flex-1" />
+          ) : calculating !== undefined ? (
+            <div role="status" className="relative flex-1 flex items-center justify-center">
+              <Skeleton radius="tile" className="absolute inset-0" />
+              <p className="relative text-center text-xs text-text-main px-6">{calculating}</p>
+            </div>
           ) : empty ? (
             <p className="flex-1 flex items-center justify-center text-center text-xs text-text-secondary px-4">{empty}</p>
           ) : (

@@ -30,8 +30,14 @@ test('a game with no platinum says it is its rarest achievement', () => {
   expect(screen.getByText('of players have the rarest achievement of Daxter')).toBeInTheDocument()
 })
 
-test('with nothing kept it says when it will show', () => {
+test('with finished games but no difficulty yet it says it is being worked out, and keeps its boxes', () => {
   draw(null)
+  expect(screen.getByRole('status')).toHaveTextContent(/Working out how hard your games were/)
+  expect(screen.queryByText('It will show once the rarity of your finished games is known')).not.toBeInTheDocument()
+})
+
+test('with no finished games at all it says when it will show', () => {
+  draw(null, { hardest: hardestOf([], null) })
   expect(screen.getByText('It will show once the rarity of your finished games is known')).toBeInTheDocument()
 })
 

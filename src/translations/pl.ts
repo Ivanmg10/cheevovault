@@ -2195,9 +2195,10 @@ export const pl: Translations = {
         times: '{n} razy rzadsze niż najczęstsze osiągnięcie w grze',
         aria: 'Odsetek graczy, którzy to mają: {list}',
         empty: 'Pojawi się, gdy znana będzie rzadkość Twoich ukończonych gier',
+        calculating: 'Obliczamy trudność twoich gier. Pojawi się za kilka minut, gdy aplikacja je przejrzy.',
       },
       hour: {
-        title: 'O której kończysz',
+        title: 'Godzina twoich 100 %',
         of: '{n} z {total}',
         sub: 'między {from} a {to}',
         line: 'Godzina Twojego ostatniego osiągnięcia, według Twojego zegara.',
