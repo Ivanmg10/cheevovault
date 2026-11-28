@@ -33,6 +33,16 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+
+## 2026-11-28 — Collection page: copy round 2, titles and labels (`feat/171-collection`)
+
+**Did** — every title and label of `/coleccion` rewritten in the nine languages, after round 1 had only covered the descriptive lines: chart titles ("Tu día de la semana", "Horas hasta el 100 %", "Tus 100 % más difíciles", "Plataforma por año", "Meses con más 100 %", "Edad del juego"…), the latest-100 % title and badge, and new `collectionPage.heroFigures` (Terminados / En hardcore / En PlayStation) for the hero's big figures, which no longer borrow `T.achievement.hardcore` or a plural.
+**Why** — the owner said the texts did not convince them and asked for the whole screen, titles included.
+**Decisions** — figure labels are one short phrase each so the three read the same; the hero reads them from `heroFigures`, never built from other keys.
+**Open** — ja `charts.age.title` ("age of the game when finished") was the least sure translation; de `heroFigures.total` could also be "Fertig".
+
+---
+
 ## 2026-11-28 — The collection page's copy, reviewed (`feat/171-collection`)
 
 **Did** — An antislop and copy pass over `T.collectionPage` (the owner: the texts did not convince them). 22 strings in nine

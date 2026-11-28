@@ -2109,8 +2109,9 @@ export const de: Translations = {
     kicker: 'Spiele zu 100 %',
     gamesWord: { one: 'Spiel', other: 'Spiele' },
     inYear: 'In {year}',
-    latest: 'Die neuesten',
-    latestBadge: 'Das neueste',
+    heroFigures: { total: 'Abgeschlossen', hardcore: 'Im Hardcore', psn: 'Auf PlayStation' },
+    latest: 'Die letzten 100 %',
+    latestBadge: 'Letztes 100 %',
     calendar: {
       title: 'Kalender deiner 100 %',
       hint: 'Tippe auf ein Jahr, um seine Spiele zu sehen',
@@ -2145,7 +2146,7 @@ export const de: Translations = {
       mark: '{n} Spiele',
     },
     weekday: {
-      title: 'Der Wochentag, an dem du fertig wirst',
+      title: 'Dein Wochentag',
       note: 'Nach dem Tag deiner letzten Errungenschaft.',
       aria: 'Spiele zu 100 % nach Wochentag: {list}',
     },
@@ -2161,7 +2162,7 @@ export const de: Translations = {
       monthsSub: 'Seit {month}',
     },
     span: {
-      title: 'Von der ersten bis zur letzten Errungenschaft',
+      title: 'Von der ersten Errungenschaft bis zu 100 %',
       fastest: 'Das schnellste',
       slowest: 'Das längste',
       typical: 'Üblicherweise',
@@ -2175,9 +2176,9 @@ export const de: Translations = {
       viewMonth: 'Nach Monat',
     },
     charts: {
-      title: 'Mehr zu deiner Sammlung',
+      title: 'Deine Sammlung im Detail',
       hours: {
-        title: 'Die Stunden jedes 100 %',
+        title: 'Stunden bis zu 100 %',
         sub: 'der Median; insgesamt {total}',
         line: 'Wie viel dich jedes gekostet hat.',
         note: 'Stunden bei {n} von {total} Spielen bekannt. Die Plattformen liefern nur die heutige Gesamtzahl, daher fehlen Spiele aus der Zeit vor unserer Speicherung.',
@@ -2187,7 +2188,7 @@ export const de: Translations = {
         tip: '{time} bis zu 100 %',
       },
       hardest: {
-        title: 'Das Schwierigste, das du geschafft hast',
+        title: 'Deine schwierigsten 100 %',
         platinum: 'der Spielenden haben die Platin-Trophäe von {game}',
         rarest: 'der Spielenden haben den seltensten Erfolg von {game}',
         line: 'Was fast niemand schafft, steht oben.',
@@ -2217,14 +2218,14 @@ export const de: Translations = {
         empty: 'Wird mit deinem ersten Spiel zu 100 % angezeigt',
       },
       years: {
-        title: 'Jedes Jahr, woher',
+        title: 'Plattform pro Jahr',
         sub: 'die Plattform mit den meisten: {n} von {total}',
         line: 'Von welcher Plattform deine 100 % stammen, Jahr für Jahr.',
         note: 'Dieselben Spiele wie „Nach Jahr“, nach Plattform aufgeteilt.',
         aria: 'Spiele zu 100 % pro Jahr und Plattform: {list}',
       },
       months: {
-        title: 'Deine Monate im Jahr',
+        title: 'Monate mit den meisten 100 %',
         subOne: '{n} in diesem Monat, über die Jahre summiert',
         subMany: '{n} in jedem, über die Jahre summiert',
         line: 'In welchen Monaten du die meisten Spiele abschließt, alle Jahre zusammen.',
@@ -2232,7 +2233,7 @@ export const de: Translations = {
         aria: 'Spiele zu 100 % nach Monat des Jahres: {list}',
       },
       age: {
-        title: 'Die Retro-Seite: das Alter des Spiels',
+        title: 'Alter des Spiels',
         figure: { one: '{n} Jahr', other: '{n} Jahre' },
         sub: 'das mittlere Alter beim Abschluss',
         line: 'Wie alt jedes Spiel war, als du es abgeschlossen hast.',

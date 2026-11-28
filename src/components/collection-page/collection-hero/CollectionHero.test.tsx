@@ -17,7 +17,8 @@ test('the title, the figures and the latest game with its cover, date and how it
   render(<CollectionHero latest={[game(1), game(620, 'steam'), game(3)]} counts={counts} total={27} thisYear={9} year={2026} />)
   expect(screen.getByRole('heading', { level: 1, name: en.collectionPage.title })).toBeInTheDocument()
   const figures = screen.getAllByRole('term').map((t) => [t.textContent, t.nextElementSibling?.textContent])
-  expect(figures).toEqual([['games', '27'], [en.achievement.hardcore, '7'], ['PlayStation', '3'], ['In 2026', '9']])
+  const hero = en.collectionPage.heroFigures
+  expect(figures).toEqual([[hero.total, '27'], [hero.hardcore, '7'], [hero.psn, '3'], ['In 2026', '9']])
   const badge = screen.getAllByRole('link', { name: /Game 1/ }).find((l) => l.textContent?.includes(en.collectionPage.latestBadge))!
   expect(badge).toHaveTextContent('Game 1')
   expect(badge).toHaveTextContent('Aug 9, 2025')

@@ -2109,8 +2109,9 @@ export const fr: Translations = {
     kicker: 'Jeux à 100 %',
     gamesWord: { one: 'jeu', other: 'jeux' },
     inYear: 'En {year}',
-    latest: 'Les derniers',
-    latestBadge: 'Le dernier',
+    heroFigures: { total: 'Terminés', hardcore: 'En hardcore', psn: 'Sur PlayStation' },
+    latest: 'Les derniers 100 %',
+    latestBadge: 'Dernier 100 %',
     calendar: {
       title: 'Calendrier de vos 100 %',
       hint: 'Touchez une année pour voir ses jeux',
@@ -2145,7 +2146,7 @@ export const fr: Translations = {
       mark: '{n} jeux',
     },
     weekday: {
-      title: 'Le jour de la semaine où vous terminez',
+      title: 'Votre jour de la semaine',
       note: 'D’après le jour de votre dernier succès.',
       aria: 'Jeux à 100 % par jour de la semaine : {list}',
     },
@@ -2161,7 +2162,7 @@ export const fr: Translations = {
       monthsSub: 'Depuis {month}',
     },
     span: {
-      title: 'Du premier succès au dernier',
+      title: 'Du premier succès au 100 %',
       fastest: 'Le plus rapide',
       slowest: 'Le plus long',
       typical: 'Habituellement',
@@ -2175,9 +2176,9 @@ export const fr: Translations = {
       viewMonth: 'Par mois',
     },
     charts: {
-      title: 'Plus sur votre collection',
+      title: 'Votre collection en détail',
       hours: {
-        title: 'Les heures de chaque 100 %',
+        title: 'Heures jusqu’au 100 %',
         sub: 'la médiane ; {total} au total',
         line: 'Ce que chacun vous a coûté.',
         note: 'Heures connues pour {n} jeux sur {total}. Les plateformes ne donnent que le total d’aujourd’hui, donc les jeux antérieurs à notre enregistrement sont exclus.',
@@ -2187,7 +2188,7 @@ export const fr: Translations = {
         tip: '{time} jusqu’au 100 %',
       },
       hardest: {
-        title: 'Le plus difficile que vous ayez fini',
+        title: 'Vos 100 % les plus difficiles',
         platinum: 'des joueurs ont le platine de {game}',
         rarest: 'des joueurs ont le succès le plus rare de {game}',
         line: 'Ce que presque personne ne termine, en haut.',
@@ -2217,14 +2218,14 @@ export const fr: Translations = {
         empty: 'Il apparaîtra avec votre premier jeu à 100 %',
       },
       years: {
-        title: 'Chaque année, d’où',
+        title: 'Plateforme par année',
         sub: 'la plateforme avec le plus : {n} sur {total}',
         line: 'De quelle plateforme viennent vos 100 %, année par année.',
         note: 'Les mêmes jeux que « Par année », répartis par plateforme.',
         aria: 'Jeux à 100 % par année et plateforme : {list}',
       },
       months: {
-        title: 'Vos mois de l’année',
+        title: 'Mois avec le plus de 100 %',
         subOne: '{n} ce mois-là, en additionnant les années',
         subMany: '{n} chacun, en additionnant les années',
         line: 'Pendant quels mois vous terminez le plus de jeux, toutes années confondues.',
@@ -2232,7 +2233,7 @@ export const fr: Translations = {
         aria: 'Jeux à 100 % par mois de l’année : {list}',
       },
       age: {
-        title: 'Le côté rétro : l’âge du jeu',
+        title: 'Âge du jeu',
         figure: { one: '{n} an', other: '{n} ans' },
         sub: 'l’âge médian à la fin du jeu',
         line: 'Quel âge avait chaque jeu quand vous l’avez terminé.',

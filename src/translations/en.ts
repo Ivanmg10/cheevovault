@@ -2110,8 +2110,9 @@ export const en = {
     kicker: 'Games at 100%',
     gamesWord: { one: 'game', other: 'games' } as PluralForms,
     inYear: 'In {year}',
-    latest: 'The latest',
-    latestBadge: 'Latest',
+    heroFigures: { total: 'Finished', hardcore: 'In hardcore', psn: 'On PlayStation' },
+    latest: 'Latest finishes',
+    latestBadge: 'Latest 100 %',
     calendar: {
       title: 'Calendar of your 100 %',
       hint: 'Pick a year to see its games',
@@ -2146,7 +2147,7 @@ export const en = {
       mark: '{n} games',
     },
     weekday: {
-      title: 'The weekday you finish on',
+      title: 'Your day of the week',
       note: 'Based on the day of your last achievement.',
       aria: 'Games at 100% by weekday: {list}',
     },
@@ -2162,7 +2163,7 @@ export const en = {
       monthsSub: 'Since {month}',
     },
     span: {
-      title: 'From the first achievement to the last',
+      title: 'From first achievement to 100 %',
       fastest: 'The fastest',
       slowest: 'The longest',
       typical: 'Typically',
@@ -2176,9 +2177,9 @@ export const en = {
       viewMonth: 'By month',
     },
     charts: {
-      title: 'More about your collection',
+      title: 'Your collection in detail',
       hours: {
-        title: 'The hours of each 100 %',
+        title: 'Hours to 100 %',
         sub: 'the median; {total} in all',
         line: 'What each one cost you.',
         note: 'Hours known for {n} of {total} games. Platforms only give today’s total, so games finished before we started saving hours are left out.',
@@ -2188,7 +2189,7 @@ export const en = {
         tip: '{time} to reach 100 %',
       },
       hardest: {
-        title: 'The hardest you have finished',
+        title: 'Your hardest 100 %',
         platinum: 'of players have the platinum of {game}',
         rarest: 'of players have the rarest achievement of {game}',
         line: 'What almost nobody finishes, at the top.',
@@ -2218,14 +2219,14 @@ export const en = {
         empty: 'It will show with your first game at 100 %',
       },
       years: {
-        title: 'Every year, from where',
+        title: 'Platform by year',
         sub: 'the platform with the most: {n} of {total}',
         line: 'Which platform your 100 % came from, year by year.',
         note: 'The same games as “By year”, split by platform.',
         aria: 'Games at 100 % per year and platform: {list}',
       },
       months: {
-        title: 'Your months of the year',
+        title: 'Months with the most 100 %',
         subOne: '{n} in that month, adding up the years',
         subMany: '{n} in each, adding up the years',
         line: 'Which months you finish the most games in, all years together.',
@@ -2233,7 +2234,7 @@ export const en = {
         aria: 'Games at 100 % by month of the year: {list}',
       },
       age: {
-        title: 'The retro side: the age of the game',
+        title: 'Age of the game',
         figure: { one: '{n} year', other: '{n} years' } as PluralForms,
         sub: 'the median age when you finished it',
         line: 'How old each game was when you finished it.',

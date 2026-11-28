@@ -2109,8 +2109,9 @@ export const ja: Translations = {
     kicker: '100%達成のゲーム',
     gamesWord: { other: 'ゲーム' },
     inYear: '{year}年',
-    latest: '最近の',
-    latestBadge: '最新',
+    heroFigures: { total: 'クリア済み', hardcore: 'ハードコア', psn: 'PlayStation' },
+    latest: '最近の100%',
+    latestBadge: '最新の100%',
     calendar: {
       title: '100%のカレンダー',
       hint: '年をタップするとそのゲームを表示します',
@@ -2145,7 +2146,7 @@ export const ja: Translations = {
       mark: '{n}本',
     },
     weekday: {
-      title: '仕上げる曜日',
+      title: 'あなたの曜日',
       note: '最後の実績を解除した日で集計しています。',
       aria: '曜日別の100%のゲーム: {list}',
     },
@@ -2161,7 +2162,7 @@ export const ja: Translations = {
       monthsSub: '{month}から',
     },
     span: {
-      title: '最初の実績から最後の実績まで',
+      title: '最初の実績から100%まで',
       fastest: '最速',
       slowest: '最も長い',
       typical: 'いつもの目安',
@@ -2175,9 +2176,9 @@ export const ja: Translations = {
       viewMonth: '月別',
     },
     charts: {
-      title: 'コレクションをもっと見る',
+      title: 'コレクションの詳細',
       hours: {
-        title: '各100%の時間',
+        title: '100%までの時間',
         sub: '中央値、合計{total}',
         line: 'それぞれにかかった時間です。',
         note: '時間が分かるのは{total}本中{n}本です。プラットフォームは今日までの合計しか提供しないため、保存を始める前のゲームは含まれません。',
@@ -2187,7 +2188,7 @@ export const ja: Translations = {
         tip: '100%まで{time}',
       },
       hardest: {
-        title: '最も難しかったゲーム',
+        title: '最も難しかった100%',
         platinum: 'のプレイヤーが{game}のプラチナを持っています',
         rarest: 'のプレイヤーが{game}の最もレアな実績を持っています',
         line: 'ほとんど誰もクリアできないものが上に来ます。',
@@ -2217,14 +2218,14 @@ export const ja: Translations = {
         empty: '最初の100%のゲームで表示されます',
       },
       years: {
-        title: '年ごと、どこから',
+        title: '年別のプラットフォーム',
         sub: '最も多いプラットフォーム: {total}本中{n}本',
         line: '100%がどのプラットフォームのものか、年ごとに表示します。',
         note: '「年別」と同じゲームを、プラットフォームで分けたものです。',
         aria: '年とプラットフォーム別の100%のゲーム: {list}',
       },
       months: {
-        title: '1年の中の月',
+        title: '100%が最も多い月',
         subOne: 'その月に{n}、年を合計',
         subMany: '各月に{n}、年を合計',
         line: 'どの月に最も多くクリアしているかを、全年合計で表示します。',
@@ -2232,7 +2233,7 @@ export const ja: Translations = {
         aria: '月別の100%のゲーム: {list}',
       },
       age: {
-        title: 'レトロな面: ゲームの年齢',
+        title: 'クリア時のゲームの年数',
         figure: { other: '{n}年' },
         sub: '仕上げた時点の年齢の中央値',
         line: 'クリア時点のゲームの年数です。',

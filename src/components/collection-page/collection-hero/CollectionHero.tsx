@@ -6,7 +6,6 @@ import { useLanguage } from '@/context/LanguageContext'
 import { useSubject } from '@/context/SubjectContext'
 import { formatDate } from '@/utils/dates'
 import { gameHref, PLATFORM_NAME } from '@/utils/gameRef'
-import { plural } from '@/utils/utils'
 import type { LatestPerfect, PerfectCounts } from '@/utils/perfectGames'
 import GameCover from '@/components/game-cover/GameCover'
 import Figure from '@/components/ui/Figure'
@@ -46,9 +45,9 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
           <h1 id="collection-title" className="font-display italic font-extrabold text-[clamp(2.25rem,3.4vw,3.5rem)] leading-[0.95] pr-1 text-text-main">{T.collectionPage.title}</h1>
         </div>
         <dl className="flex flex-wrap gap-x-9 gap-y-3 py-1">
-          <Figure term look="display" label={plural(total, T.collectionPage.gamesWord, lang)} value={total} tone={figure(total)} />
-          <Figure term look="display" label={T.achievement.hardcore} value={counts.hc} tone={counts.hc > 0 ? 'hardcore' : 'muted'} />
-          <Figure term look="display" label={PLATFORM_NAME.psn} value={counts.psn} tone={counts.psn > 0 ? 'psn' : 'muted'} />
+          <Figure term look="display" label={T.collectionPage.heroFigures.total} value={total} tone={figure(total)} />
+          <Figure term look="display" label={T.collectionPage.heroFigures.hardcore} value={counts.hc} tone={counts.hc > 0 ? 'hardcore' : 'muted'} />
+          <Figure term look="display" label={T.collectionPage.heroFigures.psn} value={counts.psn} tone={counts.psn > 0 ? 'psn' : 'muted'} />
           {counts.xbox > 0 && <Figure term look="display" label={PLATFORM_NAME.xbox} value={counts.xbox} tone="xbox" />}
           <Figure term look="display" label={T.collectionPage.inYear.replace('{year}', String(year))} value={thisYear} tone={thisYear > 0 ? 'accent' : 'muted'} />
         </dl>
