@@ -33,6 +33,34 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-28 — Collection: hours until the 100 % and a difficulty that compares platforms (`feat/171-collection`, #171)
+
+**Did** — Two charts of `/coleccion` fixed on the owner's decisions of 2026-11-28.
+- *Hours of each 100 %* now shows the hours a game had **when it reached the 100 %**, not the lifetime total. New DB-only
+  `GET /api/collection/hours` (`src/lib/collectionHours.ts`, `useCollectionHours`): the player's `playtime_days` rows (Steam and RA of
+  finished, not hidden games; every PSN played title). `hoursAtFinish` / `minutesOnDay` / `hoursOf` (`utils/collectionCharts.ts`) take the latest
+  row on or before the completion day; no row that early = **unknown**, and the chart says so (figure "Unknown", the note "we know the hours of N
+  of your M games", an empty state that says new 100 % will fill it). RA's `useRaPlaytime` is no longer read by the charts.
+- *The hardest you have finished* now orders by `score_games.hardness`, a new column (**migrations/054**, not applied by this branch): the Vault
+  Points' own relative rarity, `log10(1 / rRel)` of the rarest earned achievement, from `scoreGame`'s own `rel` (no second formula). Written
+  beside `rarest` by the score refresh (`GameScore.hardness`), NULL = not read, -1 = no rarity. The facts route answers
+  `{ rarity, platinum, hardness }`; the bar follows hardness; the row keeps the real share; the tooltip says "N times rarer than the most common
+  achievement of the game". Nine languages.
+**Why** — A lifetime total counts hours played after the 100 %, and a trophy %, a Steam global % and an RA share are not comparable raw.
+**Decisions** — Unknown, never estimated (the owner: "podríamos indicar que se desconoce"). Day strings are compared as they are (the player's local
+completion day against the UTC day a row was read): a one-day ceiling at the edge. A row is dated by the day the app read the rise, so a game
+played for days without opening the app reads a little low. `rarityPending` also marks a **finished** game with a rarity and no hardness (one
+read fills both; unfinished games get theirs on their next read, no extra pass); migration 054 sets `hardness = -1` where `rarest = -1` already.
+Hardness is not capped (the points cap difficulty at 1; the chart wants the order above it). No Vault Points number nor `RULES_VERSION` moved.
+**Open** — Apply `migrations/054_collection_hardness.sql` to pre and prod **before** the code (the score refresh reads and writes the column).
+The first refresh after it re-reads each finished game that has a rarity, at the platforms' pace, so the hardest card fills in over a few passes
+("N of your M games have the data" meanwhile). The owner's account today shows hours only for games finished from 2026-11-21 (Steam, PSN) or
+2026-11-22 (RA); older ones are unknown until new 100 % arrive.
+**Watch out** — PSN `playtime_days` keys are played titles (`CUSA…`), not trophy sets: the page maps them with `playedAs`. Docs: `docs/collection-plan.md`,
+`docs/architecture.md`, `docs/releases.md` (row 054), `docs/platforms/steam.md`, `psn.md`, `ra.md`.
+
+---
+
 ## 2026-11-22 — Tooltips and motion on the collection's charts (`feat/171-collection`, #171)
 
 **Did** — New library piece `ui/ChartTip` (+ `ChartHits`): every bar, row and calendar cell of `/coleccion` is a focusable hit with a tooltip on hover, focus and tap, kept inside its card (`data-tip-bounds` on `CollectionCard`) and the screen. Content (`collection-tip`, `-games`, `-platform`): hours chart = full title, platform, hours (`formatPlaytime`) and finish day; hardest = title, platform, share, "Platinum" (`T.psn.platinum`); hour slot = clock range (`formatHour`, new in `utils/dates.ts`), count, up to 3 games; console, month and calendar cell = count and up to 3 games (+N); age = bucket, count, games with release → finish year; year split = year and a swatch row per platform; weekday and "Por año" = name and count. The data utils carry what the tooltips need (`hourSlots.games`, `consolesOf` rows' `games`, `monthTotals.games`, `agesOf.games`, `hoursOf` day, `gamesOfMonth`). Motion: bars grow in once the chart is scrolled to, staggered (`--i`), the hovered bar brightens and the others dim (CSS only); consoles' figure and "Este año" count use `CountUp`. Catalogue specimen, design-system section, a `uiGuard` rule and tests added.

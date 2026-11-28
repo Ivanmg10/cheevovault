@@ -3,7 +3,7 @@ import CollectionPage from './CollectionPage'
 import { useCollectionData } from '@/hooks/useCollectionData'
 import { useCollectionFirsts } from '@/hooks/useCollectionFirsts'
 import { useCollectionFacts } from '@/hooks/useCollectionFacts'
-import { useRaPlaytime } from '@/hooks/useRaPlaytime'
+import { useCollectionHours } from '@/hooks/useCollectionHours'
 import { datedGames } from '@/utils/collectionStats'
 import { applyPerfectOrder, countPerfectGames, type PerfectGame } from '@/utils/perfectGames'
 import { en } from '@/translations/en'
@@ -11,7 +11,7 @@ import { en } from '@/translations/en'
 jest.mock('@/hooks/useCollectionData', () => ({ useCollectionData: jest.fn() }))
 jest.mock('@/hooks/useCollectionFirsts', () => ({ useCollectionFirsts: jest.fn() }))
 jest.mock('@/hooks/useCollectionFacts', () => ({ useCollectionFacts: jest.fn() }))
-jest.mock('@/hooks/useRaPlaytime', () => ({ useRaPlaytime: jest.fn() }))
+jest.mock('@/hooks/useCollectionHours', () => ({ useCollectionHours: jest.fn() }))
 jest.mock('@/components/game-cover/GameCover', () => ({ __esModule: true, default: ({ id }: { id: number }) => <span data-testid={`cover-${id}`} /> }))
 jest.mock('@/components/game-icon/GameIcon', () => ({ __esModule: true, default: ({ id }: { id: number }) => <span data-testid={`icon-${id}`} /> }))
 jest.mock('@/components/main-page/main-page-collection/collection-numbers/CollectionNumbers', () => ({ __esModule: true, default: () => <div data-testid="numbers" /> }))
@@ -47,12 +47,13 @@ const data = (over: Record<string, unknown> = {}) => ({
 })
 const firsts = (over: Record<string, unknown> = {}) => ({ firsts: { 'ra:1': '2026-03-07', 'ra:2': '2026-03-09' }, isLoading: false, error: false, refetch: jest.fn(), ...over })
 
-const facts = (over: Record<string, unknown> = {}) => ({ facts: { hardest: { 'psn:9': { rarity: 2, platinum: true } }, years: { 'ra:1': 1998 } }, isLoading: false, error: false, refetch: jest.fn(), ...over })
-const playtime = (over: Record<string, unknown> = {}) => ({ games: { '1': 600 }, minutes: 600, isLoading: false, error: false, refetch: jest.fn(), ...over })
+const facts = (over: Record<string, unknown> = {}) => ({ facts: { hardest: { 'psn:9': { rarity: 2, platinum: true, hardness: 1.5 } }, years: { 'ra:1': 1998 } }, isLoading: false, error: false, refetch: jest.fn(), ...over })
+// Zelda was finished on 2026-03-09, after its hours were first kept.
+const kept = (over: Record<string, unknown> = {}) => ({ rows: { 'ra:1': [['2026-03-01', 600]] }, isLoading: false, error: false, refetch: jest.fn(), ...over })
 
 beforeEach(() => {
   ;(useCollectionFacts as jest.Mock).mockReturnValue(facts())
-  ;(useRaPlaytime as jest.Mock).mockReturnValue(playtime())
+  ;(useCollectionHours as jest.Mock).mockReturnValue(kept())
   ;(useCollectionData as jest.Mock).mockReturnValue(data())
   ;(useCollectionFirsts as jest.Mock).mockReturnValue(firsts())
 })

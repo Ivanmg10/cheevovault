@@ -72,7 +72,8 @@ Read through `psn-api` (Sony's unofficial mobile API), all in `src/lib/psnClient
   Rows are per CheevoVault user, so two users who link the same PSN account each keep their own. A rise is dated by
   the day the sync read it (the played list is read when a trophy moved or once a day). Capped at 20,000 rows;
   `unlinkPlatform(…, 'psn')` deletes them, the user's deletion cascades. A profile with a hidden gaming history has
-  no played list, so nothing is written.
+  no played list, so nothing is written. The collection's hours chart (2026-11-28, `GET /api/collection/hours`) adds the rows of a trophy
+  set's `playedAs` titles on its completion day; a set with a title not kept yet by then is unknown.
 - **Snapshots, not caches, since #179:** what pages read is in Postgres (`migrations/048`, "Snapshots and sync
   queue" below). `steam_cache` keeps only `psn:sets:<played id>` (a played game's trophy sets, everyone's, 90
   days), `psn:notfound:` (1 h) and `psn:release:` (the Store's year); the `psn:summary:`, `psn:titles:`,

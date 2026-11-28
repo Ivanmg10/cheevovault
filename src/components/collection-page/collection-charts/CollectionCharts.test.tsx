@@ -6,7 +6,7 @@ import { en } from '@/translations/en'
 import type { CollectionChartsData } from '@/hooks/useCollectionCharts'
 
 const charts = (over: Partial<CollectionChartsData> = {}): CollectionChartsData => ({
-  hours: hoursOf([], new Map()),
+  hours: hoursOf([], [], null),
   hardest: hardestOf([], null),
   slots: hourSlots([], new Map()),
   consoles: consolesOf([]),

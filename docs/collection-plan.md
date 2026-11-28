@@ -41,9 +41,32 @@ What counts as finished is the one rule per platform already in `docs/library.md
   pairs per scored game (migrations/040), so the first unlock day is the smallest non-zero day. A DB-only route
   (`GET /api/collection/firsts`, `requireSession`, the player's own rows, hidden games out) answers
   `{ [gameKey]: firstDayIso }`. No new storage.
-- **Hours (chart 1):** Steam `playtime_forever`, PSN `playtimeMinutes`, RA `useRaPlaytime` (#227). A game with no hours is
-  left out of the chart and the count says so ("de 28 con horas").
-- **Rarity (chart 2), every platform (migrations/053):** `score_games.rarest` holds the lowest rarity among the achievements the player earned in that game, written by the score refresh from the inputs that score it (RA's `NumAwarded / players`, Steam's global %, PSN's trophy rarity, Xbox's). NULL = not read since 053 (such a game counts as pending once, like the RA hours backfill, so the next pass fills it); **-1 = read and no rarity known** (Xbox 360, private Steam stats), so a game with none is not read again for that alone. `GET /api/collection/facts` (DB only, `lib/collectionFacts.ts`) answers per finished game: a PlayStation game's platinum rarity from `psn_trophies` when it has one, otherwise `rarest` (values above 0 only). The card says "of N of your M games"; a game with no rarity data is left out of N.
+- **Hours until the 100 % (chart 1, 2026-11-28):** the hours a game had **when it got to 100 %**, never the lifetime total (the
+  platforms only give today's, so a total would count the hours played after the 100 % and before the app existed).
+  `GET /api/collection/hours` (DB only, `lib/collectionHours.ts`, `requireSession`) answers the player's `playtime_days` rows
+  as `{ 'steam:620': [[day, minutes], ...] }` (a game's first row is its baseline; kept since 2026-11-21 for Steam and PSN, 2026-11-22
+  for RA): Steam and RA rows only of a finished, not hidden game (`score_games`), every PSN row (they are per played title,
+  `CUSA…`, not per trophy set; the page reads those of each set's `playedAs` and adds them). The page decides with
+  `hoursAtFinish` (`utils/collectionCharts.ts`): the latest row **on or before the completion day** is the game's hours then; a
+  game with no row that early is **unknown**, and so is a PSN set with one played title not kept yet, an Xbox game and a total of 0.
+  Never estimated, never a fallback to the lifetime total. Completion days are the player's own calendar days and rows are UTC
+  days, compared as plain day strings: at most one day of difference at the edge. A row is dated by the day the app read the rise,
+  so a game played for days without opening the app reads a little low (a lower bound). The chart shows only the known games, the
+  big figure is their median, and the note says "we know the hours of N of your M games"; with none known the figure says "Unknown"
+  and the card explains that every new 100 % will fill it (it keeps its box). The bound: the table's own cap of 20,000 rows per person
+  and platform. The owner's account today: only games finished from 2026-11-21 (Steam, PSN) or 2026-11-22 (RA) on can show hours.
+- **Difficulty (chart 2, 2026-11-28), every platform (migrations/053 and 054):** the order is **`score_games.hardness`**, the Vault
+  Points' own measure so a PSN trophy %, a Steam global % and an RA share compare: `log10(1 / rRel)` of the **rarest earned
+  achievement**, where `rRel` is its rarity relative to the game's most common achievement (any, not only earned), floored at
+  0.1 %, with the guards `scoreGame` uses (under 5 achievements it is against 100 %; RA's few-players softening). It is computed in
+  `scoreGame` from the same `rel` the points use (no second formula; no Vault Points number and not `RULES_VERSION` changed) and
+  written by the score refresh beside `rarest`. NULL = not read since 054 (a finished game with it NULL rides the pending `rarest`
+  already causes, `rarityPending`; unfinished games are filled by their next read); **-1 = read and no rarity** (migration 054 marks
+  the games whose `rarest` is already -1). Readers use only values above 0. The row still shows the real share of players:
+  `score_games.rarest`, or a PlayStation game's platinum rarity from `psn_trophies` (`rarest` since 053: the lowest rarity among the
+  achievements the player earned, written by the same refresh). A game with a share but no hardness yet is not ranked; the card says
+  "N of your M games have the data". `GET /api/collection/facts` answers `{ rarity, platinum, hardness }` per game. The bar is the
+  hardness scaled to the hardest; the tooltip says how many times rarer (`10^hardness`) than the game's most common achievement.
 - **Hour of the day (chart 3):** the time of each game's completion date, in the reader's zone (`dates.ts`).
 - **Console (4), year by platform (5), months (6):** from the finished games' console and date.
 - **Release year (8), `game_release` (migrations/053):** one row per game, the same for everyone, filled from reads that already happen: RA's `Released` in the score refresh, IGDB for PS3/Vita in the PSN enrichment, IGDB's date on an Xbox game's page, plus Steam's store `appdetails` (new, bounded: at most 10 games per pass, kept forever, an unknown asked again after 90 days). The facts route reads `game_release` first, then `game_group_items.release_year`. **PS4/PS5 games have no year** (nothing already read carries it); the card says "of N with a known year" and that is honest, not a bug.

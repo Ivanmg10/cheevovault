@@ -53,7 +53,7 @@ total seen that day; the last read of the day wins). A game's first row is its b
 tracking began are never attributed to a day; fewer minutes than the last row (a refund, a family share) write
 nothing. A rise is dated by when the app read it, not when it was played. At most 20,000 rows per person; unlinking
 Steam deletes them (`forgetUnlocks`) and the user's deletion cascades. No new Steam call. The reader is
-`minutesInRange` (`src/utils/playtime.ts`) over `loadPlaytimeRows`.
+`minutesInRange` (`src/utils/playtime.ts`) over `loadPlaytimeRows`. The collection page's hours chart (2026-11-28) reads a game's hours **at its 100 %** from the latest row on or before the completion day (`GET /api/collection/hours`, `hoursAtFinish`); a game finished before its first row is unknown, never given the lifetime total.
 
 The game page's "last played" fact shows **only step 1** (`lastPlayedBySteam` on `SteamGameProgress`, owned list
 `steamOwned4:`, #167): steps 2 and 3 are good for sorting, not a date to show as "played on". Everyone else sees the

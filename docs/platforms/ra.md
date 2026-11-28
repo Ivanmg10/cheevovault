@@ -62,7 +62,8 @@ Moved out of `CLAUDE.md` on 2026-11-07 (#124). Sign-up with an RA key: `../accou
   someone else's profile (`useSubject()`) every reader gets nothing, whatever the provider above holds. Not shown
   where the others do not: the pinned rows' line, the expanded panels (Steam's replaces points with hours; RA's
   stats keep the points) and the library list rows. A new place that shows an RA game's hours uses the hook, never
-  its own fetch.
+  its own fetch. The collection's "hours until the 100 %" chart does not use the hook (the lifetime total): it reads the day rows
+  (`GET /api/collection/hours`) and shows a game only when a row exists on or before its completion day.
 - **Where it is recorded** (`recordPlaytime(userId, 'ra', …)`, the table of `docs/platforms/steam.md` → Hours per
   day, `playtime_days.source = 'ra'`): the score refresh's per-game read (`raPlan` in `src/lib/scoreRefresh.ts`) and
   `/api/getGameProgression` (after the answer, the session user's own progress only). Never in `src/lib/wrapRa.ts`:

@@ -1,7 +1,6 @@
 import type { GameSource } from '@/types/game'
 import type { PerfectGame } from '@/utils/perfectGames'
 import { yearCounts, type DatedGame } from '@/utils/collectionStats'
-import { gameKey } from '@/utils/gameRef'
 import { hourIn, parseUnlockTime } from '@/utils/dates'
 
 /**
@@ -12,31 +11,56 @@ import { hourIn, parseUnlockTime } from '@/utils/dates'
 
 const median = (sorted: number[]) => (sorted.length % 2 ? sorted[sorted.length >> 1] : Math.round((sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2))
 
-/** Minutes played by game key, from each platform's own hours; a game with none is not in it. */
-export function playtimeByKey(
-  steam: { id: number; playtimeForever: number }[],
-  psn: { id: number; playtimeMinutes: number | null }[],
-  xbox: { id: number; playtimeMinutes: number | null }[],
-  ra: Record<string, number> | null,
-): Map<string, number> {
-  const minutes = new Map<string, number>()
-  const add = (source: GameSource, id: number | string, m: number | null | undefined) => {
-    if (m && m > 0) minutes.set(gameKey(source, Number(id)), m)
+/**
+ * The hours kept per day (`playtime_days`) by the key the table uses, `source:game_key` ("steam:620", "ra:5", and for
+ * PlayStation the played title, "psn:CUSA04893_00"), each as `[UTC day, total minutes][]`.
+ */
+export type HourRows = Record<string, [string, number][]>
+
+/**
+ * A game's total minutes on `day` ("2026-03-09"): its latest row on or before it, null when it has none (the app
+ * began keeping its hours later, so the total then is not known). The row is dated by the UTC day it was read and
+ * `day` is the player's own: compared as plain day strings, so a night owl's late finish can read a row one day
+ * early or late, at most.
+ */
+export function minutesOnDay(rows: [string, number][] | undefined, day: string): number | null {
+  let at = ''
+  let minutes: number | null = null
+  for (const [d, m] of rows ?? []) {
+    if (d <= day && d >= at) {
+      at = d
+      minutes = m
+    }
   }
-  for (const g of steam) add('steam', g.id, g.playtimeForever)
-  for (const g of psn) add('psn', g.id, g.playtimeMinutes)
-  for (const g of xbox) add('xbox', g.id, g.playtimeMinutes)
-  for (const [id, m] of Object.entries(ra ?? {})) add('ra', id, m)
   return minutes
 }
 
-/** A finished game with its minutes and the day it got to 100 % (null when no reliable date is kept). */
-export type GameHours = { game: PerfectGame; minutes: number; day: string | null }
+/** The hours a finished game had when it got to 100 %: from the rows kept on or before that day, else unknown (null). A trophy set adds its played titles', and one with no row yet makes it unknown. */
+export function hoursAtFinish(game: PerfectGame, day: string, rows: HourRows, playedAs: ReadonlyMap<string, string[]>): number | null {
+  const keys = game.source === 'psn' ? (playedAs.get(game.key) ?? []).map((t) => `psn:${t}`) : game.source === 'xbox' ? [] : [game.key]
+  if (!keys.length) return null
+  let sum = 0
+  for (const key of keys) {
+    const minutes = minutesOnDay(rows[key], day)
+    if (minutes === null) return null
+    sum += minutes
+  }
+  return sum > 0 ? sum : null
+}
 
-/** The hours of each finished game that has them, the most first, with their total and middle (minutes) and how many have any. `dated` gives each its day. */
-export function hoursOf(games: PerfectGame[], minutes: Map<string, number>, dated: DatedGame[] = []): { list: GameHours[]; total: number; median: number; of: number; count: number } {
-  const days = new Map(dated.map((d) => [d.game.key, d.day]))
-  const list = games.flatMap((game) => (minutes.has(game.key) ? [{ game, minutes: minutes.get(game.key)!, day: days.get(game.key) ?? null }] : [])).sort((a, b) => b.minutes - a.minutes)
+/** A finished game with the minutes it took to get to 100 % and the day it got there. */
+export type GameHours = { game: PerfectGame; minutes: number; day: string }
+
+/**
+ * The hours each finished game took to reach 100 %, the most first, with their total and middle (minutes), how many
+ * are known (`of`) and how many games are finished (`count`). A game finished before its hours were kept is unknown,
+ * never estimated and never given its lifetime total (the platforms only report that): the rest is "unknown".
+ */
+export function hoursOf(games: PerfectGame[], dated: DatedGame[], rows: HourRows | null, playedAs: ReadonlyMap<string, string[]> = new Map()): { list: GameHours[]; total: number; median: number; of: number; count: number } {
+  const list = (rows ? dated : []).flatMap(({ game, day }) => {
+    const minutes = hoursAtFinish(game, day, rows!, playedAs)
+    return minutes === null ? [] : [{ game, minutes, day }]
+  }).sort((a, b) => b.minutes - a.minutes || a.game.title.localeCompare(b.game.title))
   return {
     list,
     total: list.reduce((sum, h) => sum + h.minutes, 0),
@@ -46,13 +70,21 @@ export function hoursOf(games: PerfectGame[], minutes: Map<string, number>, date
   }
 }
 
-/** How rare the hardest achievement of a finished game is: a PlayStation game's platinum when it has one, else its rarest earned achievement (share of players, 0 to 100). */
-export type HardFacts = Record<string, { rarity: number; platinum: boolean }>
-export type HardGame = { game: PerfectGame; rarity: number; platinum: boolean }
+/**
+ * How hard the hardest achievement of a finished game is. `hardness` is the Vault Points' own measure, log10(1 / its
+ * rarity relative to the game's most common achievement), so a trophy %, a Steam global % and an RA share compare:
+ * 1 is "ten times rarer than the commonest", 2 a hundred times. `rarity` is the share of players to show (a PlayStation
+ * game's platinum when it has one, else its rarest earned achievement; 0 to 100).
+ */
+export type HardFacts = Record<string, { rarity: number; platinum: boolean; hardness: number }>
+export type HardGame = { game: PerfectGame; rarity: number; platinum: boolean; hardness: number }
 
-/** The rarest finished games of every platform, rarest first, with how many of the finished games have the data. */
+/** The hardest finished games of every platform, hardest first (by `hardness`), with how many of the finished games have the data. */
 export function hardestOf(games: PerfectGame[], facts: HardFacts | null, limit = 6): { list: HardGame[]; of: number; count: number } {
-  const known = games.flatMap((game) => (facts?.[game.key] ? [{ game, ...facts[game.key] }] : [])).sort((a, b) => a.rarity - b.rarity || a.game.title.localeCompare(b.game.title))
+  const known = games.flatMap((game) => {
+    const fact = facts?.[game.key]
+    return fact && fact.hardness > 0 ? [{ game, ...fact }] : []
+  }).sort((a, b) => b.hardness - a.hardness || a.rarity - b.rarity || a.game.title.localeCompare(b.game.title))
   return { list: known.slice(0, limit), of: known.length, count: games.length }
 }
 

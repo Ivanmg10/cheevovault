@@ -1,54 +1,95 @@
 import type { PerfectGame } from '@/utils/perfectGames'
 import type { DatedGame } from '@/utils/collectionStats'
-import { agesOf, consolesOf, hardestOf, hoursOf, hourSlots, monthTotals, playtimeByKey, yearsBySource } from './collectionCharts'
+import { agesOf, consolesOf, hardestOf, hoursAtFinish, hoursOf, hourSlots, minutesOnDay, monthTotals, yearsBySource, type HourRows } from './collectionCharts'
 
 const game = (source: PerfectGame['source'], id: number, title = `${source} ${id}`, subtitle = source === 'steam' ? 'Steam' : 'PS4'): PerfectGame => ({ key: `${source}:${id}`, source, id, title, subtitle, hardcore: false })
 const dated = (g: PerfectGame, day: string): DatedGame => ({ game: g, day })
 
-describe('playtimeByKey', () => {
-  test('takes each platform own minutes by key and leaves out the games with none', () => {
-    const m = playtimeByKey([{ id: 1, playtimeForever: 90 }, { id: 2, playtimeForever: 0 }], [{ id: 3, playtimeMinutes: 600 }, { id: 4, playtimeMinutes: null }], [], { '7': 120, '8': 0 })
-    expect([...m]).toEqual([['steam:1', 90], ['psn:3', 600], ['ra:7', 120]])
+describe('minutesOnDay', () => {
+  const rows: [string, number][] = [['2026-11-21', 600], ['2026-11-25', 780], ['2026-12-02', 900]]
+  test('the latest row on or before the day, whatever the order of the rows', () => {
+    expect(minutesOnDay(rows, '2026-11-26')).toBe(780)
+    expect(minutesOnDay([...rows].reverse(), '2026-11-26')).toBe(780)
   })
-  test('no RA hours read yet is no RA game', () => {
-    expect(playtimeByKey([], [], [], null).size).toBe(0)
+  test('a row on the day itself counts, the day boundary included', () => {
+    expect(minutesOnDay(rows, '2026-11-25')).toBe(780)
+    expect(minutesOnDay(rows, '2026-11-24')).toBe(600)
+  })
+  test('a day before the first row, or no rows at all, is unknown: the hours were not kept yet', () => {
+    expect(minutesOnDay(rows, '2026-11-20')).toBeNull()
+    expect(minutesOnDay([], '2026-11-30')).toBeNull()
+    expect(minutesOnDay(undefined, '2026-11-30')).toBeNull()
+  })
+})
+
+describe('hoursAtFinish', () => {
+  const rows = { 'steam:1': [['2026-11-21', 600], ['2026-11-25', 780]], 'ra:3': [['2026-11-22', 0]], 'psn:CUSA1': [['2026-11-21', 300]], 'psn:CUSA2': [['2026-11-24', 120]] } as HourRows
+  const playedAs = new Map([['psn:2', ['CUSA1', 'CUSA2']], ['psn:5', ['CUSA1']]])
+  test('a game finished after the hours were kept has the total of its last row up to that day', () => {
+    expect(hoursAtFinish(game('steam', 1), '2026-11-24', rows, playedAs)).toBe(600)
+    expect(hoursAtFinish(game('steam', 1), '2026-12-01', rows, playedAs)).toBe(780)
+  })
+  test('a game finished before the first row is unknown, never its lifetime total', () => {
+    expect(hoursAtFinish(game('steam', 1), '2026-10-01', rows, playedAs)).toBeNull()
+  })
+  test('zero minutes, no rows and Xbox are unknown', () => {
+    expect(hoursAtFinish(game('ra', 3), '2026-11-30', rows, playedAs)).toBeNull()
+    expect(hoursAtFinish(game('steam', 9), '2026-11-30', rows, playedAs)).toBeNull()
+    expect(hoursAtFinish(game('xbox', 1), '2026-11-30', rows, playedAs)).toBeNull()
+  })
+  test('a PlayStation set adds its played titles, and one with a title not kept yet is unknown', () => {
+    expect(hoursAtFinish(game('psn', 2), '2026-11-30', rows, playedAs)).toBe(420)
+    expect(hoursAtFinish(game('psn', 2), '2026-11-22', rows, playedAs)).toBeNull()
+    expect(hoursAtFinish(game('psn', 5), '2026-11-22', rows, playedAs)).toBe(300)
+    expect(hoursAtFinish(game('psn', 7), '2026-11-30', rows, playedAs)).toBeNull()
   })
 })
 
 describe('hoursOf', () => {
   const games = [game('steam', 1), game('psn', 2), game('ra', 3), game('steam', 4)]
-  test('the most first, with the total, the middle and how many have hours', () => {
-    const r = hoursOf(games, new Map([['steam:1', 60], ['psn:2', 180], ['ra:3', 120]]))
-    expect(r.list.map((h) => h.game.key)).toEqual(['psn:2', 'ra:3', 'steam:1'])
-    expect(r).toMatchObject({ total: 360, median: 120, of: 3, count: 4 })
+  const finished = (days: string[]) => games.map((g, i) => dated(g, days[i]))
+  const rows = { 'steam:1': [['2026-11-21', 60]], 'ra:3': [['2026-11-22', 120], ['2026-11-28', 150]], 'psn:CUSA1': [['2026-11-21', 180]] } as HourRows
+  const playedAs = new Map([['psn:2', ['CUSA1']]])
+  test('only the games finished after the hours were kept: the most first, with total, middle and how many are known', () => {
+    const r = hoursOf(games, finished(['2026-11-23', '2026-11-23', '2026-11-30', '2026-11-30']), rows, playedAs)
+    expect(r.list.map((h) => [h.game.key, h.minutes, h.day])).toEqual([['psn:2', 180, '2026-11-23'], ['ra:3', 150, '2026-11-30'], ['steam:1', 60, '2026-11-23']])
+    expect(r).toMatchObject({ total: 390, median: 150, of: 3, count: 4 })
   })
-  test('each game carries the day it got to 100 %, null when it has none', () => {
-    const r = hoursOf(games, new Map([['steam:1', 60], ['psn:2', 180]]), [dated(games[0], '2026-02-03')])
-    expect(r.list.map((h) => [h.game.key, h.day])).toEqual([['psn:2', null], ['steam:1', '2026-02-03']])
+  test('a game finished before its hours were kept is left out, so the old ones are unknown', () => {
+    const r = hoursOf(games, finished(['2026-10-01', '2026-11-23', '2026-11-21', '2026-11-30']), rows, playedAs)
+    expect(r.list.map((h) => h.game.key)).toEqual(['psn:2'])
+    expect(r).toMatchObject({ of: 1, count: 4 })
   })
   test('the middle of an even count is the mean of the two', () => {
-    expect(hoursOf(games, new Map([['steam:1', 60], ['psn:2', 180]])).median).toBe(120)
+    expect(hoursOf(games, finished(['2026-11-23', '2026-11-23', '2026-11-20', '2026-11-20']), rows, playedAs).median).toBe(120)
   })
-  test('with none it is empty, not zero hours', () => {
-    expect(hoursOf(games, new Map())).toMatchObject({ list: [], total: 0, median: 0, of: 0, count: 4 })
+  test('with no finishing day, no rows read yet or none known it is empty, not zero hours', () => {
+    expect(hoursOf(games, [], rows, playedAs).of).toBe(0)
+    expect(hoursOf(games, finished(['2026-11-23', '2026-11-23', '2026-11-23', '2026-11-23']), null)).toMatchObject({ list: [], total: 0, median: 0, of: 0, count: 4 })
+    expect(hoursOf(games, finished(['2026-11-23', '2026-11-23', '2026-11-23', '2026-11-23']), {})).toMatchObject({ list: [], of: 0, count: 4 })
   })
 })
 
 describe('hardestOf', () => {
   const games = [game('psn', 1), game('psn', 2), game('psn', 3), game('steam', 4)]
-  const facts = { 'psn:1': { rarity: 4.2, platinum: true }, 'psn:2': { rarity: 1.6, platinum: true }, 'steam:9': { rarity: 0.1, platinum: false } }
-  test('the rarest first, counting every finished game', () => {
+  const fact = (rarity: number, hardness: number, platinum = false) => ({ rarity, platinum, hardness })
+  const facts = { 'psn:1': fact(4.2, 0.6, true), 'psn:2': fact(1.6, 1.4, true), 'steam:9': fact(0.1, 3) }
+  test('the hardest first, counting every finished game', () => {
     const r = hardestOf(games, facts)
     expect(r.list.map((h) => h.game.key)).toEqual(['psn:2', 'psn:1'])
     expect(r).toMatchObject({ of: 2, count: 4 })
   })
-  test('every platform takes part: a Steam and an RA game rank beside the PlayStation ones', () => {
+  test('the order is the hardness, not the share: a Steam game with a bigger share can rank above a rarer trophy', () => {
     const all = [...games, game('ra', 5, 'Zelda')]
-    const r = hardestOf(all, { ...facts, 'steam:4': { rarity: 0.7, platinum: false }, 'ra:5': { rarity: 2.5, platinum: false } })
-    expect(r.list.map((h) => h.game.key)).toEqual(['steam:4', 'psn:2', 'ra:5', 'psn:1'])
-    expect(r).toMatchObject({ of: 4, count: 5 })
+    const r = hardestOf(all, { ...facts, 'steam:4': fact(8, 2.1), 'ra:5': fact(2.5, 1.1), 'psn:3': fact(0.5, 0.2) })
+    expect(r.list.map((h) => h.game.key)).toEqual(['steam:4', 'psn:2', 'ra:5', 'psn:1', 'psn:3'])
+    expect(r).toMatchObject({ of: 5, count: 5 })
   })
-  test('a fact for a game that is not finished is ignored, and the list is capped', () => {
+  test('a tie in hardness goes to the smaller share, then the title', () => {
+    expect(hardestOf(games, { 'psn:1': fact(4, 1), 'psn:2': fact(2, 1), 'psn:3': fact(2, 1) }).list.map((h) => h.game.key)).toEqual(['psn:2', 'psn:3', 'psn:1'])
+  })
+  test('a game with a share but no hardness is not ranked, a fact for an unfinished game is ignored, and the list is capped', () => {
+    expect(hardestOf(games, { 'psn:1': fact(4.2, 0), 'psn:2': fact(1.6, 1.4) }).of).toBe(1)
     expect(hardestOf(games, facts, 1).list).toHaveLength(1)
     expect(hardestOf(games, null)).toMatchObject({ list: [], of: 0 })
   })

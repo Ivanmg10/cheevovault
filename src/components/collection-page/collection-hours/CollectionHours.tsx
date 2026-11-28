@@ -17,7 +17,8 @@ const toHours = (minutes: number) => Math.max(1, Math.round(minutes / 60))
 
 /**
  * "The hours of each 100 %": a bar per game in the colour of its platform, the most hours first, with the median in
- * the figure. The hours are all the player has played, not only up to the 100 %, as the platforms keep them.
+ * the figure. They are the hours the game had when it got to 100 %, from the totals the app kept by day; a game
+ * finished before they were kept is unknown, and the note and the empty state say so, never a lifetime total.
  */
 export default function CollectionHours({ hours, loading, error, onRetry }: { hours: ReturnType<typeof hoursOf>; loading: boolean; error: boolean; onRetry: () => void }) {
   const { T, lang } = useLanguage()
@@ -30,7 +31,7 @@ export default function CollectionHours({ hours, loading, error, onRetry }: { ho
   return (
     <CollectionChart
       title={t.title}
-      figure={list.length ? h(hours.median) : T.collectionPage.pace.noneYet}
+      figure={list.length ? h(hours.median) : t.unknown}
       sub={list.length ? t.sub.replace('{total}', h(hours.total)) : undefined}
       line={t.line}
       note={t.note.replace('{n}', String(hours.of)).replace('{total}', String(hours.count))}
@@ -48,7 +49,7 @@ export default function CollectionHours({ hours, loading, error, onRetry }: { ho
             index={i}
             className="flex-1 min-w-0 h-full flex items-end"
             tip={
-              <CollectionTip title={game.title} lead={<Facts items={[formatPlaytime(minutes, T.steam, lang), day && formatDay(day, lang)]} />}>
+              <CollectionTip title={game.title} lead={<Facts items={[t.tip.replace('{time}', formatPlaytime(minutes, T.steam, lang)), formatDay(day, lang)]} />}>
                 <CollectionTipPlatform source={game.source} />
               </CollectionTip>
             }
