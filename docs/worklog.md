@@ -44,7 +44,8 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 **Why** — the owner did not like the blurred-cover banner, liked the wall (A), and asked that the wrap not clash with it.
 **Decisions** — the wall is the collection's, the year in big is the wrap's: two banners, two looks. No fake data in the SVG: without art the digits are the pair alone.
 **Open** — the owner checks both on the preview; the wrap banner only shows from 25 December (or with `WRAP_PREVIEW`), so on 2026-11-28 it was checked locally with the date fixed to 26 December and the status answer faked in the browser (nothing written). The wrap's own pages did not change.
-**Watch out** — the wrap banner's year is an SVG `<text>` with `textLength`: it needs the display font loaded to look right, and its cover tiles are the first 12 to 32 of `status.figures.covers` dealt in turn.
+**Watch out** — the year's SVG has a margin all round (`viewBox="0 40 640 270"`, text from x=20 to 620): the italic 6 overhangs its advance and the outline is 3 px, and both were cut in the first version (the owner saw it at 2560 px). The banner is about 255 px tall at 1440 and 2560 (the picture is `clamp(18rem, 32vw, 30rem)` wide).
+**Watch out (the year)** — the wrap banner's year is an SVG `<text>` with `textLength`: it needs the display font loaded to look right, and its cover tiles are the first 12 to 32 of `status.figures.covers` dealt in turn.
 
 ---
 

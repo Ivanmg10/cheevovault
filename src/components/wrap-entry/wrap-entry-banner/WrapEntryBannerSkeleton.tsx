@@ -15,7 +15,7 @@ export default function WrapEntryBannerSkeleton({ label }: { label: string }) {
             <Skeleton radius="button" className="h-12 w-24" />
           </div>
         </div>
-        <Skeleton radius="none" className={`aspect-[640/330] ${BANNER_YEAR}`} />
+        <Skeleton radius="none" className={`aspect-[640/270] ${BANNER_YEAR}`} />
       </div>
     </div>
   )
