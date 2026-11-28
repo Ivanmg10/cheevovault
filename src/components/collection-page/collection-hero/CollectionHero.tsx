@@ -28,7 +28,7 @@ export const HERO_WASH = { backgroundImage: 'radial-gradient(ellipse at top left
 
 /** The latest game's colour behind the whole hero: strongest where the cover melts in, a breath of it at the text's corner. */
 const coverWash = (rgb: string) => ({
-  backgroundImage: `radial-gradient(ellipse at 88% 45%, rgb(${rgb} / 0.42), transparent 62%), radial-gradient(ellipse at top left, rgb(${rgb} / 0.2), transparent 55%)`,
+  backgroundImage: `radial-gradient(ellipse at 85% 45%, rgb(${rgb} / 0.62), transparent 78%), radial-gradient(ellipse at top left, rgb(${rgb} / 0.3), transparent 62%)`,
 })
 
 /**
