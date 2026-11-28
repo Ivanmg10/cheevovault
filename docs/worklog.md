@@ -36,6 +36,15 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 
 
+
+## 2026-11-28 — Collection hero figures a size smaller (`feat/171-collection`)
+
+**Did** — `Figure look="display"` gets `compact` (the same display italic, number `clamp(1.75rem, 2.6vw, 2.75rem)`); the collection hero's figures use it.
+**Why** — the owner found the numbers too big and asked whether to put them in chips.
+**Decisions** — kept them free, no chips: the blurred ground already carries the card, and a box per number would add four shapes over it. Chips remain a one-line change if the owner prefers them.
+
+---
+
 ## 2026-11-28 — Collection hero on the blurred cover, figures on the right (`feat/171-collection`)
 
 **Did** — the `/coleccion` banner now rests on the latest 100 %'s cover, blurred (`collection-hero-backdrop/CollectionHeroBackdrop`, fed by `useCoverSrc`), and the figures and the latest game's link moved to the right, where the sharp cover was. Replaces the cover-colour wash made earlier the same day (`useCoverTint` removed). Skeleton redrawn to the new boxes.

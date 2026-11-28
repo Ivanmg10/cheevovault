@@ -61,12 +61,12 @@ export default function CollectionHero({ latest, counts, total, thisYear, year }
         </div>
 
         <div className="min-w-0 p-5 sm:p-7 pt-0 @min-[52rem]:pt-7 flex flex-col gap-4 justify-center @min-[52rem]:items-end">
-          <dl className="flex flex-wrap gap-x-9 gap-y-3 @min-[52rem]:justify-end">
-            <Figure term look="display" label={T.collectionPage.heroFigures.total} value={total} tone={figure(total)} />
-            <Figure term look="display" label={T.collectionPage.heroFigures.hardcore} value={counts.hc} tone={counts.hc > 0 ? 'hardcore' : 'muted'} />
-            <Figure term look="display" label={T.collectionPage.heroFigures.psn} value={counts.psn} tone={counts.psn > 0 ? 'psn' : 'muted'} />
-            {counts.xbox > 0 && <Figure term look="display" label={PLATFORM_NAME.xbox} value={counts.xbox} tone="xbox" />}
-            <Figure term look="display" label={T.collectionPage.inYear.replace('{year}', String(year))} value={thisYear} tone={thisYear > 0 ? 'accent' : 'muted'} />
+          <dl className="flex flex-wrap gap-x-7 gap-y-3 @min-[52rem]:justify-end">
+            <Figure term look="display" compact label={T.collectionPage.heroFigures.total} value={total} tone={figure(total)} />
+            <Figure term look="display" compact label={T.collectionPage.heroFigures.hardcore} value={counts.hc} tone={counts.hc > 0 ? 'hardcore' : 'muted'} />
+            <Figure term look="display" compact label={T.collectionPage.heroFigures.psn} value={counts.psn} tone={counts.psn > 0 ? 'psn' : 'muted'} />
+            {counts.xbox > 0 && <Figure term look="display" compact label={PLATFORM_NAME.xbox} value={counts.xbox} tone="xbox" />}
+            <Figure term look="display" compact label={T.collectionPage.inYear.replace('{year}', String(year))} value={thisYear} tone={thisYear > 0 ? 'accent' : 'muted'} />
           </dl>
           {top && (
             <Link
