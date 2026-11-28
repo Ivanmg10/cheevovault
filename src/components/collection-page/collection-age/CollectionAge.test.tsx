@@ -14,14 +14,14 @@ test('the median age in the figure, bars in steps of five years, how many games 
   expect(screen.getByText('30 years')).toBeInTheDocument()
   expect(screen.getByRole('group', { name: /Games by age when finished: 0 to 4 years: 1, 5 to 9 years: 0,.*30 years or more: 2/ })).toBeInTheDocument()
   expect(screen.getByText('30+')).toBeInTheDocument()
-  expect(screen.getByText(/Of 3 of your 4 games: those with a known release year/)).toBeInTheDocument()
+  expect(screen.getByText(/Release year known for 3 of 4 games/)).toBeInTheDocument()
   expect(container.querySelectorAll('span[style*="height"].bg-accent')).toHaveLength(1)
 })
 
 test('with no year known it says so and when it will show', () => {
   draw(null)
-  expect(screen.getByText('It will show once the release years of your games are known')).toBeInTheDocument()
-  expect(screen.getByText(/Of 0 of your 4 games/)).toBeInTheDocument()
+  expect(screen.getByText('We do not know the release year of any of your games yet.')).toBeInTheDocument()
+  expect(screen.getByText(/Release year known for 0 of 4 games/)).toBeInTheDocument()
 })
 
 test('a failed read offers to ask again', () => {

@@ -16,7 +16,7 @@ test('the busiest slot in the figure and the accent, a bar per three hours, said
   expect(screen.getByRole('group', { name: /Games at 100 % by hour of the day: 0 to 3 h: 0, 3 to 6 h: 0, 6 to 9 h: 1,/ })).toBeInTheDocument()
   const bars = [...container.querySelectorAll('span[style*="height"]')]
   expect(bars.map((b) => b.className.includes('bg-accent'))).toEqual([false, false, false, false, false, false, false, true])
-  expect(screen.getByText('Of 3 of your 4 games: those with a saved time of completion.')).toBeInTheDocument()
+  expect(screen.getByText('Time saved for 3 of 4 games.')).toBeInTheDocument()
 })
 
 test('with no time known it says when it will show', () => {

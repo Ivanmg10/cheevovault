@@ -98,7 +98,7 @@ test('first to last is made from the first days the route gave', () => {
   render(<CollectionPage />)
   const card = screen.getByRole('heading', { level: 2, name: en.collectionPage.span.title }).closest('div')!.parentElement!
   expect(within(card).getByText('The fastest').parentElement).toHaveTextContent('2 days')
-  expect(within(card).getByText('The one that took longest').parentElement).toHaveTextContent('5 days')
+  expect(within(card).getByText('The longest').parentElement).toHaveTextContent('5 days')
 })
 
 test('a failed read of the first days only affects its own card, which offers to ask again', () => {

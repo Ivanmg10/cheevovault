@@ -13,14 +13,14 @@ test('the fastest, the one that took longest and the usual, each with its days a
   const figure = (label: string) => screen.getByText(label).parentElement!
   expect(figure('The fastest')).toHaveTextContent('0 days')
   expect(figure('The fastest')).toHaveTextContent('Game 3, Apr 2 to Apr 2')
-  expect(figure('The one that took longest')).toHaveTextContent('11 days')
-  expect(figure('The one that took longest')).toHaveTextContent('Game 2, Mar 9 to Mar 20')
-  expect(figure('Typical for you')).toHaveTextContent('2 days')
+  expect(figure('The longest')).toHaveTextContent('11 days')
+  expect(figure('The longest')).toHaveTextContent('Game 2, Mar 9 to Mar 20')
+  expect(figure('Typically')).toHaveTextContent('2 days')
 })
 
 test('how many games it could tell of how many there are', () => {
   draw()
-  expect(screen.getByText('Of 3 of your 5 games: those whose first achievement date is saved.')).toBeInTheDocument()
+  expect(screen.getByText('First achievement date known for 3 of 5 games.')).toBeInTheDocument()
 })
 
 test('while the first days are read it keeps its room, and says nothing it does not know', () => {
@@ -33,7 +33,7 @@ test('while the first days are read it keeps its room, and says nothing it does 
 test('with none known it says when it will show', () => {
   draw({ spans: [] })
   expect(screen.getAllByText('None yet')).toHaveLength(3)
-  expect(screen.getByText('It will show once the dates of your first achievements are saved')).toBeInTheDocument()
+  expect(screen.getByText('No first achievement dates saved yet.')).toBeInTheDocument()
 })
 
 test('a failed read offers to ask again', () => {

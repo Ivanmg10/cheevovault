@@ -33,6 +33,18 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-11-28 — The collection page's copy, reviewed (`feat/171-collection`)
+
+**Did** — An antislop and copy pass over `T.collectionPage` (the owner: the texts did not convince them). 22 strings in nine
+languages: the lines that explained the obvious or boasted ("El orgullo: lo que casi nadie termina", "Para una app de
+RetroAchievements…", "Tus temporadas: el calendario dice cuándo, esto dice qué meses te tiran") now say what the chart
+shows; the notes "De 3 de tus 4 juegos: los que tienen…" are "Año de salida conocido en 3 de 4 juegos."; the empty states
+no longer promise in the future ("Saldrá cuando…") but say what is missing; "Lo normal en ti" is "Lo habitual", "El que más
+tiempo llevó" is "El más largo", the calendar's title is "Calendario de tus 100 %". Spanish and English by hand, the other
+seven translated from them keeping each file's register. The charts' titles, the figures' labels and the tooltips were left alone.
+
+---
+
 ## 2026-11-28 — The collection: "hardest" says it is being worked out; the hour chart's title (`feat/171-collection`)
 
 **Did** — "Lo más difícil que has acabado" used to show a quiet "it will show when…" while the difficulty of the finished

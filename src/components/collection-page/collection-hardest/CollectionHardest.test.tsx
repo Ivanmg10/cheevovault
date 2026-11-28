@@ -13,7 +13,7 @@ test('the hardest first: its real share in the figure, a row per game, how many 
   expect(screen.getByText('1.6%', { selector: 'span.font-display' })).toBeInTheDocument()
   expect(screen.getByText('of players have the platinum of Saints Row IV')).toBeInTheDocument()
   expect(screen.getByRole('group', { name: 'Share of players who have it: Saints Row IV: 1.6%, Jak 3: 4.2%' })).toBeInTheDocument()
-  expect(screen.getByText(/2 of your 4 games have the data/)).toBeInTheDocument()
+  expect(screen.getByText(/2 of 4 games have the data/)).toBeInTheDocument()
   expect(screen.getByText(/Vault Points difficulty/)).toBeInTheDocument()
 })
 
@@ -33,12 +33,12 @@ test('a game with no platinum says it is its rarest achievement', () => {
 test('with finished games but no difficulty yet it says it is being worked out, and keeps its boxes', () => {
   draw(null)
   expect(screen.getByRole('status')).toHaveTextContent(/Working out how hard your games were/)
-  expect(screen.queryByText('It will show once the rarity of your finished games is known')).not.toBeInTheDocument()
+  expect(screen.queryByText('No finished games with a known rarity yet.')).not.toBeInTheDocument()
 })
 
 test('with no finished games at all it says when it will show', () => {
   draw(null, { hardest: hardestOf([], null) })
-  expect(screen.getByText('It will show once the rarity of your finished games is known')).toBeInTheDocument()
+  expect(screen.getByText('No finished games with a known rarity yet.')).toBeInTheDocument()
 })
 
 test('while it is read it keeps its room', () => {

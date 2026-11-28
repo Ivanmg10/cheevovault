@@ -28,7 +28,7 @@ test('singular forms for one', () => {
 
 test('with nothing yet each line says when it will show, never a made-up number', () => {
   draw([])
-  expect(screen.getByText('It shows with two games')).toBeInTheDocument()
+  expect(screen.getByText('You need two games at 100 %')).toBeInTheDocument()
   expect(screen.getByText('Your first streak starts with your first game')).toBeInTheDocument()
   expect(screen.getByText('No games at 100% yet')).toBeInTheDocument()
 })

@@ -25,7 +25,7 @@ test('the median in the figure, the total beside it, a bar per game in its platf
 
 test('it says how many of the games have known hours and why the rest do not, never a made-up one', () => {
   draw({ 'steam:1': [['2026-11-21', 600]] })
-  expect(screen.getByText('We know the hours of 1 of your 4 games: the platforms do not give the hours from before we started saving them.')).toBeInTheDocument()
+  expect(screen.getByText('Hours known for 1 of 4 games. Platforms only give today’s total, so games finished before we started saving hours are left out.')).toBeInTheDocument()
 })
 
 test('a game of a few minutes is one hour, never zero', () => {
@@ -36,8 +36,8 @@ test('a game of a few minutes is one hour, never zero', () => {
 test('with none known the figure says unknown, the card keeps its note and explains that new 100 % will fill it', () => {
   draw({})
   expect(screen.getByText('Unknown', { selector: 'span.font-display' })).toBeInTheDocument()
-  expect(screen.getByText(/each new 100 % will show its hours here/)).toBeInTheDocument()
-  expect(screen.getByText(/We know the hours of 0 of your 4 games/)).toBeInTheDocument()
+  expect(screen.getByText(/from now on will show up here with its hours/)).toBeInTheDocument()
+  expect(screen.getByText(/Hours known for 0 of 4 games/)).toBeInTheDocument()
 })
 
 test('a game finished before its hours were kept is not drawn, even when the platform has a total today', () => {

@@ -6,7 +6,7 @@ test('a bar per weekday from Monday in the reader language, the most frequent in
   expect(screen.getByRole('group', { name: 'Games at 100% by weekday: Mon: 1, Tue: 0, Wed: 0, Thu: 0, Fri: 3, Sat: 1, Sun: 3' })).toBeInTheDocument()
   const bars = [...screen.getByRole('group').querySelectorAll('span[style*="height"]')]
   expect(bars.map((b) => b.className.includes('bg-accent'))).toEqual([false, false, false, false, true, false, true])
-  expect(screen.getByText('The day of your last achievement, on your clock.')).toBeInTheDocument()
+  expect(screen.getByText('Based on the day of your last achievement.')).toBeInTheDocument()
 })
 
 test('with no game no day is the most frequent', () => {
