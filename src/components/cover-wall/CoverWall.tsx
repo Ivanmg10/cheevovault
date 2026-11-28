@@ -20,7 +20,7 @@ export default function CoverWall({ arts }: { arts: string[] }) {
   if (tiles.length === 0) return null
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-10 pointer-events-none select-none">
-      <div className="absolute -inset-x-6 -inset-y-10 flex flex-wrap content-center gap-3 sm:gap-3.5 -rotate-[4deg] opacity-60">
+      <div className="absolute -inset-x-6 -inset-y-10 flex flex-wrap content-center gap-3 sm:gap-3.5 -rotate-[4deg] opacity-75">
         {tiles.map((src, i) => (
           <CoverTile key={i} src={src} size="size-16 sm:size-20" style={{ transform: `rotate(${(i % 2 ? 1 : -1) * (WALL_TILTS[i % WALL_TILTS.length] / 3)}deg)` }} />
         ))}

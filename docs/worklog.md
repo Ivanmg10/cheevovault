@@ -37,6 +37,17 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 
 
+
+## 2026-11-28 — Collection hero on a cover wall, the wrap banner's year in big (`feat/171-collection`)
+
+**Did** — from the banner canvas (`docs/designs.md`, 2026-11-28): the `/coleccion` hero is now the owner's pick **A, a wall of the player's finished games' covers** (`cover-wall/CoverWall`, the old wrap banner's wall made general: accent tint, no wrap gradient; art from `utils/coverArt.wallArt`, in the player's order), the title, the figures and the latest 100 %'s link on the left; its skeleton redrawn; the strip of the latest five and the key `collectionPage.latest` removed. Because the wall is now the collection's, the **wrap banner** got a new picture, **Wrap 1 "El año gigante"** (`wrap-entry/wrap-banner-year/WrapBannerYear`): the year in display italic, huge, its digits an SVG clip filled with the year's covers and tinted with its pair, an outline in the pair; the title is now short in the nine languages ("Ya está aquí", the year read first by a screen reader, hidden); `BANNER_PANEL` is a row from lg, its skeleton holds the picture's box (`BANNER_YEAR`). `WrapBannerWall`, `useCoverTint`/`useCoverSrc` and `CollectionHeroBackdrop` (the blurred-cover and tint attempts of the same day) are gone.
+**Why** — the owner did not like the blurred-cover banner, liked the wall (A), and asked that the wrap not clash with it.
+**Decisions** — the wall is the collection's, the year in big is the wrap's: two banners, two looks. No fake data in the SVG: without art the digits are the pair alone.
+**Open** — the owner checks both on the preview; the wrap banner only shows from 25 December (or with `WRAP_PREVIEW`), so on 2026-11-28 it was checked locally with the date fixed to 26 December and the status answer faked in the browser (nothing written). The wrap's own pages did not change.
+**Watch out** — the wrap banner's year is an SVG `<text>` with `textLength`: it needs the display font loaded to look right, and its cover tiles are the first 12 to 32 of `status.figures.covers` dealt in turn.
+
+---
+
 ## 2026-11-28 — Collection hero figures a size smaller (`feat/171-collection`)
 
 **Did** — `Figure look="display"` gets `compact` (the same display italic, number `clamp(1.75rem, 2.6vw, 2.75rem)`); the collection hero's figures use it.
