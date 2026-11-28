@@ -14,10 +14,10 @@ beforeEach(() => {
 
 test('answers the viewer own facts, with the PlayStation account they linked, never cached', async () => {
   ;(getServerSession as jest.Mock).mockResolvedValue({ user: { id: '7', psnaccountid: 'acc' } })
-  ;(loadCollectionFacts as jest.Mock).mockResolvedValue({ hardest: { 'psn:1': { rarity: 1.6, platinum: true } }, years: {} })
+  ;(loadCollectionFacts as jest.Mock).mockResolvedValue({ hardest: { 'psn:1': { rarity: 1.6, platinum: true, hardness: 1.4 } }, years: {} })
   const res = await GET()
   expect(res.status).toBe(200)
-  expect(bodyOf(res)).toEqual({ hardest: { 'psn:1': { rarity: 1.6, platinum: true } }, years: {} })
+  expect(bodyOf(res)).toEqual({ hardest: { 'psn:1': { rarity: 1.6, platinum: true, hardness: 1.4 } }, years: {} })
   expect(res.headers.get('Cache-Control')).toBe('private, no-store')
   expect(loadCollectionFacts).toHaveBeenCalledWith(7, 'acc')
 })

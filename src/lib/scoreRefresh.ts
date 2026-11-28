@@ -112,6 +112,10 @@ type StoredRow = {
   flag: 'suspect' | 'cleared' | null
   /** NULL until the game is read once after migration 053 (RARITY_UNKNOWN when it has no rarity). */
   rarest: number | null
+  /** NULL until the game is read once after migration 054 (RARITY_UNKNOWN when it has no rarity). */
+  hardness: number | null
+  /** Every achievement earned: the only games the collection page ranks by hardness, so the only ones read for it. */
+  finished: boolean
 }
 
 type UserRow = {
@@ -135,9 +139,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 /**
  * A game scored before migration 053 (or only provisionally) has no `rarest` yet: it is read once more, at the
  * platform's pace like the RA hours backfill, and the read fills it (RARITY_UNKNOWN when no rarity is known, so a
- * game with none, such as an Xbox 360 one, is not read again for that alone).
+ * game with none, such as an Xbox 360 one, is not read again for that alone). A finished game with no `hardness`
+ * (scored before migration 054, which sets it to RARITY_UNKNOWN where `rarest` already says there is no rarity)
+ * rides the same pending: one read fills both. An unfinished one is filled by the read that follows its next unlock.
  */
-export const rarityPending = (row: { rarest: number | null }) => row.rarest === null
+export const rarityPending = (row: { rarest: number | null; hardness?: number | null; finished?: boolean }) =>
+  row.rarest === null || (row.finished === true && row.hardness === null)
 
 /**
  * The RA games that already have hours kept (#227). Null when it cannot be read (migration 052 not applied, a
@@ -321,12 +328,13 @@ export function classifyFailure(source: GameSource, err: unknown): FillError {
   return 'unavailable'
 }
 
-type Write = { game_id: number; title: string; points: number; earned: number; total: number; completed: boolean; provisional: boolean; flag: string | null; change_key: string; unlocks: ScoreUnlock[]; rarest: number | null }
+type Write = { game_id: number; title: string; points: number; earned: number; total: number; completed: boolean; provisional: boolean; flag: string | null; change_key: string; unlocks: ScoreUnlock[]; rarest: number | null; hardness: number | null }
 
 function toWrite(c: Candidate, score: GameScore, provisional: boolean, flag: string | null): Write {
   // A stand-in has not read the achievements: no rarity yet (NULL). A real read with none known is RARITY_UNKNOWN.
   const rarest = provisional ? null : (score.rarest ?? RARITY_UNKNOWN)
-  return { game_id: c.id, title: c.title, points: score.points, earned: score.earned, total: score.total, completed: score.completed, provisional, flag, change_key: c.changeKey, unlocks: score.unlocks, rarest }
+  const hardness = provisional ? null : (score.hardness ?? RARITY_UNKNOWN)
+  return { game_id: c.id, title: c.title, points: score.points, earned: score.earned, total: score.total, completed: score.completed, provisional, flag, change_key: c.changeKey, unlocks: score.unlocks, rarest, hardness }
 }
 
 /**
@@ -357,7 +365,7 @@ async function refreshSource(
     .sort((a, b) => b.changeKey.localeCompare(a.changeKey))
 
   const rows = await queryRows<StoredRow>(
-    `SELECT game_id, account, title, points, change_key, rules_version, provisional, flag, rarest FROM score_games WHERE user_id = $1 AND source = $2`,
+    `SELECT game_id, account, title, points, change_key, rules_version, provisional, flag, rarest, hardness, (total > 0 AND earned >= total) AS finished FROM score_games WHERE user_id = $1 AND source = $2`,
     [userId, plan.source],
   )
   const stored = new Map(rows.map((r) => [Number(r.game_id), r]))
@@ -415,13 +423,13 @@ async function refreshSource(
 
   if (writes.length > 0) {
     await pool.query(
-      `INSERT INTO score_games (user_id, source, game_id, account, title, points, earned, total, completed, provisional, flag, change_key, unlocks, rarest, rules_version, updated_at)
-       SELECT $1, $2, w.game_id, $3, w.title, w.points, w.earned, w.total, w.completed, w.provisional, w.flag, w.change_key, w.unlocks, w.rarest, $4, now()
-       FROM jsonb_to_recordset($5::jsonb) AS w(game_id bigint, title text, points int, earned int, total int, completed boolean, provisional boolean, flag text, change_key text, unlocks jsonb, rarest real)
+      `INSERT INTO score_games (user_id, source, game_id, account, title, points, earned, total, completed, provisional, flag, change_key, unlocks, rarest, hardness, rules_version, updated_at)
+       SELECT $1, $2, w.game_id, $3, w.title, w.points, w.earned, w.total, w.completed, w.provisional, w.flag, w.change_key, w.unlocks, w.rarest, w.hardness, $4, now()
+       FROM jsonb_to_recordset($5::jsonb) AS w(game_id bigint, title text, points int, earned int, total int, completed boolean, provisional boolean, flag text, change_key text, unlocks jsonb, rarest real, hardness real)
        ON CONFLICT (user_id, source, game_id) DO UPDATE SET
          account = EXCLUDED.account, title = EXCLUDED.title, points = EXCLUDED.points, earned = EXCLUDED.earned, total = EXCLUDED.total,
          completed = EXCLUDED.completed, provisional = EXCLUDED.provisional, flag = EXCLUDED.flag, change_key = EXCLUDED.change_key,
-         unlocks = EXCLUDED.unlocks, rarest = EXCLUDED.rarest, rules_version = EXCLUDED.rules_version, updated_at = now()`,
+         unlocks = EXCLUDED.unlocks, rarest = EXCLUDED.rarest, hardness = EXCLUDED.hardness, rules_version = EXCLUDED.rules_version, updated_at = now()`,
       [userId, plan.source, plan.account, RULES_VERSION, JSON.stringify(writes)],
     )
   }

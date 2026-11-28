@@ -22,7 +22,7 @@ beforeEach(() => {
 
 test('reads the facts of the signed-in player: the hardest trophies and the release years', async () => {
   signedIn('authenticated')
-  const facts = { hardest: { 'psn:1': { rarity: 1.6, platinum: true } }, years: { 'ra:5': 1998 } }
+  const facts = { hardest: { 'psn:1': { rarity: 1.6, platinum: true, hardness: 1.4 } }, years: { 'ra:5': 1998 } }
   read.mockResolvedValue(facts)
   const { result } = renderHook(() => useCollectionFacts())
   expect(result.current.isLoading).toBe(true)

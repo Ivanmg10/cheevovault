@@ -9,10 +9,12 @@ export type CollectionFacts = { hardest: HardFacts; years: ReleaseYears }
 
 /**
  * Two things the app keeps, answered from the database only (never a platform).
- * - How rare the hardest achievement of each finished game is. PlayStation games keep their platinum's rarity when
- *   they have one earned (`psn_trophies.rarity`, migrations/048), which reads better ("has the platinum"); every
- *   other game, and a PlayStation one with no platinum, takes `score_games.rarest`, the lowest rarity among the
- *   achievements the player earned, written by the score refresh (migrations/053; null or -1 means unknown).
+ * - How hard the hardest achievement of each finished game is: `score_games.hardness`, the Vault Points' own
+ *   relative rarity of the rarest earned achievement, so platforms compare (migrations/054; null or -1 is unknown,
+ *   and a game without it is not ranked). Next to it, the share of players to read: a PlayStation game keeps its
+ *   platinum's rarity when it has one earned (`psn_trophies.rarity`, migrations/048), which reads better ("has the
+ *   platinum"); every other game, and a PlayStation one with no platinum, takes `score_games.rarest`, the lowest rarity
+ *   among the achievements the player earned (migrations/053).
  * - The release year of each game: `game_release` first (one row per game, filled by the platforms' reads), then
  *   the years the player's groups looked up for their decade filter (`game_group_items.release_year`, migrations/023).
  * The player's own rows only; a hidden game is left out.
@@ -32,9 +34,9 @@ export async function loadCollectionFacts(userId: number, psnAccountId?: string 
           [psnAccountId],
         )
       : Promise.resolve([]),
-    queryRows<{ source: GameSource; game_id: string; rarest: number }>(
-      `SELECT g.source, g.game_id, g.rarest FROM score_games g
-        WHERE g.user_id = $1 AND g.rarest > 0 AND g.total > 0 AND g.earned >= g.total AND ${notHidden('g')}`,
+    queryRows<{ source: GameSource; game_id: string; rarest: number; hardness: number }>(
+      `SELECT g.source, g.game_id, g.rarest, g.hardness FROM score_games g
+        WHERE g.user_id = $1 AND g.rarest > 0 AND g.hardness > 0 AND g.total > 0 AND g.earned >= g.total AND ${notHidden('g')}`,
       [userId],
     ),
     queryRows<{ source: GameSource; game_id: string; year: number }>(
@@ -53,13 +55,12 @@ export async function loadCollectionFacts(userId: number, psnAccountId?: string 
   ])
 
   const hardest: HardFacts = {}
+  for (const r of scored) hardest[gameKey(r.source, Number(r.game_id))] = { rarity: r.rarest, platinum: false, hardness: r.hardness }
+  // A PlayStation game's share of players is its platinum's (else its rarest trophy's); the order stays the hardness's.
   for (const r of trophies) {
+    const key = gameKey('psn', r.game_id)
     const rarity = r.platinum ?? r.rarest
-    if (rarity !== null) hardest[gameKey('psn', r.game_id)] = { rarity, platinum: r.platinum !== null }
-  }
-  for (const r of scored) {
-    const key = gameKey(r.source, Number(r.game_id))
-    hardest[key] ??= { rarity: r.rarest, platinum: false }
+    if (hardest[key] && rarity !== null) hardest[key] = { ...hardest[key], rarity, platinum: r.platinum !== null }
   }
   const years: ReleaseYears = {}
   for (const r of grouped) years[gameKey(r.source, r.game_id)] = r.year

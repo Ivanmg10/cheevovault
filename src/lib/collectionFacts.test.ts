@@ -13,31 +13,43 @@ beforeEach(() => jest.clearAllMocks())
 const answer = (trophies: unknown[], scored: unknown[], kept: unknown[], grouped: unknown[]) =>
   query.mockResolvedValueOnce(trophies).mockResolvedValueOnce(scored).mockResolvedValueOnce(kept).mockResolvedValueOnce(grouped)
 
-test('a PlayStation game takes its platinum rarity, else its rarest earned trophy', async () => {
-  answer([{ game_id: 11, platinum: 1.6, rarest: 0.9 }, { game_id: 12, platinum: null, rarest: 7.5 }, { game_id: 13, platinum: null, rarest: null }], [], [], [])
-  expect((await loadCollectionFacts(4, 'acc')).hardest).toEqual({ 'psn:11': { rarity: 1.6, platinum: true }, 'psn:12': { rarity: 7.5, platinum: false } })
+test('a PlayStation game shows its platinum share, else its rarest earned trophy, and ranks by the hardness the score kept', async () => {
+  answer(
+    [{ game_id: 11, platinum: 1.6, rarest: 0.9 }, { game_id: 12, platinum: null, rarest: 7.5 }, { game_id: 13, platinum: null, rarest: null }],
+    [{ source: 'psn', game_id: '11', rarest: 0.9, hardness: 1.8 }, { source: 'psn', game_id: '12', rarest: 7.5, hardness: 0.6 }, { source: 'psn', game_id: '13', rarest: 3, hardness: 0.9 }],
+    [],
+    [],
+  )
+  expect((await loadCollectionFacts(4, 'acc')).hardest).toEqual({
+    'psn:11': { rarity: 1.6, platinum: true, hardness: 1.8 },
+    'psn:12': { rarity: 7.5, platinum: false, hardness: 0.6 },
+    'psn:13': { rarity: 3, platinum: false, hardness: 0.9 },
+  })
 })
 
-test('every other platform takes the rarest earned achievement the score refresh kept; a platinum is never overridden', async () => {
+test('every platform brings its rarest share and its hardness from the score refresh', async () => {
   answer(
-    [{ game_id: 11, platinum: 1.6, rarest: 0.9 }],
+    [],
     [
-      { source: 'steam', game_id: '620', rarest: 2.4 },
-      { source: 'ra', game_id: '5', rarest: 0.7 },
-      { source: 'psn', game_id: '11', rarest: 0.9 },
-      { source: 'psn', game_id: '14', rarest: 12 },
-      { source: 'xbox', game_id: '3', rarest: 30 },
+      { source: 'steam', game_id: '620', rarest: 2.4, hardness: 1.2 },
+      { source: 'ra', game_id: '5', rarest: 0.7, hardness: 2.1 },
+      { source: 'xbox', game_id: '3', rarest: 30, hardness: 0.3 },
     ],
     [],
     [],
   )
   expect((await loadCollectionFacts(4, 'acc')).hardest).toEqual({
-    'psn:11': { rarity: 1.6, platinum: true },
-    'steam:620': { rarity: 2.4, platinum: false },
-    'ra:5': { rarity: 0.7, platinum: false },
-    'psn:14': { rarity: 12, platinum: false },
-    'xbox:3': { rarity: 30, platinum: false },
+    'steam:620': { rarity: 2.4, platinum: false, hardness: 1.2 },
+    'ra:5': { rarity: 0.7, platinum: false, hardness: 2.1 },
+    'xbox:3': { rarity: 30, platinum: false, hardness: 0.3 },
   })
+})
+
+test('a PlayStation game with trophies but no hardness yet is not ranked, and the scored query asks for a hardness above zero', async () => {
+  answer([{ game_id: 11, platinum: 1.6, rarest: 0.9 }], [], [], [])
+  expect((await loadCollectionFacts(4, 'acc')).hardest).toEqual({})
+  expect(query.mock.calls[1][0]).toContain('g.hardness > 0')
+  expect(query.mock.calls[1][0]).toContain('g.rarest > 0')
 })
 
 test('a release year comes from game_release first, then from the years a group looked up', async () => {
@@ -74,4 +86,5 @@ test('every column it reads is in the migrations that make them', () => {
   for (const column of ['user_id', 'source', 'game_id', 'earned', 'total']) expect(scored).toMatch(new RegExp(`\\b${column}\\b`))
   const facts = readFileSync('migrations/053_collection_facts.sql', 'utf8')
   for (const column of ['rarest', 'game_release', 'year', 'checked_at']) expect(facts).toMatch(new RegExp(`\\b${column}\\b`))
+  expect(readFileSync('migrations/054_collection_hardness.sql', 'utf8')).toMatch(/ADD COLUMN IF NOT EXISTS hardness REAL/)
 })

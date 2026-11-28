@@ -59,7 +59,7 @@ const storedTrophies = (trophies: unknown[]) => psnGameTrophies.mockResolvedValu
 const user = (over: Record<string, unknown>) => ({ id: 7, rausername: null, raid: null, steamid: null, psnaccountid: null, xboxxuid: null, preferences: {}, ...over })
 
 let stored: Record<string, unknown>[]
-let writes: { game_id: number; provisional: boolean; points: number; unlocks: [number, number][]; rarest: number | null }[]
+let writes: { game_id: number; provisional: boolean; points: number; unlocks: [number, number][]; rarest: number | null; hardness: number | null }[]
 let kept: number[] | null
 let userRow: Record<string, unknown>
 /** Null: the hours query fails (migration 052 not applied). */
@@ -112,17 +112,23 @@ describe('the rarest earned achievement and the release years (#171)', () => {
     expect(writes).toEqual([expect.objectContaining({ game_id: 1, rarest: 30 })])
   })
 
+  it('writes its hardness with it: the rarest earned (30 %) against the commonest of the game (60 %), the points rule', async () => {
+    await refreshScore(7, Date.now() + 10_000)
+    expect(writes[0].hardness).toBeCloseTo(Math.log10(2))
+  })
+
   it('a game read with no rarity known stores the sentinel, not NULL', async () => {
     storedTrophies([noRarity])
     await refreshScore(7, Date.now() + 10_000)
     expect(writes[0].rarest).toBe(-1)
+    expect(writes[0].hardness).toBe(-1)
   })
 
   it('a stand-in from the list has no rarity yet (NULL)', async () => {
     stored = []
     await refreshScore(7, Date.now() - 1)
     expect(writes.length).toBeGreaterThan(0)
-    expect(writes.every((w) => w.provisional && w.rarest === null)).toBe(true)
+    expect(writes.every((w) => w.provisional && w.rarest === null && w.hardness === null)).toBe(true)
   })
 
   it('a current game scored before migration 053 (NULL) is read once more, and a game with the sentinel is not', async () => {
@@ -139,6 +145,25 @@ describe('the rarest earned achievement and the release years (#171)', () => {
     expect(rarityPending({ rarest: null })).toBe(true)
     expect(rarityPending({ rarest: -1 })).toBe(false)
     expect(rarityPending({ rarest: 0.4 })).toBe(false)
+  })
+
+  it('a finished game with a rarity but no hardness (scored before migration 054) rides the same pending, once', () => {
+    expect(rarityPending({ rarest: 5, hardness: null, finished: true })).toBe(true)
+    expect(rarityPending({ rarest: 5, hardness: 0.3, finished: true })).toBe(false)
+    // No rarity at all was marked by the migration itself; an unfinished game is filled by its next read.
+    expect(rarityPending({ rarest: -1, hardness: -1, finished: true })).toBe(false)
+    expect(rarityPending({ rarest: 5, hardness: null, finished: false })).toBe(false)
+  })
+
+  it('a current finished game with no hardness is read once more, and then is current', async () => {
+    stored[0].hardness = null
+    stored[0].finished = true
+    await refreshScore(7, Date.now() + 10_000)
+    expect(writes.map((w) => w.game_id).sort()).toEqual([1, 2])
+    stored[0].hardness = 0.3
+    writes = []
+    await refreshScore(7, Date.now() + 10_000)
+    expect(writes.map((w) => w.game_id)).toEqual([1])
   })
 
   describe('RA', () => {

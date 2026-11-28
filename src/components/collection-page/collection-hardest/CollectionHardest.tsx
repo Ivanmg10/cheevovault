@@ -9,20 +9,24 @@ import CollectionRows from '../collection-rows/CollectionRows'
 import CollectionTip from '../collection-tip/CollectionTip'
 import CollectionTipPlatform from '../collection-tip-platform/CollectionTipPlatform'
 
-// The bars say how many players have it, on a scale of up to a tenth of them: the rarer, the shorter.
-const SCALE = 10
-
 /**
- * "The hardest you have finished": the games whose hardest trophy the fewest players have, the rarest first. It is
- * a PlayStation game's platinum share when it has one and the rarest earned achievement's otherwise, on every platform
- * (`score_games.rarest`, kept by the score refresh); the note says how many finished games have it.
+ * "The hardest you have finished": the games ordered by the Vault Points' own difficulty (`score_games.hardness`: how
+ * much rarer the game's hardest achievement is than its most common one), so a trophy %, a Steam global % and an RA share
+ * compare. The bar follows it, scaled to the hardest; each row shows the real share of players (a PlayStation game's
+ * platinum when it has one, the rarest earned achievement's otherwise). The note says how many finished games have it.
  */
+/** How many times rarer, from the hardness (a power of ten): one decimal under ten, whole above. */
+const timesRarer = (hardness: number, lang: string) => {
+  const n = 10 ** hardness
+  return n.toLocaleString(lang, { maximumFractionDigits: n >= 10 ? 0 : 1 })
+}
+
 export default function CollectionHardest({ hardest, loading, error, onRetry }: { hardest: ReturnType<typeof hardestOf>; loading: boolean; error: boolean; onRetry: () => void }) {
   const { T, lang } = useLanguage()
   const t = T.collectionPage.charts.hardest
   const share = (rarity: number) => `${formatRarity(rarity, lang)}%`
   const top = hardest.list[0]
-  const scale = Math.max(SCALE, ...hardest.list.map((r) => r.rarity))
+  const scale = top?.hardness ?? 1
 
   return (
     <CollectionChart
@@ -41,12 +45,13 @@ export default function CollectionHardest({ hardest, loading, error, onRetry }: 
         rows={hardest.list.map((r) => ({
           key: r.game.key,
           label: r.game.title,
-          share: r.rarity / scale,
+          share: r.hardness / scale,
           value: share(r.rarity),
           tone: r.game.source,
           name: `${r.game.title}: ${share(r.rarity)}`,
           tip: (
             <CollectionTip title={r.game.title} lead={<Facts items={[share(r.rarity), r.platinum && T.psn.platinum]} />}>
+              <span className="text-text-secondary">{t.times.replace('{n}', timesRarer(r.hardness, lang))}</span>
               <CollectionTipPlatform source={r.game.source} />
             </CollectionTip>
           ),
