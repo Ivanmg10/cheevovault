@@ -70,6 +70,23 @@ export async function loadPlaytimeRows(userId: number | string, source: Playtime
   return rows.map((r: { game_key: string; day: string; minutes: number }) => ({ gameKey: r.game_key, day: r.day, minutes: r.minutes }))
 }
 
+/**
+ * The rows of a window ('YYYY-MM-DD', both inclusive) plus, per game, its last row before it: the baseline
+ * `minutesInRange` subtracts. Throws when the table cannot be read.
+ */
+export async function loadPlaytimeWindow(userId: number | string, source: PlaytimeSource, fromDay: string, toDay: string): Promise<PlaytimeRow[]> {
+  const { rows } = await pool.query(
+    `SELECT game_key, to_char(day, 'YYYY-MM-DD') AS day, minutes FROM playtime_days
+      WHERE user_id = $1 AND source = $2 AND day <= $4::date
+        AND (day >= $3::date
+             OR day = (SELECT max(p.day) FROM playtime_days p
+                        WHERE p.user_id = $1 AND p.source = $2 AND p.game_key = playtime_days.game_key AND p.day < $3::date))
+      ORDER BY game_key, day`,
+    [userId, source, fromDay, toDay],
+  )
+  return rows.map((r: { game_key: string; day: string; minutes: number }) => ({ gameKey: r.game_key, day: r.day, minutes: r.minutes }))
+}
+
 /** The latest total kept for each game of one platform, and their sum. */
 export type KnownPlaytime = { total: number; games: Record<string, number> }
 

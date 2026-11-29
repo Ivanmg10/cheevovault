@@ -1,0 +1,34 @@
+import { isClosedPeriod, periodRange } from './periodRange'
+
+const at = (iso: string) => Date.parse(iso) / 1000
+
+test('a day is 24 hours from its UTC midnight', () => {
+  expect(periodRange('day', '2026-11-21')).toEqual({ from: at('2026-11-21T00:00:00Z'), to: at('2026-11-22T00:00:00Z') })
+})
+
+test('a week is seven days from its Monday', () => {
+  expect(periodRange('week', '2026-11-23')).toEqual({ from: at('2026-11-23T00:00:00Z'), to: at('2026-11-30T00:00:00Z') })
+})
+
+test('a month runs to the 1st of the next, across a year end too', () => {
+  expect(periodRange('month', '2026-11-01')).toEqual({ from: at('2026-11-01T00:00:00Z'), to: at('2026-12-01T00:00:00Z') })
+  expect(periodRange('month', '2026-12-01')).toEqual({ from: at('2026-12-01T00:00:00Z'), to: at('2027-01-01T00:00:00Z') })
+  expect(periodRange('month', '2028-02-01')).toEqual({ from: at('2028-02-01T00:00:00Z'), to: at('2028-03-01T00:00:00Z') })
+})
+
+test('a week not on a Monday, a month not on the 1st and a bad date are null', () => {
+  expect(periodRange('week', '2026-11-24')).toBeNull()
+  expect(periodRange('month', '2026-11-02')).toBeNull()
+  expect(periodRange('day', '2026-02-30')).toBeNull()
+  expect(periodRange('day', '2026-2-3')).toBeNull()
+  expect(periodRange('day', 'nope')).toBeNull()
+})
+
+test('a period is closed once its end has passed', () => {
+  const now = Date.parse('2026-11-25T12:00:00Z')
+  expect(isClosedPeriod('day', '2026-11-24', now)).toBe(true)
+  expect(isClosedPeriod('day', '2026-11-25', now)).toBe(false)
+  expect(isClosedPeriod('week', '2026-11-23', now)).toBe(false)
+  expect(isClosedPeriod('month', '2026-10-01', now)).toBe(true)
+  expect(isClosedPeriod('week', '2026-11-24', now)).toBe(false)
+})
