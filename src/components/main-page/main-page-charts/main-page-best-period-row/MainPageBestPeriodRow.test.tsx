@@ -28,11 +28,16 @@ test('shows the period, when it was and its total, and reports clicks', () => {
   expect(onClick).toHaveBeenCalled()
 })
 
-test('is a plain button unless it expands, and announces its state when it does', () => {
-  const { rerender } = render(row())
-  expect(screen.getByRole('button').getAttribute('aria-expanded')).toBeNull()
-  rerender(row({ expanded: false }))
-  expect(screen.getByRole('button').getAttribute('aria-expanded')).toBe('false')
-  rerender(row({ expanded: true }))
-  expect(screen.getByRole('button').getAttribute('aria-expanded')).toBe('true')
+test('without onClick it is only shown: no button, no hover', () => {
+  render(row({ onClick: undefined }))
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  expect(screen.getByText('Best day').closest('div')?.className).not.toMatch(/hover:/)
+  expect(screen.getByText('120')).toBeInTheDocument()
+})
+
+test('busy puts a spinner where the unit is and marks the button busy', () => {
+  const { container } = render(row({ busy: true }))
+  expect(screen.getByRole('button')).toHaveAttribute('aria-busy', 'true')
+  expect(screen.queryByText('pts')).not.toBeInTheDocument()
+  expect(container.querySelector('.animate-spin')).not.toBeNull()
 })

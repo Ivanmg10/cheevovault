@@ -166,7 +166,8 @@ it sets `users.email_verified_at` (`migrations/017_email_verification.sql`).
 ## Admin panel
 
 Everything lives in `src/lib/adminAuth.ts`; every admin route starts with
-`requireAdmin(req)`.
+`requireAdmin(req)`, except `GET /api/admin/psn/alerts`, which uses `requireAdminRole()` (no unlock: it answers only
+labels and dates for the warning strip).
 
 - **Two locks.** The admin flag is read fresh from the DB, and the panel must be
   **unlocked with the admin's own password and a one-time code** (`POST /api/admin/unlock`,
@@ -178,7 +179,9 @@ Everything lives in `src/lib/adminAuth.ts`; every admin route starts with
   bound to the admin and to their password hash (a password change ends it).
   Without it the endpoints answer `403 reauth-required` and the panel shows the
   password form, so a stolen or unattended session reads no one's data.
-  Do not add an admin endpoint that skips `requireAdmin(req)`.
+  Do not add an admin endpoint that skips `requireAdmin(req)`. The one exception is `GET /api/admin/psn/alerts` (2026-11-29,
+  the owner's decision): the strip warning that an NPSSO is about to die must show to an admin without the unlock, which lasts 15
+  minutes and only on `/api/admin`; it answers labels, kinds, days and dates, never a token, NPSSO, hint or online ID.
 - **The panel is a working tool in a dialog (#165, 2026-11-13).** `AdminPanelModal` is `md` while locked (the lock flow is untouched) and `2xl`
   once unlocked, with `Tabs` across the top: **Users**, **PlayStation**, **Rankings**, **Log** (one tab's content at a time, each with its own skeleton,
   loaded when the tab opens). The toolbar belongs to the tab's head, never `sticky` inside the padded scroll box (the cards scrolled through it).

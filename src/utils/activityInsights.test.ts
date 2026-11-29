@@ -1,4 +1,4 @@
-import { activityJournal, compareMonths, playHabits, unlockTime } from './activityInsights'
+import { compareMonths, playHabits, unlockTime } from './activityInsights'
 import { localDay } from './dates'
 import type { RecentAchievement } from '@/types/types'
 
@@ -57,23 +57,5 @@ describe('compareMonths', () => {
 
   test('on the 31st, a 30-day month is compared whole', () => {
     expect(compareMonths([], new Date(2026, 9, 31, 12)).throughDay).toBe(30)
-  })
-})
-
-describe('activityJournal', () => {
-  test('the last days with unlocks, newest first, games busiest first', () => {
-    const days = activityJournal(
-      [
-        unlock(new Date(2026, 9, 15, 10), { GameID: 1, GameTitle: 'Old' }),
-        unlock(new Date(2026, 9, 17, 9), { GameID: 2, GameTitle: 'BO2', Source: 'psn' }),
-        unlock(new Date(2026, 9, 17, 10), { GameID: 3, GameTitle: 'Colosseum' }),
-        unlock(new Date(2026, 9, 17, 11), { GameID: 3, GameTitle: 'Colosseum' }),
-        unlock(new Date(2026, 9, 16, 10), { GameID: 2, GameTitle: 'BO2', Source: 'psn' }),
-      ],
-      2,
-    )
-    expect(days.map((d) => d.day)).toEqual(['2026-10-17', '2026-10-16'])
-    expect(days[0].total).toBe(3)
-    expect(days[0].games.map((g) => [g.title, g.count, g.source])).toEqual([['Colosseum', 2, 'ra'], ['BO2', 1, 'psn']])
   })
 })

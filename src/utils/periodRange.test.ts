@@ -1,4 +1,4 @@
-import { isClosedPeriod, periodRange } from './periodRange'
+import { isClosedPeriod, periodRange, startedWithinYear } from './periodRange'
 
 const at = (iso: string) => Date.parse(iso) / 1000
 
@@ -31,4 +31,10 @@ test('a period is closed once its end has passed', () => {
   expect(isClosedPeriod('week', '2026-11-23', now)).toBe(false)
   expect(isClosedPeriod('month', '2026-10-01', now)).toBe(true)
   expect(isClosedPeriod('week', '2026-11-24', now)).toBe(false)
+})
+
+test('a period is within the year when it started less than 365 days ago', () => {
+  const now = Date.parse('2026-11-25T12:00:00Z')
+  expect(startedWithinYear('2025-11-26', now)).toBe(true)
+  expect(startedWithinYear('2025-11-24', now)).toBe(false)
 })

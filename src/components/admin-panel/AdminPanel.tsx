@@ -22,19 +22,22 @@ const DeleteConfirmDialog = dynamic(() => import('@/components/groups/delete-con
 /** What the panel is showing, for a container that sizes itself to it. */
 export type AdminPanelMode = 'loading' | 'locked' | 'open'
 
-type AdminTab = 'users' | 'psn' | 'rankings' | 'log'
+export type AdminTab = 'users' | 'psn' | 'rankings' | 'log'
 
 const TABS_ID = 'admin-tabs'
 
 export default function AdminPanel({
   onModeChange,
+  initialTab = 'users',
 }: {
   onModeChange?: (mode: AdminPanelMode) => void
+  /** The tab it opens on (the warning strip's link goes to PlayStation). */
+  initialTab?: AdminTab
 } = {}) {
   const { data: session } = useSession()
   const currentAdminId = Number(session?.user?.id)
   const { users, loading, error, locked, reload, unlocked, lockNow, created, changed, toggleAdmin, remove } = useAdminUsers(currentAdminId)
-  const [tab, setTab] = useState<AdminTab>('users')
+  const [tab, setTab] = useState<AdminTab>(initialTab)
   const [createOpen, setCreateOpen] = useState(false)
   const [editUser, setEditUser] = useState<AdminUser | null>(null)
   const [deleteUser, setDeleteUser] = useState<AdminUser | null>(null)

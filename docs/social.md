@@ -119,6 +119,20 @@ decisions: `docs/rankings-plan.md`; layout: `docs/architecture.md` → Vault Poi
 - **Later** (from the roadmap): ownership verification (the user found code-in-bio clumsy; revisit
   with care), a history chart, and CheevoVault's own achievements (advice: they should not give points).
 
+### The home's Activity section reads the rankings' numbers (#230, 2026-11-29)
+
+- **Best performance** (best day, week and month per platform) is **Vault Points over the whole history**, the same numbers
+  as the rankings: UTC days, Monday-UTC weeks. `src/lib/bestPeriods.ts` reads `score_periods` (weeks, months) and `score_games`
+  (days, from the unlocks by day times the stack factor), with `psnVerifiedFor`, `notHidden` and the Xbox gate;
+  `GET /api/me/best-periods`, database only. An unverified PSN is absent (the card shows `PsnUnverifiedLine`).
+- **A click on a period lists its achievements** (`GET /api/me/period-achievements`): RA through `raCache`
+  (`periodAchievements_v1`, 30 days once the period is closed, 15 minutes while open), Steam from `steam_unlocks` and PSN from the
+  stored trophies. Always the viewer's own. Xbox is cut from the year the browser already holds, so an older period is not a button.
+- **Most hours** (`GET /api/me/recent-hours`, `src/lib/recentHours.ts`) is the last 30 days of `playtime_days` (kept from
+  2026-11-21, migration 050), top 20 per platform; Xbox keeps no hours per day. The client maps each game to the visible
+  library, so hidden games and unticked consoles drop out.
+- **On another player's profile** the two cards are left out: `/api/me/*` is the viewer's own.
+
 ## Follows: who you follow and who follows you (2026-10-20)
 
 - **Both lists are yours alone.** `/following` has two tabs, "Following" and "Followers"

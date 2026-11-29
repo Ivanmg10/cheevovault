@@ -93,18 +93,6 @@ export function compareSortValues(
   return dir === 'asc' ? cmp : -cmp
 }
 
-/** The month with the most points (RA), or with the most unlocks when `by` is 'ach' (Steam has no points). */
-export function getBestMonth(achievements: RecentAchievement[], by: 'pts' | 'ach' = 'pts'): [string, { pts: number; ach: number }] | null {
-  const byMonth: Record<string, { pts: number; ach: number }> = {}
-  for (const a of achievements) {
-    const key = unlockDay(a.Date).slice(0, 7)
-    if (!byMonth[key]) byMonth[key] = { pts: 0, ach: 0 }
-    byMonth[key].pts += a.Points
-    byMonth[key].ach++
-  }
-  return Object.entries(byMonth).sort((a, b) => b[1][by] - a[1][by])[0] ?? null
-}
-
 export function calcThisMonth(achievements: RecentAchievement[]): { pts: number; ach: number } {
   const key = localDay(new Date()).slice(0, 7)
   let pts = 0, ach = 0

@@ -1,4 +1,4 @@
-import { allRa, dayOf, groupDays, groupGames } from './periodDays'
+import { allRa, dayOf, groupDays, groupGames, utcDayOf, utcUnlockDay } from './periodDays'
 import type { RecentAchievement } from '@/types/types'
 
 let id = 0
@@ -50,4 +50,16 @@ test('RA and Steam ids that overlap stay two games, and a game carries its cover
 
 test('nothing in, nothing out', () => {
   expect(groupDays([])).toEqual([])
+})
+
+test('utcUnlockDay is the day Vault Points count by, whatever the zone of the reader; a bad date has none', () => {
+  expect(utcUnlockDay('2024-01-15 23:30:00')).toBe('2024-01-15')
+  expect(utcUnlockDay('2024-01-16T00:30:00Z')).toBe('2024-01-16')
+  expect(utcUnlockDay('nope')).toBe('')
+  expect(utcDayOf(ach('2024-01-15 23:30:00'))).toBe('2024-01-15')
+})
+
+test('groupDays can group by another calendar: one UTC day stays one group', () => {
+  const list = [ach('2024-01-15 23:30:00'), ach('2024-01-15 01:00:00')]
+  expect(groupDays(list, utcDayOf)).toMatchObject([{ date: '2024-01-15', count: 2 }])
 })

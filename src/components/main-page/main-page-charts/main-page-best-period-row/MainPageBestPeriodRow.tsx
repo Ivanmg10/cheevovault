@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
-import { IconChevronDown } from '@tabler/icons-react'
 import Kicker from '@/components/ui/Kicker'
+import Spinner from '@/components/ui/Spinner'
 
 export type PeriodTone = 'purple' | 'yellow' | 'red'
 
@@ -10,10 +10,13 @@ const TONES: Record<PeriodTone, { text: string; chip: string; ring: string }> = 
   red: { text: 'text-danger', chip: 'bg-danger/15 text-danger', ring: 'focus-visible:ring-danger/70' },
 }
 
+const BOX = 'w-full bg-bg-main rounded-box px-3 py-2.5 flex items-center gap-3 text-left'
+
 /**
  * One period in the best-performance card: an icon, the period and when it
- * was, and its total on the right. `expanded` adds the chevron for the month,
- * which opens into its days.
+ * was, and its total on the right. With `onClick` it is a button that opens
+ * the period's achievements (`busy` puts a spinner where the unit is while
+ * they load); without it the period is only shown, as a plain box.
  */
 export default function MainPageBestPeriodRow({
   label,
@@ -23,7 +26,7 @@ export default function MainPageBestPeriodRow({
   unit,
   when,
   onClick,
-  expanded,
+  busy,
 }: {
   label: string
   tone: PeriodTone
@@ -31,16 +34,12 @@ export default function MainPageBestPeriodRow({
   value: string
   unit: string
   when: string
-  onClick: () => void
-  expanded?: boolean
+  onClick?: () => void
+  busy?: boolean
 }) {
   const t = TONES[tone]
-  return (
-    <button
-      onClick={onClick}
-      {...(expanded === undefined ? {} : { 'aria-expanded': expanded })}
-      className={`w-full bg-bg-main rounded-box px-3 py-2.5 flex items-center gap-3 text-left cursor-pointer hover:bg-bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 ${t.ring}`}
-    >
+  const content = (
+    <>
       <span className={`w-8 h-8 rounded-box flex items-center justify-center shrink-0 ${t.chip}`} aria-hidden="true">
         {icon}
       </span>
@@ -50,14 +49,18 @@ export default function MainPageBestPeriodRow({
       </span>
       <span className="flex items-baseline gap-1 shrink-0">
         <span className={`text-xl font-bold tabular-nums ${t.text}`}>{value}</span>
-        <span className="text-[10px] text-text-secondary">{unit}</span>
+        {busy ? <Spinner size="sm" className={t.text} /> : <span className="text-[10px] text-text-secondary">{unit}</span>}
       </span>
-      {expanded !== undefined && (
-        <IconChevronDown
-          className={`w-3.5 h-3.5 text-text-secondary shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
-          aria-hidden="true"
-        />
-      )}
+    </>
+  )
+  if (!onClick) return <div className={BOX}>{content}</div>
+  return (
+    <button
+      onClick={onClick}
+      aria-busy={busy || undefined}
+      className={`${BOX} cursor-pointer hover:bg-bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 ${t.ring}`}
+    >
+      {content}
     </button>
   )
 }

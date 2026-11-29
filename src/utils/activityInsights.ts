@@ -1,11 +1,10 @@
 import type { RecentAchievement } from '@/types/types'
 import { localDay, parseUnlockTime } from '@/utils/dates'
-import type { GameSource } from '@/types/game'
 
 /**
  * What the Activity section reads from the year of unlocks the streak already
  * loads (every platform, hidden consoles left out): when the person plays,
- * this month against the last, and a diary of the last days.
+ * and this month against the last.
  *
  * Unlock dates come as UTC ("2026-10-17 18:30:00", every platform alike), so
  * each is read back as UTC and then counted in the browser's own time: an
@@ -83,39 +82,4 @@ export function compareMonths(achievements: RecentAchievement[], now: Date): Mon
     }
   }
   return { current: count(start, now), previous: count(previousMonth, previousEnd), throughDay, previousMonth }
-}
-
-export type JournalGame = {
-  source: GameSource
-  gameId: number
-  title: string
-  console: string
-  /** The unlock, to draw the game's icon from. */
-  sample: RecentAchievement
-  count: number
-}
-export type JournalDay = { day: string; total: number; games: JournalGame[] }
-
-/** The last days with unlocks, newest first, each with its games, busiest first. */
-export function activityJournal(achievements: RecentAchievement[], days: number): JournalDay[] {
-  const byDay = new Map<string, Map<string, JournalGame>>()
-  for (const a of achievements) {
-    const d = unlockTime(a)
-    if (Number.isNaN(d.getTime())) continue
-    const day = localDay(d)
-    const games = byDay.get(day) ?? new Map<string, JournalGame>()
-    const source = a.Source ?? 'ra'
-    const key = `${source}:${a.GameID}`
-    const game = games.get(key) ?? { source, gameId: a.GameID, title: a.GameTitle, console: a.ConsoleName, sample: a, count: 0 }
-    game.count++
-    games.set(key, game)
-    byDay.set(day, games)
-  }
-  return [...byDay.entries()]
-    .sort(([a], [b]) => b.localeCompare(a))
-    .slice(0, days)
-    .map(([day, games]) => {
-      const list = [...games.values()].sort((a, b) => b.count - a.count)
-      return { day, total: list.reduce((n, g) => n + g.count, 0), games: list }
-    })
 }

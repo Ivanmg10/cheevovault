@@ -31,8 +31,9 @@ Live at [www.cheevovault.com](https://www.cheevovault.com) · pre-production at
 - **Game pages** for each platform — achievement/trophy grid with rarity,
   progress, hashes (RA), subsets, and an "Ask an AI" export of the game's
   achievements (no account data in it).
-- **Stats & activity** — heatmaps, streaks, best periods, rarest unlocks,
-  perfect/almost-there/abandoned games, completion distribution.
+- **Stats & activity** — heatmaps, streaks, best periods (in Vault Points, over your whole history),
+  most achievements and most hours of the last 30 days, rarest unlocks,
+  perfect/almost-there games, completion distribution.
 - **Collection** (`/coleccion`, yours alone) — every game you took to 100 %: the latest in big,
   a year-by-month calendar, this year's pace, how the collection grew, the weekday you finish
   on, gaps and streaks, how long each took, and all of them by your order, year or month.

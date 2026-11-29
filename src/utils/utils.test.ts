@@ -1,32 +1,5 @@
-import { activityKpis, countByDay, groupByDays, calcAvgPerDay, calcThisMonth, compareSortValues, getBestMonth, getGameSortValue, pinnedKey, sumAchievementPoints, achievementBadgeUrl, achievementGameIconUrl, completionBuckets, dominantColors, groupByDaySource, groupGameAchievementsByPeriod, heatLevel, gameSourceFromPath, matchParts, decimal, asCategory } from "./utils";
+import { activityKpis, countByDay, groupByDays, calcAvgPerDay, calcThisMonth, compareSortValues, getGameSortValue, pinnedKey, sumAchievementPoints, achievementBadgeUrl, achievementGameIconUrl, completionBuckets, dominantColors, groupByDaySource, groupGameAchievementsByPeriod, heatLevel, gameSourceFromPath, matchParts, decimal, asCategory } from "./utils";
 import type { RecentAchievement } from '@/types/types'
-
-describe("getBestMonth", () => {
-  test("returns null for empty array", () => {
-    expect(getBestMonth([])).toBeNull();
-  });
-
-  test("picks the month with the highest total points", () => {
-    const achievements = [
-      { Date: "2024-01-05 10:00:00", Points: 10 } as never,
-      { Date: "2024-01-15 10:00:00", Points: 10 } as never,
-      { Date: "2024-02-10 10:00:00", Points: 5 } as never,
-    ];
-    const result = getBestMonth(achievements);
-    expect(result?.[0]).toBe("2024-01");
-    expect(result?.[1]).toEqual({ pts: 20, ach: 2 });
-  });
-
-  test("picks the month with the most unlocks when ranking by count (Steam has no points)", () => {
-    const achievements = [
-      { Date: "2024-01-05 10:00:00", Points: 50 } as never,
-      { Date: "2024-02-10 10:00:00", Points: 0 } as never,
-      { Date: "2024-02-11 10:00:00", Points: 0 } as never,
-    ];
-    expect(getBestMonth(achievements, "ach")?.[0]).toBe("2024-02");
-    expect(getBestMonth(achievements)?.[0]).toBe("2024-01");
-  });
-});
 
 describe("calcThisMonth", () => {
   test("returns zero totals when there is no data", () => {
@@ -399,6 +372,5 @@ describe('day keys are the reader’s calendar (2026-11-19)', () => {
     expect(countByDay(list)).toEqual({ '2026-11-19': 1, '2026-11-18': 1 })
     expect(groupByDays(list, 2, new Date(now))).toEqual([{ date: '2026-11-18', count: 1 }, { date: '2026-11-19', count: 1 }])
     expect(activityKpis(list, now).today).toBe(1)
-    expect(getBestMonth([sent(0, 30, 1)], 'ach')?.[0]).toBe('2026-11')
   })
 })

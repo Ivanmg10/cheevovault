@@ -399,7 +399,7 @@ with its tests; it is the part that decides whether the answers are any good.
 - **The RA key (`raid`) is server-only.** Never pass `getServerSession(authOptions)`'s object to a client component;
   client code uses `raLinked`. Do not hand the session to a second `SessionProvider`, and never read it in the root layout.
 - **`useAuthSession`, never `useSession`, wherever `status` is read.**
-- Admin checks read the DB (`loadUser(id, { fresh: true })`). **Every admin route starts with `requireAdmin(req)`**
+- Admin checks read the DB (`loadUser(id, { fresh: true })`). **Every admin route starts with `requireAdmin(req)`** (except `GET /api/admin/psn/alerts`, which uses `requireAdminRole()`: no unlock, it answers only labels and dates for the warning strip)
   (two locks: the flag and the password + one-time-code unlock) and every admin action calls `logAdminAction`.
 - Rate limits live in the DB (`src/lib/attemptLimit.ts`): `reserveAttempt` before the guarded work, never a count
   then a record.

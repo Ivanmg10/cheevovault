@@ -23,3 +23,8 @@ export function isClosedPeriod(kind: PeriodKind, start: string, now = Date.now()
   const range = periodRange(kind, start)
   return range !== null && range.to * 1000 <= now
 }
+
+/** Whether the period started within the last 365 days: how far back Xbox's year, the only one the browser holds, reaches. */
+export function startedWithinYear(start: string, now = Date.now()): boolean {
+  return now - Date.parse(`${start}T00:00:00Z`) <= 365 * 86_400_000
+}

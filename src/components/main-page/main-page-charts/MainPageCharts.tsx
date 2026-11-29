@@ -8,7 +8,6 @@ import { useRecentAchievements } from '@/hooks/useRecentAchievements'
 import { useSectionScroll } from '@/hooks/useSectionScroll'
 import { useConsoleVisibility } from '@/hooks/useConsoleVisibility'
 import { useStreakData } from '@/hooks/useStreakData'
-import { useGamesInProgressPreview } from '@/hooks/useGamesInProgressPreview'
 import { useGamesData } from '@/context/GamesDataContext'
 import { useUserAwards } from '@/hooks/useUserAwards'
 import { useSteamRecentAchievements } from '@/hooks/useSteamRecentAchievements'
@@ -29,11 +28,10 @@ import { useWhenIdle } from '@/hooks/useWhenIdle'
 import AchievementsLineChart from '@/components/achivements-line-chart/AchievementsLineChart'
 import MainPageHeatmap from './MainPageHeatmap'
 import MainPageRarest from './MainPageRarest'
-import MainPageAbandoned from './MainPageAbandoned'
 import MainPageTopGames from './MainPageTopGames'
+import MainPageTopHours from './main-page-top-hours/MainPageTopHours'
 import MainPageMonthCompare from './main-page-month-compare/MainPageMonthCompare'
 import MainPageHabits from './main-page-habits/MainPageHabits'
-import MainPageJournal from './main-page-journal/MainPageJournal'
 import MainPageBestPeriod from './MainPageBestPeriod'
 import MainPagePeriodStats from '../main-page-period-stats/MainPagePeriodStats'
 import MainPageStatsRail, { StatsSection } from '../main-page-stats-rail/MainPageStatsRail'
@@ -49,10 +47,10 @@ const LOADS_ITS_OWN = new Set(['pinned', 'groups', 'browse'])
 
 /**
  * Stats & Activity. Cards whose idea carries over between platforms —
- * activity, daily, most active, rarest, abandoned, mastered & completed,
- * groups and pinned — always show RA, Steam, PSN and Xbox together. The ones built
- * on RA-only concepts (points, consoles, awards) switch to a Steam or PSN
- * version with the selector at the top of the page, as does best performance.
+ * activity, daily, rarest, mastered & completed, groups and pinned — always
+ * show RA, Steam, PSN and Xbox together. The ones built on RA-only concepts
+ * (points, consoles, awards) switch to a Steam or PSN version with the selector
+ * at the top of the page, as do best performance and the two "most" lists.
  */
 export default function MainPageCharts() {
   const { T } = useLanguage()
@@ -76,17 +74,12 @@ export default function MainPageCharts() {
   // The heatmap draws as far back as the card is wide, so it reads the year
   // the streak already loads — both platforms, and no call of its own.
   const { achievements: year, xboxAchievements: xboxYear, xboxLoading, psnTrophies: psnYear, psnLoading, activeStreak, isLoading: yearLoading, error: yearError, refetch: refetchYear } = useStreakData()
-  // RA's and PlayStation's last 60 days are inside the year, refreshed as often (15 min on the server):
+  // PlayStation's last 60 days are inside the year, refreshed as often (15 min on the server):
   // taken from it rather than asked again (#101). Steam keeps its own: its year is kept 30 min, its 60 days 5.
-  const heatmapData = useMemo(
-    () => year.filter((a) => (!a.Source || a.Source === 'ra') && a.Date.slice(0, 10) >= activitySince.slice(0, 10)),
-    [year, activitySince],
-  )
   const psnActivity = useMemo(() => psnYear.filter((t) => t.earnedAt >= activitySince), [psnYear, activitySince])
   // The top bar's streak is counted on the server from the same loaders and rules (useStreakSummary),
   // so once both are whole they agree.
   const streak = activeStreak?.days ?? 0
-  const { listGames: playing, isLoading: playingLoading } = useGamesInProgressPreview()
   const { all, inProgress, isLoading: gamesLoading, error: gamesError, refetch: refetchGames } = useGamesData()
   const { awards, isLoading: awardsLoading, error: awardsError, refetch: refetchAwards } = useUserAwards()
   const { platform } = useMainPlatform()
@@ -110,10 +103,8 @@ export default function MainPageCharts() {
     [achievements, steamRecent, psnRecent, xboxRecent],
   )
 
-  // Best performance follows the selector: points (RA) and unlocks (Steam, PSN) do not add up.
-  const bestPeriodData = platform === 'steam' ? steamRecent : platform === 'psn' ? psnRecent : platform === 'xbox' ? xboxRecent : heatmapData
-  const bestPeriodLoading = platform === 'steam' ? steamLoading : platform === 'psn' ? psnLoading : platform === 'xbox' ? xboxLoading : yearLoading
-  const bestPeriodError = platform === 'ra' && yearError
+  // Xbox's best periods open from the year it already loaded (Vault Points' own lists come from the server).
+  const xboxYearRecent = useMemo(() => xboxYear.map(xboxToRecentAchievement).filter(isShown), [xboxYear, isShown])
 
   const sections: StatsSection[] = [
     { id: 'overview', label: T.cards.sectionOverview, icon: <IconLayoutDashboard size={18} /> },
@@ -159,9 +150,9 @@ export default function MainPageCharts() {
         </div>
       </>
     ),
-    // How the month is going and when the person plays, then four lists of the same
-    // build side by side (two by two on a narrower screen). Rows stretch to their
-    // tallest card, so cards of a row are paired by height and none leaves a hole.
+    // How the month is going, when the person plays and the best periods, then the lists of the
+    // same build side by side: most achievements, most hours and the rarest unlocks. Rows stretch
+    // to their tallest card, so cards of a row are paired by height and none leaves a hole.
     activity: (
       <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4">
         <ChartCard className="md:col-span-2 2xl:col-span-4">
@@ -170,36 +161,34 @@ export default function MainPageCharts() {
           </SectionFallback>
         </ChartCard>
         {/* Side by side from xl (half each, then 3/4 + 1/4 at 2xl): across the whole width, best performance stretched thin. */}
-        <ChartCard className="md:col-span-2 xl:col-span-1 2xl:col-span-3">
+        <ChartCard className={visitor ? 'md:col-span-2 2xl:col-span-4' : 'md:col-span-2 xl:col-span-1 2xl:col-span-3'}>
           <SectionFallback error={yearError} onRefresh={refetchYear}>
             <MainPageHabits achievements={year} isLoading={yearLoading} />
           </SectionFallback>
         </ChartCard>
-        <ChartCard className="md:col-span-2 xl:col-span-1 2xl:col-span-1">
-          <SectionFallback error={bestPeriodError} onRefresh={refetchYear}>
-            <MainPageBestPeriod achievements={bestPeriodData} isLoading={bestPeriodLoading} />
-          </SectionFallback>
-        </ChartCard>
-        <ChartCard>
-          <SectionFallback error={achError} onRefresh={refetchAch}>
-            <MainPageTopGames achievements={recent} isLoading={achLoading} />
-          </SectionFallback>
-        </ChartCard>
-        <ChartCard>
-          <SectionFallback error={yearError} onRefresh={refetchYear}>
-            <MainPageJournal achievements={year} isLoading={yearLoading} />
-          </SectionFallback>
-        </ChartCard>
-        <ChartCard>
-          <SectionFallback error={gamesError} onRefresh={refetchGames}>
-            <MainPageAbandoned playing={playing} steamGames={library} psnGames={psnLibrary} xboxGames={xboxLibrary} isLoading={playingLoading} />
-          </SectionFallback>
-        </ChartCard>
-        <ChartCard>
-          <SectionFallback error={achError} onRefresh={refetchAch}>
-            <MainPageRarest achievements={achievements} steamAchievements={steamActivity} psnTrophies={psnActivity} xboxAchievements={xboxActivity} isLoading={achLoading} />
-          </SectionFallback>
-        </ChartCard>
+        {/* Vault Points and hours are the viewer's own (/api/me/*): someone else's page has no such numbers to show. */}
+        {!visitor && (
+          <ChartCard className="md:col-span-2 xl:col-span-1 2xl:col-span-1">
+            <MainPageBestPeriod platform={platform} xboxYear={xboxYearRecent} />
+          </ChartCard>
+        )}
+        <div className={`md:col-span-2 2xl:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-4 ${visitor ? '' : '2xl:grid-cols-3'}`}>
+          <ChartCard>
+            <SectionFallback error={achError} onRefresh={refetchAch}>
+              <MainPageTopGames achievements={recent} platform={platform} isLoading={achLoading} />
+            </SectionFallback>
+          </ChartCard>
+          {!visitor && (
+            <ChartCard>
+              <MainPageTopHours platform={platform} />
+            </ChartCard>
+          )}
+          <ChartCard className={visitor ? '' : 'md:col-span-2 2xl:col-span-1'}>
+            <SectionFallback error={achError} onRefresh={refetchAch}>
+              <MainPageRarest achievements={achievements} steamAchievements={steamActivity} psnTrophies={psnActivity} xboxAchievements={xboxActivity} isLoading={achLoading} />
+            </SectionFallback>
+          </ChartCard>
+        </div>
       </div>
     ),
     collection: (
