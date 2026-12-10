@@ -74,3 +74,32 @@ test('the day is grouped by game: each game once with its platform, its achievem
   expect(screen.getByRole('region', { name: 'Zelda' })).toHaveTextContent('SNES')
   expect(screen.getByRole('region', { name: 'Portal 2' })).toHaveTextContent('Steam')
 })
+
+describe('utc: the day is the UTC day Vault Points count by', () => {
+  // These unlocks straddle midnight UTC. The local calendar depends on the test process time zone.
+  const late = ach({ AchievementID: 4, Title: 'Late', Date: '2024-01-15 23:30:00' })
+  const early = ach({ AchievementID: 5, Title: 'Early', Date: '2024-01-16 00:30:00' })
+
+  test('both unlocks of the UTC day are listed, though the reader\'s calendar splits them over two days', () => {
+    render(<DayAchievementsModal date="2024-01-15" achievements={[late, early]} utc onClose={jest.fn()} />)
+    expect(screen.getByText('Late')).toBeInTheDocument()
+    expect(screen.queryByText('Early')).not.toBeInTheDocument()
+  })
+
+  test('without it the reader\'s own day decides', () => {
+    const localDay = (date: string) => {
+      const d = new Date(date.replace(' ', 'T') + 'Z')
+      return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
+    }
+    const day = localDay(late.Date)
+    render(<DayAchievementsModal date={day} achievements={[late, early]} onClose={jest.fn()} />)
+    expect(screen.getByText('Late')).toBeInTheDocument()
+    expect(Boolean(screen.queryByText('Early'))).toBe(localDay(early.Date) === day)
+  })
+
+  test('the awards are matched on their UTC day too', () => {
+    ;(useUserAwards as jest.Mock).mockReturnValue({ awards: { VisibleUserAwards: [{ ...MASTERY, AwardedAt: '2024-01-15T23:30:00Z' }] } })
+    render(<DayAchievementsModal date="2024-01-15" achievements={[]} utc onClose={jest.fn()} />)
+    expect(screen.getByText(en.streak.mastery)).toBeInTheDocument()
+  })
+})

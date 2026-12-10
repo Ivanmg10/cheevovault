@@ -14,6 +14,7 @@ import ChoiceCards from '@/components/ui/ChoiceCards'
 import Tabs from '@/components/ui/Tabs'
 import SegmentedControl from '@/components/ui/SegmentedControl'
 import Pill from '@/components/ui/Pill'
+import RangeSlider from '@/components/ui/RangeSlider'
 import UserGameCardPreferencePreview from '@/components/user-page/user-game-card-preference/user-game-card-preference-preview/UserGameCardPreferencePreview'
 import DesignCatalogPiece, { Compare, Panel, Specimen } from '../design-catalog-piece/DesignCatalogPiece'
 
@@ -56,6 +57,16 @@ function SegmentedDemo() {
       <SegmentedControl<string> aria-label="View" value={seg} onChange={setSeg} options={[{ value: 'shelves', label: 'Shelves' }, { value: 'list', label: 'List' }, { value: 'cards', label: 'Cards' }]} />
       <SegmentedControl<string> aria-label="Period" size="xs" value={small} onChange={setSmall} options={[{ value: 'week', label: 'Weekly' }, { value: 'month', label: 'Monthly' }]} />
       <SegmentedControl<string> aria-label="Period, outlined" size="lg" tone="outline" value={small} onChange={setSmall} options={[{ value: 'week', label: 'Weekly' }, { value: 'month', label: 'Monthly' }]} />
+    </div>
+  )
+}
+
+function RangeDemo() {
+  const [range, setRange] = useState<[number, number]>([20, 70])
+  return (
+    <div className="flex w-full max-w-sm flex-col gap-1">
+      <RangeSlider value={range} onChange={setRange} labels={['From', 'To']} valueText={(v) => `${v} h`} marks={[0.05, 0.08, 0.1, 0.3, 0.62, 0.9]} />
+      <span className="text-xs text-text-secondary">{`${range[0]} h to ${range[1]} h`}</span>
     </div>
   )
 }
@@ -166,6 +177,7 @@ export default function DesignCatalogControls() {
       <DesignCatalogPiece id="tabs"><Compare><TabsDemo /></Compare></DesignCatalogPiece>
       <DesignCatalogPiece id="scroll-fade"><Compare><ScrollFadeDemo /></Compare></DesignCatalogPiece>
       <DesignCatalogPiece id="segmented"><Compare><SegmentedDemo /></Compare></DesignCatalogPiece>
+      <DesignCatalogPiece id="range-slider"><Panel><RangeDemo /></Panel></DesignCatalogPiece>
       <DesignCatalogPiece id="pill"><Compare><PillDemo /></Compare></DesignCatalogPiece>
     </>
   )

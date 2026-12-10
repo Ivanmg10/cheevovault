@@ -41,6 +41,13 @@ test('the sections are tabs, the users first; one tab shows at a time', async ()
   expect(screen.queryByRole('tab', { name: /Xbox/ })).not.toBeInTheDocument()
 })
 
+test('opens on the tab it is told to (the warning strip goes to PlayStation)', async () => {
+  render(<AdminPanel initialTab="psn" />)
+  expect(await screen.findByText('psn tab')).toBeInTheDocument()
+  expect(screen.getByRole('tab', { name: 'PlayStation' })).toHaveAttribute('aria-selected', 'true')
+  expect(screen.queryByText('ivanxmarine')).not.toBeInTheDocument()
+})
+
 test('the toolbar is in the tab, not stuck inside the scrolling body', async () => {
   render(<AdminPanel />)
   await screen.findByText('ivanxmarine')

@@ -5,6 +5,7 @@ import { IconInbox } from '@tabler/icons-react'
 import Button from '@/components/ui/Button'
 import Modal from '@/components/ui/Modal'
 import Notice from '@/components/ui/Notice'
+import AlertStrip from '@/components/ui/AlertStrip'
 import SearchInput from '@/components/ui/SearchInput'
 import Spinner from '@/components/ui/Spinner'
 import ErrorRetry from '@/components/ui/ErrorRetry'
@@ -30,6 +31,17 @@ export default function DesignCatalogFeedback() {
             <Notice tone="success">Steam linked. You can see your games.</Notice>
             <Notice tone="warning" title="Your email is not confirmed" action={<Button size="sm" variant="secondary">Resend</Button>}>Check your inbox.</Notice>
             <Notice tone="danger">That could not be saved.</Notice>
+          </div>
+        </Panel>
+      </DesignCatalogPiece>
+
+      <DesignCatalogPiece id="alert-strip">
+        <Panel>
+          {/* A transform makes the strip's `fixed` relative to this box instead of the window. */}
+          <div className="relative h-24 overflow-hidden rounded-tile bg-bg-main transform-gpu">
+            <AlertStrip onClose={() => {}} closeLabel="Close warning">
+              <p className="text-text-main/90"><strong className="text-danger font-bold">On production:</strong> account-1 is quarantined. Sony refused its session and PlayStation is not being read.</p>
+            </AlertStrip>
           </div>
         </Panel>
       </DesignCatalogPiece>

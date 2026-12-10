@@ -18,6 +18,11 @@ jest.mock('@/components/navigation-progress/NavigationProgress', () => ({
   default: () => null,
 }))
 
+jest.mock('@/components/psn-admin-alert/PsnAdminAlert', () => ({
+  __esModule: true,
+  default: () => <div data-testid="psn-alert" />,
+}))
+
 jest.mock('@/components/ra-user-refresher/RaUserRefresher', () => ({
   __esModule: true,
   default: () => null,
@@ -38,6 +43,8 @@ test('renders children and footer', async () => {
   render(layout as React.ReactElement)
   expect(screen.getByText('Page Content')).toBeInTheDocument()
   expect(screen.getByTestId('footer')).toBeInTheDocument()
+  // The admin's PlayStation warning floats over every signed-in page.
+  expect(screen.getByTestId('psn-alert')).toBeInTheDocument()
 })
 
 test('signed out it renders the page bare, for the landing to stand alone', async () => {
@@ -46,6 +53,7 @@ test('signed out it renders the page bare, for the landing to stand alone', asyn
   render(layout as React.ReactElement)
   expect(screen.getByText('Landing')).toBeInTheDocument()
   expect(screen.queryByTestId('header')).not.toBeInTheDocument()
+  expect(screen.queryByTestId('psn-alert')).not.toBeInTheDocument()
   expect(screen.queryByTestId('footer')).not.toBeInTheDocument()
 })
 

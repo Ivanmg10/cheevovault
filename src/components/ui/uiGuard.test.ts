@@ -198,6 +198,8 @@ const NEW_RULES = {
   spinner: /\banimate-spin\b|main-spinner\/Spinner/,
   pillButton: /<button\b[^>]*?className=\{?["'`][^"'`]*\brounded-full\b|px-3 py-1 rounded-full hover:bg-ink\/10/,
   notice: /bg-(?:danger|warning|success|info)\/\d+[^"'`]*ring-(?:1|inset)\b/,
+  alertStrip: /\bfixed inset-x-0 top-0\b/,
+  rangeInput: /type=["']range["']/,
   dialogRole: /role="(?:alert)?dialog"|\baria-modal\b/,
   portal: /\bcreatePortal\(/,
   focusRing: /focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent\/70/,
@@ -263,6 +265,15 @@ test('a retry or any pill-shaped button comes from Button (ErrorRetry under a fa
 
 test('a tinted notice box comes from Notice (or ErrorRetry), never drawn by hand', () => {
   expect(newOffenders('notice', NEW_RULES.notice)).toEqual([])
+})
+
+test('a strip fixed across the top of the page comes from AlertStrip, never drawn by hand', () => {
+  // The navigation progress is a 2px bar, not a warning: it draws itself.
+  expect(newOffenders('alertStrip', NEW_RULES.alertStrip, ['components/navigation-progress/NavigationProgress.tsx'])).toEqual([])
+})
+
+test('a range slider is RangeSlider: never a hand-made type="range"', () => {
+  expect(newOffenders('rangeInput', NEW_RULES.rangeInput)).toEqual([])
 })
 
 test('a dialog is a Modal (placement="top" for a panel or a menu): no hand-made role="dialog" or aria-modal', () => {

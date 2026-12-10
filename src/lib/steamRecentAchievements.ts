@@ -48,7 +48,7 @@ async function unlocksOf(auth: SteamAuth, games: { appid: number; name?: string 
  * schemas (cached per language) and global percentages (cached for everyone).
  * An unlock whose definition is missing falls back to its api name.
  */
-async function describe(auth: SteamAuth, lang: string, unlocks: Unlock[]): Promise<SteamRecentAchievement[]> {
+export async function describe(auth: SteamAuth, lang: string, unlocks: Unlock[]): Promise<SteamRecentAchievement[]> {
   const appIds = [...new Set(unlocks.map((u) => u.appId))]
   const [schemas, rarity] = await Promise.all([
     Promise.all(

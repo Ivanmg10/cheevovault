@@ -35,8 +35,8 @@ then `CLAUDE.md` → "The design system and the library" for the hard rules (one
   month or year anywhere else (the admin panel is exempt). A date with its time (the unlock tooltip, RA's
   achievement modal) is `formatDateTime`: the one format, then hh:mm. What keeps its own options, through
   `formatDate` / `formatDay`, is not "the date of something": a chart's axis, a month ("January 2024", the best
-  month), a range of days (`MainPageMonthCompare`, its own formatter), a day with its weekday (the journal, the
-  streak page's rows, a day modal's title, the heatmap tooltip). A test that pins a formatted date fixes the clock
+  month), a range of days (`MainPageMonthCompare`, its own formatter), a day with its weekday (the streak
+  page's rows, a day modal's title, the heatmap tooltip). A test that pins a formatted date fixes the clock
   (`jest.useFakeTimers({ now })`) or uses a past year, so it says the same next year. **A date a store writes as text**
   (Steam's "15 ENE 2014", localized) goes through `formatStoreDate(s, lang)`: read as a day when it names one, otherwise
   shown as it comes in sentence case ("Coming soon", "Q3 2026"); never shown raw (#167).
@@ -327,7 +327,8 @@ guard test (`src/components/ui/uiGuard.test.ts`) fails when one appears outside 
 - **`Select`** (own listbox, never a native `<select>`), **`Switch`** (upright; say the state in
   words beside it), **`Checkbox`**, **`ChoiceCards`** / `choiceClass`.
 - **`Tabs`** (the mark in front of the tab you are on, no underline; `lg` a card's title, `orientation="rail"` a column of sections; roving tabindex; the panel is the caller's, `tabIds`; `tabClass` + `TabMark` for pressed buttons),
-  **`SegmentedControl`** (a sliding pill leaning on the one angle), **`Pill`** / `pillClass` for filter chips.
+  **`SegmentedControl`** (a sliding pill leaning on the one angle), **`Pill`** / `pillClass` for filter chips, **`RangeSlider`** (a range with two thumbs: two native sliders on one track, upright,
+  faint marks where the things sit; never a hand-made `type="range"`, guard rule `rangeInput`).
 - **A strip that scrolls sideways says there is more** (#134): `useScrollFade` (`src/hooks/`) gives the scrolling element a `ref`
   and a `fade` class (`ui/scrollFade.ts`, a mask, so it fades into any ground) that fades the edge it is cut at, start, end or both,
   and nothing while it fits; `fromEnd` opens it on its end (the streak's year, which ends today); `axis: 'y'` does the same for a box
@@ -363,7 +364,7 @@ guard test (`src/components/ui/uiGuard.test.ts`) fails when one appears outside 
   | A working tool | `2xl` | the unlocked admin panel, the theme picker, the layout modal |
 
   A picker is never `sm` / `md` (`uiGuard.test.ts` lists them). **Height:** from `sm` a dialog never runs past `85dvh`; its head and footer stay and the body scrolls; a long list is capped (a few rows, a soft fade, then `ShowMore` or "see all"). **Below `sm`, `lg`, `xl` and `2xl` take the whole screen** (`h-dvh`, no radius) and **their body is `flex-1 min-h-0`, so the footer stays at the bottom of the screen** however short the content (#165, H1); `sm` and `md` stay a sheet from the bottom, as tall as their content. **A two-pane dialog that opens an item below `lg` moves the focus** (`useStepFocus`, #165, H7): to the item's heading when it opens and back to the item's button (`data-step-key`) on "back", only when the tapped button went out of sight, so the arrow keys on `lg` keep their place. Two panes are a grid from `lg` (`lg:grid-cols-[...]`) that scrolls each pane inside a fixed height; below `lg` the panes become steps (one at a time, a back button). **The period dialogs** (#165, G2) follow it: `PeriodAchievementsDays` (a button per day, `aria-pressed` and a `TabMark`, an upright `DataBar` as long as its share of the busiest day, arrows / Home / End move the focus), `PeriodAchievementsDay` (the right pane, also the whole of the heatmap's day dialog with `hideHead`) and `PeriodAchievementsGameGroup` (the game once with its cover, console and count, then its achievements through `RecentAchievementRow showGame={false}`); the grouping is `utils/periodDays.ts`. The panes are `max(16rem, min(44rem, 85dvh - 13rem))` tall, so at 2560x1300 and 1920x1080 the dialog stays wider (64 rem) than tall; the split is `shadow-hairline-l`, never a card. Points show only where every row is RA (a head, the footer).
-- **Feedback**: `Notice` (tinted inline notice, `role="alert"` for errors, or for a warning with `alert`; `size="sm"` for a line in a card), `ErrorRetry` (a failed read: a
+- **Feedback**: `Notice` (tinted inline notice, `role="alert"` for errors, or for a warning with `alert`; `size="sm"` for a line in a card), `AlertStrip` (a warning floating at the very top of every page over the header, `z-[45]`: under dialogs and toasts; it pushes nothing; the guard refuses anything else `fixed inset-x-0 top-0` outside `ui/`, `NavigationProgress` apart; #230), `ErrorRetry` (a failed read: a
   danger `Notice` with what failed, an optional hint and a quiet retry `Button`), `Spinner` (an action on its
   way, in the text's colour; `Button loading` draws it), `TOOLTIP_SURFACE` (`ui/tooltip.ts`), `MENU_SURFACE` /
   `menuItemClass` (`ui/menu.ts`); the toasts are the dark card.

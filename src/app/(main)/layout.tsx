@@ -5,6 +5,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { loadMessages } from "@/translations/load";
 import MainFooter from "@/components/main-footer/MainFooter";
 import NavigationProgress from "@/components/navigation-progress/NavigationProgress";
+import PsnAdminAlert from "@/components/psn-admin-alert/PsnAdminAlert";
 import MainHeader from "@/components/main-header/MainHeader";
 import RaUserRefresher from "@/components/ra-user-refresher/RaUserRefresher";
 import { wrapPreviewOn } from "@/lib/wrapMode";
@@ -29,6 +30,7 @@ export default async function MainLayout({
     <LanguageProvider initial={lang} messages={messages}>
     <MainProviders wrapPreview={wrapPreviewOn()}>
       <NavigationProgress />
+      <PsnAdminAlert />
       <div className="min-h-screen flex flex-col">
         <MainHeader />
         <RaUserRefresher />

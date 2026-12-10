@@ -1,4 +1,4 @@
-import { activityJournal, compareMonths, playHabits, unlockTime } from './activityInsights'
+import { compareMonths, monthPace, playHabits, unlockTime } from './activityInsights'
 import { localDay } from './dates'
 import type { RecentAchievement } from '@/types/types'
 
@@ -24,6 +24,14 @@ describe('playHabits', () => {
     expect(habits.byDay).toEqual([1, 0, 0, 0, 0, 0, 4])
     expect(habits.byHour[19]).toBe(2)
     expect(habits.byHour.reduce((n, c) => n + c, 0)).toBe(5)
+    expect(habits.byDayHour[6][19]).toBe(2)
+    expect(habits.byDayHour[0][9]).toBe(1)
+    expect(habits.activeDays).toEqual([1, 0, 0, 0, 0, 0, 1])
+  })
+
+  test('counts each date of a weekday once', () => {
+    const habits = playHabits([unlock(new Date(2026, 9, 18, 10)), unlock(new Date(2026, 9, 18, 11)), unlock(new Date(2026, 9, 25, 10))])
+    expect(habits.activeDays[6]).toBe(2)
   })
 
   test('nothing unlocked, no peak', () => {
@@ -60,20 +68,35 @@ describe('compareMonths', () => {
   })
 })
 
-describe('activityJournal', () => {
-  test('the last days with unlocks, newest first, games busiest first', () => {
-    const days = activityJournal(
+describe('monthPace', () => {
+  const now = new Date(2026, 9, 3, 12)
+
+  test('adds this month up day by day to today, and the whole of the last', () => {
+    const pace = monthPace(
       [
-        unlock(new Date(2026, 9, 15, 10), { GameID: 1, GameTitle: 'Old' }),
-        unlock(new Date(2026, 9, 17, 9), { GameID: 2, GameTitle: 'BO2', Source: 'psn' }),
-        unlock(new Date(2026, 9, 17, 10), { GameID: 3, GameTitle: 'Colosseum' }),
-        unlock(new Date(2026, 9, 17, 11), { GameID: 3, GameTitle: 'Colosseum' }),
-        unlock(new Date(2026, 9, 16, 10), { GameID: 2, GameTitle: 'BO2', Source: 'psn' }),
+        unlock(new Date(2026, 9, 1, 10)),
+        unlock(new Date(2026, 9, 3, 9)),
+        unlock(new Date(2026, 9, 3, 11)),
+        unlock(new Date(2026, 8, 30, 23)),
+        unlock(new Date(2026, 8, 2, 8)),
+        // Two months back and later today: neither counts.
+        unlock(new Date(2026, 7, 31, 8)),
+        unlock(new Date(2026, 9, 3, 20)),
       ],
-      2,
+      now,
     )
-    expect(days.map((d) => d.day)).toEqual(['2026-10-17', '2026-10-16'])
-    expect(days[0].total).toBe(3)
-    expect(days[0].games.map((g) => [g.title, g.count, g.source])).toEqual([['Colosseum', 2, 'ra'], ['BO2', 1, 'psn']])
+    expect(pace.current).toEqual([1, 1, 3])
+    expect(pace.previous).toHaveLength(30)
+    expect(pace.previous[0]).toBe(0)
+    expect(pace.previous[1]).toBe(1)
+    expect(pace.previous[29]).toBe(2)
+    expect(pace.daysInMonth).toBe(31)
+  })
+
+  test('in January the last month is December of the year before', () => {
+    const pace = monthPace([unlock(new Date(2025, 11, 31, 10))], new Date(2026, 0, 2, 12))
+    expect(pace.previous).toHaveLength(31)
+    expect(pace.previous[30]).toBe(1)
+    expect(pace.current).toEqual([0, 0])
   })
 })

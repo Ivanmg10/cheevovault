@@ -1,63 +1,60 @@
-import { ReactNode } from 'react'
-import { IconChevronDown } from '@tabler/icons-react'
-import Kicker from '@/components/ui/Kicker'
-
-export type PeriodTone = 'purple' | 'yellow' | 'red'
-
-const TONES: Record<PeriodTone, { text: string; chip: string; ring: string }> = {
-  purple: { text: 'text-best-period', chip: 'bg-best-period-soft/15 text-best-period', ring: 'focus-visible:ring-best-period-soft/70' },
-  yellow: { text: 'text-hardcore', chip: 'bg-hardcore/15 text-hardcore', ring: 'focus-visible:ring-hardcore/70' },
-  red: { text: 'text-danger', chip: 'bg-danger/15 text-danger', ring: 'focus-visible:ring-danger/70' },
-}
+import RecordBars, { type RecordBarHit } from '@/components/ui/RecordBars'
+import Spinner from '@/components/ui/Spinner'
 
 /**
- * One period in the best-performance card: an icon, the period and when it
- * was, and its total on the right. `expanded` adds the chevron for the month,
- * which opens into its days.
+ * One record of the best-performance card on one line: the period and when it was, the last periods as bars
+ * against it (`recent`, the current one last), and the record itself. With `onClick` the whole row opens the record's
+ * achievements (`busy` puts a spinner beside the figure while they load), except the bars: each says its own period
+ * when looked at (`hit`) and opens that one.
  */
 export default function MainPageBestPeriodRow({
   label,
-  tone,
-  icon,
-  value,
-  unit,
   when,
+  value,
+  record,
+  recent,
+  aria,
+  hit,
   onClick,
-  expanded,
+  busy,
 }: {
   label: string
-  tone: PeriodTone
-  icon: ReactNode
-  value: string
-  unit: string
   when: string
-  onClick: () => void
-  expanded?: boolean
+  /** The record, written. */
+  value: string
+  record: number
+  recent: number[]
+  /** The record in words, for a screen reader. */
+  aria: string
+  hit?: (i: number) => RecordBarHit
+  onClick?: () => void
+  busy?: boolean
 }) {
-  const t = TONES[tone]
+  const name = (
+    <span className="flex w-[5.75rem] shrink-0 flex-col gap-px">
+      <span className="text-xs font-bold text-text-main">{label}</span>
+      <span className="truncate text-[11px] text-text-secondary">{when}</span>
+    </span>
+  )
   return (
-    <button
-      onClick={onClick}
-      {...(expanded === undefined ? {} : { 'aria-expanded': expanded })}
-      className={`w-full bg-bg-main rounded-box px-3 py-2.5 flex items-center gap-3 text-left cursor-pointer hover:bg-bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 ${t.ring}`}
-    >
-      <span className={`w-8 h-8 rounded-box flex items-center justify-center shrink-0 ${t.chip}`} aria-hidden="true">
-        {icon}
-      </span>
-      <span className="flex flex-col min-w-0 flex-1 gap-0.5">
-        <Kicker as="span" tone="inherit" className={t.text}>{label}</Kicker>
-        <span className="text-xs text-text-secondary truncate">{when}</span>
-      </span>
-      <span className="flex items-baseline gap-1 shrink-0">
-        <span className={`text-xl font-bold tabular-nums ${t.text}`}>{value}</span>
-        <span className="text-[10px] text-text-secondary">{unit}</span>
-      </span>
-      {expanded !== undefined && (
-        <IconChevronDown
-          className={`w-3.5 h-3.5 text-text-secondary shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
-          aria-hidden="true"
-        />
+    <div className={`relative w-full bg-bg-main rounded-box px-2.5 py-2 flex items-center gap-2.5 text-left ${onClick ? 'hover:bg-bg-tertiary transition-colors' : ''}`}>
+      {onClick ? (
+        // The button's area is the whole row (its ::after); the bars sit above it with their own clicks.
+        <button type="button" onClick={onClick} aria-label={aria} aria-busy={busy || undefined} className="text-left cursor-pointer focus-ring rounded-box after:absolute after:inset-0 after:content-['']">
+          {name}
+        </button>
+      ) : (
+        <span role="group" aria-label={aria}>
+          {name}
+        </span>
       )}
-    </button>
+      <span className="relative z-10 flex flex-1 min-w-0">
+        <RecordBars values={recent} record={record} label={label} hit={hit} />
+      </span>
+      <span className="flex min-w-[3.25rem] items-center justify-end gap-1.5">
+        {busy && <Spinner size="sm" />}
+        <span className="font-display italic font-extrabold text-2xl leading-none tabular-nums text-text-main">{value}</span>
+      </span>
+    </div>
   )
 }

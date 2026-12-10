@@ -289,7 +289,7 @@ the reasons and the details are in `docs/design-system.md` → The rules in full
 
 - **Never draw a control by hand**: `Button` / `IconButton` (or `buttonClass`), `Input`, `Textarea`,
   `SearchInput`, `PasswordInput` in `Field` (or `fieldClass`), `Select` (never a native `<select>`),
-  `Switch` (state in words beside it), `Checkbox`, `ChoiceCards`, `Tabs`, `SegmentedControl`, `Pill`,
+  `Switch` (state in words beside it), `Checkbox`, `ChoiceCards`, `Tabs`, `SegmentedControl`, `Pill`, `RangeSlider` (never a hand-made `type="range"`),
   `Modal` (every dialog is one: its own head (`title`, `hint`, `icon`), the corner close, `footer` for the actions (the Cancel is `quiet`, never ringed: beside a disabled primary it would stand out), `tone="danger"` for a
   destructive one; no hand-drawn head or ✕, no Escape listener of its own, no `createPortal`, no `CommonModal` (deleted, #121); a `Modal` draws the frame,
   never a card inside it; `placement="top"` for a command panel or a menu), `Notice`, `ErrorRetry` (a failed read with its retry), `Spinner` (or `Button loading`),
@@ -399,7 +399,7 @@ with its tests; it is the part that decides whether the answers are any good.
 - **The RA key (`raid`) is server-only.** Never pass `getServerSession(authOptions)`'s object to a client component;
   client code uses `raLinked`. Do not hand the session to a second `SessionProvider`, and never read it in the root layout.
 - **`useAuthSession`, never `useSession`, wherever `status` is read.**
-- Admin checks read the DB (`loadUser(id, { fresh: true })`). **Every admin route starts with `requireAdmin(req)`**
+- Admin checks read the DB (`loadUser(id, { fresh: true })`). **Every admin route starts with `requireAdmin(req)`** (except `GET /api/admin/psn/alerts`, which uses `requireAdminRole()`: no unlock, it answers only labels and dates for the warning strip)
   (two locks: the flag and the password + one-time-code unlock) and every admin action calls `logAdminAction`.
 - Rate limits live in the DB (`src/lib/attemptLimit.ts`): `reserveAttempt` before the guarded work, never a count
   then a record.

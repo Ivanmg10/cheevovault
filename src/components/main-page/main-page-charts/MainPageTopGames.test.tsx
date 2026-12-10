@@ -47,3 +47,9 @@ test('ignores unlocks older than 30 days', () => {
   render(<MainPageTopGames achievements={[ra('Old', { Date: '2000-01-01 00:00:00' })]} />)
   expect(screen.getByText(en.cards.noData)).toBeInTheDocument()
 })
+
+test('lists every platform together', () => {
+  const list = [ra('Zelda'), ra('Portal 2', { GameID: 620, Source: 'steam', ConsoleName: 'Steam' }), ra('Bloodborne', { GameID: 9, Source: 'psn', ConsoleName: 'PS4' })]
+  render(<MainPageTopGames achievements={list} />)
+  expect(screen.getAllByRole('link')).toHaveLength(3)
+})

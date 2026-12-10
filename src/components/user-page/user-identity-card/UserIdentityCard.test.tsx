@@ -1,13 +1,14 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import UserIdentityCard from './UserIdentityCard'
 import { useSession, signOut } from 'next-auth/react'
+import { useSearchParams } from 'next/navigation'
 import { en } from '@/translations/en'
 
 jest.mock('@/components/user-page/user-follow-stats/UserFollowStats', () => ({ __esModule: true, default: () => <div data-testid="follow-stats" /> }))
 jest.mock('@/components/location-modal/LocationModal', () => ({ __esModule: true, default: () => null }))
 jest.mock('@/components/admin-panel/admin-panel-modal/AdminPanelModal', () => ({
   __esModule: true,
-  default: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <div role="dialog" aria-label="Admin panel" /> : null),
+  default: ({ isOpen, initialTab }: { isOpen: boolean; initialTab?: string }) => (isOpen ? <div role="dialog" aria-label="Admin panel" data-tab={initialTab} /> : null),
 }))
 jest.mock('@/components/change-password-modal/ChangePasswordModal', () => ({
   __esModule: true,
@@ -110,4 +111,29 @@ test('everyone else gets no Admin panel button', () => {
 test('shows how many you follow and how many follow you', () => {
   render(<UserIdentityCard />)
   expect(screen.getByTestId('follow-stats')).toBeInTheDocument()
+})
+
+describe('the admin warning strip links here with ?admin=psn', () => {
+  beforeEach(() => (useSearchParams as jest.Mock).mockReturnValue(new URLSearchParams('admin=psn')))
+  afterEach(() => (useSearchParams as jest.Mock).mockReturnValue(new URLSearchParams()))
+
+  test('an admin lands with the panel open on the PlayStation tab', async () => {
+    setUser({ ...USER, admin: true })
+    render(<UserIdentityCard />)
+    expect(await screen.findByRole('dialog', { name: 'Admin panel' })).toHaveAttribute('data-tab', 'psn')
+  })
+
+  test('anyone else gets no panel from the link', () => {
+    render(<UserIdentityCard />)
+    expect(screen.queryByRole('dialog', { name: 'Admin panel' })).not.toBeInTheDocument()
+  })
+
+  test('without the link the panel stays shut until the button opens it, on its first tab', async () => {
+    ;(useSearchParams as jest.Mock).mockReturnValue(new URLSearchParams())
+    setUser({ ...USER, admin: true })
+    render(<UserIdentityCard />)
+    expect(screen.queryByRole('dialog', { name: 'Admin panel' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Admin panel' }))
+    expect(await screen.findByRole('dialog', { name: 'Admin panel' })).not.toHaveAttribute('data-tab')
+  })
 })

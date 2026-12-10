@@ -1,7 +1,7 @@
 jest.mock('@/lib/db', () => ({ __esModule: true, default: { query: jest.fn() } }))
 
 import pool from '@/lib/db'
-import { forgetPlaytime, loadKnownPlaytime, loadPlaytimeRows, MAX_ROWS, playtimeRises, recordPlaytime } from './playtimeDays'
+import { forgetPlaytime, loadKnownPlaytime, loadPlaytimeRows, loadPlaytimeWindow, MAX_ROWS, playtimeRises, recordPlaytime } from './playtimeDays'
 
 const query = pool.query as jest.Mock
 const NOW = Date.UTC(2026, 10, 21, 23, 30)
@@ -69,6 +69,28 @@ test('loadPlaytimeRows maps the rows for the reader', async () => {
   query.mockResolvedValue({ rows: [{ game_key: '620', day: '2026-05-01', minutes: 60 }] })
   expect(await loadPlaytimeRows(7, 'steam', '2026-12-31')).toEqual([{ gameKey: '620', day: '2026-05-01', minutes: 60 }])
   expect(query.mock.calls[0][1]).toEqual([7, 'steam', '2026-12-31'])
+})
+
+describe('loadPlaytimeWindow', () => {
+  test('the window and each game baseline in one query, mapped for the reader', async () => {
+    query.mockResolvedValue({ rows: [{ game_key: '620', day: '2026-10-30', minutes: 60 }, { game_key: '620', day: '2026-11-05', minutes: 90 }] })
+    expect(await loadPlaytimeWindow(7, 'steam', '2026-10-22', '2026-11-21')).toEqual([
+      { gameKey: '620', day: '2026-10-30', minutes: 60 },
+      { gameKey: '620', day: '2026-11-05', minutes: 90 },
+    ])
+    expect(query).toHaveBeenCalledTimes(1)
+    const sql = query.mock.calls[0][0] as string
+    expect(sql).toContain('day <= $4::date')
+    expect(sql).toContain('day >= $3::date')
+    expect(sql).toContain('max(p.day)')
+    expect(sql).toContain('p.day < $3::date')
+    expect(query.mock.calls[0][1]).toEqual([7, 'steam', '2026-10-22', '2026-11-21'])
+  })
+
+  test('a table that cannot be read throws', async () => {
+    query.mockRejectedValue(new Error('no table'))
+    await expect(loadPlaytimeWindow(7, 'ra', '2026-10-22', '2026-11-21')).rejects.toThrow('no table')
+  })
 })
 
 describe('loadKnownPlaytime', () => {
