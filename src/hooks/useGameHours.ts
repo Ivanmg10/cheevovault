@@ -11,21 +11,21 @@ import { raImageUrl } from '@/utils/raAssets'
 export type GameHours = { source: GameSource; id: number; title: string; icon?: string; subtitle?: string; href: string; minutes: number }
 
 /**
- * The hours of the last 30 days of the platform picked at the top of the page, each matched to its game of the
- * visible library (hidden games and unticked consoles drop out), most first. Xbox keeps no hours per day: it asks
- * for nothing. Whole only once the library is in too, so `isLoading` covers both.
+ * The hours of the last 30 days of RetroAchievements, Steam and PlayStation, each matched to its game of the visible
+ * library (hidden games and unticked consoles drop out), most first within each platform. Xbox keeps no hours per day.
+ * Whole only once the libraries are in too, so `isLoading` covers them.
  */
-export function useGameHours(platform: GameSource) {
+export function useGameHours() {
   const subject = useSubject()
-  const { hours, isLoading: hoursLoading, error, refetch } = useRecentHours(platform !== 'xbox')
+  const { hours, isLoading: hoursLoading, error, refetch } = useRecentHours(true)
   const { all: raGames, isLoading: raLoading } = useGamesData()
   const { library: steamGames, libraryLoading: steamLoading } = useSteamGamesData()
   const { library: psnGames, libraryLoading: psnLoading } = usePsnGamesData()
-  const isLoading = platform !== 'xbox' && (hoursLoading || (platform === 'ra' ? raLoading : platform === 'steam' ? steamLoading : psnLoading))
+  const isLoading = hoursLoading || raLoading || steamLoading || psnLoading
 
   const rows = useMemo<GameHours[]>(() => {
-    if (platform === 'xbox' || !hours) return []
-    return hours[platform].flatMap((h): GameHours[] => {
+    if (!hours) return []
+    return (['ra', 'steam', 'psn'] as const).flatMap((platform) => hours[platform].flatMap((h): GameHours[] => {
       if (platform === 'steam') {
         const g = steamGames.find((s) => s.id === Number(h.gameKey))
         return g ? [{ source: 'steam', id: g.id, title: g.title, icon: g.imageIcon, subtitle: g.consoleName, href: gameHref('steam', g.id, subject), minutes: h.minutes }] : []
@@ -37,8 +37,8 @@ export function useGameHours(platform: GameSource) {
       // A played title can sit behind several trophy sets (a collection): the row is the title, linked to its set.
       const g = psnGames.find((p) => p.playedAs.includes(h.gameKey))
       return g ? [{ source: 'psn', id: g.id, title: h.title ?? g.title, icon: h.iconUrl ?? g.imageIcon, subtitle: g.consoleName, href: gameHref('psn', g.id, subject), minutes: h.minutes }] : []
-    })
-  }, [platform, hours, steamGames, raGames, psnGames, subject])
+    }))
+  }, [hours, steamGames, raGames, psnGames, subject])
 
-  return { rows, isLoading, error: platform !== 'xbox' && error, refetch }
+  return { rows, isLoading, error, refetch }
 }

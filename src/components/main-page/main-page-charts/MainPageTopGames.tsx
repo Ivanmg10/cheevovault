@@ -3,7 +3,6 @@
 import { useMemo } from 'react'
 import { IconActivity } from '@tabler/icons-react'
 import { RecentAchievement } from '@/types/types'
-import type { GameSource } from '@/types/game'
 import { useLanguage } from '@/context/LanguageContext'
 import { achievementGameIconUrl } from '@/utils/utils'
 import { gameHref } from '@/utils/gameRef'
@@ -14,8 +13,8 @@ import { useSubject } from '@/context/SubjectContext'
 import { localDay, unlockDay } from '@/utils/dates'
 import Kicker from '@/components/ui/Kicker'
 
-/** Most achievements · last 30 days: the games of the platform picked at the top of the page with the most unlocks. */
-export default function MainPageTopGames({ achievements, platform, isLoading }: { achievements: RecentAchievement[]; platform: GameSource; isLoading?: boolean }) {
+/** Most achievements · last 30 days: the games of every platform with the most unlocks. */
+export default function MainPageTopGames({ achievements, isLoading }: { achievements: RecentAchievement[]; isLoading?: boolean }) {
   const { T } = useLanguage()
   const subject = useSubject()
   const data = useMemo(() => {
@@ -24,7 +23,7 @@ export default function MainPageTopGames({ achievements, platform, isLoading }: 
     const cutoffStr = localDay(cutoff)
 
     const byGame = achievements
-      .filter((a) => (a.Source ?? 'ra') === platform && unlockDay(a.Date) >= cutoffStr)
+      .filter((a) => unlockDay(a.Date) >= cutoffStr)
       .reduce((acc, a) => {
         // RA game ids and Steam appids share a number space: key by both.
         const key = `${a.Source ?? 'ra'}:${a.GameID}`
@@ -38,7 +37,7 @@ export default function MainPageTopGames({ achievements, platform, isLoading }: 
     return Object.values(byGame)
       .sort((a, b) => b.count - a.count)
       .slice(0, 6)
-  }, [achievements, platform, subject])
+  }, [achievements, subject])
 
   if (isLoading) return <SkeletonGameList count={7} />
 

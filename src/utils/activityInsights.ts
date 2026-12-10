@@ -24,6 +24,10 @@ export type Habits = {
   /** Unlocks per weekday, Monday first, and per hour of the day. */
   byDay: number[]
   byHour: number[]
+  /** Unlocks per weekday and hour: `byDayHour[day][hour]`. */
+  byDayHour: number[][]
+  /** How many dates of each weekday had an unlock. */
+  activeDays: number[]
   /** The busiest weekday and three-hour stretch, or null with no unlocks. */
   peak: { day: number; fromHour: number } | null
 }
@@ -32,21 +36,26 @@ export type Habits = {
 export function playHabits(achievements: Pick<RecentAchievement, 'Date'>[]): Habits {
   const byDay = Array<number>(7).fill(0)
   const byHour = Array<number>(24).fill(0)
+  const byDayHour = Array.from({ length: 7 }, () => Array<number>(24).fill(0))
+  const dates = Array.from({ length: 7 }, () => new Set<string>())
   for (const a of achievements) {
     const d = unlockTime(a)
     if (Number.isNaN(d.getTime())) continue
     byDay[weekday(d)]++
     byHour[d.getHours()]++
+    byDayHour[weekday(d)][d.getHours()]++
+    dates[weekday(d)].add(localDay(d))
   }
+  const activeDays = dates.map((set) => set.size)
   const total = byDay.reduce((n, c) => n + c, 0)
-  if (total === 0) return { total, byDay, byHour, peak: null }
+  if (total === 0) return { total, byDay, byHour, byDayHour, activeDays, peak: null }
 
   const day = byDay.indexOf(Math.max(...byDay))
   // The busiest stretch of three hours, over the whole week: one lucky hour says little.
   const stretch = (h: number) => [0, 1, 2].reduce((n, i) => n + byHour[(h + i) % 24], 0)
   let fromHour = 0
   for (let h = 1; h < 24; h++) if (stretch(h) > stretch(fromHour)) fromHour = h
-  return { total, byDay, byHour, peak: { day, fromHour } }
+  return { total, byDay, byHour, byDayHour, activeDays, peak: { day, fromHour } }
 }
 
 export type MonthNumbers = { unlocks: number; games: number; days: number }

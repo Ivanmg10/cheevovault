@@ -1,4 +1,4 @@
-import { isClosedPeriod, periodRange, startedWithinYear } from './periodRange'
+import { isClosedPeriod, periodRange, recentStarts, startedWithinYear } from './periodRange'
 
 const at = (iso: string) => Date.parse(iso) / 1000
 
@@ -37,4 +37,14 @@ test('a period is within the year when it started less than 365 days ago', () =>
   const now = Date.parse('2026-11-25T12:00:00Z')
   expect(startedWithinYear('2025-11-26', now)).toBe(true)
   expect(startedWithinYear('2025-11-24', now)).toBe(false)
+})
+
+test('recentStarts counts back by UTC days, Monday weeks and months, the current one last', () => {
+  const now = Date.parse('2026-12-10T12:00:00Z') // a Thursday
+  expect(recentStarts('day', now).slice(-2)).toEqual(['2026-12-09', '2026-12-10'])
+  expect(recentStarts('day', now)).toHaveLength(30)
+  expect(recentStarts('week', now).slice(-2)).toEqual(['2026-11-30', '2026-12-07'])
+  expect(recentStarts('week', Date.parse('2026-12-07T00:00:00Z')).at(-1)).toBe('2026-12-07')
+  expect(recentStarts('month', now)[0]).toBe('2026-01-01')
+  expect(recentStarts('month', now).at(-1)).toBe('2026-12-01')
 })

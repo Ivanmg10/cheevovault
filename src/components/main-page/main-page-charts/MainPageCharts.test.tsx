@@ -21,8 +21,8 @@ function mockProbe(name: string) {
 jest.mock('./MainPageHeatmap', () => mockProbe('heatmap'))
 jest.mock('./MainPageTopGames', () => ({
   __esModule: true,
-  default: ({ achievements, platform, isLoading }: { achievements: { Title: string }[]; platform: string; isLoading?: boolean }) => (
-    <div data-testid="top-games" data-platform={platform}>{isLoading ? 'loading' : achievements.map((a) => a.Title).join(',')}</div>
+  default: ({ achievements, isLoading }: { achievements: { Title: string }[]; isLoading?: boolean }) => (
+    <div data-testid="top-games">{isLoading ? 'loading' : achievements.map((a) => a.Title).join(',')}</div>
   ),
 }))
 jest.mock('@/components/achivements-line-chart/AchievementsLineChart', () => mockProbe('daily'))
@@ -36,15 +36,11 @@ jest.mock('./MainPageRarest', () => mockProbe('rarest'))
 jest.mock('../main-page-collection/MainPageCollection', () => mockProbe('collection'))
 jest.mock('./MainPageBestPeriod', () => ({
   __esModule: true,
-  default: ({ platform, xboxYear }: { platform: string; xboxYear: { Title: string }[] }) => (
-    <div data-testid="best" data-platform={platform}>{xboxYear.map((a) => a.Title).join(',')}</div>
-  ),
+  default: ({ xboxYear }: { xboxYear: { Title: string }[] }) => <div data-testid="best">{xboxYear.map((a) => a.Title).join(',')}</div>,
 }))
 jest.mock('./main-page-games-scatter/MainPageGamesScatter', () => ({
   __esModule: true,
-  default: ({ achievements, platform }: { achievements: { Title: string }[]; platform: string }) => (
-    <div data-testid="scatter" data-platform={platform}>{achievements.map((a) => a.Title).join(',')}</div>
-  ),
+  default: ({ achievements }: { achievements: { Title: string }[] }) => <div data-testid="scatter">{achievements.map((a) => a.Title).join(',')}</div>,
 }))
 jest.mock('./main-page-month-compare/MainPageMonthCompare', () => mockProbe('month'))
 jest.mock('./main-page-habits/MainPageHabits', () => mockProbe('habits'))
@@ -195,19 +191,13 @@ test('in Steam mode, swaps them for the Steam versions', () => {
   expect(cards).toContain('groups')
 })
 
-test('best performance and achievements against hours follow the platform at the top of the page', () => {
-  platform('steam')
-  render(<MainPageCharts />)
-  fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
-  for (const id of ['best', 'scatter']) expect(screen.getByTestId(id)).toHaveAttribute('data-platform', 'steam')
-})
-
-test('Xbox keeps no hours per day: the list of most achievements stands in for the plane', () => {
+test('the Activity section does not follow the platform at the top of the page: every platform, whichever is picked', () => {
   ;(useMainPlatform as jest.Mock).mockReturnValue({ platform: 'xbox', linked: ['ra', 'xbox'], setPlatform: jest.fn() })
   render(<MainPageCharts />)
   fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
-  expect(screen.queryByTestId('scatter')).not.toBeInTheDocument()
-  expect(screen.getByTestId('top-games')).toHaveAttribute('data-platform', 'xbox')
+  expect(screen.getByTestId('scatter')).toHaveTextContent('Recent RA,Win')
+  expect(screen.getByTestId('best')).toBeInTheDocument()
+  expect(screen.queryByTestId('top-games')).not.toBeInTheDocument()
 })
 
 test('Xbox best periods are cut from the year it already loaded, without the consoles unticked', () => {

@@ -4,7 +4,7 @@ import { loadBestPeriods } from '@/lib/bestPeriods'
 import { canUseXbox } from '@/utils/xboxAccess'
 
 /**
- * The viewer's best day, week and month over the whole history, in Vault Points, for the main page's Best performance
+ * The viewer's best day, week and month over the whole history, in Vault Points of every platform added up, for the main page's Best performance
  * (see loadBestPeriods). Only the viewer's own and only the database: it reads the session, never `?user=`, and never a
  * platform.
  */

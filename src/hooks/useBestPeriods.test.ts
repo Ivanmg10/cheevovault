@@ -22,7 +22,7 @@ beforeEach(() => {
 
 test('reads the best periods of the signed-in player', async () => {
   signedIn('authenticated')
-  const periods = { ra: { day: { start: '2026-11-01', points: 90 }, week: null, month: null } }
+  const periods = { day: { start: '2026-11-01', points: 90 }, week: null, month: null, recent: { day: [90], week: [], month: [] } }
   read.mockResolvedValue({ periods })
   const { result } = renderHook(() => useBestPeriods())
   expect(result.current.isLoading).toBe(true)

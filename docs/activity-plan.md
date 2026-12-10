@@ -6,14 +6,17 @@ The plan the design process asks for (`docs/design-process.md`), written 2026-11
 
 ## What is in
 
-1. **Best performance in Vault Points, over the whole history.** Best day, week and month per platform, the rankings' own
+0. **The tab ignores the platform selector** (2026-12-10): every platform is shown and counted; only the plane of covers has
+   a quiet switch of its own. Every bar, day and figure says more on hover or focus (habits: share, active days, the busiest
+   hour or day; the month: both months on that day, both ranges and the change; a record bar: its period and points).
+1. **Best performance in Vault Points, over the whole history.** Best day, week and month, all platforms added up, the rankings' own
    numbers (UTC days, Monday-UTC weeks), no longer the 60 days the browser held. A click on a period lists its achievements,
    always (RA from `raCache`, Steam and PSN from the database; Xbox is cut from its loaded year, and an older period is not a
    button). PSN not verified: the card asks to verify (`PsnUnverifiedLine`).
 2. **The diary and Abandoned are gone**, with everything only they used (components, `useGamesInProgressPreview`,
    `GET /api/getGamesLastPlayed`, `activityJournal`, `getBestMonth`, five text keys in the nine languages).
-3. **Two twin lists, "Most achievements" and "Most hours", both last 30 days**, both following the platform selector at the top
-   of the page. Hours come from `playtime_days` (kept since 2026-11-21, so a short list says why); Xbox keeps none.
+3. **Two twin lists, "Most achievements" and "Most hours", both last 30 days**, all platforms (since 2026-12-10, one plane
+   of covers with its own switch). Hours come from `playtime_days` (kept since 2026-11-21, so a short list says why); Xbox keeps none.
 4. **A red strip for admins**, floating at the top of every page, when an account of the PSN pool is quarantined or its NPSSO
    expires within 7 days (production also lists pre's pool). Its link opens the admin panel on the PlayStation tab.
 

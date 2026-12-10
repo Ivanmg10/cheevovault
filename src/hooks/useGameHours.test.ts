@@ -24,14 +24,14 @@ beforeEach(() => {
 test('Steam: each game of the visible library with its time and its page; one not in it is skipped', () => {
   hours({ hours: { ra: [], psn: [], steam: [{ gameKey: '620', minutes: 600 }, { gameKey: '1', minutes: 30 }] } })
   ;(useSteamGamesData as jest.Mock).mockReturnValue({ library: [{ id: 620, title: 'Portal 2', imageIcon: 'https://cdn/620.jpg', consoleName: 'Steam' }], libraryLoading: false })
-  const { result } = renderHook(() => useGameHours('steam'))
+  const { result } = renderHook(() => useGameHours())
   expect(result.current.rows).toEqual([{ source: 'steam', id: 620, title: 'Portal 2', icon: 'https://cdn/620.jpg', subtitle: 'Steam', href: '/steamGame/620', minutes: 600 }])
 })
 
 test('RetroAchievements: the game of its library, with its console and picture', () => {
   hours({ hours: { steam: [], psn: [], ra: [{ gameKey: '7', minutes: 45 }] } })
   ;(useGamesData as jest.Mock).mockReturnValue({ all: [{ GameID: 7, Title: 'Zelda', ImageIcon: '/Images/7.png', ConsoleName: 'SNES' }], isLoading: false })
-  const { result } = renderHook(() => useGameHours('ra'))
+  const { result } = renderHook(() => useGameHours())
   expect(result.current.rows[0]).toMatchObject({ title: 'Zelda', subtitle: 'SNES', href: '/gameInfo/7', icon: 'https://retroachievements.org/Images/7.png' })
 })
 
@@ -44,22 +44,23 @@ test('PlayStation: the played title the server named, linked to the trophy set t
     ],
     libraryLoading: false,
   })
-  const { result } = renderHook(() => useGameHours('psn'))
+  const { result } = renderHook(() => useGameHours())
   expect(result.current.rows.map((r) => [r.title, r.icon, r.href])).toEqual([
     ['The Ezio Collection', 'https://psn/ezio.png', '/psnGame/NPWR00000_11'],
     ['Bloodborne', 'https://psn/bb.png', '/psnGame/NPWR00000_12'],
   ])
 })
 
-test('loading until the hours and the library are both in', () => {
+test('loading until the hours and every library are in', () => {
   ;(useSteamGamesData as jest.Mock).mockReturnValue({ library: [], libraryLoading: true })
-  expect(renderHook(() => useGameHours('steam')).result.current.isLoading).toBe(true)
-  expect(renderHook(() => useGameHours('ra')).result.current.isLoading).toBe(false)
+  expect(renderHook(() => useGameHours()).result.current.isLoading).toBe(true)
+  ;(useSteamGamesData as jest.Mock).mockReturnValue({ library: [], libraryLoading: false })
+  expect(renderHook(() => useGameHours()).result.current.isLoading).toBe(false)
 })
 
-test('Xbox keeps no hours per day: it asks for nothing, loads nothing and fails at nothing', () => {
-  hours({ error: true })
-  const { result } = renderHook(() => useGameHours('xbox'))
-  expect(useRecentHours).toHaveBeenCalledWith(false)
-  expect(result.current).toMatchObject({ rows: [], isLoading: false, error: false })
+test('every platform with hours at once, RA first', () => {
+  hours({ hours: { ra: [{ gameKey: '7', minutes: 45 }], steam: [{ gameKey: '620', minutes: 600 }], psn: [] } })
+  ;(useGamesData as jest.Mock).mockReturnValue({ all: [{ GameID: 7, Title: 'Zelda', ImageIcon: '/Images/7.png', ConsoleName: 'SNES' }], isLoading: false })
+  ;(useSteamGamesData as jest.Mock).mockReturnValue({ library: [{ id: 620, title: 'Portal 2', imageIcon: 'x', consoleName: 'Steam' }], libraryLoading: false })
+  expect(renderHook(() => useGameHours()).result.current.rows.map((r) => r.source)).toEqual(['ra', 'steam'])
 })

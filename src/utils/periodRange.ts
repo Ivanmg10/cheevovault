@@ -28,3 +28,21 @@ export function isClosedPeriod(kind: PeriodKind, start: string, now = Date.now()
 export function startedWithinYear(start: string, now = Date.now()): boolean {
   return now - Date.parse(`${start}T00:00:00Z`) <= 365 * 86_400_000
 }
+
+/** How many of the last periods of each kind the Best performance card draws. */
+export const RECENT_COUNT: Record<PeriodKind, number> = { day: 30, week: 16, month: 12 }
+
+const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+
+/** The starts of the last `RECENT_COUNT[kind]` UTC periods, oldest first, the current one last. */
+export function recentStarts(kind: PeriodKind, now = Date.now()): string[] {
+  const d = new Date(now)
+  const [y, m, day] = [d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()]
+  const n = RECENT_COUNT[kind]
+  return Array.from({ length: n }, (_, i) => {
+    const back = n - 1 - i
+    if (kind === 'month') return iso(Date.UTC(y, m - back, 1))
+    if (kind === 'week') return iso(Date.UTC(y, m, day - ((d.getUTCDay() + 6) % 7) - 7 * back))
+    return iso(Date.UTC(y, m, day - back))
+  })
+}

@@ -14,10 +14,11 @@ beforeEach(() => {
 
 test('answers the viewer own periods, never cached', async () => {
   ;(getServerSession as jest.Mock).mockResolvedValue({ user: { id: '7', admin: false } })
-  ;(loadBestPeriods as jest.Mock).mockResolvedValue({ ra: { day: null, week: null, month: { start: '2026-10-01', points: 5 } } })
+  const periods = { day: null, week: null, month: { start: '2026-10-01', points: 5 }, recent: { day: [], week: [], month: [5] } }
+  ;(loadBestPeriods as jest.Mock).mockResolvedValue(periods)
   const res = await GET()
   expect(res.status).toBe(200)
-  expect(bodyOf(res)).toEqual({ periods: { ra: { day: null, week: null, month: { start: '2026-10-01', points: 5 } } } })
+  expect(bodyOf(res)).toEqual({ periods })
   expect(res.headers.get('Cache-Control')).toBe('private, no-store')
   expect(res.headers.get('Vary')).toBe('Cookie')
   expect(loadBestPeriods).toHaveBeenCalledWith(7, false)

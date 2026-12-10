@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import MainPageMonthCompare from './MainPageMonthCompare'
 import { en } from '@/translations/en'
 import type { RecentAchievement } from '@/types/types'
@@ -47,4 +47,32 @@ test('blocks in the figures\' place while loading', () => {
   // The line, the chart and the three figures.
   expect(container.querySelectorAll('.bg-skeleton')).toHaveLength(5)
   expect(container.querySelector('svg polyline')).toBeNull()
+})
+
+test('a day of the line looked at says both months on that day, what each added and how far apart they are', () => {
+  const list = [at(new Date(2026, 9, 2)), at(new Date(2026, 9, 2)), at(new Date(2026, 9, 3)), at(new Date(2026, 8, 2))]
+  render(<MainPageMonthCompare achievements={list} />)
+  fireEvent.focus(screen.getByRole('img', { name: /^Day 2:/ }))
+  const tip = screen.getByRole('tooltip')
+  expect(tip).toHaveTextContent('Day 2')
+  expect(tip).toHaveTextContent('October: 2 (+2 that day)')
+  expect(tip).toHaveTextContent('September: 1 (+1 that day)')
+  expect(tip).toHaveTextContent('1 more than September by this day')
+})
+
+test('a day past today speaks only of last month', () => {
+  render(<MainPageMonthCompare achievements={[at(new Date(2026, 8, 25))]} />)
+  fireEvent.focus(screen.getByRole('img', { name: /^Day 25:/ }))
+  expect(screen.getByRole('tooltip')).toHaveTextContent('September: 1 (+1 that day)')
+  expect(screen.getByRole('tooltip')).not.toHaveTextContent('October')
+})
+
+test('a figure looked at says both ranges and the change', () => {
+  const list = [at(new Date(2026, 9, 2), 1), at(new Date(2026, 9, 3), 2), at(new Date(2026, 9, 3), 2), at(new Date(2026, 8, 4), 3), at(new Date(2026, 8, 5), 3)]
+  render(<MainPageMonthCompare achievements={list} />)
+  fireEvent.focus(screen.getByRole('img', { name: new RegExp(`^${en.cards.monthUnlocks}:`) }))
+  const tip = screen.getByRole('tooltip')
+  expect(tip).toHaveTextContent(/Oct 1.+17: 3/)
+  expect(tip).toHaveTextContent(/Sep 1.+17: 2/)
+  expect(tip).toHaveTextContent('Change: +50 %')
 })

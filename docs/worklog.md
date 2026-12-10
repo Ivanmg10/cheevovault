@@ -38,6 +38,16 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 
 
+## 2026-12-10 — Activity: every platform at once, and tooltips with more data (`feat/230-activity-best-period-hours`)
+
+**Did** — the Activity tab no longer reads the platform selector (`MainPageCharts` drops `useMainPlatform`). `loadBestPeriods` answers totals across platforms (`{ day, week, month, recent }`, two queries summed in SQL, the best picked in JS; the newest wins a tie); `recentStarts` / `RECENT_COUNT` moved to `utils/periodRange.ts` (client code must not import `lib/`). `usePeriodPicker(linked, xboxYear)` asks RA, Steam and PSN in parallel and opens one list. `useGameHours()` takes every platform; `MainPageGamesScatter` has a quiet `SegmentedControl` (xs, outline: All / RA / Steam / PSN, only with two or more linked); `MainPageTopGames` lost its `platform` prop. Tooltips: `ui/RecordBars` takes `hit(i)` (each bar a `ChartTip`, a button when it opens its period), `ui/PaceChart` takes `day(i)` (a hit column per day with a guide and both months' dots), the habits bars are `ChartTip`s (weekday: count, share, active days, per active day, busiest hour; hour: count, share, busiest weekday; `playHabits` adds `byDayHour` and `activeDays`), the month figures say both ranges and the change. 16 new keys in `T.cards` (nine languages).
+**Why** — the owner: "this cannot depend on the platform selector, every platform is seen and counted here; at most a subtle switch in most achievements / hours", and more data on hover, above all in habits and this month vs the last.
+**Decisions** — the period list is built in the browser from the per-platform route (unchanged) rather than a new all-platforms route. The habits and month figures drop `data-tip-bounds`: bounded, the tooltip covered the bars it described. A bar with 0 points is a picture, not a button.
+**Open** — same checks as the entry below (handhelds, Firefox). Looked at locally at 2560 only.
+**Watch out** — `PaceChart`'s hit columns keep their look on an inner span: `ChartHits`' dim rule sets the hits' own opacity and would override an `opacity-0` on them.
+
+---
+
 ## 2026-12-10 — Activity tab redesigned: pace line, record bars, a plane of covers (`feat/230-activity-best-period-hours`)
 
 **Did** — built the owner's pick from the canvas of 2026-12-10 (`docs/designs.md`: B v3 with proposal 2), same sections, Gaming habits untouched. New library pieces with specimens on `/design`: `ui/PaceChart` (this month added up day by day over last month's whole line; `utils/activityInsights.monthPace`), `ui/RecordBars` (a record against its recent periods, on `DataBar`), `ui/CoverScatter` (covers on a plane, square-root scales). `ChartTip` takes `href` (the hit is a link) and `style`. `loadBestPeriods` / `GET /api/me/best-periods` add `recent` per platform (last 30 UTC days from `score_games`, 16 weeks and 12 months from `score_periods`, same gates). `MainPageMonthCompare` = sentence + pace line + display figures; `MainPageBestPeriodRow` one line per record, one accent (tones and icons gone); new `main-page-games-scatter` card replaces Most achievements + Most hours for the owner (`MainPageTopHours` deleted, its matching moved to `hooks/useGameHours`); `MainPageRarest` a shelf of eight tiles (`main-page-rarest-tile`). 18 new keys in `T.cards` (nine languages); six keys of the old hours card removed.

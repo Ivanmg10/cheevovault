@@ -14,6 +14,7 @@ jest.mock('@/hooks/useBestPeriods', () => ({ useBestPeriods: jest.fn() }))
 jest.mock('@/hooks/usePeriodAchievements', () => ({ usePeriodAchievements: jest.fn() }))
 jest.mock('@/hooks/usePsnUnverified', () => ({ usePsnUnverified: jest.fn() }))
 jest.mock('@/hooks/useConsoleVisibility', () => ({ useConsoleVisibility: () => ({ isShown: (a: { ConsoleName: string }) => a.ConsoleName !== 'Hidden' }) }))
+jest.mock('@/context/MainPlatformContext', () => ({ useMainPlatform: jest.fn() }))
 jest.mock('@/lib/notify', () => ({ notify: { success: jest.fn(), error: jest.fn() } }))
 
 import { render, screen, fireEvent } from '@testing-library/react'
@@ -21,17 +22,20 @@ import MainPageBestPeriod from './MainPageBestPeriod'
 import { useBestPeriods } from '@/hooks/useBestPeriods'
 import { usePeriodAchievements } from '@/hooks/usePeriodAchievements'
 import { usePsnUnverified } from '@/hooks/usePsnUnverified'
+import { useMainPlatform } from '@/context/MainPlatformContext'
 import { notify } from '@/lib/notify'
 import { en } from '@/translations/en'
 import type { RecentAchievement } from '@/types/types'
 import type { BestPeriods } from '@/lib/bestPeriods'
 
-const recent = { day: [0, 3, 1250], week: [10, 3100], month: [9000] }
+const NOW = new Date('2026-12-10T12:00:00Z')
 const PERIODS: BestPeriods = {
-  ra: { day: { start: '2024-01-10', points: 1250 }, week: { start: '2024-01-08', points: 3100 }, month: { start: '2024-01-01', points: 9000 }, recent },
-  steam: { day: { start: '2024-02-03', points: 40 }, week: null, month: null, recent },
-  xbox: { day: { start: '2020-01-10', points: 5 }, week: { start: '2026-11-23', points: 7 }, month: null, recent },
+  day: { start: '2026-12-02', points: 1250 },
+  week: { start: '2024-01-08', points: 3100 },
+  month: null,
+  recent: { day: [...Array(29).fill(0), 40], week: Array(16).fill(0), month: Array(12).fill(0) },
 }
+PERIODS.recent.day[21] = 1250 // 2 December, the record
 
 function ach(date: string, over: Partial<RecentAchievement> = {}): RecentAchievement {
   return {
@@ -44,99 +48,102 @@ const periods = (over: Record<string, unknown> = {}) =>
   (useBestPeriods as jest.Mock).mockReturnValue({ periods: PERIODS, isLoading: false, error: false, refetch: jest.fn(), ...over })
 const loaded = (over: Record<string, unknown> = {}) =>
   (usePeriodAchievements as jest.Mock).mockReturnValue({ achievements: null, isLoading: false, error: false, refetch: jest.fn(), ...over })
+const linked = (list: string[]) => (useMainPlatform as jest.Mock).mockReturnValue({ linked: list })
 
-const card = (label: string) => screen.getByText(label).closest('button')!
+const record = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}:`) })
+const asked = () => (usePeriodAchievements as jest.Mock).mock.calls.slice(-3).map(([req]) => req)
 
 beforeEach(() => {
   jest.clearAllMocks()
+  jest.useFakeTimers({ now: NOW })
   periods()
   loaded()
+  linked(['ra', 'steam'])
   ;(usePsnUnverified as jest.Mock).mockReturnValue(false)
 })
+afterEach(() => jest.useRealTimers())
 
-test('shows the platform\'s best periods in Vault Points, each with when it was', () => {
-  render(<MainPageBestPeriod platform="ra" xboxYear={[]} />)
-  expect(card(en.cards.bestDay)).toHaveTextContent('1,250')
-  expect(card(en.cards.bestDay)).toHaveAccessibleName(`${en.cards.bestDay}: 1,250 ${en.cards.vaultPointsUnit}, Jan 10, 2024`)
-  expect(card(en.cards.bestDay)).toHaveTextContent('Jan 10, 2024')
-  expect(card(en.cards.bestWeek)).toHaveTextContent('3,100')
-  expect(card(en.cards.bestWeek)).toHaveTextContent('week of Jan 8, 2024')
-  expect(card(en.cards.bestMonth)).toHaveTextContent('January 2024')
-  expect(screen.getByText(en.cards.bestPerformanceHint)).toBeInTheDocument()
+test('the records of every platform added up, each with when it was; a kind with none says so', () => {
+  render(<MainPageBestPeriod xboxYear={[]} />)
+  expect(record(en.cards.bestDay)).toHaveAccessibleName(`${en.cards.bestDay}: 1,250 ${en.cards.vaultPointsUnit}, Dec 2`)
+  expect(screen.getByText('1,250')).toBeInTheDocument()
+  expect(record(en.cards.bestWeek)).toHaveAccessibleName(`${en.cards.bestWeek}: 3,100 ${en.cards.vaultPointsUnit}, week of Jan 8, 2024`)
+  expect(screen.getByText(en.cards.noData)).toBeInTheDocument()
 })
 
-test('follows the platform, and a period it has none of says so', () => {
-  render(<MainPageBestPeriod platform="steam" xboxYear={[]} />)
-  expect(card(en.cards.bestDay)).toHaveTextContent('40')
-  expect(screen.getAllByText(en.cards.noData)).toHaveLength(2)
+test('a bar looked at says its period and points, and marks the record and the one in progress', () => {
+  render(<MainPageBestPeriod xboxYear={[]} />)
+  const days = screen.getByRole('group', { name: en.cards.bestDay })
+  const best = screen.getByRole('button', { name: `Dec 2: 1,250 ${en.cards.vaultPointsUnit}` })
+  fireEvent.focus(best)
+  expect(screen.getByRole('tooltip')).toHaveTextContent(en.cards.recordTag)
+  expect(screen.getByRole('tooltip')).toHaveTextContent(en.cards.periodOpen)
+  fireEvent.blur(best)
+  fireEvent.focus(screen.getByRole('button', { name: `Dec 10: 40 ${en.cards.vaultPointsUnit}` }))
+  expect(screen.getByRole('tooltip')).toHaveTextContent(en.cards.periodNow)
+  // A day with nothing is only a picture.
+  expect(days.querySelectorAll('[role="img"]').length).toBe(28)
 })
 
-test('a PlayStation not verified asks to verify it instead of listing zeros', () => {
-  ;(usePsnUnverified as jest.Mock).mockReturnValue(true)
-  render(<MainPageBestPeriod platform="psn" xboxYear={[]} />)
-  expect(screen.getByText(en.psn.verification.vaultLine)).toBeInTheDocument()
-  expect(screen.queryByText(en.cards.bestDay)).not.toBeInTheDocument()
+test('a click on a bar opens that period, from every linked platform', () => {
+  render(<MainPageBestPeriod xboxYear={[]} />)
+  fireEvent.click(screen.getByRole('button', { name: `Dec 10: 40 ${en.cards.vaultPointsUnit}` }))
+  expect(asked()).toEqual([{ source: 'ra', kind: 'day', start: '2026-12-10' }, { source: 'steam', kind: 'day', start: '2026-12-10' }, null])
 })
 
-test('shows placeholders while loading and a retry when it failed', () => {
-  periods({ periods: null, isLoading: true })
-  const { rerender } = render(<MainPageBestPeriod platform="ra" xboxYear={[]} />)
-  expect(screen.queryByText(en.cards.noData)).not.toBeInTheDocument()
-  expect(screen.queryByText(en.cards.bestDay)).not.toBeInTheDocument()
-  const refetch = jest.fn()
-  periods({ periods: null, error: true, refetch })
-  rerender(<MainPageBestPeriod platform="ra" xboxYear={[]} />)
-  fireEvent.click(screen.getByRole('button', { name: en.gameInfoPage.retry }))
-  expect(refetch).toHaveBeenCalled()
-})
-
-test('a click loads the period\'s achievements, busy meanwhile, then opens its dialog (the day by UTC)', async () => {
-  const { rerender } = render(<MainPageBestPeriod platform="ra" xboxYear={[]} />)
+test('a record loads from every platform, busy meanwhile, then opens its dialog with them all', async () => {
+  const { rerender } = render(<MainPageBestPeriod xboxYear={[]} />)
   loaded({ isLoading: true })
-  fireEvent.click(card(en.cards.bestDay))
-  expect(usePeriodAchievements).toHaveBeenLastCalledWith({ source: 'ra', kind: 'day', start: '2024-01-10' })
-  expect(card(en.cards.bestDay)).toHaveAttribute('aria-busy', 'true')
+  fireEvent.click(record(en.cards.bestDay))
+  expect(record(en.cards.bestDay)).toHaveAttribute('aria-busy', 'true')
   expect(screen.queryByTestId('day-modal')).not.toBeInTheDocument()
 
-  loaded({ achievements: [ach('2024-01-10'), ach('2024-01-10', { ConsoleName: 'Hidden' })] })
-  rerender(<MainPageBestPeriod platform="ra" xboxYear={[]} />)
-  // The game on an unticked console is left out.
-  expect(await screen.findByTestId('day-modal')).toHaveTextContent('2024-01-10:utc:1')
+  loaded({ achievements: [ach('2026-12-02'), ach('2026-12-02', { ConsoleName: 'Hidden' })] })
+  rerender(<MainPageBestPeriod xboxYear={[]} />)
+  // RA and Steam both answered (the mock gives each the same list); the unticked console is left out.
+  expect(await screen.findByTestId('day-modal')).toHaveTextContent('2026-12-02:utc:2')
 })
 
-test('the week and the month open their own dialog', async () => {
-  loaded({ achievements: [ach('2024-01-06')] })
-  render(<MainPageBestPeriod platform="ra" xboxYear={[]} />)
-  fireEvent.click(card(en.cards.bestWeek))
-  expect(await screen.findByTestId('week-modal')).toHaveTextContent(`${en.cards.bestWeek}:1`)
-  fireEvent.click(card(en.cards.bestMonth))
-  expect(await screen.findByTestId('month-modal')).toHaveTextContent(`${en.cards.bestMonth} · January 2024:1`)
+test('the week opens its own dialog', async () => {
+  loaded({ achievements: [ach('2024-01-09')] })
+  render(<MainPageBestPeriod xboxYear={[]} />)
+  fireEvent.click(record(en.cards.bestWeek))
+  expect(await screen.findByTestId('week-modal')).toHaveTextContent(`${en.cards.bestWeek}:2`)
+})
+
+test('Xbox joins from the year the browser holds, with no call of its own', async () => {
+  linked(['xbox'])
+  render(<MainPageBestPeriod xboxYear={[ach('2026-12-02', { Source: 'xbox' }), ach('2026-11-30', { Source: 'xbox' })]} />)
+  fireEvent.click(record(en.cards.bestDay))
+  expect(asked()).toEqual([null, null, null])
+  expect(await screen.findByTestId('day-modal')).toHaveTextContent('2026-12-02:utc:1')
 })
 
 test('a failed read says so in a toast, and the same period can be asked again', () => {
   const refetch = jest.fn()
-  const { rerender } = render(<MainPageBestPeriod platform="ra" xboxYear={[]} />)
-  fireEvent.click(card(en.cards.bestDay))
+  const { rerender } = render(<MainPageBestPeriod xboxYear={[]} />)
+  fireEvent.click(record(en.cards.bestDay))
   loaded({ error: true, refetch })
-  rerender(<MainPageBestPeriod platform="ra" xboxYear={[]} />)
+  rerender(<MainPageBestPeriod xboxYear={[]} />)
   expect(notify.error).toHaveBeenCalledWith(en.toast.periodLoadFailed)
-  expect(screen.queryByTestId('day-modal')).not.toBeInTheDocument()
-  fireEvent.click(card(en.cards.bestDay))
+  fireEvent.click(record(en.cards.bestDay))
   expect(refetch).toHaveBeenCalled()
 })
 
-test('Xbox lists its own year, no call: a period within it opens at once, an older one is not a button', () => {
-  const xboxYear = [ach('2026-11-24', { Source: 'xbox' }), ach('2026-11-30', { Source: 'xbox' })]
-  jest.useFakeTimers({ now: new Date('2026-11-29T12:00:00Z') })
-  try {
-    render(<MainPageBestPeriod platform="xbox" xboxYear={xboxYear} />)
-    // The 2020 day is older than the loaded year.
-    expect(screen.queryByRole('button', { name: new RegExp(en.cards.bestDay) })).not.toBeInTheDocument()
-    expect(screen.getByText(en.cards.bestDay)).toBeInTheDocument()
-    fireEvent.click(card(en.cards.bestWeek))
-    expect(screen.getByTestId('week-modal')).toHaveTextContent(`${en.cards.bestWeek}:1`)
-    expect(usePeriodAchievements).toHaveBeenLastCalledWith(null)
-  } finally {
-    jest.useRealTimers()
-  }
+test('a PlayStation not verified adds nothing, and a line says so under the records', () => {
+  ;(usePsnUnverified as jest.Mock).mockReturnValue(true)
+  render(<MainPageBestPeriod xboxYear={[]} />)
+  expect(screen.getByText(en.psn.verification.vaultLine)).toBeInTheDocument()
+  expect(record(en.cards.bestDay)).toBeInTheDocument()
+})
+
+test('shows placeholders while loading and a retry when it failed', () => {
+  periods({ periods: null, isLoading: true })
+  const { rerender } = render(<MainPageBestPeriod xboxYear={[]} />)
+  expect(screen.queryByText(en.cards.bestDay)).not.toBeInTheDocument()
+  const refetch = jest.fn()
+  periods({ periods: null, error: true, refetch })
+  rerender(<MainPageBestPeriod xboxYear={[]} />)
+  fireEvent.click(screen.getByRole('button', { name: en.gameInfoPage.retry }))
+  expect(refetch).toHaveBeenCalled()
 })

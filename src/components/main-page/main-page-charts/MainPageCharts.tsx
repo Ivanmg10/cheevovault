@@ -12,7 +12,6 @@ import { useGamesData } from '@/context/GamesDataContext'
 import { useUserAwards } from '@/hooks/useUserAwards'
 import { useSteamRecentAchievements } from '@/hooks/useSteamRecentAchievements'
 import { useLanguage } from '@/context/LanguageContext'
-import { useMainPlatform } from '@/context/MainPlatformContext'
 import { useSubject } from '@/context/SubjectContext'
 import { useSteamGamesData } from '@/context/SteamGamesDataContext'
 import { usePsnGamesData } from '@/context/PsnGamesDataContext'
@@ -50,7 +49,8 @@ const LOADS_ITS_OWN = new Set(['pinned', 'groups', 'browse'])
  * activity, daily, rarest, mastered & completed, groups and pinned — always
  * show RA, Steam, PSN and Xbox together. The ones built on RA-only concepts
  * (points, consoles, awards) switch to a Steam or PSN version with the selector
- * at the top of the page, as do best performance and the two "most" lists.
+ * at the top of the page. The Activity section never follows it: every platform,
+ * the plane of achievements and hours with a switch of its own.
  */
 export default function MainPageCharts() {
   const { T } = useLanguage()
@@ -82,7 +82,6 @@ export default function MainPageCharts() {
   const streak = activeStreak?.days ?? 0
   const { all, inProgress, isLoading: gamesLoading, error: gamesError, refetch: refetchGames } = useGamesData()
   const { awards, isLoading: awardsLoading, error: awardsError, refetch: refetchAwards } = useUserAwards()
-  const { platform } = useMainPlatform()
   const [layout] = useHomeLayout()
   const { isLinked: steamLinked, library } = useSteamGamesData()
   const { achievements: steamActivity, isLoading: steamLoading } = useSteamRecentAchievements(steamLinked ? 'activity' : null)
@@ -169,18 +168,14 @@ export default function MainPageCharts() {
         {/* Vault Points and hours are the viewer's own (/api/me/*): someone else's page has no such numbers to show. */}
         {!visitor && (
           <ChartCard className="md:col-span-2 xl:col-span-1 2xl:col-span-1">
-            <MainPageBestPeriod platform={platform} xboxYear={xboxYearRecent} />
+            <MainPageBestPeriod xboxYear={xboxYearRecent} />
           </ChartCard>
         )}
         <div className="md:col-span-2 2xl:col-span-4 grid grid-cols-1 xl:grid-cols-2 gap-4">
           <ChartCard>
             <SectionFallback error={achError} onRefresh={refetchAch}>
-              {/* Hours are the viewer's own, and Xbox keeps none per day: the plane needs them, the list does not. */}
-              {visitor || platform === 'xbox' ? (
-                <MainPageTopGames achievements={recent} platform={platform} isLoading={achLoading} />
-              ) : (
-                <MainPageGamesScatter achievements={recent} platform={platform} isLoading={achLoading} />
-              )}
+              {/* Hours are the viewer's own: the plane needs them, the list does not. */}
+              {visitor ? <MainPageTopGames achievements={recent} isLoading={achLoading} /> : <MainPageGamesScatter achievements={recent} isLoading={achLoading} />}
             </SectionFallback>
           </ChartCard>
           <ChartCard>

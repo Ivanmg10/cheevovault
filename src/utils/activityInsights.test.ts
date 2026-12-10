@@ -24,6 +24,14 @@ describe('playHabits', () => {
     expect(habits.byDay).toEqual([1, 0, 0, 0, 0, 0, 4])
     expect(habits.byHour[19]).toBe(2)
     expect(habits.byHour.reduce((n, c) => n + c, 0)).toBe(5)
+    expect(habits.byDayHour[6][19]).toBe(2)
+    expect(habits.byDayHour[0][9]).toBe(1)
+    expect(habits.activeDays).toEqual([1, 0, 0, 0, 0, 0, 1])
+  })
+
+  test('counts each date of a weekday once', () => {
+    const habits = playHabits([unlock(new Date(2026, 9, 18, 10)), unlock(new Date(2026, 9, 18, 11)), unlock(new Date(2026, 9, 25, 10))])
+    expect(habits.activeDays[6]).toBe(2)
   })
 
   test('nothing unlocked, no peak', () => {
