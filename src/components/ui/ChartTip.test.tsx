@@ -110,3 +110,32 @@ test('it is kept inside the card it belongs to', () => {
   delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetWidth
   delete (HTMLElement.prototype as unknown as Record<string, unknown>).offsetHeight
 })
+
+test('beside the hit, right when it fits and left when it does not, centred on its height', () => {
+  const rect = (left: number) => ({ left, right: left + 20, top: 100, bottom: 200, width: 20, height: 100, x: left, y: 100, toJSON: () => ({}) })
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1000 })
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
+  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get: () => 200 })
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 60 })
+  render(
+    <ChartHits label="Hours">
+      <ChartTip label="near the left" tip={<p>a</p>} side>
+        <span>bar</span>
+      </ChartTip>
+      <ChartTip label="near the right" tip={<p>b</p>} side>
+        <span>bar</span>
+      </ChartTip>
+    </ChartHits>,
+  )
+  const [first, last] = screen.getAllByRole('img')
+  jest.spyOn(first, 'getBoundingClientRect').mockReturnValue(rect(100) as DOMRect)
+  jest.spyOn(last, 'getBoundingClientRect').mockReturnValue(rect(900) as DOMRect)
+  fireEvent.pointerEnter(first)
+  expect(screen.getByRole('tooltip').style).toMatchObject({ left: '136px', top: '120px' })
+  fireEvent.pointerLeave(first)
+  fireEvent.pointerEnter(last)
+  expect(screen.getByRole('tooltip').style.left).toBe('684px')
+  jest.restoreAllMocks()
+  delete (HTMLElement.prototype as { offsetWidth?: number }).offsetWidth
+  delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight
+})

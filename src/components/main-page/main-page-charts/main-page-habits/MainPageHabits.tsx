@@ -21,7 +21,7 @@ const hour = (h: number) => `${String(h % 24).padStart(2, '0')}:00`
 /** One bar of the habits charts, a hit that says its numbers: its height against the tallest, the peak in full accent. */
 function Bar({ count, max, peak, label, tip, index }: { count: number; max: number; peak: boolean; label: string; tip: ReactNode; index: number }) {
   return (
-    <ChartTip label={label} tip={tip} index={index} className="flex-1 h-full flex items-end min-w-0">
+    <ChartTip label={label} tip={tip} index={index} side className="flex-1 h-full flex items-end min-w-0">
       <span
         className={`w-full rounded-t-cell ${peak ? 'bg-accent' : 'bg-accent/30'}`}
         style={{ height: count > 0 ? `max(3px, ${(count / max) * 100}%)` : '0' }}
