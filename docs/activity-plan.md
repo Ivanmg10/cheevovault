@@ -40,7 +40,8 @@ untouched. The month is a pace line (this month added up day by day over the who
 `utils/activityInsights.monthPace`) beside the three figures in display italic. Best performance is one line per record with its
 recent periods drawn against it (`ui/RecordBars`, `recent` from the route) and one accent (the purple / yellow / red tones are
 gone). Most achievements and Most hours are one card, a plane of covers (`ui/CoverScatter`, square-root scales, "pays off" and
-"absorbs you" corners; a cover looked at grows, rings in the accent, draws its guides and says its numbers); `MainPageTopHours`
+"absorbs you" corners; a cover looked at grows, rings in the accent, draws its guides and says its numbers; a range bar under it zooms across, the plane refitted to the covers in the stretch, "see all"
+beside the axis's name goes back); `MainPageTopHours`
 is gone, its library matching is `hooks/useGameHours`. The rarest unlocks are a shelf of tiles (`main-page-rarest-tile`, eight).
 
 ## What is left

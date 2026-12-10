@@ -136,10 +136,12 @@ export default function MainPageGamesScatter({ achievements, isLoading: achLoadi
         </p>
       )}
       <CoverScatter
+        key={shown}
         label={T.cards.gamesScatter}
         xLabel={T.cards.scatterAcross}
         yLabel={T.cards.scatterUp}
-        xMax={time(Math.max(...games.map((g) => g.minutes)))}
+        xFormat={(minutes) => formatPlaytime(Math.round(minutes), T.steam, lang)}
+        zoom={{ from: T.cards.scatterZoomFrom, to: T.cards.scatterZoomTo, reset: T.cards.scatterZoomReset }}
         corners={{ topLeft: [T.cards.scatterPays, T.cards.scatterPaysSub], bottomRight: [T.cards.scatterAbsorbs, T.cards.scatterAbsorbsSub] }}
         points={games.map((g) => ({
           key: g.href,

@@ -103,7 +103,8 @@ export default function DesignCatalogData() {
               label="Achievements and hours"
               xLabel="Hours →"
               yLabel="Achievements ↑"
-              xMax="14 h"
+              xFormat={(x) => `${Math.round(x / 60)} h`}
+              zoom={{ from: 'From', to: 'To', reset: 'See all' }}
               corners={{ topLeft: ['Pays off', 'many achievements, few hours'], bottomRight: ['Absorbs you', 'many hours, few achievements'] }}
               points={[[660, 136], [872, 85], [170, 0], [40, 12]].map(([x, y], i) => ({
                 key: String(i),

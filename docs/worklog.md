@@ -38,6 +38,15 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 
 
+## 2026-12-10 — Zoom on the plane of covers (`feat/230-activity-best-period-hours`)
+
+**Did** — new library piece `ui/RangeSlider` (two native range inputs on one track; thumbs named and read out in words, faint marks; specimen on `/design`, guard rule `rangeInput`). `ui/CoverScatter` has it under the plane: the thumbs pick a stretch of the hours (on the plane's own square-root scale, so unzoomed the marks stand under the covers), the plane shows only the covers in it with both axes refitted, the axis's ends say the stretch, and "see all" beside the axis's name goes back. `xMax: string` became `xFormat(x)`; new prop `zoom` (three words). The card remounts the plane on a platform switch (`key`), so the zoom starts over. Three keys in `T.cards` (nine languages).
+**Why** — the owner: covers piled in one spot (mostly few hours, few achievements) could not be told apart; picked the range bar over wheel zoom and click-a-cluster (2026-12-10).
+**Decisions** — "see all" sits in the axis row, its margins keeping the row's height: inside the plane it hid the cover at the top right, and a row that grew would move the slider under a dragging thumb. The 12-cover cap stays.
+**Open** — check the thumbs by touch on the handhelds and in Firefox (`::-moz-range-thumb` is written, not yet looked at).
+
+---
+
 ## 2026-12-10 — Activity: every platform at once, and tooltips with more data (`feat/230-activity-best-period-hours`)
 
 **Did** — the Activity tab no longer reads the platform selector (`MainPageCharts` drops `useMainPlatform`). `loadBestPeriods` answers totals across platforms (`{ day, week, month, recent }`, two queries summed in SQL, the best picked in JS; the newest wins a tie); `recentStarts` / `RECENT_COUNT` moved to `utils/periodRange.ts` (client code must not import `lib/`). `usePeriodPicker(linked, xboxYear)` asks RA, Steam and PSN in parallel and opens one list. `useGameHours()` takes every platform; `MainPageGamesScatter` has a quiet `SegmentedControl` (xs, outline: All / RA / Steam / PSN, only with two or more linked); `MainPageTopGames` lost its `platform` prop. Tooltips: `ui/RecordBars` takes `hit(i)` (each bar a `ChartTip`, a button when it opens its period), `ui/PaceChart` takes `day(i)` (a hit column per day with a guide and both months' dots), the habits bars are `ChartTip`s (weekday: count, share, active days, per active day, busiest hour; hour: count, share, busiest weekday; `playHabits` adds `byDayHour` and `activeDays`), the month figures say both ranges and the change. 16 new keys in `T.cards` (nine languages).

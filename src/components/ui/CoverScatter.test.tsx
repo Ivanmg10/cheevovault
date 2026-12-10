@@ -9,7 +9,8 @@ function draw() {
       label="Achievements and hours"
       xLabel="Hours"
       yLabel="Achievements"
-      xMax="10 h"
+      xFormat={(x) => `${x / 60} h`}
+      zoom={{ from: 'From', to: 'To', reset: 'See all' }}
       corners={{ topLeft: ['Pays off', 'many, few'], bottomRight: ['Absorbs', 'few, many'] }}
       points={[point('A', 600, 100), point('B', 0, 0), point('C', 150, 25)]}
     />,
@@ -47,4 +48,19 @@ test('looked at, a point says its tip and is the active one', () => {
 test('names the corners and the axes', () => {
   draw()
   for (const text of ['Pays off', 'many, few', 'Absorbs', 'few, many', 'Hours', 'Achievements', '10 h']) expect(screen.getByText(text)).toBeInTheDocument()
+})
+
+test('the range bar zooms across: only the points in the stretch, refitted, and see all goes back', () => {
+  draw()
+  expect(screen.queryByRole('button', { name: 'See all' })).toBeNull()
+  // The bar runs on the plane's square-root scale: 50 is a quarter of the hours (150 of 600).
+  fireEvent.change(screen.getByRole('slider', { name: 'To' }), { target: { value: '50' } })
+  expect(screen.queryByRole('link', { name: 'A: 100, 600' })).toBeNull()
+  const c = screen.getByRole('link', { name: 'C: 25, 150' })
+  expect(c.style.left).toBe('calc(26px + 1 * (100% - 52px))')
+  expect(c.style.bottom).toBe('calc(26px + 1 * (100% - 52px))')
+  expect(screen.getByText('2.5 h')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'See all' }))
+  expect(screen.getAllByRole('link')).toHaveLength(3)
+  expect(screen.getByText('10 h')).toBeInTheDocument()
 })

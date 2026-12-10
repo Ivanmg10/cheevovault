@@ -327,7 +327,8 @@ guard test (`src/components/ui/uiGuard.test.ts`) fails when one appears outside 
 - **`Select`** (own listbox, never a native `<select>`), **`Switch`** (upright; say the state in
   words beside it), **`Checkbox`**, **`ChoiceCards`** / `choiceClass`.
 - **`Tabs`** (the mark in front of the tab you are on, no underline; `lg` a card's title, `orientation="rail"` a column of sections; roving tabindex; the panel is the caller's, `tabIds`; `tabClass` + `TabMark` for pressed buttons),
-  **`SegmentedControl`** (a sliding pill leaning on the one angle), **`Pill`** / `pillClass` for filter chips.
+  **`SegmentedControl`** (a sliding pill leaning on the one angle), **`Pill`** / `pillClass` for filter chips, **`RangeSlider`** (a range with two thumbs: two native sliders on one track, upright,
+  faint marks where the things sit; never a hand-made `type="range"`, guard rule `rangeInput`).
 - **A strip that scrolls sideways says there is more** (#134): `useScrollFade` (`src/hooks/`) gives the scrolling element a `ref`
   and a `fade` class (`ui/scrollFade.ts`, a mask, so it fades into any ground) that fades the edge it is cut at, start, end or both,
   and nothing while it fits; `fromEnd` opens it on its end (the streak's year, which ends today); `axis: 'y'` does the same for a box
