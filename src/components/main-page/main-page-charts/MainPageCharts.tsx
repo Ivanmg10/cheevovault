@@ -29,7 +29,7 @@ import AchievementsLineChart from '@/components/achivements-line-chart/Achieveme
 import MainPageHeatmap from './MainPageHeatmap'
 import MainPageRarest from './MainPageRarest'
 import MainPageTopGames from './MainPageTopGames'
-import MainPageTopHours from './main-page-top-hours/MainPageTopHours'
+import MainPageGamesScatter from './main-page-games-scatter/MainPageGamesScatter'
 import MainPageMonthCompare from './main-page-month-compare/MainPageMonthCompare'
 import MainPageHabits from './main-page-habits/MainPageHabits'
 import MainPageBestPeriod from './MainPageBestPeriod'
@@ -150,9 +150,9 @@ export default function MainPageCharts() {
         </div>
       </>
     ),
-    // How the month is going, when the person plays and the best periods, then the lists of the
-    // same build side by side: most achievements, most hours and the rarest unlocks. Rows stretch
-    // to their tallest card, so cards of a row are paired by height and none leaves a hole.
+    // How the month is going, when the person plays and the best periods, then achievements against hours
+    // and the rarest unlocks side by side. Rows stretch to their tallest card, so cards of a row are paired
+    // by height and none leaves a hole.
     activity: (
       <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4">
         <ChartCard className="md:col-span-2 2xl:col-span-4">
@@ -172,18 +172,18 @@ export default function MainPageCharts() {
             <MainPageBestPeriod platform={platform} xboxYear={xboxYearRecent} />
           </ChartCard>
         )}
-        <div className={`md:col-span-2 2xl:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-4 ${visitor ? '' : '2xl:grid-cols-3'}`}>
+        <div className="md:col-span-2 2xl:col-span-4 grid grid-cols-1 xl:grid-cols-2 gap-4">
           <ChartCard>
             <SectionFallback error={achError} onRefresh={refetchAch}>
-              <MainPageTopGames achievements={recent} platform={platform} isLoading={achLoading} />
+              {/* Hours are the viewer's own, and Xbox keeps none per day: the plane needs them, the list does not. */}
+              {visitor || platform === 'xbox' ? (
+                <MainPageTopGames achievements={recent} platform={platform} isLoading={achLoading} />
+              ) : (
+                <MainPageGamesScatter achievements={recent} platform={platform} isLoading={achLoading} />
+              )}
             </SectionFallback>
           </ChartCard>
-          {!visitor && (
-            <ChartCard>
-              <MainPageTopHours platform={platform} />
-            </ChartCard>
-          )}
-          <ChartCard className={visitor ? '' : 'md:col-span-2 2xl:col-span-1'}>
+          <ChartCard>
             <SectionFallback error={achError} onRefresh={refetchAch}>
               <MainPageRarest achievements={achievements} steamAchievements={steamActivity} psnTrophies={psnActivity} xboxAchievements={xboxActivity} isLoading={achLoading} />
             </SectionFallback>

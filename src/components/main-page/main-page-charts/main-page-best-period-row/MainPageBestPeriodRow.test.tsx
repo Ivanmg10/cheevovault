@@ -5,39 +5,41 @@ function row(over: Record<string, unknown> = {}) {
   return (
     <MainPageBestPeriodRow
       label="Best day"
-      tone="purple"
-      icon={<svg data-testid="icon" />}
+      when="10 Jan"
       value="120"
-      unit="pts"
-      when="3 achievements · 2024-01-10"
+      record={120}
+      recent={[0, 120, 40]}
+      aria="Best day: 120 Vault Points, 10 Jan"
       onClick={jest.fn()}
       {...over}
     />
   )
 }
 
-test('shows the period, when it was and its total, and reports clicks', () => {
+test('shows the period, when it was and its record, named whole, and reports clicks', () => {
   const onClick = jest.fn()
   render(row({ onClick }))
-  const button = screen.getByRole('button')
+  const button = screen.getByRole('button', { name: 'Best day: 120 Vault Points, 10 Jan' })
   expect(button).toHaveTextContent('Best day')
-  expect(button).toHaveTextContent('3 achievements · 2024-01-10')
+  expect(button).toHaveTextContent('10 Jan')
   expect(button).toHaveTextContent('120')
-  expect(button).toHaveTextContent('pts')
   fireEvent.click(button)
   expect(onClick).toHaveBeenCalled()
 })
 
-test('without onClick it is only shown: no button, no hover', () => {
-  render(row({ onClick: undefined }))
-  expect(screen.queryByRole('button')).not.toBeInTheDocument()
-  expect(screen.getByText('Best day').closest('div')?.className).not.toMatch(/hover:/)
-  expect(screen.getByText('120')).toBeInTheDocument()
+test('draws one bar per recent period', () => {
+  const { container } = render(row())
+  expect(container.querySelectorAll('.enter-grow-y')).toHaveLength(3)
 })
 
-test('busy puts a spinner where the unit is and marks the button busy', () => {
+test('without onClick it is only shown: no button', () => {
+  render(row({ onClick: undefined }))
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  expect(screen.getByRole('group', { name: 'Best day: 120 Vault Points, 10 Jan' })).toBeInTheDocument()
+})
+
+test('busy puts a spinner beside the figure and marks the button busy', () => {
   const { container } = render(row({ busy: true }))
   expect(screen.getByRole('button')).toHaveAttribute('aria-busy', 'true')
-  expect(screen.queryByText('pts')).not.toBeInTheDocument()
   expect(container.querySelector('.animate-spin')).not.toBeNull()
 })

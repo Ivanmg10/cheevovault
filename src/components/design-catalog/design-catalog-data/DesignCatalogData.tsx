@@ -12,6 +12,9 @@ import { ProgressBar } from '@/components/ui/ProgressBar'
 import { CircularProgress } from '@/components/ui/CircularProgress'
 import DataBar from '@/components/ui/DataBar'
 import ChartTip, { ChartHits } from '@/components/ui/ChartTip'
+import CoverScatter from '@/components/ui/CoverScatter'
+import RecordBars from '@/components/ui/RecordBars'
+import PaceChart from '@/components/ui/PaceChart'
 import StreakTag from '@/components/ui/StreakTag'
 import VaultLevelBadge from '@/components/vault-level-badge/VaultLevelBadge'
 import GameCardBackdrop from '@/components/game-card-backdrop/GameCardBackdrop'
@@ -89,6 +92,44 @@ export default function DesignCatalogData() {
                 </ChartTip>
               ))}
             </ChartHits>
+          </div>
+        </Panel>
+      </DesignCatalogPiece>
+
+      <DesignCatalogPiece id="cover-scatter">
+        <Panel>
+          <div className="w-full max-w-md flex flex-col" data-tip-bounds>
+            <CoverScatter
+              label="Achievements and hours"
+              xLabel="Hours →"
+              yLabel="Achievements ↑"
+              xMax="14 h"
+              corners={{ topLeft: ['Pays off', 'many achievements, few hours'], bottomRight: ['Absorbs you', 'many hours, few achievements'] }}
+              points={[[660, 136], [872, 85], [170, 0], [40, 12]].map(([x, y], i) => ({
+                key: String(i),
+                x,
+                y,
+                label: `Game ${i + 1}: ${y} achievements, ${Math.round(x / 60)} h`,
+                tip: <span className="text-xs"><b className="text-text-main">Game {i + 1}</b><br />{y} achievements</span>,
+                cover: <span className="block bg-ink/25" />,
+              }))}
+            />
+          </div>
+        </Panel>
+      </DesignCatalogPiece>
+
+      <DesignCatalogPiece id="record-bars">
+        <Panel>
+          <div className="w-72 flex">
+            <RecordBars values={[120, 0, 340, 1217, 80, 0, 410, 260]} record={1217} />
+          </div>
+        </Panel>
+      </DesignCatalogPiece>
+
+      <DesignCatalogPiece id="pace-chart">
+        <Panel>
+          <div className="w-full max-w-lg">
+            <PaceChart current={[10, 40, 41, 90, 154]} whole={[5, 9, 30, 44, 60, 61, 80, 120, 150, 161]} length={10} todayLabel="Today, day 5: 154" endLabel="Last month: 161" axis={['1', '5', '10']} legend={['This month', 'Last month, whole']} />
           </div>
         </Panel>
       </DesignCatalogPiece>

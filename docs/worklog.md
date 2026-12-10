@@ -38,6 +38,16 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 
 
+## 2026-12-10 — Activity tab redesigned: pace line, record bars, a plane of covers (`feat/230-activity-best-period-hours`)
+
+**Did** — built the owner's pick from the canvas of 2026-12-10 (`docs/designs.md`: B v3 with proposal 2), same sections, Gaming habits untouched. New library pieces with specimens on `/design`: `ui/PaceChart` (this month added up day by day over last month's whole line; `utils/activityInsights.monthPace`), `ui/RecordBars` (a record against its recent periods, on `DataBar`), `ui/CoverScatter` (covers on a plane, square-root scales). `ChartTip` takes `href` (the hit is a link) and `style`. `loadBestPeriods` / `GET /api/me/best-periods` add `recent` per platform (last 30 UTC days from `score_games`, 16 weeks and 12 months from `score_periods`, same gates). `MainPageMonthCompare` = sentence + pace line + display figures; `MainPageBestPeriodRow` one line per record, one accent (tones and icons gone); new `main-page-games-scatter` card replaces Most achievements + Most hours for the owner (`MainPageTopHours` deleted, its matching moved to `hooks/useGameHours`); `MainPageRarest` a shelf of eight tiles (`main-page-rarest-tile`). 18 new keys in `T.cards` (nine languages); six keys of the old hours card removed.
+**Why** — the owner wanted the Activity tab to look better without new sections, and chose the scatter "with a good hover on the games".
+**Decisions** — the hover: the cover grows (1.25) and rings in the accent, dashed guides run to both axes (cut by the plane), the others dim through `ChartTip`'s own rule, and the tooltip shows cover, console, achievements, hours and per hour; a cover opens its game. A visitor and Xbox (no hours per day) get `MainPageTopGames` in the scatter's place. The plane pads its edges in px (26), not %, so a cover at the top is never cut when the row is short. At most 12 covers (past that they hide each other), chosen by the larger of each game's share of achievements and of hours. Rarest tiles are two columns on a phone (three left a hole with eight).
+**Open** — no `uiGuard` rule for the three pieces yet (nothing hand-drawn to refuse so far). The `best-period` colour tokens are now used only by the catalogue's colour list. Check on the preview at 1280x800, 800x450, 760x360 and in Firefox (looked at locally at 2560 and 390 only).
+**Watch out** — screenshots that answer the app's writes with `{}` crash `VaultFillProvider` (`fillProgress` reads `status.platforms`): abort the writes instead.
+
+---
+
 ## 2026-11-29 — Activity: best performance in Vault Points, most hours, the admin's PSN strip (`feat/230-activity-best-period-hours`)
 
 **Did** — the home's Activity section (#230), from the canvas of 2026-11-28 (`docs/designs.md`; plan: `docs/activity-plan.md`).

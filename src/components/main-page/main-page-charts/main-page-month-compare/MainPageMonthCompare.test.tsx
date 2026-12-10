@@ -22,6 +22,21 @@ test('this month so far against the same days of last month, with the change of 
   expect(tile(en.cards.monthDays)).toHaveTextContent('2+1')
 })
 
+test('says the pace in words and draws it: so far this month against the whole of the last', () => {
+  const list = [at(new Date(2026, 9, 2)), at(new Date(2026, 9, 3)), at(new Date(2026, 8, 4)), at(new Date(2026, 8, 28))]
+  const { container } = render(<MainPageMonthCompare achievements={list} />)
+  expect(screen.getByText('This month so far: 2 achievements; September as a whole had 2.')).toBeInTheDocument()
+  expect(screen.getByText('Today, day 17: 2')).toBeInTheDocument()
+  expect(screen.getByText('September: 2')).toBeInTheDocument()
+  expect(screen.getByText('September, the whole month')).toBeInTheDocument()
+  expect(container.querySelectorAll('polyline')).toHaveLength(2)
+})
+
+test('a figure that did not move says so in words', () => {
+  render(<MainPageMonthCompare achievements={[at(new Date(2026, 9, 2)), at(new Date(2026, 8, 2))]} />)
+  expect(screen.getByText(en.cards.monthUnlocks).closest('div')).toHaveTextContent(`1${en.cards.monthSame}`)
+})
+
 test('a month going worse says so with a minus', () => {
   render(<MainPageMonthCompare achievements={[at(new Date(2026, 8, 4)), at(new Date(2026, 8, 5))]} />)
   expect(screen.getByText(en.cards.monthUnlocks).closest('div')).toHaveTextContent('0-2')
@@ -29,5 +44,7 @@ test('a month going worse says so with a minus', () => {
 
 test('blocks in the figures\' place while loading', () => {
   const { container } = render(<MainPageMonthCompare achievements={[]} isLoading />)
-  expect(container.querySelectorAll('.bg-skeleton')).toHaveLength(3)
+  // The line, the chart and the three figures.
+  expect(container.querySelectorAll('.bg-skeleton')).toHaveLength(5)
+  expect(container.querySelector('svg polyline')).toBeNull()
 })

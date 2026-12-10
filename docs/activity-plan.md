@@ -30,11 +30,21 @@ Vault Points of all time; both panels 30 days; a click always lists; Xbox older 
 uses `requireAdminRole()` (not `requireAdmin`, no unlock needed), links to `/user?admin=psn`, shows on every page, and its texts
 are in the nine languages.
 
+## The visual redesign of 2026-12-10
+
+From the canvas of 2026-12-10 (`docs/designs.md`: **B v3** with the scatter, proposal **2**), same sections, Gaming habits
+untouched. The month is a pace line (this month added up day by day over the whole of last month, `ui/PaceChart`,
+`utils/activityInsights.monthPace`) beside the three figures in display italic. Best performance is one line per record with its
+recent periods drawn against it (`ui/RecordBars`, `recent` from the route) and one accent (the purple / yellow / red tones are
+gone). Most achievements and Most hours are one card, a plane of covers (`ui/CoverScatter`, square-root scales, "pays off" and
+"absorbs you" corners; a cover looked at grows, rings in the accent, draws its guides and says its numbers); `MainPageTopHours`
+is gone, its library matching is `hooks/useGameHours`. The rarest unlocks are a shelf of tiles (`main-page-rarest-tile`, eight).
+
 ## What is left
 
 - Look at it on the preview: 390, 1280x800, 800x450, 760x360 and 2560 px, and in Firefox.
 - The week and month dialogs group by the reader's local day; the period itself is UTC. A day at the edge of a week can read as
   the next week to someone far from UTC. The day dialog has `utc`; the other two could take it the same way.
-- Another player's profile shows neither Best performance nor Most hours (`/api/me/*` is the viewer's): if the owner wants them
-  there, a route that takes the profile's player is needed.
+- Another player's profile shows neither Best performance nor the hours plane (`/api/me/*` is the viewer's): if the owner wants
+  them there, a route that takes the profile's player is needed.
 - A PSN still syncing answers 202 on a period's list; the click's row stays busy while the hook retries.

@@ -26,10 +26,11 @@ import { en } from '@/translations/en'
 import type { RecentAchievement } from '@/types/types'
 import type { BestPeriods } from '@/lib/bestPeriods'
 
+const recent = { day: [0, 3, 1250], week: [10, 3100], month: [9000] }
 const PERIODS: BestPeriods = {
-  ra: { day: { start: '2024-01-10', points: 1250 }, week: { start: '2024-01-08', points: 3100 }, month: { start: '2024-01-01', points: 9000 } },
-  steam: { day: { start: '2024-02-03', points: 40 }, week: null, month: null },
-  xbox: { day: { start: '2020-01-10', points: 5 }, week: { start: '2026-11-23', points: 7 }, month: null },
+  ra: { day: { start: '2024-01-10', points: 1250 }, week: { start: '2024-01-08', points: 3100 }, month: { start: '2024-01-01', points: 9000 }, recent },
+  steam: { day: { start: '2024-02-03', points: 40 }, week: null, month: null, recent },
+  xbox: { day: { start: '2020-01-10', points: 5 }, week: { start: '2026-11-23', points: 7 }, month: null, recent },
 }
 
 function ach(date: string, over: Partial<RecentAchievement> = {}): RecentAchievement {
@@ -56,7 +57,7 @@ beforeEach(() => {
 test('shows the platform\'s best periods in Vault Points, each with when it was', () => {
   render(<MainPageBestPeriod platform="ra" xboxYear={[]} />)
   expect(card(en.cards.bestDay)).toHaveTextContent('1,250')
-  expect(card(en.cards.bestDay)).toHaveTextContent(en.cards.vaultPointsUnit)
+  expect(card(en.cards.bestDay)).toHaveAccessibleName(`${en.cards.bestDay}: 1,250 ${en.cards.vaultPointsUnit}, Jan 10, 2024`)
   expect(card(en.cards.bestDay)).toHaveTextContent('Jan 10, 2024')
   expect(card(en.cards.bestWeek)).toHaveTextContent('3,100')
   expect(card(en.cards.bestWeek)).toHaveTextContent('week of Jan 8, 2024')

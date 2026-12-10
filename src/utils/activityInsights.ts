@@ -83,3 +83,28 @@ export function compareMonths(achievements: RecentAchievement[], now: Date): Mon
   }
   return { current: count(start, now), previous: count(previousMonth, previousEnd), throughDay, previousMonth }
 }
+
+export type MonthPace = {
+  /** Unlocks so far this month, added up day by day: one per day up to today's. */
+  current: number[]
+  /** The whole of last month, added up the same way. */
+  previous: number[]
+  /** How many days this month has. */
+  daysInMonth: number
+}
+
+/** This month and the last, each added up day by day (local days): the pace of one against the whole of the other. */
+export function monthPace(achievements: Pick<RecentAchievement, 'Date'>[], now: Date): MonthPace {
+  const [y, m] = [now.getFullYear(), now.getMonth()]
+  const current = Array<number>(now.getDate()).fill(0)
+  const previous = Array<number>(new Date(y, m, 0).getDate()).fill(0)
+  for (const a of achievements) {
+    const d = unlockTime(a)
+    if (d > now) continue
+    const month = (d.getFullYear() - y) * 12 + d.getMonth() - m
+    const into = month === 0 ? current : month === -1 ? previous : null
+    if (into && d.getDate() <= into.length) into[d.getDate() - 1]++
+  }
+  const addUp = (days: number[]) => days.map(((sum) => (n: number) => (sum += n))(0))
+  return { current: addUp(current), previous: addUp(previous), daysInMonth: new Date(y, m + 1, 0).getDate() }
+}

@@ -40,9 +40,11 @@ jest.mock('./MainPageBestPeriod', () => ({
     <div data-testid="best" data-platform={platform}>{xboxYear.map((a) => a.Title).join(',')}</div>
   ),
 }))
-jest.mock('./main-page-top-hours/MainPageTopHours', () => ({
+jest.mock('./main-page-games-scatter/MainPageGamesScatter', () => ({
   __esModule: true,
-  default: ({ platform }: { platform: string }) => <div data-testid="hours" data-platform={platform} />,
+  default: ({ achievements, platform }: { achievements: { Title: string }[]; platform: string }) => (
+    <div data-testid="scatter" data-platform={platform}>{achievements.map((a) => a.Title).join(',')}</div>
+  ),
 }))
 jest.mock('./main-page-month-compare/MainPageMonthCompare', () => mockProbe('month'))
 jest.mock('./main-page-habits/MainPageHabits', () => mockProbe('habits'))
@@ -101,7 +103,7 @@ test('feeds the shared activity cards both platforms, newest first', () => {
   // Steam unlock is dated 2024-01-15, between the two RA fixtures.
   expect(screen.getByTestId('daily')).toHaveTextContent('Recent RA,Win')
   fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
-  expect(screen.getByTestId('top-games')).toHaveTextContent('Recent RA,Win')
+  expect(screen.getByTestId('scatter')).toHaveTextContent('Recent RA,Win')
 })
 
 test.each(['classic', 'cover'])('%s derives Xbox activity from the shared year without a second request', (layout) => {
@@ -167,7 +169,7 @@ function cardsAcrossSections() {
 
 const RA_ONLY = ['nav']
 const STEAM_ONLY = ['steam-nav']
-const SHARED = ['points', 'heatmap', 'daily', 'top-games', 'hours', 'rarest', 'collection', 'groups', 'favorites', 'best', 'month', 'habits']
+const SHARED = ['points', 'heatmap', 'daily', 'scatter', 'rarest', 'collection', 'groups', 'favorites', 'best', 'month', 'habits']
 
 test('the shared cards are there whichever platform is selected', () => {
   platform('steam')
@@ -193,11 +195,19 @@ test('in Steam mode, swaps them for the Steam versions', () => {
   expect(cards).toContain('groups')
 })
 
-test('best performance and the two "most" lists follow the platform at the top of the page', () => {
+test('best performance and achievements against hours follow the platform at the top of the page', () => {
   platform('steam')
   render(<MainPageCharts />)
   fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
-  for (const id of ['best', 'top-games', 'hours']) expect(screen.getByTestId(id)).toHaveAttribute('data-platform', 'steam')
+  for (const id of ['best', 'scatter']) expect(screen.getByTestId(id)).toHaveAttribute('data-platform', 'steam')
+})
+
+test('Xbox keeps no hours per day: the list of most achievements stands in for the plane', () => {
+  ;(useMainPlatform as jest.Mock).mockReturnValue({ platform: 'xbox', linked: ['ra', 'xbox'], setPlatform: jest.fn() })
+  render(<MainPageCharts />)
+  fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
+  expect(screen.queryByTestId('scatter')).not.toBeInTheDocument()
+  expect(screen.getByTestId('top-games')).toHaveAttribute('data-platform', 'xbox')
 })
 
 test('Xbox best periods are cut from the year it already loaded, without the consoles unticked', () => {
@@ -226,7 +236,7 @@ test("another player's profile has no Vault Points or hours of ours to show: tho
   )
   fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
   expect(screen.queryByTestId('best')).not.toBeInTheDocument()
-  expect(screen.queryByTestId('hours')).not.toBeInTheDocument()
+  expect(screen.queryByTestId('scatter')).not.toBeInTheDocument()
   expect(screen.getByTestId('top-games')).toBeInTheDocument()
   expect(screen.getByTestId('rarest')).toBeInTheDocument()
 })

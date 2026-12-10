@@ -80,6 +80,18 @@ test('as a button it stays a button and its own click still runs', () => {
   expect(screen.getByRole('tooltip')).toBeInTheDocument()
 })
 
+test('with an href it is a link to that page', () => {
+  render(
+    <ChartTip href="/game/ra/1" label="Zelda: 12 achievements" tip={<p>Zelda</p>}>
+      Z
+    </ChartTip>,
+  )
+  const link = screen.getByRole('link', { name: 'Zelda: 12 achievements' })
+  expect(link).toHaveAttribute('href', '/game/ra/1')
+  fireEvent.focus(link)
+  expect(screen.getByRole('tooltip')).toHaveTextContent('Zelda')
+})
+
 test('it is kept inside the card it belongs to', () => {
   Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get: () => 200 })
   Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 80 })

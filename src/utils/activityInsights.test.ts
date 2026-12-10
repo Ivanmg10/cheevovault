@@ -1,4 +1,4 @@
-import { compareMonths, playHabits, unlockTime } from './activityInsights'
+import { compareMonths, monthPace, playHabits, unlockTime } from './activityInsights'
 import { localDay } from './dates'
 import type { RecentAchievement } from '@/types/types'
 
@@ -57,5 +57,38 @@ describe('compareMonths', () => {
 
   test('on the 31st, a 30-day month is compared whole', () => {
     expect(compareMonths([], new Date(2026, 9, 31, 12)).throughDay).toBe(30)
+  })
+})
+
+describe('monthPace', () => {
+  const now = new Date(2026, 9, 3, 12)
+
+  test('adds this month up day by day to today, and the whole of the last', () => {
+    const pace = monthPace(
+      [
+        unlock(new Date(2026, 9, 1, 10)),
+        unlock(new Date(2026, 9, 3, 9)),
+        unlock(new Date(2026, 9, 3, 11)),
+        unlock(new Date(2026, 8, 30, 23)),
+        unlock(new Date(2026, 8, 2, 8)),
+        // Two months back and later today: neither counts.
+        unlock(new Date(2026, 7, 31, 8)),
+        unlock(new Date(2026, 9, 3, 20)),
+      ],
+      now,
+    )
+    expect(pace.current).toEqual([1, 1, 3])
+    expect(pace.previous).toHaveLength(30)
+    expect(pace.previous[0]).toBe(0)
+    expect(pace.previous[1]).toBe(1)
+    expect(pace.previous[29]).toBe(2)
+    expect(pace.daysInMonth).toBe(31)
+  })
+
+  test('in January the last month is December of the year before', () => {
+    const pace = monthPace([unlock(new Date(2025, 11, 31, 10))], new Date(2026, 0, 2, 12))
+    expect(pace.previous).toHaveLength(31)
+    expect(pace.previous[30]).toBe(1)
+    expect(pace.current).toEqual([0, 0])
   })
 })

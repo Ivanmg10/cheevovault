@@ -124,14 +124,19 @@ decisions: `docs/rankings-plan.md`; layout: `docs/architecture.md` → Vault Poi
 - **Best performance** (best day, week and month per platform) is **Vault Points over the whole history**, the same numbers
   as the rankings: UTC days, Monday-UTC weeks. `src/lib/bestPeriods.ts` reads `score_periods` (weeks, months) and `score_games`
   (days, from the unlocks by day times the stack factor), with `psnVerifiedFor`, `notHidden` and the Xbox gate;
-  `GET /api/me/best-periods`, database only. An unverified PSN is absent (the card shows `PsnUnverifiedLine`).
+  `GET /api/me/best-periods`, database only. An unverified PSN is absent (the card shows `PsnUnverifiedLine`). Each platform
+  also carries `recent`: the points of its last 30 UTC days, 16 weeks and 12 months, the current one last (zeros filled in), so
+  the card draws every record against its recent periods (`ui/RecordBars`).
 - **A click on a period lists its achievements** (`GET /api/me/period-achievements`): RA through `raCache`
   (`periodAchievements_v1`, 30 days once the period is closed, 15 minutes while open), Steam from `steam_unlocks` and PSN from the
   stored trophies. Always the viewer's own. Xbox is cut from the year the browser already holds, so an older period is not a button.
-- **Most hours** (`GET /api/me/recent-hours`, `src/lib/recentHours.ts`) is the last 30 days of `playtime_days` (kept from
-  2026-11-21, migration 050), top 20 per platform; Xbox keeps no hours per day. The client maps each game to the visible
-  library, so hidden games and unticked consoles drop out.
-- **On another player's profile** the two cards are left out: `/api/me/*` is the viewer's own.
+- **Most achievements and most hours** are one card since 2026-12-10, a plane of covers: achievements of the last 30 days up,
+  hours across (`main-page-games-scatter`, `ui/CoverScatter`). The hours (`GET /api/me/recent-hours`, `src/lib/recentHours.ts`)
+  are the last 30 days of `playtime_days` (kept from 2026-11-21, migration 050), top 20 per platform; `useGameHours` maps each
+  to the visible library, so hidden games and unticked consoles drop out, and the card joins them to the unlocks by the game's
+  page. Xbox keeps no hours per day: it gets the list of most achievements (`MainPageTopGames`) instead.
+- **On another player's profile** Best performance is left out and the plane is the list of most achievements: `/api/me/*` is
+  the viewer's own.
 
 ## Follows: who you follow and who follows you (2026-10-20)
 

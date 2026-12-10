@@ -1,32 +1,27 @@
 'use client'
 
-import { IconCalendarEvent, IconCalendarMonth, IconCalendarWeek } from '@tabler/icons-react'
-import type { ReactNode } from 'react'
 import { RecentAchievement } from '@/types/types'
 import type { GameSource } from '@/types/game'
-import MainPageBestPeriodRow, { type PeriodTone } from './main-page-best-period-row/MainPageBestPeriodRow'
+import MainPageBestPeriodRow from './main-page-best-period-row/MainPageBestPeriodRow'
 import MainPageBestPeriodAchievements from './main-page-best-period-achievements/MainPageBestPeriodAchievements'
 import PsnUnverifiedLine from '@/components/psn-unverified-line/PsnUnverifiedLine'
 import { useLanguage } from '@/context/LanguageContext'
 import { useBestPeriods } from '@/hooks/useBestPeriods'
 import { usePsnUnverified } from '@/hooks/usePsnUnverified'
 import { usePeriodPicker } from '@/hooks/usePeriodPicker'
-import { SkeletonRow } from '@/components/ui/SkeletonList'
+import { Skeleton } from '@/components/ui/Skeleton'
 import ErrorRetry from '@/components/ui/ErrorRetry'
 import Kicker from '@/components/ui/Kicker'
 import { formatDay, formatMonth } from '@/utils/dates'
 import { startedWithinYear, type PeriodKind } from '@/utils/periodRange'
 import type { BestPeriod } from '@/lib/bestPeriods'
 
-const ROWS: { kind: PeriodKind; tone: PeriodTone; icon: ReactNode }[] = [
-  { kind: 'day', tone: 'purple', icon: <IconCalendarEvent className="w-4 h-4" /> },
-  { kind: 'week', tone: 'yellow', icon: <IconCalendarWeek className="w-4 h-4" /> },
-  { kind: 'month', tone: 'red', icon: <IconCalendarMonth className="w-4 h-4" /> },
-]
+const KINDS: PeriodKind[] = ['day', 'week', 'month']
 
 /**
  * Best performance: the best day, week and month of the platform picked at the top of the page, in Vault Points over
- * the whole history (the rankings' own numbers: UTC days, Monday-UTC weeks). A click on one lists its achievements.
+ * the whole history (the rankings' own numbers: UTC days, Monday-UTC weeks), each on one line with the last 30 days,
+ * 16 weeks or 12 months drawn against it. A click on one lists its achievements.
  * A PlayStation not yet verified scores nothing, so the card asks for the verification instead.
  */
 export default function MainPageBestPeriod({ platform, xboxYear }: { platform: GameSource; xboxYear: RecentAchievement[] }) {
@@ -41,16 +36,16 @@ export default function MainPageBestPeriod({ platform, xboxYear }: { platform: G
   const when = (kind: PeriodKind, start: string) =>
     kind === 'day' ? formatDay(start, lang) : kind === 'week' ? T.cards.weekOf.replace('{date}', formatDay(start, lang)) : formatMonth(start, lang)
 
-  const row = (kind: PeriodKind, tone: PeriodTone, icon: ReactNode, period: BestPeriod | null | undefined) =>
+  const row = (kind: PeriodKind, period: BestPeriod | null | undefined) =>
     period ? (
       <MainPageBestPeriodRow
         key={kind}
         label={label[kind]}
-        tone={tone}
-        icon={icon}
         value={period.points.toLocaleString(lang)}
-        unit={T.cards.vaultPointsUnit}
+        record={period.points}
+        recent={best?.recent?.[kind] ?? []}
         when={when(kind, period.start)}
+        aria={`${label[kind]}: ${period.points.toLocaleString(lang)} ${T.cards.vaultPointsUnit}, ${when(kind, period.start)}`}
         busy={busy === kind}
         // Xbox's list is its year, kept in the browser: an older period has nothing to open.
         onClick={platform === 'xbox' && !startedWithinYear(period.start) ? undefined : () => pick({ kind, start: period.start })}
@@ -72,14 +67,18 @@ export default function MainPageBestPeriod({ platform, xboxYear }: { platform: G
         </div>
       ) : isLoading ? (
         <div aria-busy="true" className="flex flex-col gap-2">
-          {ROWS.map(({ kind }) => (
-            <SkeletonRow key={kind} icon="w-8 h-8" figure className="bg-bg-main rounded-tile px-3 py-2.5 gap-3" />
+          {KINDS.map((kind) => (
+            <div key={kind} className="bg-bg-main rounded-box px-2.5 py-2 flex items-center gap-2.5">
+              <Skeleton className="w-[5.75rem] h-7" />
+              <Skeleton className="flex-1 h-[30px]" />
+              <Skeleton className="w-12 h-6" />
+            </div>
           ))}
         </div>
       ) : error ? (
         <ErrorRetry message={T.charts.failedToLoad} retryLabel={T.gameInfoPage.retry} onRetry={refetch} />
       ) : (
-        <div className="flex flex-col gap-2">{ROWS.map(({ kind, tone, icon }) => row(kind, tone, icon, best?.[kind]))}</div>
+        <div className="flex flex-col gap-2 enter-rows">{KINDS.map((kind) => row(kind, best?.[kind]))}</div>
       )}
 
       <MainPageBestPeriodAchievements opened={opened} onClose={close} />
