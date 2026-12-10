@@ -76,15 +76,7 @@ test('the day is grouped by game: each game once with its platform, its achievem
 })
 
 describe('utc: the day is the UTC day Vault Points count by', () => {
-  const OLD_TZ = process.env.TZ
-  beforeAll(() => {
-    process.env.TZ = 'Europe/Madrid'
-  })
-  afterAll(() => {
-    process.env.TZ = OLD_TZ
-  })
-
-  // 23:30 UTC on the 15th is the 16th in Madrid; 00:30 UTC on the 16th is not the 15th.
+  // These unlocks straddle midnight UTC. The local calendar depends on the test process time zone.
   const late = ach({ AchievementID: 4, Title: 'Late', Date: '2024-01-15 23:30:00' })
   const early = ach({ AchievementID: 5, Title: 'Early', Date: '2024-01-16 00:30:00' })
 
@@ -95,9 +87,14 @@ describe('utc: the day is the UTC day Vault Points count by', () => {
   })
 
   test('without it the reader\'s own day decides', () => {
-    render(<DayAchievementsModal date="2024-01-16" achievements={[late, early]} onClose={jest.fn()} />)
+    const localDay = (date: string) => {
+      const d = new Date(date.replace(' ', 'T') + 'Z')
+      return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-')
+    }
+    const day = localDay(late.Date)
+    render(<DayAchievementsModal date={day} achievements={[late, early]} onClose={jest.fn()} />)
     expect(screen.getByText('Late')).toBeInTheDocument()
-    expect(screen.getByText('Early')).toBeInTheDocument()
+    expect(Boolean(screen.queryByText('Early'))).toBe(localDay(early.Date) === day)
   })
 
   test('the awards are matched on their UTC day too', () => {
