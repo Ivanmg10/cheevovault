@@ -1,6 +1,5 @@
 jest.mock('@/hooks/useRecentAchievements', () => ({ useRecentAchievements: jest.fn() }))
 jest.mock('@/hooks/useActivityHeatmapYear', () => ({ useActivityHeatmapYear: jest.fn() }))
-jest.mock('@/hooks/useGamesInProgressPreview', () => ({ useGamesInProgressPreview: () => ({ listGames: [], isLoading: false }) }))
 jest.mock('@/context/GamesDataContext', () => ({ useGamesData: () => ({ all: [], hardcore: [], softcore: [], isLoading: false }) }))
 jest.mock('@/hooks/useUserRank', () => ({ useUserRank: () => ({ rank: null, isLoading: false }) }))
 jest.mock('@/hooks/useUserAwards', () => ({ useUserAwards: () => ({ awards: null, isLoading: false }) }))
@@ -20,7 +19,12 @@ function mockProbe(name: string) {
   }
 }
 jest.mock('./MainPageHeatmap', () => mockProbe('heatmap'))
-jest.mock('./MainPageTopGames', () => mockProbe('top-games'))
+jest.mock('./MainPageTopGames', () => ({
+  __esModule: true,
+  default: ({ achievements, isLoading }: { achievements: { Title: string }[]; isLoading?: boolean }) => (
+    <div data-testid="top-games">{isLoading ? 'loading' : achievements.map((a) => a.Title).join(',')}</div>
+  ),
+}))
 jest.mock('@/components/achivements-line-chart/AchievementsLineChart', () => mockProbe('daily'))
 jest.mock('../main-page-period-stats/MainPagePeriodStats', () => ({
   __esModule: true,
@@ -29,12 +33,17 @@ jest.mock('../main-page-period-stats/MainPagePeriodStats', () => ({
   ),
 }))
 jest.mock('./MainPageRarest', () => mockProbe('rarest'))
-jest.mock('./MainPageAbandoned', () => mockProbe('abandoned'))
 jest.mock('../main-page-collection/MainPageCollection', () => mockProbe('collection'))
-jest.mock('./MainPageBestPeriod', () => mockProbe('best'))
+jest.mock('./MainPageBestPeriod', () => ({
+  __esModule: true,
+  default: ({ xboxYear }: { xboxYear: { Title: string }[] }) => <div data-testid="best">{xboxYear.map((a) => a.Title).join(',')}</div>,
+}))
+jest.mock('./main-page-games-scatter/MainPageGamesScatter', () => ({
+  __esModule: true,
+  default: ({ achievements }: { achievements: { Title: string }[] }) => <div data-testid="scatter">{achievements.map((a) => a.Title).join(',')}</div>,
+}))
 jest.mock('./main-page-month-compare/MainPageMonthCompare', () => mockProbe('month'))
 jest.mock('./main-page-habits/MainPageHabits', () => mockProbe('habits'))
-jest.mock('./main-page-journal/MainPageJournal', () => mockProbe('journal'))
 jest.mock('../main-page-browse/main-page-console-nav/MainPageConsoleNav', () => mockProbe('nav'))
 jest.mock('../main-page-groups-section/MainPageGroupsSection', () => mockProbe('groups'))
 jest.mock('../main-page-pinned-section/MainPagePinnedSection', () => mockProbe('favorites'))
@@ -54,6 +63,7 @@ import { xboxRecentFixture } from '@/test-utils/xboxFixtures'
 import { useMainPlatform } from '@/context/MainPlatformContext'
 import { useHomeLayout } from '@/hooks/useHomeLayout'
 import { useSteamGamesData } from '@/context/SteamGamesDataContext'
+import { SubjectContext } from '@/context/SubjectContext'
 
 const RECENT_DAY = `${new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10)} 10:00:00`
 const STEAM_UNLOCK = { appId: 620, gameTitle: 'Portal 2', apiname: 'WIN', title: 'Win', badgeUrl: '', unlockedAt: '2024-01-15T10:00:00.000Z' }
@@ -89,7 +99,7 @@ test('feeds the shared activity cards both platforms, newest first', () => {
   // Steam unlock is dated 2024-01-15, between the two RA fixtures.
   expect(screen.getByTestId('daily')).toHaveTextContent('Recent RA,Win')
   fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
-  expect(screen.getByTestId('top-games')).toHaveTextContent('Recent RA,Win')
+  expect(screen.getByTestId('scatter')).toHaveTextContent('Recent RA,Win')
 })
 
 test.each(['classic', 'cover'])('%s derives Xbox activity from the shared year without a second request', (layout) => {
@@ -115,11 +125,11 @@ test.each(['classic', 'cover'])('%s derives Xbox activity from the shared year w
   expect(useXboxRecentAchievements).not.toHaveBeenCalled()
 })
 
-test('the month, habits and diary read the year every platform already loads', () => {
+test('the month and habits read the year every platform already loads', () => {
   platform('ra')
   render(<MainPageCharts />)
   fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
-  for (const id of ['month', 'habits', 'journal']) expect(screen.getByTestId(id)).toHaveTextContent('Year RA')
+  for (const id of ['month', 'habits']) expect(screen.getByTestId(id)).toHaveTextContent('Year RA')
 })
 
 test('loads nothing from Steam without a linked account', () => {
@@ -155,7 +165,7 @@ function cardsAcrossSections() {
 
 const RA_ONLY = ['nav']
 const STEAM_ONLY = ['steam-nav']
-const SHARED = ['points', 'heatmap', 'daily', 'top-games', 'rarest', 'abandoned', 'collection', 'groups', 'favorites', 'best', 'month', 'habits', 'journal']
+const SHARED = ['points', 'heatmap', 'daily', 'scatter', 'rarest', 'collection', 'groups', 'favorites', 'best', 'month', 'habits']
 
 test('the shared cards are there whichever platform is selected', () => {
   platform('steam')
@@ -170,22 +180,56 @@ test('in RA mode, shows the RA versions of the platform-specific cards', () => {
   const cards = cardsAcrossSections()
   for (const id of RA_ONLY) expect(cards).toContain(id)
   for (const id of STEAM_ONLY) expect(cards).not.toContain(id)
-  fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
-  expect(screen.getByTestId('best')).toHaveTextContent('Heatmap RA')
-  expect(screen.getByTestId('best')).not.toHaveTextContent('Year RA')
 })
 
-test('in Steam mode, swaps them for the Steam versions and feeds best performance Steam unlocks', () => {
+test('in Steam mode, swaps them for the Steam versions', () => {
   platform('steam')
   render(<MainPageCharts />)
   const cards = cardsAcrossSections()
   for (const id of STEAM_ONLY) expect(cards).toContain(id)
   for (const id of RA_ONLY) expect(cards).not.toContain(id)
   expect(cards).toContain('groups')
-  fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
-  expect(screen.getByTestId('best')).toHaveTextContent('Win')
 })
 
+test('the Activity section does not follow the platform at the top of the page: every platform, whichever is picked', () => {
+  ;(useMainPlatform as jest.Mock).mockReturnValue({ platform: 'xbox', linked: ['ra', 'xbox'], setPlatform: jest.fn() })
+  render(<MainPageCharts />)
+  fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
+  expect(screen.getByTestId('scatter')).toHaveTextContent('Recent RA,Win')
+  expect(screen.getByTestId('best')).toBeInTheDocument()
+  expect(screen.queryByTestId('top-games')).not.toBeInTheDocument()
+})
+
+test('Xbox best periods are cut from the year it already loaded, without the consoles unticked', () => {
+  platform('ra')
+  ;(useActivityHeatmapYear as jest.Mock).mockReturnValue({
+    achievements: [],
+    xboxAchievements: [xboxRecentFixture({ name: 'Xbox year' })],
+    xboxLoading: false,
+    psnTrophies: [],
+    psnLoading: false,
+    isLoading: false,
+    error: false,
+    refetch: jest.fn(),
+  })
+  render(<MainPageCharts />)
+  fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
+  expect(screen.getByTestId('best')).toHaveTextContent('Xbox year')
+})
+
+test("another player's profile has no Vault Points or hours of ours to show: those two cards are left out", () => {
+  platform('ra')
+  render(
+    <SubjectContext.Provider value="someone">
+      <MainPageCharts />
+    </SubjectContext.Provider>,
+  )
+  fireEvent.click(screen.getByRole('tab', { name: 'Activity' }))
+  expect(screen.queryByTestId('best')).not.toBeInTheDocument()
+  expect(screen.queryByTestId('scatter')).not.toBeInTheDocument()
+  expect(screen.getByTestId('top-games')).toBeInTheDocument()
+  expect(screen.getByTestId('rarest')).toBeInTheDocument()
+})
 
 test('the heatmap reads the year both platforms share, not the 60-day list', () => {
   platform('ra')

@@ -155,7 +155,8 @@ test('a bare rounded is only ever a focus ring: anything painted takes a token',
 
 test('a loading block comes from Skeleton, never a hand-made pulse', () => {
   // Not a skeleton: the status badge's glow is decoration. An image's placeholder uses SKELETON_PULSE.
-  const allowed = [path.join('components', 'status-badge', 'StatusBadge.tsx')]
+  // The wrap seal's dot is decoration too: a pulse that tells the wrap is new (still under reduced motion).
+  const allowed = [path.join('components', 'status-badge', 'StatusBadge.tsx'), path.join('components', 'wrap-entry', 'wrap-seal', 'WrapSeal.tsx')]
   expect(offenders(/\banimate-pulse\b/).filter((f) => !allowed.includes(f))).toEqual([])
 })
 
@@ -197,6 +198,8 @@ const NEW_RULES = {
   spinner: /\banimate-spin\b|main-spinner\/Spinner/,
   pillButton: /<button\b[^>]*?className=\{?["'`][^"'`]*\brounded-full\b|px-3 py-1 rounded-full hover:bg-ink\/10/,
   notice: /bg-(?:danger|warning|success|info)\/\d+[^"'`]*ring-(?:1|inset)\b/,
+  alertStrip: /\bfixed inset-x-0 top-0\b/,
+  rangeInput: /type=["']range["']/,
   dialogRole: /role="(?:alert)?dialog"|\baria-modal\b/,
   portal: /\bcreatePortal\(/,
   focusRing: /focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent\/70/,
@@ -219,6 +222,11 @@ const OWN_COLOURS = [
   'components/welcome-page/welcome-page-ra-guide/WelcomePageRaGuide.tsx',
   'components/welcome-curtain/WelcomeCurtain.tsx',
   'lib/siteUrl.ts',
+  // The share image: drawn on the server with fixed colours (no theme), its platform and tier hues written once.
+  'lib/wrapShareImage.tsx',
+  'utils/wrapShareContent.ts',
+  // The wrap's year colours, the one place they are written (docs/wrap-plan.md): the components read them as tokens.
+  'utils/wrap.ts',
 ]
 
 test('no label in capitals: a kicker, a figure\'s label and a table head are in sentence case (identity B, #127)', () => {
@@ -259,6 +267,15 @@ test('a tinted notice box comes from Notice (or ErrorRetry), never drawn by hand
   expect(newOffenders('notice', NEW_RULES.notice)).toEqual([])
 })
 
+test('a strip fixed across the top of the page comes from AlertStrip, never drawn by hand', () => {
+  // The navigation progress is a 2px bar, not a warning: it draws itself.
+  expect(newOffenders('alertStrip', NEW_RULES.alertStrip, ['components/navigation-progress/NavigationProgress.tsx'])).toEqual([])
+})
+
+test('a range slider is RangeSlider: never a hand-made type="range"', () => {
+  expect(newOffenders('rangeInput', NEW_RULES.rangeInput)).toEqual([])
+})
+
 test('a dialog is a Modal (placement="top" for a panel or a menu): no hand-made role="dialog" or aria-modal', () => {
   expect(newOffenders('dialogRole', NEW_RULES.dialogRole)).toEqual([])
 })
@@ -266,6 +283,11 @@ test('a dialog is a Modal (placement="top" for a panel or a menu): no hand-made 
 test('only the library portals: Modal portals itself, so wrapping it in createPortal is never needed', () => {
   // The welcome's curtain is decorative and covers the page, not a dialog.
   expect(newOffenders('portal', NEW_RULES.portal, ['components/welcome-curtain/WelcomeCurtain.tsx'])).toEqual([])
+})
+
+test('every bar of the collection page charts is a ChartTip hit: a tooltip on hover, focus and tap, never a bar you can only read from its figure', () => {
+  const bad = FILES.filter(({ file, text }) => file.split(path.sep).join('/').startsWith('components/collection-page/') && /<DataBar/.test(text) && !/<ChartTip/.test(text)).map(({ file }) => file)
+  expect(bad).toEqual([])
 })
 
 test('the focus ring is the focus-ring utility, never its three classes typed out', () => {

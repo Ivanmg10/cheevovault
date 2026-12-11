@@ -1,4 +1,4 @@
-import { addDays, dateFormat, formatDate, formatDateTime, formatDay, formatWeekdayDay, upperFirst, localDay, parseUnlockTime, relativeTime, unlockIso, utcDay, weekDays, mondayOf, dayIn, unlockDay, isTimeZone, parseStoreDay, formatStoreDate, latestUnlock } from './dates'
+import { formatMonth, addDays, dateFormat, formatDate, formatDateTime, formatDay, formatWeekdayDay, upperFirst, localDay, parseUnlockTime, relativeTime, unlockIso, utcDay, weekDays, mondayOf, dayIn, unlockDay, isTimeZone, parseStoreDay, formatStoreDate, latestUnlock, hourIn, formatHour } from './dates'
 
 describe('parseUnlockTime', () => {
   test('a zone-less platform date is UTC, whatever the browser zone is', () => {
@@ -199,4 +199,45 @@ test('latestUnlock: the newest readable date, whatever its shape; none is null',
   expect(latestUnlock(['2026-10-17 18:30:00', null, '2026-10-18T01:00:00Z', 'nope', undefined])).toBe('2026-10-18T01:00:00Z')
   expect(latestUnlock([null, 'nope'])).toBeNull()
   expect(latestUnlock([])).toBeNull()
+})
+
+describe('hourIn: the hour on a person own clock', () => {
+  const t = Date.UTC(2026, 4, 18, 22, 30)
+  test('is the zones hour, 0 to 23, midnight being 0', () => {
+    expect(hourIn(t, 'UTC')).toBe(22)
+    expect(hourIn(t, 'Europe/Madrid')).toBe(0)
+    expect(hourIn(t, 'America/New_York')).toBe(18)
+    expect(hourIn(Date.UTC(2026, 4, 18, 0, 5), 'UTC')).toBe(0)
+  })
+
+  test('without a zone it is the browsers own', () => {
+    expect(hourIn(t)).toBe(new Date(t).getHours())
+  })
+})
+
+describe('formatMonth', () => {
+  test('a month with its year as a heading, in the reader language, only its first letter in capitals', () => {
+    expect(formatMonth('2026-03-14', 'en')).toBe('March 2026')
+    expect(formatMonth('2026-03', 'es')).toBe('Marzo de 2026')
+    expect(formatMonth('2025-12-31', 'en')).toBe('December 2025')
+  })
+
+  test('short and narrow are the month alone, for a calendar head', () => {
+    expect(formatMonth('2026-03', 'en', 'short')).toBe('Mar')
+    expect(formatMonth('2026-03', 'en', 'narrow')).toBe('M')
+    expect(formatMonth('2026-03-30', 'es', 'short')).toBe('mar')
+  })
+
+  test('name is the month alone in full', () => {
+    expect(formatMonth('2026-04', 'es', 'name')).toBe('abril')
+    expect(formatMonth('2026-07-09', 'en', 'name')).toBe('July')
+  })
+})
+
+describe('formatHour', () => {
+  test('a clock time in the reader language, midnight at the end of the day too', () => {
+    expect(formatHour(21, 'es')).toMatch(/^21:00/)
+    expect(formatHour(24, 'es')).toMatch(/^0?0:00/)
+    expect(formatHour(9, 'en')).toMatch(/^9:00\s?AM$/)
+  })
 })

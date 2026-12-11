@@ -4,9 +4,9 @@ import AdminPanelModal from './AdminPanelModal'
 let reportMode: (mode: 'loading' | 'locked' | 'open') => void = () => {}
 jest.mock('@/components/admin-panel/AdminPanel', () => ({
   __esModule: true,
-  default: ({ onModeChange }: { onModeChange: (m: 'loading' | 'locked' | 'open') => void }) => {
+  default: ({ onModeChange, initialTab }: { onModeChange: (m: 'loading' | 'locked' | 'open') => void; initialTab?: string }) => {
     reportMode = onModeChange
-    return <div>panel body</div>
+    return <div data-tab={initialTab}>panel body</div>
   },
 }))
 
@@ -83,4 +83,9 @@ test('narrow while it is only the password door, 2xl once the panel is open', ()
   expect(screen.getByRole('dialog')).toHaveClass('sm:max-w-[33.75rem]')
   act(() => reportMode('open'))
   expect(screen.getByRole('dialog')).toHaveClass('sm:max-w-[77.5rem]')
+})
+
+test('hands the tab to open on to the panel', () => {
+  render(<AdminPanelModal isOpen onClose={jest.fn()} initialTab="psn" />)
+  expect(screen.getByText('panel body')).toHaveAttribute('data-tab', 'psn')
 })

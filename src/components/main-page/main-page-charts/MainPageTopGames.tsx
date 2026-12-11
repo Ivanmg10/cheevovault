@@ -13,6 +13,7 @@ import { useSubject } from '@/context/SubjectContext'
 import { localDay, unlockDay } from '@/utils/dates'
 import Kicker from '@/components/ui/Kicker'
 
+/** Most achievements · last 30 days: the games of every platform with the most unlocks. */
 export default function MainPageTopGames({ achievements, isLoading }: { achievements: RecentAchievement[]; isLoading?: boolean }) {
   const { T } = useLanguage()
   const subject = useSubject()

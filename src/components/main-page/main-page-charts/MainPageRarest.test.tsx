@@ -32,9 +32,10 @@ test('alternates each platform’s rarest, each with its own measure', () => {
   expect(screen.getAllByRole('link')[1].getAttribute('href')).toBe('/steamGame/620#ach-B')
 })
 
-test('fills the list from one platform when the other has few, up to six', () => {
-  render(<MainPageRarest achievements={[ra(1, 20)]} steamAchievements={['A', 'B', 'C', 'D', 'E', 'F'].map((n, i) => steam(n, i + 1))} />)
-  expect(screen.getAllByRole('link')).toHaveLength(6)
+test('fills the shelf from one platform when the other has few, up to eight', () => {
+  render(<MainPageRarest achievements={[ra(1, 20)]} steamAchievements={['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'].map((n, i) => steam(n, i + 1))} />)
+  expect(screen.getAllByRole('link')).toHaveLength(8)
+  expect(screen.getAllByRole('listitem')).toHaveLength(8)
 })
 
 test('RA only: leaves out unlocks whose TrueRatio adds nothing', () => {
@@ -56,6 +57,8 @@ test('PSN trophies join with their own rarity, rarest first, linking to the trop
   })
   render(<MainPageRarest achievements={[]} psnTrophies={[trophy(1, 40), trophy(2, 0.5), trophy(3, null)]} />)
   const links = screen.getAllByRole('link')
-  expect(links.map((l) => l.textContent?.startsWith('Trophy') && l.textContent.slice(0, 8))).toEqual(['Trophy 2', 'Trophy 1'])
+  expect(links).toHaveLength(2)
+  expect(links[0]).toHaveTextContent('Trophy 2')
+  expect(links[1]).toHaveTextContent('Trophy 1')
   expect(links[0]).toHaveAttribute('href', '/psnGame/NPWR20188_00#trophy-2')
 })

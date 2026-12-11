@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { useLanguage } from '@/context/LanguageContext'
+import { useRaPlaytime } from '@/hooks/useRaPlaytime'
 import type { UserAwards } from '@/types/types'
 import type { SteamGameProgress } from '@/types/steam'
 import type { PsnGameProgress } from '@/types/psn'
@@ -10,6 +11,8 @@ import type { XboxGameProgress } from '@/types/xbox'
 import { formatPlaytime, hasUnloadedProgress, summarizeSteamLibrary } from '@/utils/steamFeed'
 import { classifyPsnGame, totalPlaytime } from '@/utils/psnTitles'
 import { classifyXboxGame, totalXboxPlaytime, xboxHasAchievements } from '@/utils/xboxTitles'
+import { Skeleton } from '@/components/ui/Skeleton'
+import SectionHead from '@/components/ui/SectionHead'
 import RaLogo from '@/components/ra-logo/RaLogo'
 import SteamLogo from '@/components/steam-logo/SteamLogo'
 import PlaystationLogo from '@/components/playstation-logo/PlaystationLogo'
@@ -40,24 +43,31 @@ function PlatformTile({ label, logo, value, valueClass, caption, children }: { l
  * bar with its counts. Stacked in a column, they made the section far taller
  * than the collection beside them.
  */
+/** The platform tiles' columns from 2xl, by how many there are. */
+const WIDE_COLS: Record<number, string> = { 1: '2xl:grid-cols-1', 2: '2xl:grid-cols-2', 3: '2xl:grid-cols-3', 4: '2xl:grid-cols-4' }
+
 export default function CollectionNumbers({
   awards,
   steamGames = [],
   psnGames = [],
   xboxGames = [],
+  large = false,
 }: {
   awards: UserAwards | null
   steamGames?: SteamGameProgress[]
   psnGames?: PsnGameProgress[]
   xboxGames?: XboxGameProgress[]
+  /** The title at a page card's size (the collection page's), not the home strip's. */
+  large?: boolean
 }) {
   const { T, lang } = useLanguage()
 
   const steam = useMemo(() => summarizeSteamLibrary(steamGames), [steamGames])
-  // RA does not report play time, so this is Steam's, PlayStation's and Xbox's.
+  // RA's are the ones already kept per day (#227): the games it has read so far, the rest as they are read.
+  const ra = useRaPlaytime()
   const playtimeMinutes = useMemo(
-    () => steam.totalMinutes + totalPlaytime(psnGames) + totalXboxPlaytime(xboxGames),
-    [steam.totalMinutes, psnGames, xboxGames],
+    () => steam.totalMinutes + totalPlaytime(psnGames) + totalXboxPlaytime(xboxGames) + (ra.minutes ?? 0),
+    [steam.totalMinutes, psnGames, xboxGames, ra.minutes],
   )
   const fractions = useMemo(
     () => steamGames.filter((g) => g.achievementsLoaded && g.maxPossible > 0).map((g) => g.numAwarded / g.maxPossible),
@@ -71,11 +81,17 @@ export default function CollectionNumbers({
   const xboxFractions = useMemo(() => xboxPlayable.map((g) => g.pctWon / 100), [xboxPlayable])
   const perfectOf = (n: number) => `${T.steam.statPerfect} · ${n} ${T.steam.statGames.toLowerCase()}`
 
+  // On a wide screen the platforms share the row evenly: three linked platforms are three columns, never a fourth left empty.
+  const tiles = [Boolean(awards), steamGames.length > 0, psnGames.length > 0, xboxPlayable.length > 0].filter(Boolean).length
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-sm font-semibold text-text-main">{T.cards.yourNumbers}</h3>
-        {playtimeMinutes > 0 && (
+        {large ? <SectionHead as="h3" size="lg" title={T.cards.yourNumbers} /> : <h3 className="text-sm font-semibold text-text-main">{T.cards.yourNumbers}</h3>}
+        {ra.isLoading ? (
+          <div role="status" aria-busy="true" aria-label={T.steam.totalPlaytime}>
+            <Skeleton className="h-7 w-44" />
+          </div>
+        ) : playtimeMinutes > 0 && (
           <section aria-label={T.steam.totalPlaytime}>
             <p className="flex items-baseline gap-2">
               <span className="text-2xl font-bold text-text-main tabular-nums leading-none whitespace-nowrap">
@@ -89,7 +105,7 @@ export default function CollectionNumbers({
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3">
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${WIDE_COLS[tiles] ?? '2xl:grid-cols-4'}`}>
         {awards && (
           <PlatformTile
             label="RetroAchievements"

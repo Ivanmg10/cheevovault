@@ -1,175 +1,109 @@
 'use client'
 
-import { useState, useMemo, useCallback } from 'react'
-import { AnimatePresence } from 'framer-motion'
-import { IconCalendarEvent, IconCalendarMonth, IconCalendarWeek } from '@tabler/icons-react'
-import dynamic from 'next/dynamic'
+import { useState } from 'react'
 import { RecentAchievement } from '@/types/types'
 import MainPageBestPeriodRow from './main-page-best-period-row/MainPageBestPeriodRow'
-import { getBestMonth } from '@/utils/utils'
+import MainPageBestPeriodAchievements from './main-page-best-period-achievements/MainPageBestPeriodAchievements'
+import PsnUnverifiedLine from '@/components/psn-unverified-line/PsnUnverifiedLine'
+import CollectionTip from '@/components/collection-page/collection-tip/CollectionTip'
 import { useLanguage } from '@/context/LanguageContext'
-import { SkeletonRow } from '@/components/ui/SkeletonList'
-import { formatDay, mondayOf, weekDays } from '@/utils/dates'
-import { dayOf } from '@/utils/periodDays'
+import { useMainPlatform } from '@/context/MainPlatformContext'
+import { useBestPeriods } from '@/hooks/useBestPeriods'
+import { usePsnUnverified } from '@/hooks/usePsnUnverified'
+import { usePeriodPicker } from '@/hooks/usePeriodPicker'
+import { Skeleton } from '@/components/ui/Skeleton'
+import ErrorRetry from '@/components/ui/ErrorRetry'
 import Kicker from '@/components/ui/Kicker'
+import { formatDay, formatMonth } from '@/utils/dates'
+import { recentStarts, type PeriodKind } from '@/utils/periodRange'
+import type { BestPeriod } from '@/lib/bestPeriods'
 
-// Downloaded the first time it opens, not with the page.
-const DayAchievementsModal = dynamic(() => import('@/components/day-achievements-modal/DayAchievementsModal'), { loading: () => null })
-const PeriodAchievementsModal = dynamic(() => import('@/components/period-achievements-modal/PeriodAchievementsModal'), { loading: () => null })
+const KINDS: PeriodKind[] = ['day', 'week', 'month']
 
-type Metric = 'pts' | 'ach'
-
-function getBestDay(achievements: RecentAchievement[], by: Metric) {
-  const byDay: Record<string, { pts: number; ach: number }> = {}
-  for (const a of achievements) {
-    const key = dayOf(a)
-    if (!byDay[key]) byDay[key] = { pts: 0, ach: 0 }
-    byDay[key].pts += a.Points
-    byDay[key].ach++
-  }
-  return Object.entries(byDay).sort((a, b) => b[1][by] - a[1][by])[0] ?? null
-}
-
-function getBestWeek(achievements: RecentAchievement[], by: Metric) {
-  const byWeek: Record<string, { pts: number; ach: number }> = {}
-  for (const a of achievements) {
-    const key = mondayOf(dayOf(a))
-    if (!byWeek[key]) byWeek[key] = { pts: 0, ach: 0 }
-    byWeek[key].pts += a.Points
-    byWeek[key].ach++
-  }
-  return Object.entries(byWeek).sort((a, b) => b[1][by] - a[1][by])[0] ?? null
-}
-
-export default function MainPageBestPeriod({
-  achievements,
-  isLoading,
-}: {
-  achievements: RecentAchievement[]
-  isLoading?: boolean
-}) {
+/**
+ * Best performance: the best day, week and month of every platform added up, in Vault Points over the whole history
+ * (the rankings' own numbers: UTC days, Monday-UTC weeks), each on one line with the last 30 days, 16 weeks or 12
+ * months drawn against it. A click on a record lists its achievements, from every linked platform; each bar, looked
+ * at, says its period and its points, and opens it. A PlayStation not yet verified adds nothing, and a line says so.
+ */
+export default function MainPageBestPeriod({ xboxYear }: { xboxYear: RecentAchievement[] }) {
   const { T, lang } = useLanguage()
+  const { linked } = useMainPlatform()
+  const { periods: best, isLoading, error, refetch } = useBestPeriods()
+  const unverified = usePsnUnverified()
+  const { pick, close, busy, opened } = usePeriodPicker(linked, xboxYear)
+  // Read once: render has to give the same answer every time.
+  const [now] = useState(() => Date.now())
 
-  const [selectedDay, setSelectedDay] = useState<string | null>(null)
-  const [selectedWeek, setSelectedWeek] = useState<string | null>(null)
-  const [selectedMonth, setSelectedMonth] = useState<string | null>(null)
+  const label = { day: T.cards.bestDay, week: T.cards.bestWeek, month: T.cards.bestMonth }
+  /** The line under the period: when it was. */
+  const when = (kind: PeriodKind, start: string) =>
+    kind === 'day' ? formatDay(start, lang) : kind === 'week' ? T.cards.weekOf.replace('{date}', formatDay(start, lang)) : formatMonth(start, lang)
 
-  // Steam, PSN and Xbox have no points: their best periods are the ones with the most unlocks.
-  const isSteam = achievements.some((a) => a.Source === 'steam' || a.Source === 'psn' || a.Source === 'xbox')
-  const metric: Metric = isSteam ? 'ach' : 'pts'
+  const points = (v: number) => `${v.toLocaleString(lang)} ${T.cards.vaultPointsUnit}`
+  /** What each bar of a record's row says, and the period it opens. */
+  const hit = (kind: PeriodKind, record: number) => {
+    const starts = recentStarts(kind, now)
+    return (i: number) => {
+      const v = best?.recent[kind][i] ?? 0
+      const start = starts[i]
+      const notes = [v > 0 && v >= record && T.cards.recordTag, i === starts.length - 1 && T.cards.periodNow].filter(Boolean).join(' / ')
+      return {
+        label: `${when(kind, start)}: ${points(v)}`,
+        tip: (
+          <CollectionTip title={when(kind, start)} lead={points(v)}>
+            {notes && <span className="font-semibold text-accent">{notes}</span>}
+            {v > 0 && <span className="text-text-secondary">{T.cards.periodOpen}</span>}
+          </CollectionTip>
+        ),
+        onClick: v > 0 ? () => pick({ kind, start }) : undefined,
+      }
+    }
+  }
 
-  const { bestDay, bestWeek, bestMonth } = useMemo(() => ({
-    bestDay: getBestDay(achievements, metric),
-    bestWeek: getBestWeek(achievements, metric),
-    bestMonth: getBestMonth(achievements, metric),
-  }), [achievements, metric])
-
-  /** The period's total: RA counts points, Steam counts unlocks. */
-  const amount = (p: { pts: number; ach: number }) =>
-    isSteam
-      ? { value: p.ach.toLocaleString(lang), unit: T.lineChart.achievements }
-      : { value: p.pts.toLocaleString(lang), unit: T.libraryDetail.pointsShort }
-  /** A month ("2024-01") as a reader says it: "January 2024". */
-  const month = (m: string) => formatDay(`${m}-01`, lang, { month: 'long', year: 'numeric' })
-  /** The line under the period: when it was, with RA's unlock count alongside. */
-  const when = (p: { pts: number; ach: number }, date: string) =>
-    isSteam ? date : `${p.ach} ${T.lineChart.achievements} · ${date}`
-
-  // The week's seven days, on the reader's calendar as the card counted them.
-  const weekAchievements = useMemo(() => {
-    if (!selectedWeek) return []
-    const days = new Set(weekDays(selectedWeek))
-    return achievements.filter((a) => days.has(dayOf(a)))
-  }, [achievements, selectedWeek])
-
-  const closeDayModal = useCallback(() => setSelectedDay(null), [])
-  const closeWeekModal = useCallback(() => setSelectedWeek(null), [])
-
-  const closeMonthModal = useCallback(() => setSelectedMonth(null), [])
+  const row = (kind: PeriodKind, period: BestPeriod | null | undefined) =>
+    period ? (
+      <MainPageBestPeriodRow
+        key={kind}
+        label={label[kind]}
+        value={period.points.toLocaleString(lang)}
+        record={period.points}
+        recent={best?.recent[kind] ?? []}
+        when={when(kind, period.start)}
+        aria={`${label[kind]}: ${points(period.points)}, ${when(kind, period.start)}`}
+        hit={hit(kind, period.points)}
+        busy={busy?.kind === kind}
+        onClick={() => pick({ kind, start: period.start })}
+      />
+    ) : (
+      <div key={kind} className="bg-bg-main rounded-box px-3 py-2.5 text-xs text-text-secondary">{T.cards.noData}</div>
+    )
 
   return (
-    <div className="flex flex-col gap-3">
-      <Kicker>{T.cards.bestPerformance}</Kicker>
+    <div className="flex flex-col gap-3 flex-1">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <Kicker>{T.cards.bestPerformance}</Kicker>
+        <p className="text-[10px] text-text-secondary">{T.cards.bestPerformanceHint}</p>
+      </div>
 
       {isLoading ? (
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <SkeletonRow key={i} icon="w-8 h-8" figure className="bg-bg-main rounded-tile px-3 py-2.5 gap-3" />
+        <div aria-busy="true" className="flex flex-col gap-2">
+          {KINDS.map((kind) => (
+            <div key={kind} className="bg-bg-main rounded-box px-2.5 py-2 flex items-center gap-2.5">
+              <Skeleton className="w-[5.75rem] h-7" />
+              <Skeleton className="flex-1 h-[30px]" />
+              <Skeleton className="w-12 h-6" />
+            </div>
           ))}
         </div>
+      ) : error ? (
+        <ErrorRetry message={T.charts.failedToLoad} retryLabel={T.gameInfoPage.retry} onRetry={refetch} />
       ) : (
-        <div className="flex flex-col gap-2">
-          {/* Best Day — purple */}
-          {bestDay ? (
-            <MainPageBestPeriodRow
-              label={T.cards.bestDay}
-              tone="purple"
-              icon={<IconCalendarEvent className="w-4 h-4" />}
-              {...amount(bestDay[1])}
-              when={when(bestDay[1], T.cards.dayOf.replace('{date}', formatDay(bestDay[0], lang)))}
-              onClick={() => setSelectedDay(bestDay[0])}
-            />
-          ) : (
-            <div className="bg-bg-main rounded-box px-3 py-2.5 text-xs text-text-secondary">{T.cards.noData}</div>
-          )}
-
-          {/* Best Week — yellow */}
-          {bestWeek ? (
-            <MainPageBestPeriodRow
-              label={T.cards.bestWeek}
-              tone="yellow"
-              icon={<IconCalendarWeek className="w-4 h-4" />}
-              {...amount(bestWeek[1])}
-              when={when(bestWeek[1], T.cards.weekOf.replace('{date}', formatDay(bestWeek[0], lang)))}
-              onClick={() => setSelectedWeek(bestWeek[0])}
-            />
-          ) : (
-            <div className="bg-bg-main rounded-box px-3 py-2.5 text-xs text-text-secondary">{T.cards.noData}</div>
-          )}
-
-          {/* Best Month — red */}
-          {/* Its days open in a modal, like the day and the week: unfolded in place, the list pushed the card's row down. */}
-          {bestMonth ? (
-            <MainPageBestPeriodRow
-              label={T.cards.bestMonth}
-              tone="red"
-              icon={<IconCalendarMonth className="w-4 h-4" />}
-              {...amount(bestMonth[1])}
-              when={when(bestMonth[1], month(bestMonth[0]))}
-              onClick={() => setSelectedMonth(bestMonth[0])}
-            />
-          ) : (
-            <div className="bg-bg-main rounded-box p-2.5 text-xs text-text-secondary">{T.cards.noData}</div>
-          )}
-        </div>
+        <div className="flex flex-col gap-2 enter-rows">{KINDS.map((kind) => row(kind, best?.[kind]))}</div>
       )}
+      {unverified && <PsnUnverifiedLine className="mt-auto" />}
 
-      {/* Modals */}
-      <AnimatePresence>
-        {selectedDay && (
-          <DayAchievementsModal
-            date={selectedDay}
-            achievements={achievements}
-            onClose={closeDayModal}
-          />
-        )}
-        {selectedWeek && (
-          <PeriodAchievementsModal
-            title={T.cards.bestWeek}
-            hint={T.cards.weekOf.replace('{date}', formatDay(selectedWeek, lang))}
-            empty={T.dayModal.empty}
-            achievements={weekAchievements}
-            onClose={closeWeekModal}
-          />
-        )}
-        {selectedMonth && (
-          <PeriodAchievementsModal
-            title={`${T.cards.bestMonth} · ${month(selectedMonth)}`}
-            achievements={achievements.filter((a) => dayOf(a).startsWith(selectedMonth))}
-            onClose={closeMonthModal}
-          />
-        )}
-      </AnimatePresence>
+      <MainPageBestPeriodAchievements opened={opened} onClose={close} />
     </div>
   )
 }

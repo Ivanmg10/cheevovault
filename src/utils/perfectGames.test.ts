@@ -1,4 +1,4 @@
-import { applyPerfectOrder, buildPerfectGames, countPerfectGames, filterPerfects, groupPerfectsByYear, latestPerfects, perfectDates } from './perfectGames'
+import { applyPerfectOrder, buildPerfectGames, countPerfectGames, filterPerfects, groupPerfectsByMonth, groupPerfectsByYear, latestPerfects, perfectDates } from './perfectGames'
 import type { RetroAchievementsGameCompleted } from '@/types/types'
 import type { SteamGameProgress } from '@/types/steam'
 import { psnGameFixture } from '@/test-utils/psnFixtures'
@@ -120,6 +120,18 @@ describe('collection helpers', () => {
     const dates = new Map([['ra:1', '2024-12-31 23:30:00']])
     const year = groupPerfectsByYear(one, dates)[0].year
     expect(year).toBe(new Date(Date.UTC(2024, 11, 31, 23, 30)).getFullYear())
+  })
+
+  test('groupPerfectsByMonth: newest month first, newest game first, undated last, on the player own days', () => {
+    const dates = new Map([
+      ['ra:1', '2024-02-10T12:00:00Z'],
+      ['ra:3', '2024-02-20T12:00:00Z'],
+      ['ra:2', '2023-12-05T12:00:00Z'],
+    ])
+    const groups = groupPerfectsByMonth(games, dates)
+    expect(groups.map((g) => g.month)).toEqual(['2024-02', '2023-12', null])
+    expect(groups[0].games.map((g) => g.key)).toEqual(['ra:3', 'ra:1'])
+    expect(groups[2].games.map((g) => g.key)).toEqual(['steam:620'])
   })
 
   test('filterPerfects picks one kind', () => {

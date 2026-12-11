@@ -56,6 +56,9 @@
   --color-hardcore: rgb(var(--hardcore));
   --color-softcore: rgb(var(--softcore));
 
+  /* The wrap's year colour (src/utils/wrap.ts): text in it, from `.wrap-root` below. */
+  --color-wrap-ink: rgb(var(--wrap-ink));
+
   /* The component library's shapes (src/components/ui). */
   --radius-chip: var(--r-chip);
   --radius-control: var(--r-control);
@@ -186,6 +189,16 @@
   }
 }
 
+/* A tag in the year's pair, like the streak's: the pair as a soft tint and a 1px edge in its first colour (the top bar's seal). */
+@utility wrap-tag {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--wrap-a) 20%, transparent), color-mix(in srgb, var(--wrap-b) 20%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wrap-a) 45%, transparent);
+}
+/* The year's pair as a fill: a strip, a mark, a frame (the wrap's root sets --wrap-a and --wrap-b). */
+@utility bg-wrap-gradient {
+  background-image: linear-gradient(90deg, var(--wrap-a), var(--wrap-b));
+}
+
 /* A screen held sideways, at most 500 px tall: the AYN Thor (~760 × 360 to 800 × 450), a phone on its side (#115). */
 @custom-variant short (@media (max-height: 31.25rem));
 /* A desktop screen tall enough for the home's Overview to fit one screen (the .home-fit block below): its spacing is tighter there (#164). */
@@ -282,6 +295,7 @@
   --enter-rise: 12px;
   --enter-scale: 0.98;
   --enter-grow: 0;
+  --enter-slide: 3.5rem;
 }
 
 /* Less motion: the entrances below stay, as a plain fade. Stated here, so every one of them follows. */
@@ -293,6 +307,7 @@
     --enter-rise: 0px;
     --enter-scale: 1;
     --enter-grow: 1;
+    --enter-slide: 0px;
   }
 }
 
@@ -453,6 +468,23 @@ html[data-font="fira"],
   --hardcore: 161 98 7;
   --softcore: 29 78 216;
   --streak-hue: 42%;
+}
+
+/*
+   The wrap (docs/wrap-plan.md): its root carries the year's pair and both inks as --wrap-a, --wrap-b, --wrap-ink-dark
+   and --wrap-ink-light (src/utils/wrap.ts). The ink text uses is the dark one, or the light one in a light theme.
+*/
+.wrap-root {
+  --wrap-ink: var(--wrap-ink-dark);
+  --wrap-hover: var(--wrap-hover-dark);
+  /* The year's ink is the accent inside the wrap: kickers, marks, bars and buttons of the library follow it. */
+  --accent: var(--wrap-ink);
+  --accent-hover: var(--wrap-hover);
+  --progress: var(--accent);
+}
+:is([data-theme="light"], [data-theme="light-red"], [data-theme="light-green"], [data-theme="light-blue"], [data-theme="light-black"], [data-theme="sakura"], [data-theme="arctic"]) .wrap-root {
+  --wrap-ink: var(--wrap-ink-light);
+  --wrap-hover: var(--wrap-hover-light);
 }
 
 /* ============================================
@@ -1008,6 +1040,7 @@ html[data-font="fira"],
    .enter-rows   on a list or a <tbody>: its first 12 rows rise, one after another.
    .enter-cards  on a grid: its first 12 cards scale in, one after another.
    .enter-grow-x / -y  a bar or a podium step growing from its base.
+   .enter-slide / -back  a screen that replaces another in place (the wrap story's): fade and slide in from the right, or from the left going back.
    A progress bar inside any of them grows on its own ([data-fill]).
 
    CSS, never Framer: it plays on the compositor while a first load keeps the main
@@ -1029,6 +1062,9 @@ html[data-font="fira"],
 @keyframes enter-grow-y {
   from { transform: scaleY(var(--enter-grow)); }
 }
+@keyframes enter-slide {
+  from { opacity: 0; transform: translateX(var(--enter-slide-from)); }
+}
 
 .enter-rise,
 .enter-rows:not([data-entered]) > :nth-child(-n + 12) { --enter-name: enter-rise; }
@@ -1036,11 +1072,15 @@ html[data-font="fira"],
 .enter-cards:not([data-entered]) > :nth-child(-n + 12) { --enter-name: enter-card; }
 .enter-grow-x { --enter-name: enter-grow-x; transform-origin: left; }
 .enter-grow-y { --enter-name: enter-grow-y; transform-origin: bottom; }
+.enter-slide { --enter-name: enter-slide; --enter-slide-from: var(--enter-slide); }
+.enter-slide-back { --enter-name: enter-slide; --enter-slide-from: calc(var(--enter-slide) * -1); }
 
 .enter-rise,
 .enter-card,
 .enter-grow-x,
 .enter-grow-y,
+.enter-slide,
+.enter-slide-back,
 .enter-rows:not([data-entered]) > :nth-child(-n + 12),
 .enter-cards:not([data-entered]) > :nth-child(-n + 12) {
   animation: var(--enter-name) var(--enter-duration) var(--enter-ease) calc(var(--i, 0) * var(--enter-stagger)) backwards;
@@ -1075,6 +1115,16 @@ html[data-font="fira"],
 .fold-fade {
   mask-image: linear-gradient(to bottom, black calc(100% - var(--fold-fade, 4.5rem)), transparent);
 }
+
+/*
+   ui/ChartTip: a chart's bars grow in once it is scrolled to (ChartHits waits out of sight until then), and while one
+   bar, row or cell is looked at (hover, focus, a tap) the others dim a little and it brightens. Opacity and brightness
+   only: nothing moves. The hits are the direct children of their row.
+*/
+.enter-wait :is(.enter-grow-x, .enter-grow-y) { animation-play-state: paused; }
+[data-chart-hit] { transition: opacity var(--motion-hover) ease-out, filter var(--motion-hover) ease-out; }
+[data-chart-hit][data-active] { filter: brightness(1.15); }
+:has(> [data-chart-hit][data-active]) > [data-chart-hit]:not([data-active]) { opacity: 0.5; }
 
 /* A hero's title comes first, with whatever sits above it; its facts follow. */
 .enter-rows > :is(h1, :has(h1)):nth-child(n) { --i: 0; }

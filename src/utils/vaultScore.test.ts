@@ -3,6 +3,8 @@ import {
   looksUnlockedByTool,
   RULES_VERSION,
   provisionalScore,
+  rarestEarned,
+  RARITY_UNKNOWN,
   rarityMultiplier,
   scoreGame,
   shrinkRarity,
@@ -34,7 +36,7 @@ describe('scoreGame balance', () => {
 
 describe('scoreGame', () => {
   it('is zero with nothing earned', () => {
-    expect(scoreGame([{ native: 10, rarity: 50, earned: false, earnedAt: null }])).toEqual({ points: 0, earned: 0, total: 1, completed: false, unlocks: [] })
+    expect(scoreGame([{ native: 10, rarity: 50, earned: false, earnedAt: null }])).toEqual({ points: 0, earned: 0, total: 1, completed: false, unlocks: [], rarest: null, hardness: null })
   })
 
   it('adds a fifth for a finished game on the supplied base date, not the latest DLC unlock', () => {
@@ -99,9 +101,84 @@ describe('multipliers', () => {
   })
 })
 
+describe('rarest earned', () => {
+  const a = (rarity: number | null, earned = true): ScoreAchievement => ({ native: 1, rarity, earned, earnedAt: null })
+
+  it('is the lowest rarity among the earned achievements, whatever the platform gave', () => {
+    expect(rarestEarned([a(40), a(3.5), a(0.8, false), a(12)])).toBe(3.5)
+  })
+
+  it('leaves out achievements with no rarity (null or 0) and says null when none has one', () => {
+    expect(rarestEarned([a(null), a(0), a(9)])).toBe(9)
+    expect(rarestEarned([a(null), a(0)])).toBeNull()
+    expect(rarestEarned([a(2, false)])).toBeNull()
+  })
+
+  it('scoreGame carries it, not softened by the few-players rule', () => {
+    const list = [a(2), a(30), a(50)]
+    expect(scoreGame(list).rarest).toBe(2)
+    expect(scoreGame(list, 5).rarest).toBe(2)
+  })
+
+  it('is null for a game with nothing earned and for a provisional stand-in; the stored sentinel is below zero', () => {
+    expect(scoreGame([a(5, false)]).rarest).toBeNull()
+    expect(provisionalScore(0.5, 3, 6, false).rarest).toBeNull()
+    expect(RARITY_UNKNOWN).toBeLessThan(0)
+  })
+})
+
+describe('hardness of the hardest earned achievement (#171)', () => {
+  const a = (rarity: number | null, earned = true): ScoreAchievement => ({ native: 1, rarity, earned, earnedAt: null })
+  const five = (rs: number[]) => rs.map((r) => a(r))
+
+  it('is log10 of how many times rarer the rarest earned one is than the commonest of the game', () => {
+    // 5 achievements: relative to the most common (80 %): 2 / 80 = 0.025.
+    expect(scoreGame(five([2, 30, 50, 60, 80])).hardness).toBeCloseTo(Math.log10(40))
+  })
+
+  it('compares platforms: the same shape in a trophy % and in a Steam global % is the same hardness', () => {
+    const psn = scoreGame(five([0.5, 5, 20, 25, 30])).hardness!
+    const steam = scoreGame(five([1, 10, 40, 50, 60])).hardness!
+    expect(psn).toBeCloseTo(steam)
+    expect(psn).toBeCloseTo(Math.log10(60))
+  })
+
+  it('a game whose hardest is as common as the commonest is 0, and a rarer hardest is harder', () => {
+    expect(scoreGame(five([50, 50, 50, 50, 50])).hardness).toBeCloseTo(0)
+    expect(scoreGame(five([10, 50, 50, 50, 60])).hardness!).toBeLessThan(scoreGame(five([1, 50, 50, 50, 60])).hardness!)
+  })
+
+  it('is floored at 0.1 % of the commonest, as the points are', () => {
+    expect(scoreGame(five([0.01, 50, 60, 70, 100])).hardness).toBeCloseTo(3)
+  })
+
+  it('counts only the earned ones for the rarest, but every rarity for the commonest', () => {
+    const list = [a(1, false), a(10), a(40), a(80, false), a(60)]
+    expect(scoreGame(list).hardness).toBeCloseTo(Math.log10(80 / 10))
+  })
+
+  it('with fewer than five achievements there is no commonest: it is against 100 %, as the points are', () => {
+    expect(scoreGame([a(2), a(30), a(50)]).hardness).toBeCloseTo(Math.log10(100 / 2))
+  })
+
+  it('RA softens a rarity measured on few players, as the points do (the share shown is not softened)', () => {
+    const list = five([2, 30, 50, 60, 80])
+    expect(scoreGame(list, 5).hardness!).toBeLessThan(scoreGame(list).hardness!)
+    expect(scoreGame(list, 5).rarest).toBe(2)
+  })
+
+  it('is null when nothing earned has a rarity, for a game with nothing earned and for a stand-in; it never moves the points', () => {
+    expect(scoreGame([a(null), a(null), a(40, false)]).hardness).toBeNull()
+    expect(scoreGame([a(5, false)]).hardness).toBeNull()
+    expect(provisionalScore(0.5, 3, 6, false).hardness).toBeNull()
+    const list = five([2, 30, 50, 60, 80])
+    expect(scoreGame(list).points).toBe(scoreGame(list.map((x) => ({ ...x }))).points)
+  })
+})
+
 describe('provisionalScore', () => {
   it('uses the median multipliers and no date', () => {
-    expect(provisionalScore(0.5, 10, 20, false)).toEqual({ points: 525, earned: 10, total: 20, completed: false, unlocks: [[0, 525]] })
+    expect(provisionalScore(0.5, 10, 20, false)).toEqual({ points: 525, earned: 10, total: 20, completed: false, unlocks: [[0, 525]], rarest: null, hardness: null })
     expect(provisionalScore(0, 0, 20, false).points).toBe(0)
   })
 })

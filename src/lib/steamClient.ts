@@ -81,8 +81,8 @@ const STORE_API = 'https://store.steampowered.com/api'
  * No API key; localised by `lang`. Rate-limited harder than the Web API, so
  * callers must cache the result.
  */
-export function getAppDetails(appId: string | number, lang = 'english') {
-  return fetchSteam(`${STORE_API}/appdetails?${qs({ appids: appId, l: lang })}`)
+export function getAppDetails(appId: string | number, lang = 'english', filters?: string) {
+  return fetchSteam(`${STORE_API}/appdetails?${qs({ appids: appId, l: lang, filters })}`)
 }
 
 /**

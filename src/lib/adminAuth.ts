@@ -98,6 +98,7 @@ export type AdminAction =
   | 'xbox-lookup'
   | 'xbox-achievements'
   | 'ranking-flag'
+  | 'wrap-build'
 
 /** How long the action log is kept. */
 const ACTION_LOG_DAYS = 365

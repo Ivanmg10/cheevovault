@@ -2,7 +2,7 @@
 
 import { useId, type ReactElement } from 'react'
 import { useReducedMotion } from 'framer-motion'
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, CartesianGrid, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { DRAW_MS, dotDelay } from './drawTiming'
 
 /**
@@ -11,7 +11,9 @@ import { DRAW_MS, dotDelay } from './drawTiming'
  * week and a game's weeks or months both draw this, each with its own axis
  * names and tooltip. Apart from its cards so that recharts (the heaviest thing
  * on the page) is downloaded after the page is up, not before it. It fills the
- * height of its box.
+ * height of its box. The collection page's growth line draws it too: a running
+ * total with a dot only on the months that gained (`dotWhen`), a few labelled
+ * ticks (`ticks`) and its milestones (`marks`), and nothing to click (no `onPick`).
  */
 export default function AchievementsLinePlot({
   data,
@@ -20,6 +22,9 @@ export default function AchievementsLinePlot({
   tick,
   tooltip,
   onPick,
+  ticks,
+  dotWhen,
+  marks,
 }: {
   data: object[]
   /** The field of a point that names it on the axis, and what `onPick` gets. */
@@ -28,8 +33,14 @@ export default function AchievementsLinePlot({
   y: string
   tick: (name: string) => string
   tooltip: ReactElement
-  /** A point was clicked. */
-  onPick: (name: string) => void
+  /** A point was clicked; without it the chart is not clickable. */
+  onPick?: (name: string) => void
+  /** The points (by `x`) that get an axis label, when every other one would be too many. */
+  ticks?: string[]
+  /** The field of a point that must be set for it to get a dot (default `y`): a running total dots only where it moved. */
+  dotWhen?: string
+  /** Points to ring (milestones): the `x` of a point and its `y`. */
+  marks?: { x: string; y: number }[]
 }) {
   const reduce = useReducedMotion()
   const fillId = `unlocks-fill-${useId().replace(/:/g, '')}`
@@ -41,9 +52,9 @@ export default function AchievementsLinePlot({
         data={data}
         margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
         onClick={/* istanbul ignore next */ (p: { activeLabel?: string | number } | null) => {
-          if (typeof p?.activeLabel === 'string') onPick(p.activeLabel)
+          if (onPick && typeof p?.activeLabel === 'string') onPick(p.activeLabel)
         }}
-        style={{ cursor: 'pointer' }}
+        style={onPick ? { cursor: 'pointer' } : undefined}
       >
         <defs>
           <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
@@ -58,6 +69,8 @@ export default function AchievementsLinePlot({
           axisLine={false}
           tick={{ fill: 'rgb(var(--text-secondary))', fontSize: 11 }}
           tickFormatter={/* istanbul ignore next */ tick}
+          ticks={ticks}
+          interval={ticks ? 0 : 'preserveEnd'}
         />
         {/* A flat 0 still needs a real 0–1 axis, not an empty band. */}
         <YAxis
@@ -76,7 +89,7 @@ export default function AchievementsLinePlot({
           strokeWidth={2.5}
           fill={`url(#${fillId})`}
           dot={/* istanbul ignore next */ (p: { cx?: number; cy?: number; payload?: Record<string, number>; index?: number }) =>
-            p.payload?.[y] ? (
+            p.payload?.[dotWhen ?? y] ? (
               <circle
                 key={p.index}
                 cx={p.cx}
@@ -96,6 +109,9 @@ export default function AchievementsLinePlot({
           animationDuration={DRAW_MS}
           animationEasing="linear"
         />
+        {marks?.map((m) => (
+          <ReferenceDot key={m.x} x={m.x} y={m.y} r={6} fill="rgb(var(--bg-card))" stroke="rgb(var(--accent))" strokeWidth={2.5} />
+        ))}
       </AreaChart>
     </ResponsiveContainer>
   )

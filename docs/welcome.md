@@ -26,6 +26,7 @@ reasoning behind it: `archive/welcome-plan.md` (and the design canvas linked the
 - **No achievements** for linking (no unlock toasts, no "first achievement"): CheevoVault's
   own achievements are a future idea, written down in the plan. Linking toasts the usual
   `notify.success`.
+- The curtain (`WelcomeCurtain`) is shared: the annual wrap's story plays it too (`wrap-story-curtain`, `docs/wrap-plan.md` → Slice 3). Keep its props (`from`, `to`, `word`, `direction`, `accent`) and timings; a change to it changes both.
 - The curtain between steps is decorative (`aria-hidden`); with reduced motion it is not
   shown at all. The bar's pills say each step's state in words. It lasts 2.2 s
   (`CURTAIN_MS`; 1.1 s felt rushed to the user) and also carries a new account in from

@@ -23,6 +23,11 @@ test('picked up part way: the offset becomes a negative delay', () => {
   expect(curtain().style.getPropertyValue('--curtain-offset')).toBe('-1100ms')
 })
 
+test('another colour for the panel is its own accent, since it sits outside any root that sets one', () => {
+  render(<WelcomeCurtain from={from} to={to} word="W" accent="143 243 229" />)
+  expect(curtain().style.getPropertyValue('--accent')).toBe('143 243 229')
+})
+
 test('held once it covers the screen', () => {
   render(<WelcomeCurtain from={from} to={to} word="W" holdAtMs={1100} />)
   expect(curtain()).not.toHaveAttribute('data-held')

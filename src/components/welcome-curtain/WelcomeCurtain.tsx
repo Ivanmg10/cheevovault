@@ -43,6 +43,7 @@ export default function WelcomeCurtain({
   offsetMs = 0,
   holdAtMs,
   underBar = false,
+  accent,
 }: {
   from: CurtainNode
   to: CurtainNode
@@ -52,6 +53,8 @@ export default function WelcomeCurtain({
   holdAtMs?: number
   /** Between steps it passes under the welcome's step bar (z-30), so the step is seen changing; from sign-up it covers everything. */
   underBar?: boolean
+  /** The panel's colour as an "r g b" triplet, for a curtain that is not the site's own (the wrap's, in its year's ink): it sits on <body>, outside any root that sets `--accent`. */
+  accent?: string
 }) {
   const [held, setHeld] = useState(false)
   const isClient = useIsClient()
@@ -71,7 +74,7 @@ export default function WelcomeCurtain({
       aria-hidden="true"
       data-held={held || undefined}
       className={`${display.variable} ${styles.root} ${held ? styles.held : ''} fixed inset-0 ${underBar ? 'z-20' : 'z-50'} pointer-events-none overflow-hidden`}
-      style={{ '--curtain-offset': `${-offsetMs}ms` } as CSSProperties}
+      style={{ '--curtain-offset': `${-offsetMs}ms`, ...(accent && { '--accent': accent }) } as CSSProperties}
     >
       <div className={`${styles.panel} ${forward ? '' : styles.panelBack} absolute inset-y-0 -left-[70px] w-[calc(100%+140px)] overflow-hidden`}>
         <div className={`${styles.word} absolute left-0 top-10 whitespace-nowrap font-display italic font-extrabold text-[clamp(160px,22vw,340px)] leading-none`}>

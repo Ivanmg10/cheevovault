@@ -38,6 +38,9 @@ environments and the migrations that must be applied.
   account, and **PSN at scale** (epic #174: verification for Vault Points, the service-account pool with its admin
   panel and Telegram alerts, snapshots in Postgres with a sync queue, the sync on screen). Migrations `045`–`049`
   were in production before the release (2026-11-16 and 2026-11-19)
+- `1.9.0` — prepared for `main` 2026-12-11: the annual wrap and RetroAchievements play time (#228), the collection
+  page `/coleccion` (#229), the Activity tab redesigned and the admin's PSN warning (#235). Migrations `051`–`054`
+  were in production before the release (2026-11-21 to 2026-11-28). `WRAP_PREVIEW` stays unset in production
 - Since 1.8.0 every commit bumps the patch (`src/lib/version.ts`); the next minor is the owner's call.
 
 ## Release gates — what had to be true before 1.0 (all closed)
@@ -100,6 +103,10 @@ reads it runs. What each breaks without it, as `CLAUDE.md` used to say section b
 | `048_psn_snapshots` | PSN snapshots (#179): `psn_players`, `psn_player_games`, `psn_player_trophies`, `psn_games`, `psn_trophies`, and indexes for the delta and the queue (`psn_sync_jobs_next`) | pre and prod 2026-11-16 (ahead of the code; production does not read them until #179 ships) | **Every PSN page answers 502** (the readers and the worker read these tables), linking PSN fails after the search, and the PSN score fill reads nothing. Idempotent (`IF NOT EXISTS`) |
 | `049_psn_metrics` | PSN numbers (#180): `psn_account_stats.forbidden` and `.by_fn`, the `psn_timings` table (each Sony call and PSN page read, two days), `psn_sync_jobs.started_at` | pre and prod 2026-11-19 (ahead of the code; additive, nothing before #180 reads it) | **Every Sony call fails to record** (the lease's statement writes the new columns and table) and the admin numbers, the alerts and `/api/psn/status`'s position fail. Idempotent (`IF NOT EXISTS`) |
 | `050_playtime_days` | Hours played per game and day, Steam and PlayStation (#208) | pre and prod 2026-11-21 (ahead of the code; additive, nothing reads it before #208) | Each Steam read and PSN enrichment logs the missing table; nothing fails, the hours just are not kept |
+| `051_wrap` | The annual wrap's snapshots, `wrap_snapshots` (#172) | pre and prod 2026-11-21 (ahead of the code; additive, nothing reads it before #172) | The wrap's cron and admin build answer 500; nothing else reads it. Idempotent (`IF NOT EXISTS`) |
+| `052_playtime_days_ra` | `playtime_days.source` accepts `'ra'` (RA hours, #227) | pre and prod 2026-11-22 (ahead of the code; only widens the check) | Every RA hours write fails the table's check and is logged; nothing else fails, the hours just are not kept |
+| `053_collection_facts` | `score_games.rarest` and the `game_release` table (#171) | pre and prod 2026-11-22 (ahead of the code; additive) | `score_games` reads and writes of the score refresh fail (Vault Points stop updating) until the column exists: apply it before the code |
+| `054_collection_hardness` | `score_games.hardness`: how hard a game's hardest earned achievement is, on the Vault Points' relative-rarity scale (#171) | pre and prod 2026-11-28 (ahead of the code; additive) | `score_games` reads and writes of the score refresh fail (Vault Points stop updating) until the column exists: apply it before the code. Idempotent (`IF NOT EXISTS`; the `UPDATE` marks games with no rarity) |
 
 `—`: not written down in `CLAUDE.md` (the worklog archive may say). All of `041`–`044` are in production since the 1.7.0
 release (2026-11-02).

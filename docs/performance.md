@@ -83,6 +83,10 @@ Rankings). Keep these true:
   Only the viewer's own (it ignores `?user=`); Xbox for admins; every platform failing is a 502.
   Anything else that only shows the streak number uses it too (the search modal does).
   Its `streak` is `null` until the first answer (the header draws `StreakTag loading`, never a 0 meanwhile).
+- **The header's wrap seal reads one light status, and only inside the wrap's window.** From 25 December to 6 January in the
+  browser's zone (or with `WRAP_PREVIEW`, a prop of the main layout) `WrapEntryProvider` makes one `GET /api/wrap/[year]/status`
+  (database only: the counts and five covers out of the snapshot's JSON, never the snapshot); the other 353 days the header, the home
+  and the account page make **no request about the wrap**. The account link after the window reads on that page only.
 - **A PSN page waits for no Sony call (#179).** Every PSN read is the stored snapshot (`psnSnapshot.ts` over
   `psnStore.ts`); Sony is read by the sync worker (`psnSync.ts`, through the queue `psnQueue.ts`), drained after
   PSN traffic with `after()` and by the daily `cron/psn-worker`. Before the first sync a read answers 202 with

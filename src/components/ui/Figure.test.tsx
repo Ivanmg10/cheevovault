@@ -95,3 +95,18 @@ test('rows of three hide the mark in front of each row\'s first figure, never th
   expect(FIGURES_BY_THREE).toContain('max-sm:[&>:nth-child(3n+1)>[data-figure-mark]]:hidden')
   expect(FIGURES_BY_THREE_TO_LG).toContain('max-lg:[&>:nth-child(3n+1)>[data-figure-mark]]:hidden')
 })
+
+test('display is the page-sized look: the number in the display italic, counting up, with the label above and the line under', () => {
+  const { container } = render(<Figure look="display" label="Games played" value={64} sub="in 3 platforms" />)
+  expect(screen.getByText('64').closest('.font-display')).toHaveClass('italic', 'font-extrabold')
+  expect(screen.getByText('Games played').className).not.toContain('uppercase')
+  expect(screen.getByText('in 3 platforms')).toHaveClass('text-xs')
+  expect(container.querySelector('[data-figure-mark]')).toBeNull()
+})
+
+test('display compact keeps the display italic a size down', () => {
+  render(<dl><Figure look="display" compact term label="Finished" value="12" /></dl>)
+  const value = screen.getByText('12').closest('dd')!
+  expect(value).toHaveClass('font-display', 'italic')
+  expect(value.className).toContain('text-[clamp(1.75rem')
+})

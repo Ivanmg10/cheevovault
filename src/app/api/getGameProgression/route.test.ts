@@ -1,5 +1,6 @@
 jest.mock('@/lib/authOptions', () => ({ authOptions: {} }))
 jest.mock('@/lib/fetchRA', () => ({ fetchRA: jest.fn() }))
+jest.mock('@/lib/playtimeDays', () => ({ recordPlaytime: jest.fn(async () => {}) }))
 jest.mock('@/lib/raCache', () => ({
   withCache: jest.fn(async (_key: string, _ttl: number, fetcher: () => Promise<unknown>, shouldCache?: (d: unknown) => boolean) => {
     const data = await fetcher()
@@ -13,10 +14,13 @@ import { GET } from './route'
 import { NextRequest } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { fetchRA } from '@/lib/fetchRA'
+import { recordPlaytime } from '@/lib/playtimeDays'
+import { after } from 'next/server'
 
 const mockSession = { user: { id: '1', rausername: 'user', raid: 'key' } }
 
 beforeEach(() => {
+  jest.clearAllMocks()
   ;(getServerSession as jest.Mock).mockResolvedValue(mockSession)
   ;(fetchRA as jest.Mock).mockResolvedValue({ ID: 1, Title: 'Test Game', UserCompletion: '50%' })
 })
@@ -62,4 +66,18 @@ test('GET returns 404 not-found when RA answers with no game in it (a game that 
     expect(res.status).toBe(404)
     expect((res as unknown as { data: unknown }).data).toEqual({ error: 'not-found' })
   }
+})
+
+test("GET keeps the session user's own hours for the game, after answering", async () => {
+  ;(fetchRA as jest.Mock).mockResolvedValue({ ID: 123, UserTotalPlaytime: 3600 })
+  const res = await GET(new NextRequest('http://localhost/api/getGameProgression?gameId=123'))
+  expect(res.status).toBe(200)
+  await Promise.all((after as unknown as { pending: Promise<unknown>[] }).pending)
+  expect(recordPlaytime).toHaveBeenCalledWith('1', 'ra', [{ gameKey: '123', minutes: 60 }])
+})
+
+test('GET keeps nothing when the answer has no play time', async () => {
+  await GET(new NextRequest('http://localhost/api/getGameProgression?gameId=123'))
+  await Promise.all((after as unknown as { pending: Promise<unknown>[] }).pending)
+  expect(recordPlaytime).not.toHaveBeenCalled()
 })

@@ -18,13 +18,18 @@ jest.mock('@/components/navigation-progress/NavigationProgress', () => ({
   default: () => null,
 }))
 
+jest.mock('@/components/psn-admin-alert/PsnAdminAlert', () => ({
+  __esModule: true,
+  default: () => <div data-testid="psn-alert" />,
+}))
+
 jest.mock('@/components/ra-user-refresher/RaUserRefresher', () => ({
   __esModule: true,
   default: () => null,
 }))
 
 jest.mock('@/components/main-providers/MainProviders', () => ({
-  MainProviders: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  MainProviders: ({ children, wrapPreview }: { children: React.ReactNode; wrapPreview?: boolean }) => <div data-testid="providers" data-wrap-preview={String(wrapPreview)}>{children}</div>,
 }))
 
 import { render, screen } from '@testing-library/react'
@@ -38,6 +43,8 @@ test('renders children and footer', async () => {
   render(layout as React.ReactElement)
   expect(screen.getByText('Page Content')).toBeInTheDocument()
   expect(screen.getByTestId('footer')).toBeInTheDocument()
+  // The admin's PlayStation warning floats over every signed-in page.
+  expect(screen.getByTestId('psn-alert')).toBeInTheDocument()
 })
 
 test('signed out it renders the page bare, for the landing to stand alone', async () => {
@@ -46,5 +53,15 @@ test('signed out it renders the page bare, for the landing to stand alone', asyn
   render(layout as React.ReactElement)
   expect(screen.getByText('Landing')).toBeInTheDocument()
   expect(screen.queryByTestId('header')).not.toBeInTheDocument()
+  expect(screen.queryByTestId('psn-alert')).not.toBeInTheDocument()
   expect(screen.queryByTestId('footer')).not.toBeInTheDocument()
+})
+
+test('hands the wrap preview flag to the providers, so the way in knows it without a request', async () => {
+  process.env.WRAP_PREVIEW = 'true'
+  render((await MainLayout({ children: <p>x</p> })) as React.ReactElement)
+  expect(screen.getByTestId('providers')).toHaveAttribute('data-wrap-preview', 'true')
+  delete process.env.WRAP_PREVIEW
+  render((await MainLayout({ children: <p>y</p> })) as React.ReactElement)
+  expect(screen.getAllByTestId('providers')[1]).toHaveAttribute('data-wrap-preview', 'false')
 })

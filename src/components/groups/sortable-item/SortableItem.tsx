@@ -9,6 +9,7 @@ import RaConsoleTag from '@/components/ra-console-tag/RaConsoleTag'
 import GameCardLine from '@/components/game-card-line/GameCardLine'
 import GroupGameCard from '@/components/groups/group-game-card/GroupGameCard'
 import SortableItemAchievements from './sortable-item-achievements/SortableItemAchievements'
+import { useRaGameMinutes } from '@/hooks/useRaPlaytime'
 import { gameHref } from '@/utils/gameRef'
 import { raImageUrl } from '@/utils/raAssets'
 
@@ -35,6 +36,7 @@ export default function SortableItem({
   lastPlayed?: string
 }) {
   const { T } = useLanguage()
+  const minutes = useRaGameMinutes(item.game_id)
   const cover = raImageUrl(item.image_icon) ?? null
 
   const total = achStats?.total || item.max_possible
@@ -70,7 +72,11 @@ export default function SortableItem({
         pct: total > 0 ? hcPct : null,
         softPct: scPct,
       }}
-      detail={ptsTotal > 0 ? <GameCardLine>{`${ptsEarned} / ${ptsTotal} ${T.statusGameItem.pointsEarned}`}</GameCardLine> : null}
+      detail={
+        ptsTotal > 0 || minutes ? (
+          <GameCardLine minutes={minutes}>{ptsTotal > 0 && `${ptsEarned} / ${ptsTotal} ${T.statusGameItem.pointsEarned}`}</GameCardLine>
+        ) : null
+      }
       lastPlayed={lastPlayed}
       expand={{ show: T.cards.showAchievements, hide: T.cards.hideAchievements }}
       panel={(open) => <SortableItemAchievements gameId={item.game_id} title={item.title} total={total} open={open} />}

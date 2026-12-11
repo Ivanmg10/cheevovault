@@ -12,6 +12,8 @@ export type RetryingRead<T> = {
   error: boolean
   /** The HTTP status of the failure that ended the read, when there was one (403: RA refused the key). */
   errorStatus?: number
+  /** The JSON body of that failure when it was a 4xx that sent one. */
+  errorBody?: unknown
   /** Asks again from scratch: the data, the error and the retries start over. */
   refetch: () => void
 }
@@ -25,7 +27,7 @@ type Options<T> = {
   attempts?: number
 }
 
-type Settled = { key: string; failed: boolean; status?: number }
+type Settled = { key: string; failed: boolean; status?: number; body?: unknown }
 
 /**
  * A GET that retries in the background (scheduleRetry) until it answers or gives up,
@@ -56,7 +58,8 @@ export function useRetryingRead<T>(url: string | null, { parse, keepFor, attempt
     const fail = (err?: unknown) => {
       if (!current || scheduleRetry(attempt, timer, load, err)) return
       console.error('[useRetryingRead]', target, err ?? 'unexpected answer')
-      setSettled({ key: readKey, failed: true, status: (err as { status?: number } | undefined)?.status })
+      const { status, body } = (err ?? {}) as { status?: number; body?: unknown }
+      setSettled({ key: readKey, failed: true, status, body })
     }
     function load() {
       const request = attempts ? fetchWithRetry(target, attempts) : fetchWithRetry(target)
@@ -87,5 +90,5 @@ export function useRetryingRead<T>(url: string | null, { parse, keepFor, attempt
 
   const answered = url !== null && settled?.key === key
   const failed = answered && settled.failed
-  return { data, setData, isLoading: url !== null && !answered, error: failed, errorStatus: failed ? settled.status : undefined, refetch }
+  return { data, setData, isLoading: url !== null && !answered, error: failed, errorStatus: failed ? settled.status : undefined, errorBody: failed ? settled.body : undefined, refetch }
 }

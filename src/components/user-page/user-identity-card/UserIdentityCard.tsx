@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
+import { useSearchParams } from 'next/navigation'
 import { signOut, useSession } from 'next-auth/react'
 import { IconPencil } from '@tabler/icons-react'
 import ProfileField from '@/components/user-page/profile-field/ProfileField'
@@ -9,6 +10,7 @@ import UserProfileBanner from '@/components/user-page/user-profile-banner/UserPr
 import UserVaultStat from '@/components/user-page/user-vault-stat/UserVaultStat'
 import UserFollowStats from '@/components/user-page/user-follow-stats/UserFollowStats'
 import UserVaultLevel from '@/components/user-page/user-vault-level/UserVaultLevel'
+import WrapAccountLink from '@/components/wrap-entry/wrap-account-link/WrapAccountLink'
 import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
 import EmailVerificationNotice from '@/components/user-page/email-verification-notice/EmailVerificationNotice'
 import type { EditProfileField } from '@/components/edit-profile-modal/EditProfileModal'
@@ -18,6 +20,7 @@ import { useGamesData } from '@/context/GamesDataContext'
 import { useSteamGamesData } from '@/context/SteamGamesDataContext'
 import { usePinnedGames } from '@/context/PinnedGamesContext'
 import { useGroups } from '@/hooks/useGroups'
+import { useWhenChanged } from '@/hooks/useWhenChanged'
 import { summarizeSteamLibrary } from '@/utils/steamFeed'
 import { codeToFlag, countryName, findCountry } from '@/utils/countries'
 import Button from '@/components/ui/Button'
@@ -49,6 +52,11 @@ export default function UserIdentityCard() {
   const [passwordOpen, setPasswordOpen] = useState(false)
   const [locationOpen, setLocationOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
+  // The admin warning strip links here (`?admin=psn`): the panel opens on the PlayStation tab.
+  const psnDeepLink = useSearchParams().get('admin') === 'psn' && Boolean(session?.user?.admin)
+  useWhenChanged([psnDeepLink], () => {
+    if (psnDeepLink) setAdminOpen(true)
+  })
   const [edit, setEdit] = useState<{ field: EditProfileField; value: string } | null>(null)
   const [avatarOpen, setAvatarOpen] = useState(false)
 
@@ -123,6 +131,7 @@ export default function UserIdentityCard() {
               Admin panel
             </Button>
           )}
+          <WrapAccountLink />
           <Button variant="secondary" size="sm" onClick={() => setPasswordOpen(true)}>
             {T.userData.changePassword}
           </Button>
@@ -203,7 +212,7 @@ export default function UserIdentityCard() {
       </LazyWhenOpened>
       {user?.admin && (
         <LazyWhenOpened open={adminOpen}>
-          <AdminPanelModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
+          <AdminPanelModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} initialTab={psnDeepLink ? 'psn' : undefined} />
         </LazyWhenOpened>
       )}
       <LazyWhenOpened open={locationOpen}>

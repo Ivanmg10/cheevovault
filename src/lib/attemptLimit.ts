@@ -25,6 +25,8 @@ import pool from '@/lib/db'
  * 'avatar' counts uploads per account: an avatar is small, but each one is a
  * write of up to 512 KB to the database.
  *
+ * 'wrap-build' counts a player's own wrap previews per account (each one reads their platforms).
+ *
  * 'psn-verify' counts the checks of a PSN verification code per account (each one reads Sony); a check
  * that succeeds, or that Sony failed to answer, does not count.
 
@@ -36,7 +38,7 @@ import pool from '@/lib/db'
  */
 export const PSN_CALLS_PER_WINDOW = 600
 
-export type AttemptScope = 'totp' | 'psn-upstream' | 'signup' | 'reset' | 'login' | 'login-ip' | 'password-check' | 'ra-borrowed' | 'avatar' | 'user-search' | 'follow' | 'psn-verify' | 'xbox-upstream' | 'ra-check' | 'psn-status'
+export type AttemptScope = 'totp' | 'psn-upstream' | 'signup' | 'reset' | 'login' | 'login-ip' | 'password-check' | 'ra-borrowed' | 'avatar' | 'user-search' | 'follow' | 'psn-verify' | 'xbox-upstream' | 'ra-check' | 'psn-status' | 'wrap-build'
 
 const LIMITS: Record<AttemptScope, { max: number; windowMinutes: number }> = {
   signup: { max: 5, windowMinutes: 60 },
@@ -60,6 +62,8 @@ const LIMITS: Record<AttemptScope, { max: number; windowMinutes: number }> = {
   'psn-status': { max: 30, windowMinutes: 15 },
   // About twenty profile visits. Past it the page shows the owner without RA.
   'ra-borrowed': { max: 200, windowMinutes: 15 },
+  // A player building their own wrap preview (#172): it reads their platforms.
+  'wrap-build': { max: 3, windowMinutes: 60 },
 }
 
 type HeaderSource = Headers | Record<string, string | string[] | undefined>

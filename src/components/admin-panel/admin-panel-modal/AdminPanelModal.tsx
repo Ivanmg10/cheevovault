@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { IconLock, IconShield } from '@tabler/icons-react'
-import AdminPanel, { AdminPanelMode } from '@/components/admin-panel/AdminPanel'
+import AdminPanel, { AdminPanelMode, AdminTab } from '@/components/admin-panel/AdminPanel'
 import AdminUnlockSkeleton from '@/components/admin-panel/admin-unlock-skeleton/AdminUnlockSkeleton'
 import Modal from '@/components/ui/Modal'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -20,7 +20,7 @@ import { Skeleton } from '@/components/ui/Skeleton'
  * the usual case, so only the words arrive and the dialog keeps its size.
  * Admin panel copy is English only, like the rest of the panel.
  */
-export default function AdminPanelModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export default function AdminPanelModal({ isOpen, onClose, initialTab }: { isOpen: boolean; onClose: () => void; initialTab?: AdminTab }) {
   // Medium while it is only the password door (and while it is not known), 2xl once there is a tool to show.
   const [mode, setMode] = useState<AdminPanelMode>('loading')
 
@@ -45,7 +45,7 @@ export default function AdminPanelModal({ isOpen, onClose }: { isOpen: boolean; 
       {waiting && <AdminUnlockSkeleton />}
       {/* Mounted from the start: it is what asks the server and reports the mode. */}
       <div hidden={waiting}>
-        <AdminPanel onModeChange={setMode} />
+        <AdminPanel onModeChange={setMode} initialTab={initialTab} />
       </div>
     </Modal>
   )

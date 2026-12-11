@@ -9,30 +9,35 @@ import PeriodAchievementsDay from '@/components/period-achievements-day/PeriodAc
 import Modal from '@/components/ui/Modal'
 import Facts from '@/components/ui/Facts'
 import { formatWeekdayDay, unlockDay } from '@/utils/dates'
-import { dayOf, groupDays } from '@/utils/periodDays'
+import { dayOf, groupDays, utcDayOf, utcUnlockDay } from '@/utils/periodDays'
 import { plural } from '@/utils/utils'
 
 interface Props {
   date: string
   achievements: RecentAchievement[]
+  /** `date` is a UTC day (Vault Points count by it), not the reader's: unlocks and awards are matched on it. */
+  utc?: boolean
   onClose: () => void
 }
 
 const COMPLETION_TYPES = new Set(['Mastery/Completion', 'Game Beaten'])
 
 /** One day's unlocks, grouped by game as in the week and month dialogs (the same pane), under the day's mastery awards. */
-export default function DayAchievementsModal({ date, achievements, onClose }: Props) {
+export default function DayAchievementsModal({ date, achievements, utc = false, onClose }: Props) {
   const { T, lang } = useLanguage()
   const { awards } = useUserAwards()
-  const day = useMemo(() => groupDays(achievements.filter(a => dayOf(a) === date))[0], [achievements, date])
+  const day = useMemo(() => {
+    const key = utc ? utcDayOf : dayOf
+    return groupDays(achievements.filter(a => key(a) === date), key)[0]
+  }, [achievements, date, utc])
 
   const dayAwards = useMemo(() => {
     // Mastery/beaten awards are RA's; Steam unlocks in the list simply have none.
     if (!awards?.VisibleUserAwards) return []
     return awards.VisibleUserAwards.filter(
-      a => COMPLETION_TYPES.has(a.AwardType) && unlockDay(a.AwardedAt) === date
+      a => COMPLETION_TYPES.has(a.AwardType) && (utc ? utcUnlockDay(a.AwardedAt) : unlockDay(a.AwardedAt)) === date
     )
-  }, [awards, date])
+  }, [awards, date, utc])
 
   return (
     <Modal

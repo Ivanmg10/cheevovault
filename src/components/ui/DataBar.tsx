@@ -4,6 +4,11 @@ const TONES = {
   accent: 'bg-accent',
   soft: 'bg-accent/35',
   muted: 'bg-ink/10',
+  /** A platform's colour, for a chart that compares platforms (never a progress bar). RetroAchievements takes the cross-platform charts' amber (`--chart-2`, as the activity line does): its brand blue is too near PlayStation's. */
+  ra: 'bg-chart-2',
+  steam: 'bg-steam',
+  psn: 'bg-psn',
+  xbox: 'bg-xbox',
 }
 
 /**

@@ -11,23 +11,24 @@ import { psnTrophyAnchor } from '@/utils/psnTitles'
 import { xboxAchievementAnchor } from '@/utils/xboxTitles'
 import { useLanguage } from '@/context/LanguageContext'
 import { steamAchievementAnchor } from '@/utils/steamTitles'
-import { GameListRow } from '@/components/ui/GameListRow'
-import { SkeletonGameList } from '@/components/ui/SkeletonList'
+import MainPageRarestTile from './main-page-rarest-tile/MainPageRarestTile'
+import { Skeleton } from '@/components/ui/Skeleton'
 import EmptyState from '@/components/empty-state/EmptyState'
 import { useSubject } from '@/context/SubjectContext'
 import { decimal } from '@/utils/utils'
 import { raBadgeUrl } from '@/utils/raAssets'
 import Kicker from '@/components/ui/Kicker'
 
-const SHOWN = 6
+/** Two rows of four, four of two on a phone. */
+const SHOWN = 8
 
-type Row = { key: string; href: string; imageUrl?: string; title: string; subtitle: string; stat: string; statLabel: string }
+type Row = { key: string; href: string; imageUrl?: string; title: string; subtitle: string; stat: string; unit: string }
 
 /**
  * The rarest recent unlocks from every platform. RA ranks by TrueRatio,
  * Steam, PSN and Xbox by the share of players who have it — they do not compare
  * (different player bases), so the list takes each platform's rarest in turn,
- * each with its own measure.
+ * each with its own measure. A shelf of tiles, the badge first.
  */
 export default function MainPageRarest({
   achievements,
@@ -55,7 +56,7 @@ export default function MainPageRarest({
         title: a.Title,
         subtitle: a.GameTitle,
         stat: String(a.TrueRatio),
-        statLabel: T.profileStats.truePoints,
+        unit: T.profileStats.truePoints,
       }))
     const steam: Row[] = steamAchievements
       .filter((a): a is SteamRecentAchievement & { globalPct: number } => typeof a.globalPct === 'number')
@@ -67,7 +68,7 @@ export default function MainPageRarest({
         title: a.title,
         subtitle: a.gameTitle,
         stat: `${decimal(a.globalPct, lang)}%`,
-        statLabel: T.cards.steamRarityLabel,
+        unit: T.cards.steamRarityLabel,
       }))
     const psn: Row[] = psnTrophies
       .filter((t): t is PsnRecentTrophy & { rarity: number } => typeof t.rarity === 'number')
@@ -79,7 +80,7 @@ export default function MainPageRarest({
         title: t.name,
         subtitle: t.gameTitle,
         stat: `${decimal(t.rarity, lang)}%`,
-        statLabel: T.cards.steamRarityLabel,
+        unit: T.cards.steamRarityLabel,
       }))
     const xbox: Row[] = xboxAchievements
       .filter((a): a is XboxRecentAchievement & { rarity: number } => typeof a.rarity === 'number')
@@ -91,7 +92,7 @@ export default function MainPageRarest({
         title: a.name,
         subtitle: a.gameTitle,
         stat: `${decimal(a.rarity, lang)}%`,
-        statLabel: T.cards.steamRarityLabel,
+        unit: T.cards.steamRarityLabel,
       }))
     const lists = [ra, steam, psn, xbox]
     const merged: Row[] = []
@@ -101,7 +102,20 @@ export default function MainPageRarest({
     return merged
   }, [achievements, steamAchievements, psnTrophies, xboxAchievements, T, lang, subject])
 
-  if (isLoading) return <SkeletonGameList count={7} />
+  const shelf = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5'
+
+  if (isLoading) {
+    return (
+      <div aria-busy="true" className="flex flex-col gap-3 flex-1">
+        <Skeleton className="h-4 w-40" />
+        <div className={shelf}>
+          {Array.from({ length: SHOWN }, (_, i) => (
+            <Skeleton key={i} radius="tile" className="h-[9.5rem]" />
+          ))}
+        </div>
+      </div>
+    )
+  }
 
   if (rows.length === 0) {
     return (
@@ -119,13 +133,13 @@ export default function MainPageRarest({
   }
 
   return (
-    <div className="flex flex-col gap-2 flex-1">
+    <div className="flex flex-col gap-3 flex-1">
       <Kicker>{T.cards.rarestUnlocks}</Kicker>
-      <div className="flex flex-col gap-2 flex-1 enter-rows">
+      <ul className={`${shelf} enter-cards`}>
         {rows.map(({ key, ...row }) => (
-          <GameListRow key={key} {...row} statClassName="text-hardcore" />
+          <MainPageRarestTile key={key} {...row} />
         ))}
-      </div>
+      </ul>
     </div>
   )
 }

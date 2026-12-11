@@ -6,6 +6,13 @@ import type { SteamGameProgress } from '@/types/steam'
 import { psnGameFixture } from '@/test-utils/psnFixtures'
 import { xboxGameFixture } from '@/test-utils/xboxFixtures'
 import { formatPlaytime } from '@/utils/steamFeed'
+import { useRaPlaytime } from '@/hooks/useRaPlaytime'
+
+jest.mock('@/hooks/useRaPlaytime', () => ({ useRaPlaytime: jest.fn() }))
+
+beforeEach(() => {
+  ;(useRaPlaytime as jest.Mock).mockReturnValue({ minutes: null, isLoading: false })
+})
 
 const awards = {
   TotalAwardsCount: 27, MasteryAwardsCount: 7, CompletionAwardsCount: 2, BeatenHardcoreAwardsCount: 15,
@@ -58,4 +65,21 @@ test('one play-time total across Steam, PlayStation and Xbox, and none when none
   expect(region).toHaveTextContent(en.cards.playtimeSources)
   rerender(<CollectionNumbers awards={awards} />)
   expect(screen.queryByRole('region', { name: en.steam.totalPlaytime })).not.toBeInTheDocument()
+})
+
+test("RA's known hours are added to the total, and the total waits for them instead of jumping (#227)", () => {
+  ;(useRaPlaytime as jest.Mock).mockReturnValue({ minutes: 600, isLoading: false })
+  const { rerender } = render(<CollectionNumbers awards={awards} steamGames={[steam(1, 10)]} />)
+  // 60 of Steam + 600 of RetroAchievements
+  expect(screen.getByRole('region', { name: en.steam.totalPlaytime })).toHaveTextContent(formatPlaytime(660, en.steam, 'en'))
+  ;(useRaPlaytime as jest.Mock).mockReturnValue({ minutes: null, isLoading: true })
+  rerender(<CollectionNumbers awards={awards} steamGames={[steam(1, 10)]} />)
+  expect(screen.queryByRole('region', { name: en.steam.totalPlaytime })).not.toBeInTheDocument()
+  expect(screen.getByRole('status', { name: en.steam.totalPlaytime })).toBeInTheDocument()
+})
+
+test("a player with only RA hours still gets the total", () => {
+  ;(useRaPlaytime as jest.Mock).mockReturnValue({ minutes: 120, isLoading: false })
+  render(<CollectionNumbers awards={awards} />)
+  expect(screen.getByRole('region', { name: en.steam.totalPlaytime })).toHaveTextContent(formatPlaytime(120, en.steam, 'en'))
 })
