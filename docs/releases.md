@@ -38,6 +38,9 @@ environments and the migrations that must be applied.
   account, and **PSN at scale** (epic #174: verification for Vault Points, the service-account pool with its admin
   panel and Telegram alerts, snapshots in Postgres with a sync queue, the sync on screen). Migrations `045`–`049`
   were in production before the release (2026-11-16 and 2026-11-19)
+- `1.9.0` — prepared for `main` 2026-12-11: the annual wrap and RetroAchievements play time (#228), the collection
+  page `/coleccion` (#229), the Activity tab redesigned and the admin's PSN warning (#235). Migrations `051`–`054`
+  were in production before the release (2026-11-21 to 2026-11-28). `WRAP_PREVIEW` stays unset in production
 - Since 1.8.0 every commit bumps the patch (`src/lib/version.ts`); the next minor is the owner's call.
 
 ## Release gates — what had to be true before 1.0 (all closed)
