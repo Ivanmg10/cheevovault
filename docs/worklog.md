@@ -38,6 +38,16 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 
 
+## 2026-12-11 — Release v1.9.0 prepared (`chore/merge-main-into-develop-7`)
+
+**Did** — merged `main` (v1.8.5) into `develop` and bumped to 1.9.0 for the `develop` → `main` PR (#228, #229, #235).
+Milestone added to `docs/releases.md`.
+**Decisions** — a minor: two new pages. Migrations `051`–`054` are already in production; `WRAP_PREVIEW` is not set there.
+**Open** — the release must reach `main` before the wrap's first cron pass (24 December). Production has no
+`TELEGRAM_CHAT_ID`, `PSN_SECRET_KEY` nor `PSN_STATUS_TOKEN` (already so before this release).
+
+---
+
 ## 2026-12-10 — Zoom on the plane of covers (`feat/230-activity-best-period-hours`)
 
 **Did** — new library piece `ui/RangeSlider` (two native range inputs on one track; thumbs named and read out in words, faint marks; specimen on `/design`, guard rule `rangeInput`). `ui/CoverScatter` has it under the plane: the thumbs pick a stretch of the hours (on the plane's own square-root scale, so unzoomed the marks stand under the covers), the plane shows only the covers in it with both axes refitted, the axis's ends say the stretch, and "see all" beside the axis's name goes back. `xMax: string` became `xFormat(x)`; new prop `zoom` (three words). The card remounts the plane on a platform switch (`key`), so the zoom starts over. Three keys in `T.cards` (nine languages).
