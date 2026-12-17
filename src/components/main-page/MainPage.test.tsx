@@ -45,7 +45,11 @@ jest.mock('@/context/MainViewContext', () => ({
   MainViewProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
+jest.mock('@/hooks/useSessionRecovery', () => ({ useSessionRecovery: jest.fn() }))
+
 import { fireEvent, render, screen } from '@testing-library/react'
+import * as auth from '@/hooks/useAuthSession'
+import { useSessionRecovery } from '@/hooks/useSessionRecovery'
 import MainPage from './MainPage'
 import { useSession } from 'next-auth/react'
 
@@ -56,6 +60,18 @@ test('renders profile when authenticated with raUser', () => {
   })
   render(<MainPage />)
   expect(screen.getByTestId('profile')).toBeInTheDocument()
+  expect(screen.queryByTestId('loading')).not.toBeInTheDocument()
+  expect(useSessionRecovery).toHaveBeenLastCalledWith(false)
+})
+
+test('holds the skeleton during recovery when the browser lost the session', () => {
+  const session = jest.spyOn(auth, 'useAuthSession').mockReturnValue({
+    status: 'unauthenticated', data: null, update: jest.fn(),
+  })
+  render(<MainPage />)
+  expect(screen.getByTestId('loading')).toBeInTheDocument()
+  expect(useSessionRecovery).toHaveBeenLastCalledWith(true)
+  session.mockRestore()
 })
 
 test('renders the pinned games section when view is "pinned"', () => {

@@ -1,6 +1,7 @@
 'use client'
 
 import { IconDeviceGamepad2 } from '@tabler/icons-react'
+import { useLanguage } from '@/context/LanguageContext'
 import Figure from '@/components/ui/Figure'
 import RarityBadge from '@/components/ui/RarityBadge'
 import Tag, { type TagTone } from '@/components/ui/Tag'
@@ -45,12 +46,17 @@ function GameRow({ style }: { style: 'tinted' | 'flat' }) {
 
 /** Numbers and progress: figures, bars, rings, tiers, surfaces and the game card. */
 export default function DesignCatalogData() {
+  const { T } = useLanguage()
   return (
     <>
       <DesignCatalogPiece id="figures">
         <Panel>
           <div className="flex flex-wrap items-start gap-8">
             <Specimen name="bare"><Figure label="Vault Points" value="143.820" sub="this week +48" /></Specimen>
+            <Specimen>
+              <Figure label={T.pointsStats.today} value={3} onClick={() => {}} />
+              <Figure label={T.pointsStats.thisWeek} value={18} onClick={() => {}} />
+            </Specimen>
             <Specimen name="tile"><Figure look="tile" label="Games" value={273} /></Specimen>
             <Specimen name="card · tone hardcore"><Figure look="card" label="Hardcore points" value={8893} tone="hardcore" /></Specimen>
             <Specimen name="card compact · tone platinum"><Figure look="card" compact label="Platinum" value={12} tone="platinum" /></Specimen>

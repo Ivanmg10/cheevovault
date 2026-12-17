@@ -48,6 +48,40 @@ function tokenFields(row: UserRecord) {
   };
 }
 
+/** The session's fields, copied from the token without a database read. */
+function sessionFromToken(session: Session, token: JWT): Session {
+  if (token) {
+    session.user.id = token.id
+    session.user.theme = token.theme
+    session.user.name = token.name
+    session.user.avatar = token.avatar
+    session.user.rausername = token.rausername
+    session.user.raLinked = token.raLinked === true
+    session.user.steamid = token.steamid
+    session.user.steamusername = token.steamusername
+    session.user.psnaccountid = token.psnaccountid
+    session.user.psnusername = token.psnusername
+    session.user.psnVerified = token.psnVerified === true
+    session.user.xboxxuid = token.xboxxuid
+    session.user.xboxgamertag = token.xboxgamertag
+    session.user.email = token.email ?? undefined
+    session.user.emailVerified = token.emailVerified === true
+    session.user.admin = token.admin
+    session.user.raUser = token.raUser
+    session.user.location = token.location
+    session.user.description = token.description
+    session.user.gender = token.gender
+    session.user.genderPublic = token.genderPublic
+    session.user.profilePublic = token.profilePublic
+    session.user.showPresence = token.showPresence
+    session.user.favorite_game = token.favorite_game
+    session.user.favorite_steam_game = token.favorite_steam_game
+    session.user.favorite_psn_game = token.favorite_psn_game
+    session.user.favorite_xbox_game = token.favorite_xbox_game
+  }
+  return session
+}
+
 export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
@@ -132,38 +166,16 @@ export const authOptions: NextAuthOptions = {
       return { ...token, ...tokenFields(row), raid: undefined, syncedAt };
     },
     async session({ session, token }) {
+      const s = sessionFromToken(session, token)
       if (token) {
-        session.user.id = token.id;
-        session.user.theme = token.theme;
-        session.user.name = token.name;
-        session.user.avatar = token.avatar;
-        session.user.rausername = token.rausername;
-        // Server-side only, and never in the cookie: authHandlerOptions strips it from what the browser gets.
-        session.user.raid = (await loadUser(token.id))?.raid ?? undefined;
-        session.user.raLinked = token.raLinked === true;
-        session.user.steamid = token.steamid;
-        session.user.steamusername = token.steamusername;
-        session.user.psnaccountid = token.psnaccountid;
-        session.user.psnusername = token.psnusername;
-        session.user.psnVerified = token.psnVerified === true;
-        session.user.xboxxuid = token.xboxxuid;
-        session.user.xboxgamertag = token.xboxgamertag;
-        session.user.email = token.email ?? undefined;
-        session.user.emailVerified = token.emailVerified === true;
-        session.user.admin = token.admin;
-        session.user.raUser = token.raUser;
-        session.user.location = token.location;
-        session.user.description = token.description;
-        session.user.gender = token.gender;
-        session.user.genderPublic = token.genderPublic;
-        session.user.profilePublic = token.profilePublic;
-        session.user.showPresence = token.showPresence;
-        session.user.favorite_game = token.favorite_game;
-        session.user.favorite_steam_game = token.favorite_steam_game;
-        session.user.favorite_psn_game = token.favorite_psn_game;
-        session.user.favorite_xbox_game = token.favorite_xbox_game;
+        try {
+          s.user.raid = (await loadUser(token.id))?.raid ?? undefined
+        } catch (err) {
+          // A database blip should not sign anyone out. The server's routes then read the key as missing.
+          console.error('[auth] could not read the RA key for the session', err)
+        }
       }
-      return session;
+      return s
     },
   },
   logger: {
@@ -181,19 +193,18 @@ export const authOptions: NextAuthOptions = {
 };
 
 /**
- * The options the NextAuth route handler serves the browser with. Same as
- * authOptions except that the session it hands out has no RA API key: the key
- * signs calls made on the server (getServerSession(authOptions) still sees it)
- * and has no business in the browser, where any script on the page could read it.
+ * The session the route handler serves the browser never carries the RA API key.
+ * The key signs calls made on the server, where getServerSession(authOptions) still
+ * sees it, and has no business in the browser, where any script on the page could
+ * read it. The session callback never waits on the database, so a blip cannot turn
+ * a signed-in browser into a signed-out one (#239).
  */
 export const authHandlerOptions: NextAuthOptions = {
   ...authOptions,
   callbacks: {
     ...authOptions.callbacks,
     async session(params) {
-      const session = (await authOptions.callbacks!.session!(params)) as Session;
-      if (session.user) delete session.user.raid;
-      return session;
+      return sessionFromToken(params.session, params.token)
     },
   },
 };

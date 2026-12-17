@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { useAuthSession } from '@/hooks/useAuthSession'
+import { useSessionRecovery } from '@/hooks/useSessionRecovery'
 
 import MainPageSkeleton from './main-page-skeleton/MainPageSkeleton'
 import MainPagePinnedGames from './main-page-pinned-games/MainPagePinnedGames'
@@ -25,12 +26,15 @@ import MainPageProfileFold from '@/components/main-page/main-page-profile-fold/M
 export default function MainPage() {
   const { status, data: session } = useAuthSession()
   const raLinked = useRaLinked()
+  useSessionRecovery(status === 'unauthenticated')
 
   // Only the first read, while there is no session yet. update() (RaUserRefresher
   // calls it on every visit) sets the status back to 'loading' for a moment with
   // the session still in hand; swapping the page for the skeleton then made it
-  // jump down and back up.
-  if (status === 'loading' && !session)
+  // jump down and back up. Signed out here means the session read failed (the server
+  // rendered the home with one). Hold the skeleton while useSessionRecovery asks
+  // again so the home never shows zeros (#239).
+  if ((status === 'loading' && !session) || status === 'unauthenticated')
     return <MainPageSkeleton />
 
   if (status === 'authenticated' && !raLinked) {

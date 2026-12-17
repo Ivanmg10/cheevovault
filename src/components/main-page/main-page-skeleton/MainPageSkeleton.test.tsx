@@ -39,8 +39,13 @@ test('the pinned view draws the grid; signed out, with no providers, the plain l
   expect(container.querySelector('.home-fit-scroll')).toBeInTheDocument()
 })
 
+test('the skeleton keeps the same space above the stats as the page', () => {
+  const { container } = render(<MainPageSkeleton />)
+  expect(container.querySelector('[data-stats-section]')).toHaveClass('px-4', 'pb-4', 'pt-8', 'fit:pt-5')
+})
+
 test('the charts are the real ones loading, so nothing is swapped when they arrive', () => {
   const { container } = render(<MainPageSkeleton />)
   expect(container.querySelector('.home-if-classic [data-testid="heatmap-box"]')).toBeInTheDocument()
-  expect(container.querySelector('.home-if-classic .home-fit-chart path')).toBeInTheDocument()
+  expect(container.querySelector('.home-if-classic [data-testid="daily-chart"] path')).toBeInTheDocument()
 })

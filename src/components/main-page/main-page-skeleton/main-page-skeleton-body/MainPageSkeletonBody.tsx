@@ -65,8 +65,7 @@ export default function MainPageSkeletonBody({ cover, pinned, label }: { cover: 
       </div>
 
       {/* The first section of Stats & Activity, the one that opens. */}
-      <div aria-hidden="true" data-stats-section="overview" className="p-4 fit:pt-0 flex flex-col gap-4 fit:gap-3">
-        <Skeleton className="h-7 w-44" />
+      <div aria-hidden="true" data-stats-section="overview" className="px-4 pb-4 pt-8 fit:pt-5 flex flex-col gap-4 fit:gap-3">
         <div className="flex flex-col lg:grid lg:grid-cols-[minmax(180px,220px)_1fr] gap-4 lg:items-start">
           <div className="-mx-4 px-4 py-2 lg:mx-0 lg:p-2 lg:self-stretch lg:bg-bg-card lg:rounded-card flex lg:flex-col gap-1 overflow-hidden">
             {Array.from({ length: SECTIONS }, (_, i) => (
@@ -87,9 +86,9 @@ export default function MainPageSkeletonBody({ cover, pinned, label }: { cover: 
               <div className="bg-bg-card rounded-tile p-4 flex flex-col gap-3 h-full xl:col-span-2">
                 <MainPageHeatmap achievements={NO_ACHIEVEMENTS} isLoading />
               </div>
-              <div className="bg-bg-card rounded-tile p-4 flex flex-col gap-3 h-full">
+              <div className="bg-bg-card rounded-tile p-4 flex flex-col gap-3 h-full xl:[contain:size]">
                 <Kicker>{T.cards.dailyAchievements}</Kicker>
-                <AchievementsLineChart achievements={NO_ACHIEVEMENTS} isLoading />
+                <AchievementsLineChart fill achievements={NO_ACHIEVEMENTS} isLoading />
               </div>
             </div>
           </div>

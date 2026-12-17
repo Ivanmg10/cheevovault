@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react'
 import MainPageProfileRa from './MainPageProfileRa'
 import { SubjectContext } from '@/context/SubjectContext'
 
+jest.mock('@/hooks/useUserRank', () => ({ useUserRank: () => ({ rank: { Rank: 42 }, isLoading: false }) }))
+
 const mockUser = {
   ID: 1,
   User: 'IvanXMarine',
@@ -30,9 +32,11 @@ test('renders user info when user present', () => {
   expect(screen.getByText(/Playing level 1/)).toBeInTheDocument()
 })
 
-test('renders login link when no user', () => {
+test('the connect link fills the column when there is no user', () => {
   render(<MainPageProfileRa user={null} game={null} recentAchievements={[]} />)
-  expect(screen.getByText('Connect RetroAchievements')).toBeInTheDocument()
+  const link = screen.getByRole('link', { name: 'Connect RetroAchievements' })
+  expect(link).toHaveAttribute('href', '/user')
+  expect(link).toHaveClass('flex-1', 'flex', 'items-center', 'justify-center', 'text-center')
 })
 
 test('renders without UserPic', () => {
@@ -55,10 +59,25 @@ test('on someone\'s page the recent achievements are not drawn: their page lists
   expect(screen.queryByText('Recent achievements')).not.toBeInTheDocument()
 })
 
-test('shows RA\'s RetroRatio as a plain figure, not a percentage', () => {
+test('my RetroRatio follows the global rank in the header', () => {
   render(<MainPageProfileRa user={mockUser} game={mockGame} recentAchievements={[]} />)
-  expect(screen.getByText('RetroRatio').nextElementSibling?.textContent).toBe('3.50')
-  expect(screen.queryByText(/%$/)).toBeNull()
+  const rank = screen.getByText('Global rank #42', { selector: 'span.whitespace-nowrap' })
+  expect(screen.getByText('RetroRatio 3.50', { selector: 'span.whitespace-nowrap' })).toBeInTheDocument()
+  expect(rank.parentElement).toHaveTextContent(/Global rank #42, RetroRatio 3\.50$/)
+})
+
+test('another player’s header omits RetroRatio', () => {
+  render(
+    <SubjectContext.Provider value="someone">
+      <MainPageProfileRa user={mockUser} game={mockGame} recentAchievements={[]} />
+    </SubjectContext.Provider>,
+  )
+  expect(screen.getByText(/Global rank/).parentElement).not.toHaveTextContent('RetroRatio')
+})
+
+test('my header omits an undefined RetroRatio', () => {
+  render(<MainPageProfileRa user={{ ...mockUser, TotalPoints: 0 }} game={mockGame} recentAchievements={[]} />)
+  expect(screen.queryByText(/RetroRatio/)).not.toBeInTheDocument()
 })
 
 test('what RA says the player is doing is its own line under the game, not part of the "Playing now" label', () => {

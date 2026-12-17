@@ -906,10 +906,6 @@ html[data-font="fira"],
   .home-fit:has([data-stats-section="overview"]) .home-fit-side > section { overflow-y: visible; }
   .home-fit:has([data-stats-section="overview"]) .home-fit-side > * { flex: 1 1 0%; }
   .home-fit:has([data-stats-section="overview"]) .home-fit-scroll { overflow-y: auto; }
-  /* The daily chart sets the height of the charts row (the heatmap follows its box): scaled to the screen here. */
-  /* Less what the box would run past the screen (--home-fit-trim, set by homeFit), so the stats end where the screen does. */
-  /* Portada already has its hero above the home: trimming this chart made its heatmap cells smaller than Classic's. */
-  .home-fit:not(:has(.home-cover)):has([data-stats-section="overview"]) .home-fit-chart { height: max(160px, clamp(160px, 15dvh, 260px) - var(--home-fit-trim, 0px)); }
   /* The rows carry flex: 1 1 0 inline (ROW_STYLE). Here they may grow to share spare height but never shrink: short of room, the list scrolls.
      An open card is exempt: it takes the column's height, never more, and its panel scrolls inside (#164). */
   .home-fit:has([data-stats-section="overview"]) .home-fit-scroll > :not(:has([aria-expanded="true"])) { flex: 1 0 auto !important; }

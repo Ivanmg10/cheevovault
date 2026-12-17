@@ -28,9 +28,12 @@ const AchievementsLinePlot = dynamic(() => import('./achievements-line-plot/Achi
 export default function AchievementsLineChart({
   achievements,
   isLoading,
+  fill,
 }: {
   achievements: RecentAchievement[]
   isLoading?: boolean
+  /** At xl, take the height it is given instead of 260 px (the home's overview row, sized by the heatmap). */
+  fill?: boolean
 }) {
   const { T, lang } = useLanguage()
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
@@ -46,7 +49,7 @@ export default function AchievementsLineChart({
       : formatDay(date, lang, { weekday: 'short', day: 'numeric' })
 
   return (
-    <div className="w-full flex flex-col gap-3">
+    <div className={`w-full flex flex-col gap-3${fill ? ' xl:flex-1 xl:min-h-0' : ''}`}>
       <div className="flex items-end justify-between gap-3 flex-wrap px-1">
         <p className={`flex gap-2 ${isLoading ? 'items-end' : 'items-baseline'}`}>
           <span className="text-3xl font-bold tabular-nums leading-none text-text-main">{isLoading ? <Skeleton className="h-[1lh] w-10" /> : total}</span>
@@ -57,7 +60,7 @@ export default function AchievementsLineChart({
         </div>
       </div>
 
-      <div className="home-fit-chart h-[260px]">
+      <div data-testid="daily-chart" className={`h-[260px]${fill ? ' xl:h-auto xl:flex-1 xl:min-h-0' : ''}`}>
       {isLoading ? (
         <LineChartSkeleton />
       ) : (

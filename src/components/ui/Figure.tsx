@@ -27,7 +27,9 @@ const TONES: Record<FigureTone, string> = {
 }
 
 // display: a figure that is the page's point (the annual wrap): its number in the display italic, big.
-// bare: figures side by side with a "/" between them in the slanted design, none in the round one (#127, #164); tile: a small centred box;
+// bare: figures side by side with a "/" between them in the slanted design, none in the round one (#127, #164).
+// Pressable: the mark lights in the accent and steps forward on hover and focus (#239).
+// tile: a small centred box.
 // card: the label on top, the figure big under it (a profile or platform card). `compact` is the platform cards' size.
 const LOOKS = {
   bare: {
@@ -35,7 +37,9 @@ const LOOKS = {
     label: `${kickerClass()} font-semibold`,
     value: 'text-[1.75rem] leading-tight font-bold tabular-nums',
     skeleton: 'h-[1lh] w-16 max-w-full',
-    press: "text-left isolate after:content-[''] after:absolute after:inset-0 after:-z-10 after:rounded-tile after:transition-colors hover:after:bg-ink/5 transition-colors focus-ring",
+    press: 'text-left transition-colors focus-ring',
+    pressMark: 'transition-[color,translate,opacity] duration-(--motion-hover) group-hover/figure:text-accent group-focus-visible/figure:text-accent motion-safe:group-hover/figure:translate-x-0.5 motion-safe:group-focus-visible/figure:translate-x-0.5 group-hover/figure:before:content-(--mark) group-focus-visible/figure:before:content-(--mark) group-first/figure:opacity-0 group-hover/figure:opacity-100 group-focus-visible/figure:opacity-100',
+    pressLabel: 'transition-colors duration-(--motion-hover) group-hover/figure:text-text-main group-focus-visible/figure:text-text-main',
   },
   tile: {
     box: 'bg-bg-main rounded-tile p-2 flex flex-col items-center gap-0.5',
@@ -101,14 +105,15 @@ export type FigureProps = {
 export default function Figure({ label, value, sub, look = 'bare', tone = 'main', color, compact = false, term = false, loading = false, href, onClick, className = '' }: FigureProps) {
   const { lang } = useLanguage()
   const l = LOOKS[look]
+  const pressableBare = look === 'bare' && (href || onClick)
   const text = compact ? (look === 'display' ? DISPLAY_COMPACT : COMPACT) : l
   const shown = typeof value !== 'number' ? value : look === 'bare' || look === 'display' ? <CountUp value={value} locale={lang} /> : value.toLocaleString(lang)
   const Label = term ? 'dt' : 'span'
   const Value = term ? 'dd' : 'span'
   const inner = (
     <>
-      {look === 'bare' && <span aria-hidden="true" data-figure-mark className={`${FIGURE_MARK} absolute -left-0.5 top-1.5 text-[2.5rem] font-light leading-none text-accent/16 group-first/figure:hidden`} />}
-      <Label className={text.label}>{label}</Label>
+      {look === 'bare' && <span aria-hidden="true" data-figure-mark className={`${FIGURE_MARK} absolute -left-0.5 top-1.5 text-[2.5rem] font-light leading-none text-accent/16 ${pressableBare ? LOOKS.bare.pressMark : 'group-first/figure:hidden'}`} />}
+      <Label className={pressableBare ? `${text.label} ${LOOKS.bare.pressLabel}` : text.label}>{label}</Label>
       <Value className={`${text.value} ${color ? '' : TONES[tone]}`} style={color ? { color } : undefined}>
         {loading ? <Skeleton className={l.skeleton} /> : shown}
       </Value>

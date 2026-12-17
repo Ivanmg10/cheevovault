@@ -103,8 +103,24 @@ reads that column, so the rest of the app works without it.
   with no arguments.
 - Changing the password (hash) ends every session, this one included. A deleted
   user's session ends too.
-- The RA API key (`raid`) is server-only: `getServerSession(authOptions)` has it,
-  the browser's session (`authHandlerOptions`) does not. Client code uses `raLinked`.
+- **The RA API key (`raid`) stays on the server** (#239). Both `session` callbacks in
+  `src/lib/authOptions.ts` copy the token's fields through `sessionFromToken`. The browser's
+  callback (`authHandlerOptions`) stops there. It never queries the database or carries the key.
+  Client code uses `raLinked`. Only `getServerSession(authOptions)` looks up the key to sign RA
+  calls. If that read throws, the callback logs the error and keeps the session. Routes see a missing key.
+- **A lost session on the home** (#239, 5a, 2026-12-17). The `jwt` callback already kept the token
+  when the database failed, but the shared `session` callback then called `loadUser(token.id)`
+  unguarded for the RA key. A failure there left `/api/auth/session` answering without a session
+  and the browser `unauthenticated`. NextAuth asks again on every tab focus. This path was found
+  in code. It was not reproduced live and production logs have not been checked.
+  Browsers share cookies across ports, so switching between `localhost:3000` and `localhost:3001`
+  alone cannot explain it. A different port in `NEXTAUTH_URL` only affects sign-in redirects.
+- The server only renders the home with a session. On `unauthenticated`, `MainPage` holds
+  `MainPageSkeleton` while `src/hooks/useSessionRecovery.ts` calls `getSession()` once more.
+  If the session comes back, a reload brings the provider back in sync (`update()` does nothing
+  without a session). `sessionStorage['session-recovery-at']` limits reloads to one per tab per
+  minute. A missing session, a failed read, a recent reload or unavailable storage sends the
+  player to sign in with `router.replace('/authPage')`.
 - **Do not hand the session to a second `SessionProvider`** (2026-10-31): next-auth keeps module-level state, so a nested
   one leaves the root's reading `unauthenticated`, and the root layout must not read the session (see `i18n.md`). A page whose
   shape depends on the session holds its skeleton while `status === 'loading' && !session`, as the home and `/user` do.
