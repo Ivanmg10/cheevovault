@@ -33,10 +33,34 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-17 — Home overview: four figures, the heatmap by width, the pills hover, a lost session (`feat/239-home-overview`)
 
+**Did** — #239 ([plan](home-overview-239-plan.md)). `MainPageProfileRa` centres the connect link in the whole empty column.
+`MainPageCharts` and the home skeleton lost the title and its placeholder. The library's game calendar shares the new
+heatmap sizing. The pressable `Figure` row is on `/design`. In `authOptions.ts`, the browser's `session` callback uses
+only `sessionFromToken`. The server logs a failed RA key read and keeps the session without the key.
+**Why** — RA could show a fifth figure and equally wide heatmaps could have different cell sizes. A lost session
+left a home of zeros. The `jwt` callback survived a database blip, but the unguarded `loadUser(token.id)` for the RA key
+could leave `/api/auth/session` answering without a session on tab focus (5a, [accounts](accounts.md#sessions)).
+**Decisions** —
+- Four figures per platform. On your RA card Total playtime is fourth and RetroRatio follows Global Rank when available.
+  Someone else's grid keeps RetroRatio (the owner, 2026-12-17).
+- With zero hours, keep `formatPlaytime`'s “0 min” (the owner, 2026-12-17).
+- Remove “Stats and Activity” but keep `T.cards.statsActivity` as the section's `aria-label` (the owner, 2026-12-17).
+- Heatmap C. Width adds weeks up to a year, then grows the square cells from 12 to 28 px to fill the card in
+  Classic and Portada alike (the owner, 2026-12-17).
+- Period pills C. Hover and keyboard focus light the mark and leave the background clear (the owner, 2026-12-17).
+- Hold the skeleton while `useSessionRecovery` reads once more. If the session returns, reload at most once a minute
+  per tab. Otherwise go to sign-in with `router.replace('/authPage')` (the owner, 2026-12-17).
+- Leave D out. More than a year of history is a separate issue if wanted (the owner, 2026-12-17).
 
+**Open** — 5a was not reproduced live. Production logs remain unchecked. For the owner's localhost review the lead
+still needs to check both layouts in a browser at 390 px, 1280×800, 800×450, 760×360 and 2560 px, including Firefox.
+**Watch out** — At `xl` the heatmap sets the Overview row's height. The daily chart fills it (`xl:[contain:size]`).
+`homeFit` remembers the profile height for the skeleton. `--home-fit-trim`, `MAX_TRIM`, `FIT_MAX_CELL` and `FIT_SCREEN`
+are gone. A long profile can leave a little to scroll on a tall desktop instead of shrinking the heatmap.
 
-
+---
 
 ## 2026-12-11 — Release v1.9.0 prepared (`chore/merge-main-into-develop-7`)
 
