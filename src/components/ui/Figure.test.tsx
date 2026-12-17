@@ -33,13 +33,36 @@ test('a bare figure renders its label, value and sub line; a plain one is no lin
   expect(screen.queryByRole('button')).not.toBeInTheDocument()
 })
 
-test('a pressed bare figure hovers upright, is a tile, never a chip, and the mark stands between figures', () => {
-  const { container } = render(<Figure label="Today" value="3" onClick={() => {}} />)
-  expect(screen.getByRole('button')).toHaveClass('hover:after:bg-ink/5')
-  expect(screen.getByRole('button').className).not.toContain('skew')
-  expect(container.firstChild).toHaveClass('min-w-24', 'rounded-tile')
-  expect(container.querySelector('[aria-hidden="true"]')).toHaveClass('before:content-(--figure-mark)', 'group-first/figure:hidden')
-  expect(container.firstChild).not.toHaveClass('rounded-chip')
+test.each([
+  ['button', { onClick: jest.fn() }],
+  ['link', { href: '/library' }],
+] as const)('a bare %s lights its mark and label on hover and keyboard focus', (role, props) => {
+  render(<Figure label="Today" value="3" {...props} />)
+  const figure = screen.getByRole(role)
+  expect(figure).toHaveClass('group/figure', 'focus-ring', 'min-w-24', 'rounded-tile')
+  expect(figure).not.toHaveClass('hover:after:bg-ink/5')
+  expect(figure.className).not.toContain('skew')
+  expect(figure).not.toHaveClass('rounded-chip')
+  const mark = figure.querySelector('[data-figure-mark]')
+  expect(mark).not.toHaveClass('group-first/figure:hidden')
+  expect(mark).toHaveClass('before:content-(--figure-mark)', 'group-first/figure:opacity-0')
+  for (const state of ['group-hover/figure', 'group-focus-visible/figure']) {
+    expect(mark).toHaveClass(`${state}:text-accent`, `${state}:opacity-100`, `${state}:before:content-(--mark)`, `motion-safe:${state}:translate-x-0.5`)
+    expect(screen.getByText('Today')).toHaveClass(`${state}:text-text-main`)
+  }
+})
+
+test('a static bare figure keeps its first mark hidden even on hover', () => {
+  const { container } = render(<Figure label="Today" value="3" />)
+  const mark = container.querySelector('[data-figure-mark]')!
+  expect(mark).toHaveClass('before:content-(--figure-mark)', 'group-first/figure:hidden')
+  expect(mark.className).not.toMatch(/hover|focus-visible/)
+})
+
+test.each(['tile', 'card'] as const)('a pressable %s keeps its background hover', look => {
+  render(<Figure look={look} label="Today" value="3" onClick={jest.fn()} />)
+  expect(screen.getByRole('button')).toHaveClass('text-left', 'hover:bg-ink/5', 'transition-colors', 'focus-ring')
+  expect(screen.getByText('Today').className).not.toContain('group-hover/figure')
 })
 
 test('a figure uses theme text tokens by default, and a tone overrides them', () => {
