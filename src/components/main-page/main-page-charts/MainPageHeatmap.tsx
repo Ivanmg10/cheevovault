@@ -8,10 +8,8 @@ import { groupByDays, heatLevel, HEAT_LEVELS, plural } from '@/utils/utils'
 import { IconRefresh } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useHeatmapGrid, HEATMAP_GAP as GAP, HEATMAP_MAX_DAYS } from '@/hooks/useHeatmapGrid'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { localDay, formatDay } from '@/utils/dates'
-import { FIT_MAX_CELL, FIT_SCREEN } from '@/lib/homeFit'
 import Kicker from '@/components/ui/Kicker'
 import Facts from '@/components/ui/Facts'
 
@@ -34,8 +32,6 @@ const LEVEL_BG = [
 
 const MONTH_ROW = 14
 const LEGEND_ROW = 14
-/** gap-1 between the month row, the cells and the legend. */
-const ROW_GAP = 4
 
 /** Columns a month needs before its name fits above it without overlapping. */
 const MIN_LABEL_COLS = 3
@@ -60,10 +56,9 @@ export default function MainPageHeatmap({
   const containerRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
-  const fit = useMediaQuery(FIT_SCREEN)
 
   // How many days fit is a question about the card, not about the data.
-  const grid = useHeatmapGrid(boxRef, MONTH_ROW + LEGEND_ROW + 2 * ROW_GAP, fit ? FIT_MAX_CELL : undefined)
+  const grid = useHeatmapGrid(boxRef)
   const { weeks, cell, cellWidth } = grid
   // The last column is the week the grid ends in: the days that fit depend on which weekday that is.
   const days = until ? Math.min(HEATMAP_MAX_DAYS, weeks * 7 - (6 - until.getDay())) : grid.days
@@ -166,7 +161,7 @@ export default function MainPageHeatmap({
 
   return (
     <div
-      className="flex flex-col w-full flex-1 min-h-0"
+      className="flex flex-col w-full"
       role="group"
       aria-label={`${title ?? `${T.cards.activityLabel} — ${label}`}: ${totalAch} ${T.lineChart.achievements}`}
     >
@@ -195,14 +190,10 @@ export default function MainPageHeatmap({
         </div>
       </div>
 
-      {/*
-        The measured box. Everything inside is taken out of the flow, so the
-        grid drawn from these measurements can never change them back.
-      */}
-      {/* min-h: stacked on a phone nothing else gives the box a height, and an unmeasured box draws no grid. */}
-      <div ref={boxRef} className="relative flex-1 min-h-36" data-testid="heatmap-box">
+      {/* Hold room for the smallest grid until the first width measurement. */}
+      <div ref={boxRef} className={`relative w-full${weeks === 0 ? ' min-h-37' : ''}`} data-testid="heatmap-box">
         {weeks > 0 && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+          <div className="flex flex-col items-center gap-1">
             <div
               ref={containerRef}
               className="relative flex flex-col gap-1"

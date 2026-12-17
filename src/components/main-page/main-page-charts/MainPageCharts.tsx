@@ -138,11 +138,11 @@ export default function MainPageCharts() {
               <MainPageHeatmap achievements={year} isLoading={yearLoading} />
             </SectionFallback>
           </ChartCard>
-          <ChartCard>
+          <ChartCard className="xl:[contain:size]">
             <Kicker>{T.cards.dailyAchievements}</Kicker>
             <SectionFallback error={achError} onRefresh={refetchAch}>
-              <div aria-hidden="true">
-                <AchievementsLineChart achievements={recent} isLoading={achLoading} />
+              <div aria-hidden="true" className="flex-1 min-h-0 flex flex-col">
+                <AchievementsLineChart fill achievements={recent} isLoading={achLoading} />
               </div>
             </SectionFallback>
           </ChartCard>
@@ -206,9 +206,7 @@ export default function MainPageCharts() {
   }
 
   return (
-    <section ref={sectionRef} className="p-4 fit:pt-0 flex flex-col gap-4 fit:gap-3 bg-bg-main scroll-mt-16" aria-labelledby={`${idPrefix}-title`} data-stats-section={section}>
-      <h2 id={`${idPrefix}-title`} className="text-xl font-semibold text-text-main">{T.cards.statsActivity}</h2>
-
+    <section ref={sectionRef} className="p-4 fit:pt-0 flex flex-col gap-4 fit:gap-3 bg-bg-main scroll-mt-16" aria-label={T.cards.statsActivity} data-stats-section={section}>
       {/*
         One section at a time instead of every card stacked: on a phone the
         old wall ran to some 6000px. Every hook above still loads up front, and

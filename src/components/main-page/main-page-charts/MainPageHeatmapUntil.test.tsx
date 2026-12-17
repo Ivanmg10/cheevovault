@@ -1,13 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import MainPageHeatmap from './MainPageHeatmap'
-import { useHeatmapGrid } from '@/hooks/useHeatmapGrid'
 import { groupByDays } from '@/utils/utils'
 import type { RecentAchievement } from '@/types/types'
-
-jest.mock('@/hooks/useHeatmapGrid', () => ({
-  ...jest.requireActual('@/hooks/useHeatmapGrid'),
-  useHeatmapGrid: jest.fn(),
-}))
 
 const WEEKS = 10
 
@@ -16,7 +10,19 @@ const unlock = (date: string): RecentAchievement => ({
 })
 
 beforeEach(() => {
-  ;(useHeatmapGrid as jest.Mock).mockReturnValue({ weeks: WEEKS, cell: 24, cellWidth: 24, days: 68 })
+  jest.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(150)
+})
+
+afterEach(() => jest.restoreAllMocks())
+
+test('the card width sets the square cells and the grid gives the box its height', () => {
+  jest.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1064)
+  render(<MainPageHeatmap achievements={[]} />)
+  const box = screen.getByTestId('heatmap-box')
+  expect(box).not.toHaveClass('flex-1')
+  expect(box).not.toHaveClass('min-h-37')
+  expect(box.firstElementChild).not.toHaveClass('absolute')
+  expect(box.querySelector('[data-count]')?.parentElement?.style.gridTemplateRows).toBe('repeat(7, 17px)')
 })
 
 describe('a calendar that ends before today', () => {

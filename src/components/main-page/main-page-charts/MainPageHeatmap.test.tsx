@@ -81,6 +81,7 @@ test('draws nothing at all until the card has been measured', () => {
   ;(useHeatmapGrid as jest.Mock).mockReturnValue({ weeks: 0, cell: 0, cellWidth: 0, days: 0 })
   render(<MainPageHeatmap achievements={[unlock(today(), 'Win')]} />)
   expect(cells()).toHaveLength(0)
+  expect(screen.getByTestId('heatmap-box')).toHaveClass('min-h-37')
 })
 
 describe('month labels', () => {
@@ -107,11 +108,11 @@ describe('month labels', () => {
   })
 
   test('wider cells move the columns and the months with them', () => {
-    ;(useHeatmapGrid as jest.Mock).mockReturnValue({ weeks: WEEKS, cell: CELL, cellWidth: 30, days: DAYS })
+    ;(useHeatmapGrid as jest.Mock).mockReturnValue({ weeks: WEEKS, cell: 28, cellWidth: 28, days: DAYS })
     render(<MainPageHeatmap achievements={wholeWindow} />)
     const placed = labels()
-    for (const { left } of placed.slice(0, -1)) expect(left % 33).toBe(0)
-    expect(document.querySelector<HTMLElement>('[data-count]')?.parentElement?.style.gridTemplateColumns).toContain('30px')
+    for (const { left } of placed.slice(0, -1)) expect(left % 31).toBe(0)
+    expect(document.querySelector<HTMLElement>('[data-count]')?.parentElement?.style.gridTemplateColumns).toContain('28px')
   })
 
   test('two months never print on top of each other', () => {

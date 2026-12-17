@@ -7,7 +7,7 @@ import { calendarEnd, toRecentAchievements, type InsightAchievement, type Insigh
 
 /**
  * The days a game was played, as the calendar of the main page draws them:
- * the same grid, sized to its box, and a click on a day lists what fell on it.
+ * the same grid, sized to its width, and a click on a day lists what fell on it.
  * It ends today for a game played lately, and where the last unlock was for an
  * old one, so a game left alone for months does not show an empty year.
  */
@@ -19,7 +19,7 @@ export default function LibraryDetailCalendar({ items, game }: { items: InsightA
   if (achievements.length === 0) return <p className="text-sm text-text-secondary text-center py-10">{T.libraryDetail.noneEarned}</p>
 
   return (
-    <div className="flex flex-col h-56">
+    <div className="flex flex-col">
       <MainPageHeatmap achievements={achievements} until={until} title={T.libraryDetail.calendarTitle} />
     </div>
   )
