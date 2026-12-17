@@ -167,6 +167,6 @@ Done when: tests green; no `getServerSession` or `useSession` added; `set-state-
 - **Heatmap, "GitHub but filling":** always 53 weeks; `cell = clamp(floor((w + 3) / 53) - 3, 17, 28)`; narrower than the
   year at 17 px → the grid scrolls sideways (`useScrollFade({ fromEnd: true })`), the tooltip outside the scroller.
   Minimum 17 rather than 18 so a 1920 px screen (box ~1064 px) shows the year whole (the owner's pick).
-- **Recently played.** The feed shows at most six games at their natural height.
-  A taller profile column leaves space below the rows inside the card. The owner rejected filling that space
-  with more games on 2026-12-17. An open game still fills the list.
+- **Recently played:** reverted to the rows sharing the column (#164). Natural-height rows were built twice and
+  rejected by the owner on 2026-12-17: six rows left a blank card on a tall screen; filling with up to 12 games grew
+  the whole top row. Open: the stretched rows on desktops under 1000 px tall.

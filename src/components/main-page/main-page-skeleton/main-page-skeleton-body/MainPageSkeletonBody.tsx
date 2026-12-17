@@ -9,7 +9,7 @@ import MainPagePortadaSkeleton, { PortadaSideSkeleton } from '../../main-page-po
 import Kicker from '@/components/ui/Kicker'
 import MainPageProfileFoldSkeleton from '../../main-page-profile-fold/main-page-profile-fold-skeleton/MainPageProfileFoldSkeleton'
 
-const MIN_GAMES = 6
+const ROWS = 6
 const PINS = 4
 const STATS = 6
 const SECTIONS = 7
@@ -54,9 +54,9 @@ export default function MainPageSkeletonBody({ cover, pinned, label }: { cover: 
                 ))}
               </div>
             ) : (
-              <div className="home-fit-scroll flex flex-col gap-1.5 overflow-hidden">
-                {Array.from({ length: MIN_GAMES }, (_, i) => (
-                  <GameRowSkeleton key={i} />
+              <div className="home-fit-scroll flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
+                {Array.from({ length: ROWS }, (_, i) => (
+                  <GameRowSkeleton key={i} className="flex-1 min-h-[116px] lg:min-h-0" />
                 ))}
               </div>
             )}

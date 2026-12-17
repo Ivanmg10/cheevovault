@@ -19,13 +19,10 @@ function renderWithProviders(skipLatest = false) {
   )
 }
 
-test('shows six natural skeleton rows while loading', () => {
+test('shows a loading skeleton while fetching, not the empty state', () => {
   ;(useRecentlyPlayedGames as jest.Mock).mockReturnValue({ games: [], isLoading: true })
   const { container } = renderWithProviders()
   expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
-  const rows = container.querySelectorAll('.home-fit-scroll > div')
-  expect(rows).toHaveLength(6)
-  for (const row of rows) expect(row).toHaveClass('shrink-0')
   expect(screen.queryByText('No games')).not.toBeInTheDocument()
 })
 
@@ -71,29 +68,6 @@ describe('merged RA + Steam feed', () => {
     ;(useSteamGamesData as jest.Mock).mockReturnValue({ recent: [] })
   })
 
-  test('shows at most six natural rows even with more games available', () => {
-    const { container } = renderFeed(Array.from({ length: 9 }, (_, id) => ({ ...STEAM_GAME, id })))
-    const rows = container.querySelectorAll<HTMLElement>('.home-fit-scroll > div')
-    expect(rows).toHaveLength(6)
-    for (const row of rows) {
-      expect(row).toHaveClass('shrink-0')
-      expect(row.style.flex).toBe('')
-      expect(row).not.toHaveClass('flex-1')
-      expect(row.firstElementChild).not.toHaveClass('flex-1')
-    }
-  })
-
-  test('opening the sixth game fills the list and closing it restores six rows', () => {
-    const { container } = renderFeed(Array.from({ length: 10 }, (_, id) => ({ ...STEAM_GAME, id, title: 'Game ' + id })))
-    const rows = () => container.querySelectorAll('.home-fit-scroll > div')
-    const sixth = rows()[5].querySelector('button[aria-expanded]')!
-    fireEvent.click(sixth)
-    expect(rows()).toHaveLength(1)
-    expect(rows()[0]).toHaveClass('flex-1', 'min-h-0')
-    fireEvent.click(rows()[0].querySelector('button[aria-expanded="true"]')!)
-    expect(rows()).toHaveLength(6)
-  })
-
   test('interleaves Steam games with RA games, newest first', () => {
     renderFeed()
     const titles = screen.getAllByText(/^(RA|Steam) Game$/).map((e) => e.textContent)
@@ -115,11 +89,10 @@ describe('merged RA + Steam feed', () => {
   })
 
   test('expanding a Steam game shows only that game', () => {
-    const { container } = renderFeed()
+    renderFeed()
     fireEvent.click(screen.getByRole('button', { name: /Steam Game/ }))
 
     expect(screen.getByText('Steam Game')).toBeInTheDocument()
-    expect(container.querySelector('.home-fit-scroll > :only-child')).toHaveClass('flex-1', 'min-h-0')
     expect(screen.queryByText('RA Game')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Steam Game/ }).getAttribute('aria-expanded')).toBe('true')
   })

@@ -36,9 +36,10 @@ test('a font preview shows its font: it takes the family, and Barlow can undo a 
   expect(css).toMatch(/\[data-font\]:not\(html\) \{\s+@apply font-sans;/)
 })
 
-test('recent games stay at natural height and the open card scrolls inside (#164)', () => {
-  expect(css).not.toMatch(/\.home-fit-scroll > [^{]*\{[^}]*flex:/)
-  expect(css).not.toMatch(/\.home-fit-scroll\s*\{[^}]*overflow-y: auto/)
+test('a recently played row never shrinks below its content, except the open card, which scrolls inside (#164)', () => {
+  const rules = css.match(/[^\n}]*\.home-fit-scroll > [^{]*\{ flex: 1 0 auto !important; \}/g) ?? []
+  expect(rules).toHaveLength(2)
+  for (const rule of rules) expect(rule).toContain('.home-fit-scroll > :not(:has([aria-expanded="true"]))')
   // Whatever stats section is open: the open list stops counting toward the row, so the profile column sets its height.
   expect(css).toMatch(/@media \(min-width: 1024px\) \{\s+\.home-fit-scroll:has\(\[aria-expanded="true"\]\) \{ contain: size;/)
 })

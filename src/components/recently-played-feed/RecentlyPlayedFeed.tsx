@@ -26,7 +26,9 @@ import { raAchievementList } from '@/utils/gameAchievements'
 import { FEED_VIEW_MOTION, feedViewTransition } from '@/utils/feedViewMotion'
 
 const MAX_GAMES = 6
-const LIST = 'home-fit-scroll flex flex-col gap-1.5 lg:flex-1'
+
+// Rows share the column's height; an open card takes all of it.
+const ROW_STYLE = { flex: '1 1 0%' }
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?: boolean }) {
@@ -74,7 +76,7 @@ export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?
     }
   }
 
-  const displayedItems = expanded === null ? recent.slice(0, MAX_GAMES) : recent.filter((item) => item.key === expanded)
+  const displayedItems = expanded === null ? recent : recent.filter((item) => item.key === expanded)
 
   return (
     <div className="flex flex-col flex-1 min-h-0 gap-2">
@@ -87,9 +89,10 @@ export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?
       {/* Cards */}
       <div className="flex flex-col flex-1 min-h-0">
         {loading ? (
-          <div className={LIST}>
+          // Sized like the loaded list (home-fit-scroll, rows sharing the height), so the rows fill the card and nothing jumps when it loads.
+          <div className="home-fit-scroll flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
             {Array.from({ length: MAX_GAMES }).map((_, i) => (
-              <GameRowSkeleton key={i} className="shrink-0" />
+              <GameRowSkeleton key={i} className="flex-1 min-h-[116px] lg:min-h-0" />
             ))}
           </div>
         ) : error && recent.length === 0 ? (
@@ -109,45 +112,43 @@ export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?
               // The first time the list appears its rows make the entrance; the box only fades between views after that.
               initial={entered ? FEED_VIEW_MOTION.initial : false}
               transition={feedViewTransition(reduce)}
-              className={LIST}
+              className="home-fit-scroll flex flex-col gap-1.5 flex-1 min-h-0"
             >
             {displayedItems.map((item, i) => {
               const isExp = expanded === item.key
-              const cardClass = isExp ? 'flex-1 min-h-0' : undefined
-              const rowClass = isExp ? 'flex flex-col flex-1 min-h-0' : 'flex flex-col shrink-0'
 
               if (item.source === 'psn') {
                 return (
-                  <ViewEntrance key={item.key} kind="feed" index={i} play={!entered} onStart={i === 0 ? () => setEntered(true) : undefined} className={rowClass}>
-                    <PsnGameItem game={item.game} expanded={isExp} onToggle={() => handleExpand(item)} className={cardClass} />
+                  <ViewEntrance key={item.key} kind="feed" index={i} play={!entered} onStart={i === 0 ? () => setEntered(true) : undefined} style={ROW_STYLE} className="flex flex-col min-h-0">
+                    <PsnGameItem game={item.game} expanded={isExp} onToggle={() => handleExpand(item)} className="flex-1" />
                   </ViewEntrance>
                 )
               }
 
               if (item.source === 'psnCollection') {
                 return (
-                  <ViewEntrance key={item.key} kind="feed" index={i} play={!entered} onStart={i === 0 ? () => setEntered(true) : undefined} className={rowClass}>
-                    <PsnCollectionItem collection={item.collection} games={item.games} expanded={isExp} onToggle={() => handleExpand(item)} className={cardClass} />
+                  <ViewEntrance key={item.key} kind="feed" index={i} play={!entered} onStart={i === 0 ? () => setEntered(true) : undefined} style={ROW_STYLE} className="flex flex-col min-h-0">
+                    <PsnCollectionItem collection={item.collection} games={item.games} expanded={isExp} onToggle={() => handleExpand(item)} className="flex-1" />
                   </ViewEntrance>
                 )
               }
 
               if (item.source === 'xbox') {
                 return (
-                  <ViewEntrance key={item.key} kind="feed" index={i} play={!entered} onStart={i === 0 ? () => setEntered(true) : undefined} className={rowClass}>
-                    <XboxGameItem game={item.game} expanded={isExp} onToggle={() => handleExpand(item)} className={cardClass} />
+                  <ViewEntrance key={item.key} kind="feed" index={i} play={!entered} onStart={i === 0 ? () => setEntered(true) : undefined} style={ROW_STYLE} className="flex flex-col min-h-0">
+                    <XboxGameItem game={item.game} expanded={isExp} onToggle={() => handleExpand(item)} className="flex-1" />
                   </ViewEntrance>
                 )
               }
 
               if (item.source === 'steam') {
                 return (
-                  <ViewEntrance key={item.key} kind="feed" index={i} play={!entered} onStart={i === 0 ? () => setEntered(true) : undefined} className={rowClass}>
+                  <ViewEntrance key={item.key} kind="feed" index={i} play={!entered} onStart={i === 0 ? () => setEntered(true) : undefined} style={ROW_STYLE} className="flex flex-col min-h-0">
                     <SteamGameItem
                       game={item.game}
                       expanded={isExp}
                       onToggle={() => handleExpand(item)}
-                      className={cardClass}
+                      className="flex-1"
                     />
                   </ViewEntrance>
                 )
@@ -161,8 +162,8 @@ export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?
                 : []
 
               return (
-                <ViewEntrance key={item.key} kind="feed" index={i} play={!entered} onStart={i === 0 ? () => setEntered(true) : undefined} className={rowClass}>
-                  <RaGameItem game={g} expanded={isExp} onToggle={() => handleExpand(item)} className={cardClass}>
+                <ViewEntrance key={item.key} kind="feed" index={i} play={!entered} onStart={i === 0 ? () => setEntered(true) : undefined} style={ROW_STYLE} className="flex flex-col min-h-0">
+                  <RaGameItem game={g} expanded={isExp} onToggle={() => handleExpand(item)} className="flex-1">
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduce ? 0 : 0.25, delay: reduce ? 0 : 0.1 }}>
                       <RaRecentlyPlayedExpanded
                         game={g}

@@ -96,9 +96,9 @@ then `CLAUDE.md` → "The design system and the library" for the hard rules (one
   the calendar card is a fixed height (the weeks' arrows, the months, seven rows, the legend) and the day beside it shows
   at most five achievements, "See more" in its head; the best streaks next to it show as many rows as the card holds
   (`useFitCount` measures it), more where the calendar card stacks its panel under the grid and grows.
-- **Recently played** (#239, round 2). The feed shows at most six games at their natural height.
-  A taller profile column leaves space below the rows inside the card. The owner rejected filling that space
-  with more games on 2026-12-17. An open game still fills the list.
+- **A row that grows centres its content** (#114). The home's feed rows share the column's height (`flex: 1 1 0`) and grow to
+  the profile beside them; `FeedGameCard` is `justify-center` itself, so its content never sticks to the top of a taller row.
+  A shell that can grow centres itself; never a page-level CSS rule that only some screens reach.
 - **Touch: 44 × 44 px, unseen** (#115). A small control (an icon, a pin, a chip, a text link) carries `relative tap-target`:
   its `::after` reaches out to 44 px, only under `any-pointer: coarse` (the Steam Deck, the AYN Thor, a phone), so a mouse sees
   nothing change. The library's `Button`, `IconButton`, `ToggleButton`, `Tabs`, `SegmentedControl` already do. A positioned

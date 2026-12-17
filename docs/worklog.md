@@ -55,17 +55,17 @@ could leave `/api/auth/session` answering without a session on tab focus (5a, [a
 - Leave D out. More than a year of history is a separate issue if wanted (the owner, 2026-12-17).
 - Round 2, from the owner's screenshots at 1747×920 (the owner, 2026-12-17). The heatmap is always a whole year, as on
   GitHub: cells 17–28 px by width, scrolling sideways from today when the year does not fit (17 so 1920 px fits without
-  scrolling). Recently played rows keep their own height, at most six
-  games (filling the column with up to 12 was tried and rejected by the owner the same day: the whole top row grew).
-  The tall-screen home still fills one screen, with room under the rows when the profile is taller. More room above the period pills (`pt-8`, `fit:pt-5`).
+  scrolling). Recently played is unchanged: natural-height rows (6, or
+  6 to 12 filling the column) were built and rejected by the owner the same day (a blank card on a tall screen, or the
+  whole top row growing). More room above the period pills (`pt-8`, `fit:pt-5`).
   "Global rank #N" and "RetroRatio 2,88" never break inside.
 
-**Open** — 5a was not reproduced live. Production logs remain unchecked. For the owner's localhost review the lead
+**Open** — On a desktop under 1000 px tall the feed's rows still stretch to a taller profile column (the owner's first
+round-2 complaint); both fixes tried were rejected, so it needs a design round. 5a was not reproduced live. Production logs remain unchecked. For the owner's localhost review the lead
 still needs to check both layouts in a browser at 390 px, 1280×800, 800×450, 760×360 and 2560 px, including Firefox.
 **Watch out** — At `xl` the heatmap sets the Overview row's height. The daily chart fills it (`xl:[contain:size]`).
 `homeFit` remembers the profile height for the skeleton. `--home-fit-trim`, `MAX_TRIM`, `FIT_MAX_CELL` and `FIT_SCREEN`
-are gone. A long profile can leave a little to scroll on a tall desktop instead of shrinking the heatmap. `ROW_STYLE` and
-the fit block's row-grow rule are gone: the rows never stretch. The pinned view was not changed.
+are gone. A long profile can leave a little to scroll on a tall desktop instead of shrinking the heatmap.
 The heatmap's scroller is `contain: inline-size`, or the
 year's width would widen its column.
 
