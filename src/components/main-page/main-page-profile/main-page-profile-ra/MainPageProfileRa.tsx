@@ -19,7 +19,8 @@ import MainPageProfileCard from '../main-page-profile-card/MainPageProfileCard'
 import { SURFACE } from '@/components/ui/surface'
 import Figure from '@/components/ui/Figure'
 import { raImageUrl } from '@/utils/raAssets'
-import { raPlayRing } from '@/utils/raRatio'
+import { raPlayRing, retroRatio } from '@/utils/raRatio'
+import { decimal } from '@/utils/utils'
 import Facts from '@/components/ui/Facts'
 import { Skeleton } from '@/components/ui/Skeleton'
 
@@ -45,6 +46,7 @@ export default function MainPageProfileRa({
   const { rank, isLoading: rankLoading } = useUserRank()
 
   const memberYear = user?.MemberSince ? new Date(user.MemberSince).getFullYear() : null
+  const ratio = user && !subject ? retroRatio(user) : null
   const hasContribs = user && ((user.ContribCount ?? 0) > 0 || (user.ContribYield ?? 0) > 0)
 
   return (
@@ -73,6 +75,7 @@ export default function MainPageProfileRa({
                 items={[
                   memberYear && `${T.profileRa.memberSince} ${memberYear}`,
                   rankLoading && !rank ? <Skeleton key="rank" className="inline-block align-middle h-3 w-24" /> : rank?.Rank != null && `${T.userStats.globalRank} #${rank.Rank.toLocaleString(lang)}`,
+                  ratio !== null && `${T.profileStats.retroRatio} ${decimal(ratio, lang, 2)}`,
                 ]}
               />
             </p>
@@ -98,7 +101,7 @@ export default function MainPageProfileRa({
           )}
         </>
       ) : (
-        <Link href="/user" className={`${SURFACE} p-5 font-semibold hover:ring-accent/50 transition-shadow`}>
+        <Link href="/user" className={`${SURFACE} flex-1 flex items-center justify-center text-center p-5 font-semibold hover:ring-accent/50 transition-shadow`}>
           {T.profileRa.connect}
         </Link>
       )}
