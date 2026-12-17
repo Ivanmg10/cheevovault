@@ -404,7 +404,9 @@ guard test (`src/components/ui/uiGuard.test.ts`) fails when one appears outside 
 - **Numbers a reader sees are in their language:** `toLocaleString(lang)`, `decimal(n, lang)` for a
   fixed count of decimals, `formatRarity(pct, lang)`; never `toFixed` on screen ("0,8", not "0.8").
 - **Game achievements** (#240). The mosaic uses `BadgeGrid` at 56 px with `figure` below each icon and
-  `onSelect` opening the table detail. RA missables use `ListRow look="card"` with a 48 px badge.
+  `onSelect` opening the table detail. RA missables use a danger `AccordionItem` that starts closed. Each
+  `ListRow look="card"` has a 48 px badge and one line each for the title and description. If either line
+  overflows, `CursorTooltip` shows both in full on hover or focus.
 - **A game page's top is `GameHero`** (chips, title, facts, actions, tiles, media) and its tables use
   `ui/dataTable.ts` and `AchievementTableToolbar`; the four platforms share them. **Its cover is `GameHeroCover`**
   (#167), given as data (`cover={{ sources, alt, ratio, … }}`), never a picture drawn by the page. **Every cover is

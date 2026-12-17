@@ -355,13 +355,19 @@ describe.each(PLATFORMS.filter((p) => p.anchor))('$name, opened from a link to o
 
 describe.each(PLATFORMS.filter((p) => p.hasNotice))('$name, the missables panel above the table', (p) => {
   const SPECS: Spec[] = [{ title: 'Lose me', noticed: true }, { title: 'Got it', noticed: true, earned: true }, { title: 'Plain' }]
-  const panel = () => screen.getByRole('region', { name: /Missable.*1/ })
+  const toggle = () => screen.getByRole('button', { name: /Missable.*1/ })
+  const body = () => document.getElementById(toggle().getAttribute('aria-controls')!)!
 
   test('lists only unearned missables above the table and opens the detail', async () => {
     p.render(SPECS)
-    expect(panel().compareDocumentPosition(table()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(within(panel()).getByRole('heading', { level: 3 })).toHaveTextContent('Missable, 1')
-    const card = within(panel()).getByRole('button')
+    expect(toggle().compareDocumentPosition(table()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(toggle()).toHaveTextContent('Missable, 1')
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(body()).toHaveAttribute('inert')
+    fireEvent.click(toggle())
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+    expect(body()).not.toHaveAttribute('inert')
+    const card = within(body()).getByRole('button')
     expect(card).toHaveTextContent('Lose me text')
     expect(card).toHaveTextContent('5 pts')
     expect(names()).toHaveLength(3)
@@ -369,9 +375,17 @@ describe.each(PLATFORMS.filter((p) => p.hasNotice))('$name, the missables panel 
     expect(await screen.findByRole('dialog', { name: 'Lose me' })).toBeInTheDocument()
   })
 
-  test('keeps the hero chip target', () => {
+  test('opens on #missables and clears the fragment on manual close so the chip works again', () => {
+    window.history.replaceState(null, '', '/game?tab=all#missables')
     p.render(SPECS)
-    expect(panel()).toHaveAttribute('id', 'missables')
+    expect(document.getElementById('missables')).toContainElement(toggle())
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(toggle())
+    expect(toggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(window.location.href).toMatch(/\/game\?tab=all$/)
+    window.history.replaceState(null, '', '#missables')
+    fireEvent(window, new HashChangeEvent('hashchange'))
+    expect(toggle()).toHaveAttribute('aria-expanded', 'true')
   })
 
   test('is absent when none is left to lose', () => {

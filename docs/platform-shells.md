@@ -105,7 +105,9 @@ The shell must keep these; an adapter carries each one. From the audit (HK, LB) 
 
 - **RA:** hardcore and softcore (ring, the mode under the date in the earned column), points, players and hardcore
   players as columns, the type tags (missable in red, `win_condition` reads "Win"), the missables still to
-  earn as cards above the toolbar (`MissablePanel`, linked from the hero via `#missables`, #240), its own detail window (`AchievementModal`, with comments and unlocks). The pin is
+  earn in a fold above the toolbar (`MissablePanel`, #240), and its own detail window (`AchievementModal`, with
+  comments and unlocks). The fold starts closed. The hero's `#missables` link opens it. Each card gives the title
+  and description one line each and shows both in full on hover or focus if either is cut. The pin is
   last in the row on all four (#129). Its data hooks keep their retry loop (`useRetryingRead`). RA's pictures go through Next's image
   optimizer; the other hosts are `unoptimized`.
 - **Steam:** the library loads in two steps (the recent games first, then the whole library: `SteamGamesDataContext`), secret ones

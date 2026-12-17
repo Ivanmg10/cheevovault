@@ -20,16 +20,17 @@ it stands alone.
    - each shown at most at its real size, never upscaled;
    - the box is the image, and the blurred copy behind it goes;
    - a narrow one is centred in its column, its caption centred under it.
-3. **The missables panel (RA)**: no accordion and no red card any more. It is a block at the top of the achievements
-   card:
+3. **The missables panel (RA)** folds above the toolbar and starts closed. It contains
    - a head "Missable / 2" (danger label, the mark, the count), with no explanatory sentence;
    - the missables as cards in a grid: the 48 px icon with the mosaic's danger ring and corner, the name, RA's
-     description, and the points.
+     description, and the points. The name and description each take one line. If either is cut, hover or focus
+     shows both in full.
 
    Behaviour unchanged: RA only, only the unearned ones, hidden at 0, `id="missables"` (the hero chip links to it).
 
 ## Decisions (who)
 
+- **The owner, 2026-12-18** requested a closed fold and equal-height cards with the full clipped text on hover.
 - **The owner, 2026-12-17:**
   - stored in this browser, not synced;
   - same toolbar for both views;
@@ -47,7 +48,7 @@ it stands alone.
     when earned and `text-text-secondary` when not.
   - On a phone the switch shows only its icons (`compact`, as the library's), with the names for screen readers.
   - The loading skeleton stays table-shaped (it is drawn before the browser's choice can be read).
-  - A link that arrives with `#missables` lands on the block through the browser's own anchor; nothing has to open.
+  - The hero chip and incoming links with `#missables` open the fold. Closing it clears that fragment.
 
 ## The pieces, by task
 
@@ -204,15 +205,15 @@ Three tasks. **1 and 3 share no file and can run together; 2 needs 1.** Every pa
    - `src/components/psn/psn-game-info-table/PsnGameInfoTable.tsx` → `PsnTrophyGrid`, with its `groups`.
    - `src/components/xbox/xbox-game-info-table/XboxGameInfoTable.tsx` → `XboxAchievementGrid`.
 8. **`src/components/missable-panel/MissablePanel.tsx`**, rewritten. Same signature and the same `MISSABLES_ID`
-   export; `null` when `views` is empty. The `Accordion`, the hash-opening logic and its `useLocationHash` /
-   `useWhenChanged` go.
+   export. Return `null` when `views` is empty. Control the danger accordion with `useLocationHash` and
+   `useWhenChanged`. On manual close, remove `#missables` with `history.replaceState`.
 
    ```tsx
-   <section id={MISSABLES_ID} aria-labelledby={`${MISSABLES_ID}-head`} className="scroll-mt-24 flex flex-col gap-3 pb-4 shadow-hairline-b">
-     <CountHead id={`${MISSABLES_ID}-head`} label={T.gameInfoTable.missablesHead} count={views.length} tone="danger" />
+   <AccordionItem id={MISSABLES_ID} tone="danger" className="scroll-mt-24" open={open} onOpenChange={onOpenChange}
+     title={<CountHead as="span" label={T.gameInfoTable.missablesHead} count={views.length} tone="danger" />}>
      <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fill,minmax(21.25rem,1fr))]">
        {/* one per view */}
-       <li><ListRow look="card" wrap onClick={<the view's open handler, as today>}
+       <li><ListRow look="card" {...handlers} onClick={v.onOpen}
          media={<span className="relative block w-12 h-12 rounded-box overflow-hidden ring-2 ring-danger">
                   <Image … 48×48, unoptimized={unoptimized}, className="w-12 h-12 object-cover grayscale opacity-40" alt="" />
                   <MissableCorner />
@@ -221,10 +222,11 @@ Three tasks. **1 and 3 share no file and can run together; 2 needs 1.** Every pa
          sub={<the achievement's description from the view's row>}
          trailing={<span className="text-[0.8125rem] font-bold tabular-nums text-text-secondary">{points in lang} {T.libraryDetail.pointsShort}</span>} /></li>
      </ul>
-   </section>
+   </AccordionItem>
    ```
 
-   - Its place in the shell does not change: above the toolbar, inside the achievements card.
+   - Each row uses `useOverflowTip` to show `CursorTooltip` only when a line overflows. It follows the pointer
+     or appears at the row's top right on focus. Leaving or blurring the row hides it.
 9. **Tests**:
    - **`AchievementTable.contract.test.tsx`**, a new `describe.each(PLATFORMS)('$name, as a mosaic')` with:
      - the switch starts on the table and says which view is on;
@@ -239,7 +241,7 @@ Three tasks. **1 and 3 share no file and can run together; 2 needs 1.** Every pa
    - **The missables block** (the `hasNotice` describe), its three cases rewritten:
      - it sits above the table with the head "Missable" and the count, lists only the unearned with their
        description and points, and a card opens its window;
-     - it carries `id="missables"`;
+     - it starts closed, opens on `#missables` and clears the fragment on manual close;
      - it is absent when none is left to lose.
    - **`src/utils/syncedPreferences.test.ts`**: `game-achievement-layout` is in the list of keys that are not
      synced.
@@ -297,13 +299,12 @@ checks pass.
   - the switch is a `SegmentedControl` (radio semantics, the state not by colour alone);
   - badges are buttons with their `aria-label` (name and state), as today;
   - the tooltip shows on focus;
-  - the group heads and the missables head are `h3` (`CountHead`);
+  - group heads use `h3`. The missables `CountHead` is a span inside the accordion's `h3` button.
   - the mark is hidden and read as a comma (`Facts`).
 
 ## Docs (lead, at the end)
 
 - `docs/worklog.md` entry.
-- `docs/platform-shells.md`: the shell's `mosaic` and the grid adapters' `grid`; missables as a block.
-- `docs/design-system.md`: `ListRow` `look="card"`, `BadgeGrid` 56, `figure` and `onSelect`; the `Accordion`
-  danger line no longer names the missables.
+- `docs/platform-shells.md`: the shell's `mosaic` and the grid adapters' `grid`, plus the missables fold.
+- `docs/design-system.md`: `ListRow` `look="card"`, `BadgeGrid` 56, `figure`, `onSelect` and the danger accordion.
 - `docs/designs.md`: the canvas row.
