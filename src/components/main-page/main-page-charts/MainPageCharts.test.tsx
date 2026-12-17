@@ -94,7 +94,8 @@ beforeEach(() => {
 
 test('feeds the shared activity cards both platforms, newest first', () => {
   platform('ra')
-  render(<MainPageCharts />)
+  const { container } = render(<MainPageCharts />)
+  expect(container.querySelector('[data-stats-section]')).toHaveClass('px-4', 'pb-4', 'pt-8', 'fit:pt-5')
   expect(useSteamRecentAchievements).toHaveBeenCalledWith('activity')
   // Steam unlock is dated 2024-01-15, between the two RA fixtures.
   expect(screen.getByTestId('daily')).toHaveTextContent('Recent RA,Win')

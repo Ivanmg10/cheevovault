@@ -157,3 +157,17 @@ Done when: tests green; no `getServerSession` or `useSession` added; `set-state-
 
 ### Checks (every task)
 `npm test`, `npm run lint`, the type check (`npx tsc --noEmit`). Do not commit, push, branch or open PRs. Do not disable a rule, a test or a guard to pass.
+
+---
+
+## Round 2 (the owner's screenshots at 1747×920, 2026-12-17)
+
+- **Pills:** the stats section is `px-4 pb-4 pt-8 fit:pt-5` (was `p-4 fit:pt-0`), the skeleton too.
+- **Facts:** "Global rank #N" and "RetroRatio 2,88" are each a `whitespace-nowrap` span in the RA card's head line.
+- **Heatmap, "GitHub but filling":** always 53 weeks; `cell = clamp(floor((w + 3) / 53) - 3, 17, 28)`; narrower than the
+  year at 17 px → the grid scrolls sideways (`useScrollFade({ fromEnd: true })`), the tooltip outside the scroller.
+  Minimum 17 rather than 18 so a 1920 px screen (box ~1064 px) shows the year whole (the owner's pick).
+- **Recently played, "fixed rows, keep one screen":** rows at their natural height (no `ROW_STYLE`, no fit-block grow
+  rule). The list box is `lg:h-0 lg:flex-1` with a six-row `minHeight` measured by `useFitRows(6)`. It checks each
+  row's actual bottom. Desktop renders up to 12 games and keeps rows that do not fit whole `invisible`.
+  A single column shows up to six games. The owner chose to keep the one-screen home on tall screens, so the space is filled with more games instead of taller cards.

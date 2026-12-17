@@ -8,6 +8,7 @@ import { groupByDays, heatLevel, HEAT_LEVELS, plural } from '@/utils/utils'
 import { IconRefresh } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useHeatmapGrid, HEATMAP_GAP as GAP, HEATMAP_MAX_DAYS } from '@/hooks/useHeatmapGrid'
+import { useScrollFade } from '@/hooks/useScrollFade'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { localDay, formatDay } from '@/utils/dates'
 import Kicker from '@/components/ui/Kicker'
@@ -53,12 +54,11 @@ export default function MainPageHeatmap({
 }) {
   const { T, lang } = useLanguage()
   const tooltipRef = useRef<HTMLDivElement>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
-  // How many days fit is a question about the card, not about the data.
   const grid = useHeatmapGrid(boxRef)
+  const { ref: scrollRef, fade } = useScrollFade({ fromEnd: true })
   const { weeks, cell, cellWidth } = grid
   // The last column is the week the grid ends in: the days that fit depend on which weekday that is.
   const days = until ? Math.min(HEATMAP_MAX_DAYS, weeks * 7 - (6 - until.getDay())) : grid.days
@@ -130,13 +130,13 @@ export default function MainPageHeatmap({
   }
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    const rect = containerRef.current?.getBoundingClientRect()
+    const rect = boxRef.current?.getBoundingClientRect()
     const cellEl = (e.target as HTMLElement).closest<HTMLElement>('[data-date]')
     if (rect) showTooltip(cellEl, e.clientX - rect.left, e.clientY - rect.top)
   }
 
   function handleFocus(e: React.FocusEvent<HTMLDivElement>) {
-    const rect = containerRef.current?.getBoundingClientRect()
+    const rect = boxRef.current?.getBoundingClientRect()
     const cellEl = (e.target as HTMLElement).closest<HTMLElement>('[data-date]')
     if (!rect || !cellEl) return
     const cell = cellEl.getBoundingClientRect()
@@ -193,25 +193,9 @@ export default function MainPageHeatmap({
       {/* Hold room for the smallest grid until the first width measurement. */}
       <div ref={boxRef} className={`relative w-full${weeks === 0 ? ' min-h-37' : ''}`} data-testid="heatmap-box">
         {weeks > 0 && (
-          <div className="flex flex-col items-center gap-1">
-            <div
-              ref={containerRef}
-              className="relative flex flex-col gap-1"
-              style={{ width: gridWidth }}
-            >
-              {/* tooltip */}
-              <div
-                ref={tooltipRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute z-10 px-2 py-1 rounded text-[11px] text-text-main whitespace-nowrap"
-                style={{
-                  display: 'none',
-                  backgroundColor: 'rgb(var(--bg-card))',
-                  border: '1px solid rgb(var(--accent) / 0.5)',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-                }}
-              />
-
+          // Contain the scroller so the 53-week grid's intrinsic width cannot widen the surrounding grid or flex column.
+          <div ref={scrollRef} onScroll={hideTooltip} className={`overflow-x-auto [contain:inline-size] pb-1 [scrollbar-width:thin] ${fade}`}>
+            <div className="relative mx-auto flex flex-col gap-1" style={{ width: gridWidth }}>
               {/*
                 Placed over the row rather than inside its columns: a name is
                 wider than the column its month starts in, and a grid cell
@@ -289,6 +273,18 @@ export default function MainPageHeatmap({
             </div>
           </div>
         )}
+        {/* Outside the scroller so it can extend above the grid. */}
+        <div
+          ref={tooltipRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute z-10 px-2 py-1 rounded text-[11px] text-text-main whitespace-nowrap"
+          style={{
+            display: 'none',
+            backgroundColor: 'rgb(var(--bg-card))',
+            border: '1px solid rgb(var(--accent) / 0.5)',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+          }}
+        />
       </div>
 
       <AnimatePresence>

@@ -4,9 +4,8 @@ import { RefObject, useEffect, useState } from 'react'
 export const HEATMAP_GAP = 3
 
 const ROWS = 7
-const MIN_CELL = 12
+const MIN_CELL = 17
 const MAX_CELL = 28
-const MIN_WEEKS = 6
 
 /** As far back as both platforms are fetched — a year, in whole weeks. */
 export const HEATMAP_MAX_DAYS = 365
@@ -30,8 +29,8 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * The width fixes the square cell (12–28 px). A wider card shows more weeks
- * up to a year, then bigger days. The height follows the seven rows.
+ * A year always, as on GitHub: the width sets the square cell (17–28 px);
+ * a box narrower than the year at 17 px scrolls sideways.
  *
  * `todayDow` is today's weekday (0 = Sunday): the last column is the current
  * week, so the days counted back stop short by whatever is left of it.
@@ -39,8 +38,8 @@ function clamp(value: number, min: number, max: number): number {
 export function measureHeatmapGrid(width: number, todayDow: number): HeatmapGrid {
   if (width <= 0) return UNMEASURED
 
-  const weeks = clamp(Math.floor((width + HEATMAP_GAP) / (MIN_CELL + HEATMAP_GAP)), MIN_WEEKS, MAX_WEEKS)
-  const cell = Math.min(MAX_CELL, Math.floor((width + HEATMAP_GAP) / weeks) - HEATMAP_GAP)
+  const weeks = MAX_WEEKS
+  const cell = clamp(Math.floor((width + HEATMAP_GAP) / weeks) - HEATMAP_GAP, MIN_CELL, MAX_CELL)
   const days = Math.min(HEATMAP_MAX_DAYS, weeks * ROWS - (6 - todayDow))
 
   return { weeks, cell, cellWidth: cell, days }

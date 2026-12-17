@@ -79,7 +79,6 @@ export default function FeedGameCard({
   )
 
   return (
-    // justify-center: a feed row grows to share the column's height (the profile beside it can be taller), and its content stays in the middle (#114).
     <div className={`relative isolate bg-bg-main rounded-card overflow-hidden flex flex-col justify-center min-h-0 ring-1 ring-ink/[0.04] ${className}`}>
       <GameCardBackdrop src={backdrop} />
 

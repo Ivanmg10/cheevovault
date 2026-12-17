@@ -96,9 +96,11 @@ then `CLAUDE.md` → "The design system and the library" for the hard rules (one
   the calendar card is a fixed height (the weeks' arrows, the months, seven rows, the legend) and the day beside it shows
   at most five achievements, "See more" in its head; the best streaks next to it show as many rows as the card holds
   (`useFitCount` measures it), more where the calendar card stacks its panel under the grid and grows.
-- **A row that grows centres its content** (#114). The home's feed rows share the column's height (`flex: 1 1 0`) and grow to
-  the profile beside them; `FeedGameCard` is `justify-center` itself, so its content never sticks to the top of a taller row.
-  A shell that can grow centres itself; never a page-level CSS rule that only some screens reach.
+- **The home's feed rows keep their own height** (#239, round 2). They never stretch to the profile beside them: the list
+  box is `lg:h-0 lg:flex-1` (it never sets the row's height on desktop), at least six rows tall. `useFitRows` measures each
+  row's actual bottom. Of up to 12 games on desktop, rows that do not fit whole are `invisible`.
+  A taller column or a one-screen `fit:` home shows more games, never bigger
+  cards. An open card still takes the list's whole height. `FeedGameCard` stays `justify-center`.
 - **Touch: 44 × 44 px, unseen** (#115). A small control (an icon, a pin, a chip, a text link) carries `relative tap-target`:
   its `::after` reaches out to 44 px, only under `any-pointer: coarse` (the Steam Deck, the AYN Thor, a phone), so a mouse sees
   nothing change. The library's `Button`, `IconButton`, `ToggleButton`, `Tabs`, `SegmentedControl` already do. A positioned
@@ -113,15 +115,16 @@ then `CLAUDE.md` → "The design system and the library" for the hard rules (one
   to the bottom of the panel, because head + toolbar + footer left the list about 30 px at 760 × 360; the picker's help line is
   `short:hidden`. The platform chips of a picker are one row that scrolls (`useScrollFade`) at every width, never two rows.
 - **The home's `fit:` variant** (≥ 1024 px wide and ≥ 1000 px tall, the same query as the `.home-fit` block, #164)
-  tightens the profile column and the gap above the stats tabs (`fit:gap-2`, `fit:p-4`, `fit:py-1`, `fit:pt-0`).
+  tightens the profile column and the gap above the stats tabs (`fit:gap-2`, `fit:p-4`, `fit:py-1`, `fit:pt-5`).
   The profile column's floor with tabs (`min-height` in the block) is the tallest platform's profile measured with
   those sizes. Change a profile card's height there and measure it again. The home skeleton takes the same `fit:` classes.
-- **The card's width alone sizes the heatmap** (#239). In Classic, Portada and the library's game calendar,
-  `useHeatmapGrid` fits more weeks up to a year (53 columns, at most 365 days), then grows the square cells
-  from 12 to 28 px. The seven rows give the card its height. From `xl` the heatmap sets the Overview row's
-  height and the daily chart fills it (`xl:[contain:size]` on its card, `fill` on `AchievementsLineChart`),
-  including in the skeleton. Below `xl` the plot stays 260 px tall. A long profile can leave a little to scroll
-  even on a tall desktop.
+- **The heatmap is always a whole year, as on GitHub** (#239). In Classic, Portada and the library's game calendar,
+  `useHeatmapGrid` draws 53 weeks (at most 365 days) and the card's width sets the square cell, 17 to 28 px. A card
+  narrower than the year at 17 px (about 1110 px: laptops, phones, a narrow game page) scrolls sideways, opening on today
+  (`useScrollFade({ fromEnd: true })`); the tooltip lives outside the scroller so it is never clipped. The seven rows
+  give the card its height. From `xl` the heatmap sets the Overview row's height and the daily chart fills it
+  (`xl:[contain:size]` on its card, `fill` on `AchievementsLineChart`), including in the skeleton. Below `xl` the plot
+  stays 260 px tall.
 
 ## Entrances
 

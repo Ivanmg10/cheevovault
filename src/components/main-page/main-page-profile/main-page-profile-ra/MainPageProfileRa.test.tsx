@@ -61,7 +61,9 @@ test('on someone\'s page the recent achievements are not drawn: their page lists
 
 test('my RetroRatio follows the global rank in the header', () => {
   render(<MainPageProfileRa user={mockUser} game={mockGame} recentAchievements={[]} />)
-  expect(screen.getByText(/Global rank/)).toHaveTextContent(/Global rank #42, RetroRatio 3\.50$/)
+  const rank = screen.getByText('Global rank #42', { selector: 'span.whitespace-nowrap' })
+  expect(screen.getByText('RetroRatio 3.50', { selector: 'span.whitespace-nowrap' })).toBeInTheDocument()
+  expect(rank.parentElement).toHaveTextContent(/Global rank #42, RetroRatio 3\.50$/)
 })
 
 test('another player’s header omits RetroRatio', () => {
@@ -70,7 +72,7 @@ test('another player’s header omits RetroRatio', () => {
       <MainPageProfileRa user={mockUser} game={mockGame} recentAchievements={[]} />
     </SubjectContext.Provider>,
   )
-  expect(screen.getByText(/Global rank/)).not.toHaveTextContent('RetroRatio')
+  expect(screen.getByText(/Global rank/).parentElement).not.toHaveTextContent('RetroRatio')
 })
 
 test('my header omits an undefined RetroRatio', () => {

@@ -206,7 +206,7 @@ export default function MainPageCharts() {
   }
 
   return (
-    <section ref={sectionRef} className="p-4 fit:pt-0 flex flex-col gap-4 fit:gap-3 bg-bg-main scroll-mt-16" aria-label={T.cards.statsActivity} data-stats-section={section}>
+    <section ref={sectionRef} className="px-4 pb-4 pt-8 fit:pt-5 flex flex-col gap-4 fit:gap-3 bg-bg-main scroll-mt-16" aria-label={T.cards.statsActivity} data-stats-section={section}>
       {/*
         One section at a time instead of every card stacked: on a phone the
         old wall ran to some 6000px. Every hook above still loads up front, and

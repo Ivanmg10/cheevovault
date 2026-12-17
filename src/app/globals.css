@@ -893,7 +893,7 @@ html[data-font="fira"],
 /*
    Home on a tall desktop screen, Overview open: exactly one screen. Stats
    keeps its size; Recently played and the profile share what is left, and
-   Recently played scrolls inside if it runs short. Other sections, shorter
+   Recently played shows as many games as fit, at their own height. Other sections, shorter
    screens and phones keep the page scrolling as usual.
 */
 @media (min-width: 1024px) and (min-height: 1000px) {
@@ -905,10 +905,6 @@ html[data-font="fira"],
   .home-fit:has([data-stats-section="overview"]) .home-fit-side:has([role="tablist"]) { min-height: 46.125rem; }
   .home-fit:has([data-stats-section="overview"]) .home-fit-side > section { overflow-y: visible; }
   .home-fit:has([data-stats-section="overview"]) .home-fit-side > * { flex: 1 1 0%; }
-  .home-fit:has([data-stats-section="overview"]) .home-fit-scroll { overflow-y: auto; }
-  /* The rows carry flex: 1 1 0 inline (ROW_STYLE). Here they may grow to share spare height but never shrink: short of room, the list scrolls.
-     An open card is exempt: it takes the column's height, never more, and its panel scrolls inside (#164). */
-  .home-fit:has([data-stats-section="overview"]) .home-fit-scroll > :not(:has([aria-expanded="true"])) { flex: 1 0 auto !important; }
 }
 
 /*
@@ -1147,11 +1143,3 @@ html[data-font="fira"],
 @keyframes select-in {
   from { opacity: 0; transform: translateY(-4px); }
 }
-
-/*
-   A user's profile, Overview: Recently played sits beside their platform
-   profile, as tall as that column. Its rows (flex: 1 1 0 inline, ROW_STYLE)
-   may grow to share the spare height but never shrink below their content;
-   an open card takes the column's height and scrolls inside (#164).
-*/
-.profile-recent .home-fit-scroll > :not(:has([aria-expanded="true"])) { flex: 1 0 auto !important; }

@@ -9,7 +9,7 @@ import MainPagePortadaSkeleton, { PortadaSideSkeleton } from '../../main-page-po
 import Kicker from '@/components/ui/Kicker'
 import MainPageProfileFoldSkeleton from '../../main-page-profile-fold/main-page-profile-fold-skeleton/MainPageProfileFoldSkeleton'
 
-const ROWS = 6
+const MIN_GAMES = 6
 const PINS = 4
 const STATS = 6
 const SECTIONS = 7
@@ -54,9 +54,9 @@ export default function MainPageSkeletonBody({ cover, pinned, label }: { cover: 
                 ))}
               </div>
             ) : (
-              <div className="home-fit-scroll flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
-                {Array.from({ length: ROWS }, (_, i) => (
-                  <GameRowSkeleton key={i} className="flex-1 min-h-[116px] lg:min-h-0" />
+              <div className="home-fit-scroll flex flex-col gap-1.5 overflow-hidden">
+                {Array.from({ length: MIN_GAMES }, (_, i) => (
+                  <GameRowSkeleton key={i} />
                 ))}
               </div>
             )}
@@ -65,7 +65,7 @@ export default function MainPageSkeletonBody({ cover, pinned, label }: { cover: 
       </div>
 
       {/* The first section of Stats & Activity, the one that opens. */}
-      <div aria-hidden="true" data-stats-section="overview" className="p-4 fit:pt-0 flex flex-col gap-4 fit:gap-3">
+      <div aria-hidden="true" data-stats-section="overview" className="px-4 pb-4 pt-8 fit:pt-5 flex flex-col gap-4 fit:gap-3">
         <div className="flex flex-col lg:grid lg:grid-cols-[minmax(180px,220px)_1fr] gap-4 lg:items-start">
           <div className="-mx-4 px-4 py-2 lg:mx-0 lg:p-2 lg:self-stretch lg:bg-bg-card lg:rounded-card flex lg:flex-col gap-1 overflow-hidden">
             {Array.from({ length: SECTIONS }, (_, i) => (

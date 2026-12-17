@@ -74,8 +74,8 @@ export default function MainPageProfileRa({
               <Facts
                 items={[
                   memberYear && `${T.profileRa.memberSince} ${memberYear}`,
-                  rankLoading && !rank ? <Skeleton key="rank" className="inline-block align-middle h-3 w-24" /> : rank?.Rank != null && `${T.userStats.globalRank} #${rank.Rank.toLocaleString(lang)}`,
-                  ratio !== null && `${T.profileStats.retroRatio} ${decimal(ratio, lang, 2)}`,
+                  rankLoading && !rank ? <Skeleton key="rank" className="inline-block align-middle h-3 w-24" /> : rank?.Rank != null && <span key="rank" className="whitespace-nowrap">{`${T.userStats.globalRank} #${rank.Rank.toLocaleString(lang)}`}</span>,
+                  ratio !== null && <span key="ratio" className="whitespace-nowrap">{`${T.profileStats.retroRatio} ${decimal(ratio, lang, 2)}`}</span>,
                 ]}
               />
             </p>

@@ -39,6 +39,17 @@ test('the pinned view draws the grid; signed out, with no providers, the plain l
   expect(container.querySelector('.home-fit-scroll')).toBeInTheDocument()
 })
 
+test('both layouts reserve six natural rows and the same space above the stats', () => {
+  const { container } = render(<MainPageSkeleton />)
+  const lists = container.querySelectorAll('.home-fit-scroll')
+  expect(lists).toHaveLength(2)
+  for (const list of lists) {
+    expect(list.children).toHaveLength(6)
+    for (const row of list.children) expect(row).not.toHaveClass('flex-1')
+  }
+  expect(container.querySelector('[data-stats-section]')).toHaveClass('px-4', 'pb-4', 'pt-8', 'fit:pt-5')
+})
+
 test('the charts are the real ones loading, so nothing is swapped when they arrive', () => {
   const { container } = render(<MainPageSkeleton />)
   expect(container.querySelector('.home-if-classic [data-testid="heatmap-box"]')).toBeInTheDocument()

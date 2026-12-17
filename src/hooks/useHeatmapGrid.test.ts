@@ -10,27 +10,31 @@ test('an unmeasured box asks for no grid at all', () => {
 })
 
 test.each([
-  [87, 6, 12],
-  [330, 22, 12],
-  [637, 42, 12],
-  [1064, 53, 17],
-  [1490, 53, 25],
-  [2000, 53, 28],
-])('%i px fits %i weeks of %i px square days', (width, weeks, cell) => {
+  [87, 17],
+  [637, 17],
+  [1064, 17],
+  [1490, 25],
+  [2000, 28],
+])('%i px shows 53 weeks of %i px square days', (width, cell) => {
   const grid = measureHeatmapGrid(width, WEDNESDAY)
-  expect(grid).toMatchObject({ weeks, cell, cellWidth: cell })
-  expect(grid.weeks * grid.cellWidth + (grid.weeks - 1) * HEATMAP_GAP).toBeLessThanOrEqual(width)
+  expect(grid).toMatchObject({ weeks: 53, cell, cellWidth: cell })
+  if (width >= 1064) expect(grid.weeks * grid.cellWidth + (grid.weeks - 1) * HEATMAP_GAP).toBeLessThanOrEqual(width)
   expect(grid.days).toBeLessThanOrEqual(HEATMAP_MAX_DAYS)
 })
 
-test('the last column is the current week, so the count stops short by its rest', () => {
-  const { weeks, days } = measureHeatmapGrid(600, WEDNESDAY)
-  expect(days).toBe(weeks * 7 - 3)
+test('a 637 px box scrolls because the year is wider than the box', () => {
+  const { weeks, cellWidth } = measureHeatmapGrid(637, WEDNESDAY)
+  expect(weeks * cellWidth + (weeks - 1) * HEATMAP_GAP).toBeGreaterThan(637)
 })
 
-test('on a Saturday the last column is full and no day is left out', () => {
+test('on Wednesday three slots precede the year and three follow today', () => {
+  const { weeks, days } = measureHeatmapGrid(600, WEDNESDAY)
+  expect(days).toBe(weeks * 7 - 3 - 3)
+})
+
+test('on Saturday the last column is full and the six empty slots precede the year', () => {
   const { weeks, days } = measureHeatmapGrid(600, 6)
-  expect(days).toBe(weeks * 7)
+  expect(days).toBe(weeks * 7 - 6)
 })
 
 test('never asks for more history than is fetched', () => {
