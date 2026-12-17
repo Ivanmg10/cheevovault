@@ -55,8 +55,9 @@ could leave `/api/auth/session` answering without a session on tab focus (5a, [a
 - Leave D out. More than a year of history is a separate issue if wanted (the owner, 2026-12-17).
 - Round 2, from the owner's screenshots at 1747×920 (the owner, 2026-12-17). The heatmap is always a whole year, as on
   GitHub: cells 17–28 px by width, scrolling sideways from today when the year does not fit (17 so 1920 px fits without
-  scrolling). Recently played rows keep their own height; the room is filled with more games (6 to 12, `useFitRows`
-  measures each row), and the tall-screen home still fills one screen. More room above the period pills (`pt-8`, `fit:pt-5`).
+  scrolling). Recently played rows keep their own height, at most six
+  games (filling the column with up to 12 was tried and rejected by the owner the same day: the whole top row grew).
+  The tall-screen home still fills one screen, with room under the rows when the profile is taller. More room above the period pills (`pt-8`, `fit:pt-5`).
   "Global rank #N" and "RetroRatio 2,88" never break inside.
 
 **Open** — 5a was not reproduced live. Production logs remain unchecked. For the owner's localhost review the lead
@@ -64,9 +65,8 @@ still needs to check both layouts in a browser at 390 px, 1280×800, 800×450, 7
 **Watch out** — At `xl` the heatmap sets the Overview row's height. The daily chart fills it (`xl:[contain:size]`).
 `homeFit` remembers the profile height for the skeleton. `--home-fit-trim`, `MAX_TRIM`, `FIT_MAX_CELL` and `FIT_SCREEN`
 are gone. A long profile can leave a little to scroll on a tall desktop instead of shrinking the heatmap. `ROW_STYLE` and
-the fit block's row-grow rule are gone: the feed fills with games, not taller cards. The pinned view was not changed.
-Rows differ by content (headless Chrome: skeleton 102 / 88 px at 390 / 1747, Steam 122 / 80, RA 132 / 89): the feed
-measures its first row again when the skeleton gives way. The heatmap's scroller is `contain: inline-size`, or the
+the fit block's row-grow rule are gone: the rows never stretch. The pinned view was not changed.
+The heatmap's scroller is `contain: inline-size`, or the
 year's width would widen its column.
 
 ---

@@ -893,7 +893,7 @@ html[data-font="fira"],
 /*
    Home on a tall desktop screen, Overview open: exactly one screen. Stats
    keeps its size; Recently played and the profile share what is left, and
-   Recently played shows as many games as fit, at their own height. Other sections, shorter
+   Recently played shows up to six games at their own height. Other sections, shorter
    screens and phones keep the page scrolling as usual.
 */
 @media (min-width: 1024px) and (min-height: 1000px) {

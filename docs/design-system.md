@@ -96,11 +96,9 @@ then `CLAUDE.md` → "The design system and the library" for the hard rules (one
   the calendar card is a fixed height (the weeks' arrows, the months, seven rows, the legend) and the day beside it shows
   at most five achievements, "See more" in its head; the best streaks next to it show as many rows as the card holds
   (`useFitCount` measures it), more where the calendar card stacks its panel under the grid and grows.
-- **The home's feed rows keep their own height** (#239, round 2). They never stretch to the profile beside them: the list
-  box is `lg:h-0 lg:flex-1` (it never sets the row's height on desktop), at least six rows tall. `useFitRows` measures each
-  row's actual bottom. Of up to 12 games on desktop, rows that do not fit whole are `invisible`.
-  A taller column or a one-screen `fit:` home shows more games, never bigger
-  cards. An open card still takes the list's whole height. `FeedGameCard` stays `justify-center`.
+- **Recently played** (#239, round 2). The feed shows at most six games at their natural height.
+  A taller profile column leaves space below the rows inside the card. The owner rejected filling that space
+  with more games on 2026-12-17. An open game still fills the list.
 - **Touch: 44 × 44 px, unseen** (#115). A small control (an icon, a pin, a chip, a text link) carries `relative tap-target`:
   its `::after` reaches out to 44 px, only under `any-pointer: coarse` (the Steam Deck, the AYN Thor, a phone), so a mouse sees
   nothing change. The library's `Button`, `IconButton`, `ToggleButton`, `Tabs`, `SegmentedControl` already do. A positioned

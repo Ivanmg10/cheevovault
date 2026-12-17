@@ -1,18 +1,8 @@
 import { render, screen, fireEvent } from '@testing-library/react'
-import { useFitRows } from '@/hooks/useFitRows'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import RecentlyPlayedFeed from './RecentlyPlayedFeed'
 import { useRecentlyPlayedGames } from '@/hooks/useRecentlyPlayedGames'
 import { MainViewProvider } from '@/context/MainViewContext'
 import { useSteamGamesData } from '@/context/SteamGamesDataContext'
-
-jest.mock('@/hooks/useFitRows', () => ({ useFitRows: jest.fn() }))
-jest.mock('@/hooks/useMediaQuery', () => ({ useMediaQuery: jest.fn() }))
-
-beforeEach(() => {
-  jest.mocked(useFitRows).mockReturnValue([jest.fn(), 8, 553.5])
-  jest.mocked(useMediaQuery).mockReturnValue(false)
-})
 
 jest.mock('@/hooks/useRecentlyPlayedGames', () => ({
   useRecentlyPlayedGames: jest.fn(),
@@ -29,15 +19,13 @@ function renderWithProviders(skipLatest = false) {
   )
 }
 
-test.each([true, false])('the loading rows fit the list (single column: %s)', (singleColumn) => {
-  jest.mocked(useMediaQuery).mockReturnValue(singleColumn)
+test('shows six natural skeleton rows while loading', () => {
   ;(useRecentlyPlayedGames as jest.Mock).mockReturnValue({ games: [], isLoading: true })
   const { container } = renderWithProviders()
   expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
   const rows = container.querySelectorAll('.home-fit-scroll > div')
-  expect(rows).toHaveLength(singleColumn ? 6 : 12)
-  expect(container.querySelectorAll('.home-fit-scroll > .invisible')).toHaveLength(singleColumn ? 0 : 4)
-  for (const row of rows) expect(row).not.toHaveClass('flex-1')
+  expect(rows).toHaveLength(6)
+  for (const row of rows) expect(row).toHaveClass('shrink-0')
   expect(screen.queryByText('No games')).not.toBeInTheDocument()
 })
 
@@ -83,31 +71,27 @@ describe('merged RA + Steam feed', () => {
     ;(useSteamGamesData as jest.Mock).mockReturnValue({ recent: [] })
   })
 
-  test('a single column renders only six natural rows', () => {
-    jest.mocked(useMediaQuery).mockReturnValue(true)
+  test('shows at most six natural rows even with more games available', () => {
     const { container } = renderFeed(Array.from({ length: 9 }, (_, id) => ({ ...STEAM_GAME, id })))
     const rows = container.querySelectorAll<HTMLElement>('.home-fit-scroll > div')
     expect(rows).toHaveLength(6)
     for (const row of rows) {
-      expect(row).not.toHaveClass('invisible')
+      expect(row).toHaveClass('shrink-0')
       expect(row.style.flex).toBe('')
       expect(row).not.toHaveClass('flex-1')
       expect(row.firstElementChild).not.toHaveClass('flex-1')
     }
   })
 
-  test('desktop keeps twelve measurable rows, hides partial games and preserves the floor when opened', () => {
-    const { container } = renderFeed(Array.from({ length: 14 }, (_, id) => ({ ...STEAM_GAME, id, title: 'Game ' + id })))
-    const list = () => container.querySelector('.home-fit-scroll')!
-    expect(list().children).toHaveLength(12)
-    Array.from(list().children).forEach((row, i) => {
-      expect(row.classList.contains('invisible')).toBe(i >= 8)
-    })
-    expect(list()).toHaveStyle({ minHeight: '553.5px' })
-    fireEvent.click(screen.getByRole('button', { name: /Game 7$/ }))
-    expect(list().children).toHaveLength(1)
-    expect(list().firstElementChild).not.toHaveClass('invisible')
-    expect(list()).toHaveStyle({ minHeight: '553.5px' })
+  test('opening the sixth game fills the list and closing it restores six rows', () => {
+    const { container } = renderFeed(Array.from({ length: 10 }, (_, id) => ({ ...STEAM_GAME, id, title: 'Game ' + id })))
+    const rows = () => container.querySelectorAll('.home-fit-scroll > div')
+    const sixth = rows()[5].querySelector('button[aria-expanded]')!
+    fireEvent.click(sixth)
+    expect(rows()).toHaveLength(1)
+    expect(rows()[0]).toHaveClass('flex-1', 'min-h-0')
+    fireEvent.click(rows()[0].querySelector('button[aria-expanded="true"]')!)
+    expect(rows()).toHaveLength(6)
   })
 
   test('interleaves Steam games with RA games, newest first', () => {

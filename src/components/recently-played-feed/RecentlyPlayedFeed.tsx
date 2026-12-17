@@ -18,8 +18,6 @@ import PsnGameItem from '@/components/psn/psn-game-item/PsnGameItem'
 import PsnCollectionItem from '@/components/psn/psn-collection-item/PsnCollectionItem'
 import XboxGameItem from '@/components/xbox/xbox-game-item/XboxGameItem'
 import { RecentFeedItem } from '@/utils/steamFeed'
-import { useFitRows } from '@/hooks/useFitRows'
-import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useRecentFeed } from '@/hooks/useRecentFeed'
 import { useSubject } from '@/context/SubjectContext'
 import SectionHead from '@/components/ui/SectionHead'
@@ -27,9 +25,8 @@ import { withSubject } from '@/utils/withSubject'
 import { raAchievementList } from '@/utils/gameAchievements'
 import { FEED_VIEW_MOTION, feedViewTransition } from '@/utils/feedViewMotion'
 
-const MAX_GAMES = 12
-const MIN_GAMES = 6
-const LIST = 'home-fit-scroll relative flex flex-col gap-1.5 overflow-hidden lg:flex-1 lg:h-0'
+const MAX_GAMES = 6
+const LIST = 'home-fit-scroll flex flex-col gap-1.5 lg:flex-1'
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?: boolean }) {
@@ -38,12 +35,6 @@ export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?
   const reduce = useReducedMotion()
   // One feed across platforms, newest first, once every linked platform has answered.
   const { feed, loading, error, refetch } = useRecentFeed(MAX_GAMES + (skipLatest ? 1 : 0))
-  const [listRef, count, minHeight] = useFitRows<HTMLDivElement>(MIN_GAMES)
-  // A single column sizes itself from its children, even after resizing from desktop.
-  const singleColumn = useMediaQuery('(width < 64rem)')
-  const limit = singleColumn ? MIN_GAMES : MAX_GAMES
-  const listStyle = { minHeight: minHeight || undefined }
-  const rowClassName = (index: number) => !singleColumn && index >= count ? 'shrink-0 invisible' : 'shrink-0'
   const recent = skipLatest ? feed.slice(1) : feed
 
   // Keyed by feed key, not game id: RA game 730 and Steam app 730 are different games.
@@ -83,7 +74,7 @@ export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?
     }
   }
 
-  const displayedItems = expanded === null ? recent.slice(0, limit) : recent.filter((item) => item.key === expanded)
+  const displayedItems = expanded === null ? recent.slice(0, MAX_GAMES) : recent.filter((item) => item.key === expanded)
 
   return (
     <div className="flex flex-col flex-1 min-h-0 gap-2">
@@ -96,9 +87,9 @@ export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?
       {/* Cards */}
       <div className="flex flex-col flex-1 min-h-0">
         {loading ? (
-          <div ref={listRef} className={LIST} style={listStyle}>
-            {Array.from({ length: limit }).map((_, i) => (
-              <GameRowSkeleton key={i} className={rowClassName(i)} />
+          <div className={LIST}>
+            {Array.from({ length: MAX_GAMES }).map((_, i) => (
+              <GameRowSkeleton key={i} className="shrink-0" />
             ))}
           </div>
         ) : error && recent.length === 0 ? (
@@ -118,15 +109,12 @@ export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?
               // The first time the list appears its rows make the entrance; the box only fades between views after that.
               initial={entered ? FEED_VIEW_MOTION.initial : false}
               transition={feedViewTransition(reduce)}
-              // Keep the last natural row measurement while one card fills the list.
-              ref={expanded === null ? listRef : undefined}
               className={LIST}
-              style={listStyle}
             >
             {displayedItems.map((item, i) => {
               const isExp = expanded === item.key
               const cardClass = isExp ? 'flex-1 min-h-0' : undefined
-              const rowClass = isExp ? 'flex flex-col flex-1 min-h-0' : `flex flex-col ${rowClassName(i)}`
+              const rowClass = isExp ? 'flex flex-col flex-1 min-h-0' : 'flex flex-col shrink-0'
 
               if (item.source === 'psn') {
                 return (
