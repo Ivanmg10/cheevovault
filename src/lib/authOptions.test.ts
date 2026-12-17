@@ -180,8 +180,20 @@ describe("session", () => {
     expect(s.user.pwv).toBeUndefined();
   });
 
-  test("the session served to the browser never has the RA key", async () => {
+  test('a failed RA key lookup keeps the server session and logs the error', async () => {
+    const error = new Error('db down')
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {})
+    jest.mocked(loadUser).mockRejectedValueOnce(error)
+    const s = await session({ session: { user: {} }, token })
+    expect(s.user).toMatchObject({ id: '1', name: 'ivan', theme: 'dark', rausername: 'Ivan', raLinked: true })
+    expect(s.user.raid).toBeUndefined()
+    expect(log).toHaveBeenCalledWith('[auth] could not read the RA key for the session', error)
+    log.mockRestore()
+  })
+
+  test('the browser session never reads or carries the RA key', async () => {
     const s = await authHandlerOptions.callbacks!.session!({ session: { user: {} }, token } as never);
+    expect(loadUser).not.toHaveBeenCalled()
     expect(s.user).not.toHaveProperty("raid");
     expect(s.user).toMatchObject({ id: "1", rausername: "Ivan", raLinked: true });
   });
