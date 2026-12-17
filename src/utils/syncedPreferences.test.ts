@@ -7,7 +7,7 @@ test.each([
 
 test.each([
   'hidden-consoles:switch', 'hidden-consoles:', 'library-sort:', 'library-sort:../x', 'library-sort:a-b', 'language', 'cookie-consent', 'main-profile-tab',
-  'account-preferences-tab', '__proto__', 'constructor', 'library-layout ', '',
+  'game-achievement-layout', 'account-preferences-tab', '__proto__', 'constructor', 'library-layout ', '',
   // Retired: the groups list has one view since #168, and a value an account still holds is dropped on read.
   'groups-view',
 ])('%j is not', (key) => expect(isSyncedKey(key)).toBe(false))

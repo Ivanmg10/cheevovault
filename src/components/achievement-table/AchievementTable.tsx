@@ -5,11 +5,14 @@ import { AnimatePresence } from 'framer-motion'
 import { IconTrophyOff } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import type { GameSource } from '@/types/game'
-import type { AchievementColumn, AchievementView, DetailOptions, PinControl, RevealControl, TableTexts } from '@/types/achievementTable'
+import type { AchievementColumn, AchievementView, DetailOptions, MosaicGrid, PinControl, RevealControl, TableTexts } from '@/types/achievementTable'
+import { useStoredChoice } from '@/hooks/useStoredChoice'
 import { useAchievementTable } from '@/hooks/useAchievementTable'
 import type { CompareAchievement } from '@/utils/gameCompare'
 import type { TableEntry } from '@/utils/achievementTable'
 import { tableColumns } from './tableColumns'
+import AchievementViewToggle, { ACHIEVEMENT_LAYOUTS, type AchievementLayout } from '@/components/achievement-view-toggle/AchievementViewToggle'
+import AchievementTableMosaic from './achievement-table-mosaic/AchievementTableMosaic'
 import AchievementTableToolbar from '@/components/achievement-table-toolbar/AchievementTableToolbar'
 import MissablePanel from '@/components/missable-panel/MissablePanel'
 import EmptyState from '@/components/empty-state/EmptyState'
@@ -42,10 +45,11 @@ export type AchievementTableProps<T> = {
   tags?: (e: TableEntry<T>) => ReactNode
   /** A line under the phone card's data line (RA's author); the desktop row has none. */
   cardNote?: (e: TableEntry<T>) => ReactNode
-  /** The ones that can be lost (RA's missables still to earn): a folded panel above the table lists them. */
+  /** The ones that can be lost (RA's missables still to earn): a block above the table lists them. */
   missable?: (e: TableEntry<T>) => boolean
   /** Tabs over the table that show one part of the game (PSN's DLC). */
   scopes?: { of: (t: T) => string; tabs: (scope: string, onSelect: (scope: string) => void, panelId: string) => ReactNode }
+  mosaic?: (grid: MosaicGrid<T>) => ReactNode
   detail?: DetailOptions<T>
   /** Steam shows a secret one's picture; PSN and Xbox hide it with its name. */
   keepSecretIcon?: boolean
@@ -59,8 +63,9 @@ export type AchievementTableProps<T> = {
  * Each platform is a small adapter around it: `docs/platform-shells.md`.
  */
 export default function AchievementTable<T>(props: AchievementTableProps<T>) {
-  const { source, gameId, gameTitle, items, toRow, texts, pins, reveal, sortMenu, tags, cardNote, missable, scopes, detail, keepSecretIcon } = props
+  const { source, gameId, gameTitle, items, toRow, texts, pins, reveal, sortMenu, tags, cardNote, missable, scopes, mosaic, detail, keepSecretIcon } = props
   const { T } = useLanguage()
+  const [layout, setLayout] = useStoredChoice<AchievementLayout>('game-achievement-layout', ACHIEVEMENT_LAYOUTS, 'table')
   const panelId = useId()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const entries = useMemo(() => items.map((item, order) => ({ item, row: toRow(item), order })), [items, toRow])
@@ -134,6 +139,7 @@ export default function AchievementTable<T>(props: AchievementTableProps<T>) {
           ]}
           sort={table.sort.key}
           onSort={table.sortBy}
+          view={mosaic && <AchievementViewToggle value={layout} onChange={setLayout} />}
           extra={
             secrets.length > 0 && (
               <button type="button" onClick={() => reveal?.setAll(secrets.map((e) => e.item), !allRevealed)} aria-pressed={allRevealed} className={buttonClass('quiet', 'sm')}>
@@ -145,6 +151,16 @@ export default function AchievementTable<T>(props: AchievementTableProps<T>) {
 
         {table.filtered.length === 0 ? (
           <p className="text-sm text-text-secondary self-center py-6">{table.searching ? T.gameInfoTable.noMatches : texts.none}</p>
+        ) : mosaic && layout === 'mosaic' ? (
+          <AchievementTableMosaic
+            id={panelId}
+            source={source}
+            filtered={table.filtered}
+            grouped={table.filter === 'all'}
+            highlighted={table.highlighted}
+            onOpen={setSelectedId}
+            mosaic={mosaic}
+          />
         ) : (
           <FoldList
             folded={table.folded}

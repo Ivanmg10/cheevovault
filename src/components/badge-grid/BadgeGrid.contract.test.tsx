@@ -153,6 +153,49 @@ const hover = (el: HTMLElement) => {
   act(() => { jest.advanceTimersByTime(450) })
 }
 
+const trophies: PsnTrophy[] = ['Base', 'Extra'].map((name, id) => ({
+  id, name, detail: name, iconUrl: 'https://i.png', type: 'bronze', groupId: id ? '001' : 'default',
+  hidden: false, earned: false, earnedAt: null, rarity: null,
+}))
+
+test('the adapter forwards sections, figures and selection to a 56 px grid', () => {
+  const onSelect = jest.fn()
+  render(<PsnTrophyGrid gameId={100} gameTitle="Game" trophies={trophies} badgeSize={56} grid={{
+    onSelect,
+    figure: (t) => t.id,
+    sections: {
+      split: (items) => items.map((t) => ({ id: t.name, items: [t] })),
+      wrap: (id, list) => <section aria-label={id}>{list}</section>,
+    },
+  }} />)
+  for (const t of trophies) {
+    const badge = screen.getByRole('button', { name: new RegExp(t.name) })
+    expect(screen.getByRole('region', { name: t.name })).toContainElement(badge)
+    expect(badge.closest('ul')).toHaveClass('flex', 'flex-wrap', 'content-start', 'gap-x-1.5', 'gap-y-2')
+    expect(badge.querySelector('img')).toHaveClass('w-14', 'h-14')
+    expect(badge.querySelector('img')).toHaveAttribute('width', '56')
+    expect(badge.closest('li')).toHaveClass('flex', 'flex-col', 'items-center', 'gap-1')
+    expect(badge.nextElementSibling).toBe(screen.getByText(String(t.id)))
+  }
+  const badge = screen.getByRole('button', { name: /^Extra/ })
+  hover(badge)
+  expect(screen.getByRole('tooltip')).toBeInTheDocument()
+  fireEvent.click(badge)
+  expect(onSelect).toHaveBeenCalledWith(trophies[1])
+  expect(screen.queryByRole('tooltip')).toBeNull()
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('a grid without sections skips the PSN DLC folds', () => {
+  const counts = { bronze: 1, silver: 0, gold: 0, platinum: 0 }
+  const groups = trophies.map((t) => ({
+    id: t.groupId, name: t.name, iconUrl: null, defined: counts, earned: counts, progress: 100,
+  }))
+  render(<PsnTrophyGrid gameId={100} gameTitle="Game" trophies={trophies} groups={groups} grid={{}} />)
+  expect(screen.getAllByRole('list')).toHaveLength(1)
+  expect(screen.getAllByRole('listitem')).toHaveLength(2)
+})
+
 describe.each(PLATFORMS)('$name badge grid', (p) => {
   const badge = (title: string) => screen.getByRole(p.role, { name: new RegExp(`^${title}`) })
 

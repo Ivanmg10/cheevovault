@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import GameInfoSkeleton from './GameInfoSkeleton'
 import GameInfoSkeletonTable from './game-info-skeleton-table/GameInfoSkeletonTable'
 import { en } from '@/translations/en'
-import { MEDIA_BOX, MEDIA_GRID, MEDIA_ROWS } from '@/components/game-hero/game-hero-media/GameHeroMedia'
+import { MEDIA_GRID } from '@/components/game-hero/game-hero-media/GameHeroMedia'
 
 test('announces loading once and hides the shapes', () => {
   const { container } = render(<GameInfoSkeleton />)
@@ -23,14 +23,15 @@ test('the table skeleton draws the rows it is asked for', () => {
   expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true')
 })
 
-test("the pictures' column holds the hero's room: as tall as the row from lg, two pictures stacked in its grid (#167)", () => {
+test('the hero grid reserves two side-by-side 320:224 screenshots', () => {
   const { container } = render(<GameInfoSkeleton />)
   const column = container.querySelector('section')!.children[2]
   expect(column).toHaveClass('lg:self-stretch')
   const grid = column.lastElementChild!
-  expect(grid.className).toBe(`${MEDIA_GRID} ${MEDIA_ROWS}`)
+  expect(grid.className).toBe(MEDIA_GRID)
+  expect(grid.children).toHaveLength(2)
   for (const box of Array.from(grid.children)) {
-    expect(box.className).toContain(MEDIA_BOX)
+    expect(box).toHaveClass('w-full', 'aspect-[320/224]')
     expect(box.className).not.toContain('col-span-2')
   }
 })

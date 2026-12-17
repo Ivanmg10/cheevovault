@@ -9,6 +9,7 @@ import type { AchievementColumn } from '@/types/achievementTable'
 import { useAchievementPins, RA_PINS } from '@/hooks/useAchievementPins'
 import { raAchievementList } from '@/utils/gameAchievements'
 import { raCompareItem } from '@/utils/gameCompare'
+import { AchievementGrid } from '@/components/achievement-grid/AchievementGrid'
 import AchievementTable from '@/components/achievement-table/AchievementTable'
 import { raTypeTag, TYPE_TAG } from '@/components/ui/dataTable'
 
@@ -18,7 +19,7 @@ const AchievementModal = dynamic(() => import('../achievement-modal/AchievementM
 /**
  * An RA game's achievements on the shared table: players, hardcore players and
  * points as columns, each one's type beside its name (missable in red), the
- * missables still to earn in a folded panel on top, and RA's own detail window.
+ * missables still to earn in a block on top, and RA's own detail window.
  */
 export default function GameInfoTable({ gameData }: { gameData?: RetroAchievementsGameWithAchievements | null }) {
   const { T, lang } = useLanguage()
@@ -65,6 +66,17 @@ export default function GameInfoTable({ gameData }: { gameData?: RetroAchievemen
         locked: T.achievementDetail.notEarned,
       }}
       pins={pins}
+      mosaic={(grid) => (
+        <AchievementGrid
+          achievements={grid.items}
+          gameId={gameData?.ID ?? 0}
+          gameTitle={gameData?.Title ?? ''}
+          total={gameData?.NumAchievements ?? items.length}
+          numDistinctPlayers={players}
+          badgeSize={56}
+          grid={grid}
+        />
+      )}
       columns={[
         count('players', T.gameInfoTable.headerPlayers, (a) => a.NumAwarded),
         count('hc', T.gameInfoTable.headerHC, (a) => a.NumAwardedHardcore, 'text-text-secondary', ({ item }) => (

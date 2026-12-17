@@ -1,5 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import ListRow from './ListRow'
+import ListRow, { LIST_ROW } from './ListRow'
+
+test('defaults to the plain row and its clipped 40 px media', () => {
+  render(<ListRow title="Plain" media="Icon" />)
+  expect(screen.getByRole('button').className.trim()).toBe(LIST_ROW)
+  expect(screen.getByText('Icon')).toHaveClass('w-10', 'h-10', 'rounded-box', 'overflow-hidden', 'bg-ink/10')
+})
+
+test('a card aligns at the top and leaves the 48 px media ring visible', () => {
+  render(<ListRow look="card" title="Card" media="Icon" />)
+  const row = screen.getByRole('button')
+  expect(row).toHaveClass('items-start', 'p-3', 'bg-bg-main', 'ring-1', 'ring-inset', 'ring-ink/[0.06]')
+  for (const token of ['items-center', 'px-2.5', 'py-1.5']) expect(row).not.toHaveClass(token)
+  expect(screen.getByText('Icon').className).toBe('w-12 h-12 shrink-0 flex items-center justify-center')
+})
 
 test('a row is a button named by its title and line, with its media and trailing slot', () => {
   const onClick = jest.fn()

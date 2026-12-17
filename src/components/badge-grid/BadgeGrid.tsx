@@ -8,7 +8,7 @@ import { useBadgeTooltip } from '@/hooks/useBadgeTooltip'
 import CursorTooltip from '@/components/ui/CursorTooltip'
 import { Skeleton } from '@/components/ui/Skeleton'
 import FoldList, { foldItem } from '@/components/ui/FoldList'
-import BadgeGridBadge, { BADGE_SIZES } from './badge-grid-badge/BadgeGridBadge'
+import BadgeGridBadge, { BADGE_SIZES, LARGE_BADGE_ROW } from './badge-grid-badge/BadgeGridBadge'
 import type { BadgeReveal, BadgeSection, BadgeShown, BadgeTip } from '@/types/badgeGrid'
 
 /** What a platform tells the badge grid about its achievements; the grid draws them and owns the tooltip, the cap and the open window. */
@@ -17,7 +17,11 @@ export type BadgeGridProps<T> = {
   keyOf: (a: T) => string | number
   /** The achievement's window, opened by pressing its badge (every platform, #164): pinning is done there. */
   detail?: (a: T, shown: BadgeShown, onClose: () => void) => ReactNode
-  badgeSize?: 40 | 48
+  onSelect?: (a: T) => void
+  anchor?: (a: T) => string | undefined
+  highlighted?: (a: T) => boolean
+  figure?: (a: T) => ReactNode
+  badgeSize?: 40 | 48 | 56
   /** Show only this many until asked for the rest (a card on a list page). */
   limit?: number
   /** The name a badge shows and is read by; `concealed`: a secret one still hidden. */
@@ -43,6 +47,8 @@ export type BadgeGridProps<T> = {
   loading?: boolean
 }
 
+export type BadgeGridOverrides<T> = Pick<BadgeGridProps<T>, 'onSelect' | 'anchor' | 'highlighted' | 'figure' | 'sections'>
+
 /**
  * A game's achievements as a grid of badges, the same on every platform: earned ones ringed, locked ones
  * greyed, a tooltip on hover or focus, an eye on a secret one, a cap with "show all", and the achievement's
@@ -53,6 +59,10 @@ export default function BadgeGrid<T>({
   items,
   keyOf,
   detail,
+  onSelect,
+  anchor,
+  highlighted,
+  figure,
   badgeSize = 48,
   limit,
   name,
@@ -74,6 +84,8 @@ export default function BadgeGrid<T>({
   const [selected, setSelected] = useState<T | null>(null)
   const { visible: shown, capped } = capList(items, limit ?? Infinity, showAll)
   const dims = BADGE_SIZES[badgeSize]
+  const row = badgeSize === 56 ? LARGE_BADGE_ROW : 'flex flex-wrap content-start gap-1'
+  const select = onSelect ?? (detail && setSelected)
   const place = new Map(shown.map((a, i) => [keyOf(a), i]))
 
   const isConcealed = (a: T) => !!secret?.(a) && !reveal?.isRevealed(a)
@@ -85,14 +97,17 @@ export default function BadgeGrid<T>({
   const parts = sections ? sections.split(shown) : [{ id: '', items: shown }]
 
   const list = (part: BadgeSection<T>) => (
-    <ul className={loading ? 'hidden' : 'flex flex-wrap content-start gap-1'}>
+    <ul className={loading ? 'hidden' : row}>
       {part.items.map((a) => {
         const concealed = isConcealed(a)
         const text = name(a, concealed)
         return (
           <BadgeGridBadge
             key={keyOf(a)}
-            onSelect={detail && (() => setSelected(a))}
+            anchor={anchor?.(a)}
+            highlighted={highlighted?.(a)}
+            onSelect={select && (() => select(a))}
+            figure={figure ? figure(a) ?? null : undefined}
             label={label(a, text)}
             ring={ring?.(a)}
             earned={earned(a)}
@@ -115,7 +130,7 @@ export default function BadgeGrid<T>({
   return (
     <>
       {loading && (
-        <div className="flex flex-wrap content-start gap-1">
+        <div className={row}>
           {shown.map((a) => (
             <Skeleton key={keyOf(a)} radius="tile" className={dims.badge} />
           ))}
@@ -145,7 +160,7 @@ export default function BadgeGrid<T>({
       )}
 
       <AnimatePresence>
-        {detail && selected && <Fragment key={keyOf(selected)}>{detail(selected, shownOf(selected), () => setSelected(null))}</Fragment>}
+        {!onSelect && detail && selected && <Fragment key={keyOf(selected)}>{detail(selected, shownOf(selected), () => setSelected(null))}</Fragment>}
       </AnimatePresence>
     </>
   )

@@ -102,6 +102,29 @@ test('media: a screenshot that would only say its number has no caption, only it
   expect(screen.getByAltText('Screenshot 1')).toBeInTheDocument()
 })
 
+test('media: each screenshot has a single image, including when linked', () => {
+  render(<GameHeroMedia shots={[{ src: 'a.png', alt: 'A' }, { src: 'b.png', alt: 'B', full: 'full.png' }]} />)
+  const figures = screen.getAllByRole('figure')
+  expect(figures).toHaveLength(2)
+  for (const figure of figures) expect(figure.querySelectorAll('img')).toHaveLength(1)
+})
+
+test('media: the frame follows the natural image size up to the column width', () => {
+  render(<GameHeroMedia shots={[{ src: 'a.png', alt: 'A' }]} />)
+  const image = screen.getByAltText('A')
+  expect(image).toHaveClass('w-auto', 'h-auto', 'max-w-full')
+  expect(image.parentElement).toHaveClass('inline-block', 'max-w-full')
+  expect(image.parentElement!.className).not.toMatch(/aspect-|(?:^|\s)[wh]-full\b/)
+})
+
+test('media: the figure centres the screenshot and its caption', () => {
+  render(<GameHeroMedia shots={[{ src: 'a.png', alt: 'A', caption: 'Title screen' }]} />)
+  const figure = screen.getByRole('figure')
+  expect(figure).toHaveClass('items-center', 'text-center')
+  expect(figure).toContainElement(screen.getByAltText('A'))
+  expect(figure).toContainElement(screen.getByText('Title screen'))
+})
+
 test('media: nothing to show draws nothing', () => {
   const { container } = render(<GameHeroMedia shots={[null]} />)
   expect(container).toBeEmptyDOMElement()

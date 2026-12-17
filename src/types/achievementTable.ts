@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { BadgeGridProps } from '@/components/badge-grid/BadgeGrid'
 import type { SortDir, TableEntry } from '@/utils/achievementTable'
 
 /** What a platform calls things in its game page table. */
@@ -77,4 +78,13 @@ export type DetailOptions<T> = {
   tags?: (t: T) => ReactNode
   guideTitle?: (t: T) => string
   render?: (t: T, pin: { pinned?: boolean; onTogglePin: () => void; onClose: () => void }) => ReactNode
+}
+
+export type MosaicGrid<T> = {
+  items: T[]
+  anchor: (t: T) => string | undefined
+  highlighted: (t: T) => boolean
+  onSelect: (t: T) => void
+  sections?: BadgeGridProps<T>['sections']
+  figure: (t: T) => ReactNode
 }

@@ -1,4 +1,4 @@
-import { anchorOf, earnedRing, sortEntries } from './achievementTable'
+import { anchorOf, earnedRing, mosaicFigure, sortEntries } from './achievementTable'
 import type { CompareAchievement } from './gameCompare'
 
 const entry = (order: number, row: Partial<CompareAchievement>) => ({
@@ -47,4 +47,27 @@ test('the anchor a fragment names, decoded, and nothing for one that cannot be r
   expect(anchorOf('#trophy-3')).toBe('trophy-3')
   expect(anchorOf('')).toBe('')
   expect(anchorOf('#ach-%E0')).toBe('')
+})
+
+describe('mosaicFigure', () => {
+  test.each(['ra', 'xbox', 'steam', 'psn'] as const)('%s omits a missing value', (source) => {
+    expect(mosaicFigure(entry(0, {}).row, source, 'en')).toBeNull()
+  })
+
+  test.each(['steam', 'psn'] as const)('%s shows localized rarity', (source) => {
+    expect(mosaicFigure(entry(0, { rarity: 0.6 }).row, source, 'es')).toEqual({ text: '0,60 %', tone: 'muted' })
+    expect(mosaicFigure(entry(0, { rarity: 25, earned: true }).row, source, 'en')).toEqual({ text: '25.0 %', tone: 'main' })
+  })
+
+  test('RA points distinguish both modes and locked badges', () => {
+    const points = { points: 1234 }
+    expect(mosaicFigure(entry(0, points).row, 'ra', 'en')).toEqual({ text: '1,234', tone: 'muted' })
+    expect(mosaicFigure(entry(0, { ...points, earned: true, hardcore: false }).row, 'ra', 'en')?.tone).toBe('softcore')
+    expect(mosaicFigure(entry(0, { ...points, earned: true, hardcore: true }).row, 'ra', 'en')?.tone).toBe('hardcore')
+  })
+
+  test('Xbox shows gamerscore including zero', () => {
+    expect(mosaicFigure(entry(0, { gamerscore: 0 }).row, 'xbox', 'en')).toEqual({ text: '0 G', tone: 'muted' })
+    expect(mosaicFigure(entry(0, { gamerscore: 10, earned: true }).row, 'xbox', 'en')).toEqual({ text: '10 G', tone: 'main' })
+  })
 })

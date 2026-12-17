@@ -11,7 +11,9 @@ import { formatDate } from '@/utils/dates'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { raTypeTag } from '@/components/ui/dataTable'
 import { raBadgeUrl } from '@/utils/raAssets'
-import BadgeGrid from '@/components/badge-grid/BadgeGrid'
+import BadgeGrid, { type BadgeGridOverrides } from '@/components/badge-grid/BadgeGrid'
+import { BADGE_SIZES, LARGE_BADGE_ROW } from '@/components/badge-grid/badge-grid-badge/BadgeGridBadge'
+import MissableCorner from '@/components/missable-corner/MissableCorner'
 import BadgeEarnedChip from '@/components/badge-grid/badge-tip-parts/BadgeEarnedChip'
 
 // Downloaded the first time it opens, not with the page.
@@ -41,6 +43,7 @@ export const AchievementGrid = memo(function AchievementGrid({
   gameTitle,
   numDistinctPlayers,
   badgeSize = 40,
+  grid,
   limit,
 }: {
   achievements: RetroAchievement[]
@@ -48,7 +51,8 @@ export const AchievementGrid = memo(function AchievementGrid({
   gameId: number | string
   gameTitle: string
   numDistinctPlayers: number
-  badgeSize?: 40 | 48
+  badgeSize?: 40 | 48 | 56
+  grid?: BadgeGridOverrides<RetroAchievement>
   /** Show only this many until asked for the rest (a card on a list page). */
   limit?: number
 }) {
@@ -59,9 +63,9 @@ export const AchievementGrid = memo(function AchievementGrid({
   const badgeKey = achievements.map((a) => a.BadgeName).join(',')
   const [loadedKey, setLoadedKey] = useState<string | null>(null)
   const allLoaded = achievements.length === 0 || loadedKey === badgeKey
-  const missables = achievements.filter(isMissable).length
+  const missables = grid ? 0 : achievements.filter(isMissable).length
 
-  const { pins } = useAchievementPins(RA_PINS, gameId, gameTitle, { numDistinctPlayers })
+  const { pins } = useAchievementPins(RA_PINS, grid ? null : gameId, gameTitle, { numDistinctPlayers })
 
   useEffect(() => {
     if (!badgeKey) return
@@ -90,9 +94,9 @@ export const AchievementGrid = memo(function AchievementGrid({
 
   if (achievements.length === 0) {
     return (
-      <div className="flex flex-wrap gap-1">
+      <div className={badgeSize === 56 ? LARGE_BADGE_ROW : 'flex flex-wrap gap-1'}>
         {Array.from({ length: Math.min(total, SKELETON_BADGES) }).map((_, i) => (
-          <Skeleton key={i} radius="tile" className={badgeSize === 48 ? 'w-12 h-12' : 'w-10 h-10'} />
+          <Skeleton key={i} radius="tile" className={BADGE_SIZES[badgeSize].badge} />
         ))}
       </div>
     )
@@ -121,6 +125,11 @@ export const AchievementGrid = memo(function AchievementGrid({
           />
         )}
         badgeSize={badgeSize}
+        onSelect={grid?.onSelect}
+        anchor={grid?.anchor}
+        highlighted={grid?.highlighted}
+        figure={grid?.figure}
+        sections={grid?.sections}
         limit={limit}
         loading={!allLoaded}
         name={(a) => a.Title}
@@ -130,13 +139,7 @@ export const AchievementGrid = memo(function AchievementGrid({
         earned={(a) => !!(a.DateEarned || a.DateEarnedHardcore)}
         ring={raRing}
         icon={(a) => (a.BadgeName ? (raBadgeUrl(a.BadgeName) ?? null) : null)}
-        corner={(a) =>
-          isMissable(a) && (
-            <span aria-hidden="true" className="absolute bottom-0 right-0 flex items-center justify-center w-4 h-4 rounded-tl-box-md bg-danger text-bg-main">
-              <IconAlertTriangle size={11} stroke={2.5} />
-            </span>
-          )
-        }
+        corner={(a) => isMissable(a) && <MissableCorner />}
         tip={(a) => {
           const tag = raTypeTag(a.Type, T.achievement)
           return {

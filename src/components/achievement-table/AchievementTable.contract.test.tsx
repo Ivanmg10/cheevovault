@@ -141,8 +141,7 @@ const TEN: Spec[] = Array.from({ length: 10 }, (_, i) => ({ title: `Item ${i}` }
 const table = () => screen.getByRole('table')
 /** The names in the desktop table, in order. */
 const names = () => within(table()).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
-// A filter's name carries its count ("Earned 2"): matched by how it starts.
-const filter = (label: string) => within(screen.getByRole('group')).getByRole('button', { name: new RegExp(`^${label}`) })
+const filter = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label} [0-9]+$`) })
 const column = (label: string) => within(table()).getByRole('button', { name: label })
 
 beforeEach(() => {
@@ -297,6 +296,17 @@ describe.each(PLATFORMS.filter((p) => p.secret?.reveal))('$name, revealing secre
     expect(names()).toContain(p.secret!.title)
   })
 
+  test('the mosaic eye, toolbar and detail share the reveal choice', async () => {
+    p.render(SECRET)
+    fireEvent.click(screen.getByRole('button', { name: en.gameInfoTable.viewMosaic }))
+    const eye = screen.getByRole('button', { name: p.secret!.reveal!.one })
+    expect(eye).toHaveClass('[@media(hover:none)]:hidden')
+    fireEvent.click(eye)
+    expect(screen.getByRole('button', { name: p.secret!.reveal!.allOff })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Spoiler/ }))
+    expect(await screen.findByRole('dialog', { name: 'Spoiler' })).toBeInTheDocument()
+  })
+
   test('one by one with its eye, and the switch for all follows', () => {
     p.render(SECRET)
     fireEvent.click(within(table()).getByRole('button', { name: p.secret!.reveal!.one }))
@@ -314,6 +324,16 @@ describe.each(PLATFORMS.filter((p) => p.anchor))('$name, opened from a link to o
   test('the row carries the anchor its links point at', () => {
     p.render(FOUR)
     expect(document.getElementById(p.anchor!(2))).toHaveTextContent('Charlie')
+  })
+
+  test('the stored mosaic anchors and highlights the linked badge', () => {
+    const anchor = p.anchor!(2)
+    localStorage.setItem('game-achievement-layout', 'mosaic')
+    window.history.replaceState(null, '', `/game#${anchor}`)
+    p.render(FOUR)
+    const badge = document.querySelector(`li[data-anchor="${anchor}"]`)
+    expect(badge).toHaveAttribute('id', anchor)
+    expect(badge?.querySelector('button')).toHaveClass('ring-2', 'ring-accent')
   })
 
   test('shows it whatever the fold and the filter', () => {
@@ -335,32 +355,90 @@ describe.each(PLATFORMS.filter((p) => p.anchor))('$name, opened from a link to o
 
 describe.each(PLATFORMS.filter((p) => p.hasNotice))('$name, the missables panel above the table', (p) => {
   const SPECS: Spec[] = [{ title: 'Lose me', noticed: true }, { title: 'Got it', noticed: true, earned: true }, { title: 'Plain' }]
-  const head = () => screen.getByRole('button', { name: /can be missed/ })
+  const panel = () => screen.getByRole('region', { name: /Missable.*1/ })
 
-  test('is folded, says how many can still be lost, and lists only those, each opening its window', async () => {
+  test('lists only unearned missables above the table and opens the detail', async () => {
     p.render(SPECS)
-    expect(head()).toHaveAttribute('aria-expanded', 'false')
-    expect(head()).toHaveTextContent(`1 achievement can be missed ${en.gameInfoTable.missableText}`)
-    fireEvent.click(head())
-    expect(head()).toHaveAttribute('aria-expanded', 'true')
-    const panel = document.getElementById(head().getAttribute('aria-controls')!)!
-    expect(within(panel).getAllByRole('button').map((b) => b.textContent)).toEqual(['Lose meLose me text'])
+    expect(panel().compareDocumentPosition(table()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(panel()).getByRole('heading', { level: 3 })).toHaveTextContent('Missable, 1')
+    const card = within(panel()).getByRole('button')
+    expect(card).toHaveTextContent('Lose me text')
+    expect(card).toHaveTextContent('5 pts')
     expect(names()).toHaveLength(3)
-    fireEvent.click(within(panel).getByRole('button', { name: /Lose me/ }))
+    fireEvent.click(card)
     expect(await screen.findByRole('dialog', { name: 'Lose me' })).toBeInTheDocument()
   })
 
-  test('opens on its link (the hero chip), and folding drops the link', () => {
-    window.history.replaceState(null, '', '/game#missables')
+  test('keeps the hero chip target', () => {
     p.render(SPECS)
-    expect(head()).toHaveAttribute('aria-expanded', 'true')
-    fireEvent.click(head())
-    expect(head()).toHaveAttribute('aria-expanded', 'false')
-    expect(window.location.hash).toBe('')
+    expect(panel()).toHaveAttribute('id', 'missables')
   })
 
-  test('is not there when none is left to lose', () => {
+  test('is absent when none is left to lose', () => {
     p.render([{ title: 'Got it', noticed: true, earned: true }])
-    expect(screen.queryByRole('button', { name: /can be missed/ })).not.toBeInTheDocument()
+    expect(document.getElementById('missables')).toBeNull()
+  })
+})
+
+describe.each(PLATFORMS)('$name, as a mosaic', (p) => {
+  const mosaic = () => screen.getByRole('button', { name: en.gameInfoTable.viewMosaic })
+  const badges = () => screen.getAllByRole('listitem').map((li) => within(li).getByRole('button').getAttribute('aria-label')?.split(/,| —/)[0])
+
+  test('leaves pin loading to the table when the mosaic mounts', () => {
+    localStorage.setItem('game-achievement-layout', 'mosaic')
+    p.render(FOUR)
+    expect(jest.mocked(useAchievementPins).mock.calls.some(([, gameId]) => gameId === null)).toBe(true)
+  })
+
+  test('starts on the table and remembers the mosaic across mounts', () => {
+    p.render(TEN)
+    expect(screen.getByRole('button', { name: en.gameInfoTable.viewTable })).toHaveAttribute('aria-pressed', 'true')
+    expect(names()).toHaveLength(8)
+    fireEvent.click(mosaic())
+    expect(localStorage.getItem('game-achievement-layout')).toBe('mosaic')
+    cleanup()
+    p.render(TEN)
+    expect(mosaic()).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(badges()).toEqual(TEN.map((s) => s.title))
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(en.gameInfoTable.filterUnearned + ', 10')
+  })
+
+  test('groups in table order, with the platform figure and earned filter', () => {
+    p.render(FOUR)
+    fireEvent.click(mosaic())
+    expect(badges()).toEqual(['Charlie', 'Delta', 'Alpha', 'Bravo'])
+    const heads = screen.getAllByRole('heading', { level: 3 })
+    expect(heads).toHaveLength(2)
+    expect(heads[0]).toHaveTextContent(en.gameInfoTable.filterUnearned + ', 2')
+    expect(heads[1]).toHaveTextContent(en.gameInfoTable.filterEarned + ', 2')
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent(p === RA ? '5' : p === XBOX ? '10 G' : '10.0 %')
+    fireEvent.click(filter(en.gameInfoTable.filterEarned))
+    expect(badges()).toEqual(['Alpha', 'Bravo'])
+    expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
+  })
+
+  test('keeps the sort, updates counts on search and reports no matches', () => {
+    p.render(FOUR)
+    fireEvent.click(column(en.gameInfoTable.headerRarity))
+    fireEvent.click(column(en.gameInfoTable.headerRarity))
+    fireEvent.click(mosaic())
+    expect(badges()).toEqual(['Delta', 'Charlie', 'Bravo', 'Alpha'])
+    const search = screen.getByRole('searchbox', { name: p.texts.search })
+    fireEvent.change(search, { target: { value: 'l' } })
+    expect(badges()).toEqual(['Delta', 'Charlie', 'Alpha'])
+    expect(screen.getAllByRole('heading', { level: 3 })[1]).toHaveTextContent(en.gameInfoTable.filterEarned + ', 1')
+    fireEvent.change(search, { target: { value: 'zzz' } })
+    expect(screen.getByText(en.gameInfoTable.noMatches)).toBeInTheDocument()
+  })
+
+  test('opens the shared window and pins from it', async () => {
+    const toggle = p.pins({ canPin: true })
+    p.render(FOUR)
+    fireEvent.click(mosaic())
+    fireEvent.click(screen.getByRole('button', { name: /^Charlie/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Charlie' })
+    fireEvent.click(within(dialog).getByRole('button', { name: new RegExp(en.favorites.addFavorite) }))
+    expect(toggle.mock.calls[0][0]).toEqual(p.pinArg('Charlie'))
   })
 })

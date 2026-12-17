@@ -9,7 +9,10 @@ import type { FoldItemProps } from '@/components/ui/FoldList'
 export const BADGE_SIZES = {
   40: { badge: 'w-10 h-10', img: 40 },
   48: { badge: 'w-12 h-12', img: 48 },
+  56: { badge: 'w-14 h-14', img: 56 },
 } as const
+
+export const LARGE_BADGE_ROW = 'flex flex-wrap content-start gap-x-1.5 gap-y-2'
 
 const BADGE_CLASS =
   'block rounded-box overflow-hidden shrink-0 transition-transform duration-100 hover:scale-110 focus-visible:scale-110 hover:z-10 relative focus-ring'
@@ -21,11 +24,14 @@ const BADGE_CLASS =
  */
 export default function BadgeGridBadge({
   onSelect,
+  anchor,
+  highlighted,
   label,
   ring,
   earned,
   iconUrl,
   size,
+  figure,
   corner,
   eye,
   onShow,
@@ -34,6 +40,8 @@ export default function BadgeGridBadge({
 }: {
   /** Opens the achievement's window; none on a sample (the landing's). */
   onSelect?: () => void
+  anchor?: string
+  highlighted?: boolean
   label: string
   /** The ring an earned badge wears; none leaves it bare. */
   ring?: string
@@ -41,6 +49,7 @@ export default function BadgeGridBadge({
   /** Null: no picture to show. */
   iconUrl: string | null
   size: keyof typeof BADGE_SIZES
+  figure?: ReactNode
   /** Over the badge's corner (RA's missable mark). */
   corner?: ReactNode
   eye?: { revealed: boolean; onToggle: () => void; labels: { reveal: string; conceal: string } }
@@ -50,6 +59,7 @@ export default function BadgeGridBadge({
   fold?: FoldItemProps
 }) {
   const dims = BADGE_SIZES[size]
+  const badgeRing = highlighted ? 'ring-accent' : ring
   const props = {
     'aria-label': label,
     onMouseEnter: (e: React.MouseEvent) => onShow(e.clientX, e.clientY),
@@ -59,7 +69,7 @@ export default function BadgeGridBadge({
       onShow(r.right, r.top, 0)
     },
     onBlur: onHide,
-    className: `${BADGE_CLASS} ${ring ? `ring-2 ${ring}` : ''} ${onSelect ? 'cursor-pointer' : ''}`,
+    className: `${BADGE_CLASS} ${badgeRing ? `ring-2 ${badgeRing}` : ''} ${onSelect ? 'cursor-pointer' : ''}`,
   }
   const picture = iconUrl ? (
     <Image
@@ -81,7 +91,12 @@ export default function BadgeGridBadge({
   )
 
   return (
-    <li {...fold} className="relative group/badge">
+    <li
+      {...fold}
+      id={anchor}
+      data-anchor={anchor}
+      className={`relative group/badge scroll-mt-24${figure === undefined ? '' : ' flex flex-col items-center gap-1'}`}
+    >
       <button
         type="button"
         {...props}
@@ -92,12 +107,14 @@ export default function BadgeGridBadge({
       >
         {content}
       </button>
+      {figure !== undefined && <span className="text-xs font-bold leading-none tabular-nums">{figure}</span>}
+      {/* Without hover, the invisible eye would intercept taps meant to open the badge. */}
       {eye && (
         <RevealSecretButton
           revealed={eye.revealed}
           onToggle={eye.onToggle}
           labels={eye.labels}
-          className="z-20 w-8 h-8 opacity-0 group-hover/badge:opacity-100 focus-visible:opacity-100"
+          className="z-20 w-8 h-8 opacity-0 group-hover/badge:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:hidden"
         />
       )}
     </li>

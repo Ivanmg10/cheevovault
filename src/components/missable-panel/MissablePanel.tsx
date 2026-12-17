@@ -1,70 +1,45 @@
 'use client'
 
-import { useState } from 'react'
 import Image from 'next/image'
-import { IconAlertTriangle } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import type { AchievementView } from '@/types/achievementTable'
-import { useLocationHash } from '@/hooks/useLocationHash'
-import { useWhenChanged } from '@/hooks/useWhenChanged'
-import { plural } from '@/utils/utils'
-import AccordionItem from '@/components/ui/Accordion'
+import CountHead from '@/components/count-head/CountHead'
+import MissableCorner from '@/components/missable-corner/MissableCorner'
 import ListRow from '@/components/ui/ListRow'
 
-/** The panel's id: the hero's "N missables" chip links to it (`#missables`), which opens it. */
 export const MISSABLES_ID = 'missables'
 
-/**
- * The achievements a game can still lose, folded above its table in the
- * danger tone: the head says how many, and open it lists each one (badge,
- * title, description); a row opens the same window the table opens.
- */
 export default function MissablePanel<T>({ views, unoptimized }: { views: AchievementView<T>[]; unoptimized: boolean }) {
   const { T, lang } = useLanguage()
-  const [open, setOpen] = useState(false)
-  const hash = useLocationHash()
-
-  useWhenChanged([hash], () => {
-    if (hash === `#${MISSABLES_ID}`) setOpen(true)
-  })
-
   if (views.length === 0) return null
 
-  const onOpenChange = (next: boolean) => {
-    setOpen(next)
-    // Folded by hand: drop the fragment, so the chip's link opens it again.
-    if (!next && window.location.hash === `#${MISSABLES_ID}`) window.history.replaceState(null, '', window.location.pathname + window.location.search)
-  }
-
   return (
-    <AccordionItem
-      id={MISSABLES_ID}
-      tone="danger"
-      open={open}
-      onOpenChange={onOpenChange}
-      className="scroll-mt-24"
-      title={
-        <span className="flex items-center gap-2.5">
-          <IconAlertTriangle className="w-4 h-4 shrink-0 text-danger" aria-hidden="true" />
-          <span>
-            <strong className="font-bold text-danger">{plural(views.length, T.plurals.missableCount, lang)}</strong> {T.gameInfoTable.missableText}
-          </span>
-        </span>
-      }
-    >
-      <ul className="flex flex-col gap-1 -ml-2.5">
+    <section id={MISSABLES_ID} aria-labelledby={`${MISSABLES_ID}-head`} className="scroll-mt-24 flex flex-col gap-3 pb-4 shadow-hairline-b">
+      <CountHead id={`${MISSABLES_ID}-head`} label={T.gameInfoTable.missablesHead} count={views.length} tone="danger" />
+      <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fill,minmax(21.25rem,1fr))]">
         {views.map((v) => (
           <li key={v.entry.row.id}>
             <ListRow
-              onClick={v.onOpen}
+              look="card"
               wrap
-              media={v.iconUrl ? <Image src={v.iconUrl} alt="" width={40} height={40} className="w-10 h-10 object-cover grayscale opacity-60" unoptimized={unoptimized} /> : null}
+              onClick={v.onOpen}
+              media={
+                <span className="relative block w-12 h-12 rounded-box overflow-hidden ring-2 ring-danger">
+                  {v.iconUrl && <Image src={v.iconUrl} width={48} height={48} unoptimized={unoptimized} className="w-12 h-12 object-cover grayscale opacity-40" alt="" />}
+                  <MissableCorner />
+                </span>
+              }
               title={<span className="text-text-main">{v.title}</span>}
-              sub={v.text}
+              sub={v.entry.row.description}
+              trailing={v.entry.row.points != null && (
+                <span className="text-[0.8125rem] font-bold tabular-nums text-text-secondary">
+                  {v.entry.row.points.toLocaleString(lang)} {T.libraryDetail.pointsShort}
+                </span>
+              )}
             />
           </li>
         ))}
       </ul>
-    </AccordionItem>
+    </section>
   )
 }

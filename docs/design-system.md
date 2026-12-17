@@ -253,7 +253,7 @@ flag is read from the database, never the session).
   button while folded (`.fold-fade`), the box growing and the new rows rising (`foldItem(i, cap)` on each row, `.enter-rise`
   staggered) on unfolding, shrinking back and handing the button its focus on folding; CSS motion only, none with reduced
   motion; the caller renders only the first rows while folded, so the rest are out of the tab order. The game tables and
-  `BadgeGrid` use it; a bare `ShowMore` is only for loading more pages (RA comments, the admin's users), and the guard says so; an `Accordion` in `tone="danger"` folds a warning away (a game's missables, #167), and takes `open` /
+  `BadgeGrid` use it; a bare `ShowMore` is only for loading more pages (RA comments, the admin's users), and the guard says so; an `Accordion` in `tone="danger"` folds a warning away, and takes `open` /
   `onOpenChange` / `id` when a link elsewhere opens it; a `DropSlot` is a dashed border and nothing else (no stripes, #130); the big faint icon behind a hero card's title is
   `GhostIcon` (one size and opacity, whole inside its card at the title's line; never an oversized icon cut by the edge); a pin star or any on/off icon is a `ToggleButton` (`aria-pressed`), never a hand-made `role="switch"`.
 - **The signature:** `BrandMark` (the logo in the accent from `themeIcon`'s own shapes, `LOGO_PATHS`, and the name in the display italic) is the one way the
@@ -403,6 +403,8 @@ guard test (`src/components/ui/uiGuard.test.ts`) fails when one appears outside 
   `font-display italic`.
 - **Numbers a reader sees are in their language:** `toLocaleString(lang)`, `decimal(n, lang)` for a
   fixed count of decimals, `formatRarity(pct, lang)`; never `toFixed` on screen ("0,8", not "0.8").
+- **Game achievements** (#240). The mosaic uses `BadgeGrid` at 56 px with `figure` below each icon and
+  `onSelect` opening the table detail. RA missables use `ListRow look="card"` with a 48 px badge.
 - **A game page's top is `GameHero`** (chips, title, facts, actions, tiles, media) and its tables use
   `ui/dataTable.ts` and `AchievementTableToolbar`; the four platforms share them. **Its cover is `GameHeroCover`**
   (#167), given as data (`cover={{ sources, alt, ratio, … }}`), never a picture drawn by the page. **Every cover is

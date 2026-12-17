@@ -6,7 +6,7 @@ import { useAchievementPins, STEAM_PINS } from '@/hooks/useAchievementPins'
 import { formatDate } from '@/utils/dates'
 import { steamCompareItem } from '@/utils/gameCompare'
 import { useSteamDetailOptions } from '@/hooks/useDetailOptions'
-import BadgeGrid from '@/components/badge-grid/BadgeGrid'
+import BadgeGrid, { type BadgeGridOverrides } from '@/components/badge-grid/BadgeGrid'
 import BadgeRarity from '@/components/badge-grid/badge-tip-parts/BadgeRarity'
 import BadgeEarnedChip from '@/components/badge-grid/badge-tip-parts/BadgeEarnedChip'
 import BadgeGridDetail from '@/components/badge-grid/badge-grid-detail/BadgeGridDetail'
@@ -22,17 +22,19 @@ export const SteamAchievementGrid = memo(function SteamAchievementGrid({
   gameTitle,
   achievements,
   badgeSize = 48,
+  grid,
   limit,
 }: {
   appId: number
   gameTitle: string
   achievements: SteamAchievementUnified[]
-  badgeSize?: 40 | 48
+  badgeSize?: 40 | 48 | 56
+  grid?: BadgeGridOverrides<SteamAchievementUnified>
   /** Show only this many until asked for the rest (a card on a list page). */
   limit?: number
 }) {
   const { T, lang } = useLanguage()
-  const { pins } = useAchievementPins(STEAM_PINS, appId, gameTitle)
+  const { pins } = useAchievementPins(STEAM_PINS, grid ? null : appId, gameTitle)
   const options = useSteamDetailOptions()
 
   return (
@@ -43,6 +45,11 @@ export const SteamAchievementGrid = memo(function SteamAchievementGrid({
         <BadgeGridDetail item={a} shown={shown} source="steam" gameId={appId} gameTitle={gameTitle} toRow={steamCompareItem} pins={pins} options={options} onClose={onClose} />
       )}
       badgeSize={badgeSize}
+      onSelect={grid?.onSelect}
+      anchor={grid?.anchor}
+      highlighted={grid?.highlighted}
+      figure={grid?.figure}
+      sections={grid?.sections}
       limit={limit}
       name={(a, concealed) => (concealed ? T.steam.hiddenAchievement : a.title)}
       label={(a, name) => `${name} — ${a.earned ? T.steam.earned : T.steam.locked}`}

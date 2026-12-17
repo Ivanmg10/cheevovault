@@ -1,11 +1,12 @@
 'use client'
 
 import { memo } from 'react'
+import type { RevealControl } from '@/types/achievementTable'
 import { useLanguage } from '@/context/LanguageContext'
 import { formatDate } from '@/utils/dates'
 import { xboxCompareItem } from '@/utils/gameCompare'
 import { useXboxDetailOptions } from '@/hooks/useDetailOptions'
-import BadgeGrid from '@/components/badge-grid/BadgeGrid'
+import BadgeGrid, { type BadgeGridOverrides } from '@/components/badge-grid/BadgeGrid'
 import BadgeRarity from '@/components/badge-grid/badge-tip-parts/BadgeRarity'
 import BadgeEarnedChip from '@/components/badge-grid/badge-tip-parts/BadgeEarnedChip'
 import BadgeGridDetail from '@/components/badge-grid/badge-grid-detail/BadgeGridDetail'
@@ -23,6 +24,8 @@ export const XboxAchievementGrid = memo(function XboxAchievementGrid({
   gameTitle,
   achievements,
   badgeSize = 48,
+  grid,
+  reveal: tableReveal,
   limit,
 }: {
   /** The game's numeric id, for the links. */
@@ -30,14 +33,16 @@ export const XboxAchievementGrid = memo(function XboxAchievementGrid({
   /** For the pinned card. */
   gameTitle: string
   achievements: XboxAchievement[]
-  badgeSize?: 40 | 48
+  badgeSize?: 40 | 48 | 56
+  reveal?: RevealControl<XboxAchievement>
+  grid?: BadgeGridOverrides<XboxAchievement>
   /** Show only this many until asked for the rest. */
   limit?: number
 }) {
   const { T, lang } = useLanguage()
-  const { pins } = useAchievementPins(XBOX_PINS, gameId, gameTitle)
+  const { pins } = useAchievementPins(XBOX_PINS, grid ? null : gameId, gameTitle)
   const options = useXboxDetailOptions()
-  const reveal = useRevealed(useXboxRevealSecrets()[0], XBOX_PINS.idOf)
+  const localReveal = useRevealed(useXboxRevealSecrets()[0], XBOX_PINS.idOf)
 
   return (
     <BadgeGrid<XboxAchievement>
@@ -47,6 +52,11 @@ export const XboxAchievementGrid = memo(function XboxAchievementGrid({
         <BadgeGridDetail item={a} shown={shown} source="xbox" gameId={gameId} gameTitle={gameTitle} toRow={xboxCompareItem} pins={pins} options={options} onClose={onClose} />
       )}
       badgeSize={badgeSize}
+      onSelect={grid?.onSelect}
+      anchor={grid?.anchor}
+      highlighted={grid?.highlighted}
+      figure={grid?.figure}
+      sections={grid?.sections}
       limit={limit}
       name={(a, concealed) => (concealed ? T.xbox.secretAchievement : a.name)}
       label={(a, name) => `${name} — ${a.gamerscore} G, ${a.unlocked ? T.xbox.earned : T.xbox.locked}`}
@@ -54,7 +64,7 @@ export const XboxAchievementGrid = memo(function XboxAchievementGrid({
       ring={(a) => (a.unlocked ? 'ring-success' : undefined)}
       icon={(a) => a.iconUrl || null}
       secret={(a) => a.secret && !a.unlocked}
-      reveal={{ ...reveal, labels: { reveal: T.xbox.revealAchievement, conceal: T.xbox.concealAchievement } }}
+      reveal={{ ...(tableReveal ?? localReveal), labels: { reveal: T.xbox.revealAchievement, conceal: T.xbox.concealAchievement } }}
       tip={(a, concealed) => ({
         description: concealed ? T.xbox.secretAchievementDesc : a.description,
         chips: (

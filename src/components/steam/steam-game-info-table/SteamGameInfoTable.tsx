@@ -6,6 +6,7 @@ import type { SteamAchievementUnified } from '@/types/steam'
 import { useAchievementPins, STEAM_PINS } from '@/hooks/useAchievementPins'
 import { useSteamDetailOptions } from '@/hooks/useDetailOptions'
 import { steamCompareItem } from '@/utils/gameCompare'
+import { SteamAchievementGrid } from '@/components/steam/steam-achievement-grid/SteamAchievementGrid'
 import AchievementTable from '@/components/achievement-table/AchievementTable'
 
 /**
@@ -44,6 +45,9 @@ export default function SteamGameInfoTable({
         secretText: T.steam.hiddenAchievementDesc,
       }}
       pins={pins}
+      mosaic={(grid) => (
+        <SteamAchievementGrid achievements={grid.items} appId={appId} gameTitle={gameTitle} badgeSize={56} grid={grid} />
+      )}
       detail={detail}
       keepSecretIcon
     />

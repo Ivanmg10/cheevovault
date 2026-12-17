@@ -21,6 +21,7 @@ export default function AchievementTableToolbar<F extends string, S extends stri
   sort,
   onSort,
   extra,
+  view,
 }: {
   /** The tabs' accessible name. */
   label: string
@@ -36,6 +37,7 @@ export default function AchievementTableToolbar<F extends string, S extends stri
   onSort: (s: S) => void
   /** One more control before the search (PSN's and Xbox's reveal-the-secrets). */
   extra?: ReactNode
+  view?: ReactNode
 }) {
   const { T } = useLanguage()
   const { ref, fade } = useScrollFade()
@@ -60,6 +62,7 @@ export default function AchievementTableToolbar<F extends string, S extends stri
           className="max-sm:order-first max-sm:basis-full flex-1 lg:w-[16.25rem] lg:flex-none"
         />
         <Select<S> look="button" size="sm" aria-label={T.gameInfoTable.sortLabel} value={sort} onChange={onSort} options={sortOptions} />
+        {view}
       </div>
     </div>
   )

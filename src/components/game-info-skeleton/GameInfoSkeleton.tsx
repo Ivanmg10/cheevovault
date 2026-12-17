@@ -3,7 +3,7 @@
 import { useLanguage } from '@/context/LanguageContext'
 import GameInfoSkeletonTable from './game-info-skeleton-table/GameInfoSkeletonTable'
 import { Skeleton } from '@/components/ui/Skeleton'
-import { MEDIA_BOX, MEDIA_GRID, MEDIA_ROWS } from '@/components/game-hero/game-hero-media/GameHeroMedia'
+import { MEDIA_GRID } from '@/components/game-hero/game-hero-media/GameHeroMedia'
 import { COVER_SLOT } from '@/components/game-hero/game-hero-cover/GameHeroCover'
 import { PORTRAIT } from '@/utils/coverRatio'
 
@@ -46,15 +46,14 @@ export default function GameInfoSkeleton({ ratio = PORTRAIT }: { ratio?: number 
               <Skeleton radius="button" className="h-11 w-40" />
             </div>
           </div>
-          {/* As the hero's: from lg the column is as tall as the row, two pictures stacked in the room under the tiles. */}
           <div className="flex flex-col gap-3 w-full lg:w-[26.25rem] shrink-0 lg:self-stretch">
             <div className="grid grid-cols-2 gap-2">
               <Skeleton radius="tile" className="h-[4.6875rem]" />
               <Skeleton radius="tile" className="h-[4.6875rem]" />
             </div>
-            <div className={`${MEDIA_GRID} ${MEDIA_ROWS}`}>
-              <Skeleton radius="tile" className={MEDIA_BOX} />
-              <Skeleton radius="tile" className={MEDIA_BOX} />
+            <div className={MEDIA_GRID}>
+              <Skeleton radius="tile" className="w-full aspect-[320/224]" />
+              <Skeleton radius="tile" className="w-full aspect-[320/224]" />
             </div>
           </div>
         </section>

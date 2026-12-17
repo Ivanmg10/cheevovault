@@ -162,9 +162,10 @@ Scores are worked out ahead of time, not when a page asks (plan and formula:
 - **Components** (`src/components/`): one folder each, sub-components in
   `parent-sub/ParentSub.tsx`. Shared UI primitives in `components/ui/`.
   A family of per-platform components is one shell plus an adapter per platform
-  (`docs/platform-shells.md`, #125): the game page table is `achievement-table/` (with
+  (`docs/platform-shells.md`, #125): the game page table and mosaic share `achievement-table/` (with
   `hooks/useAchievementTable`, `utils/achievementTable`, `types/achievementTable`), and RA's,
-  Steam's, PSN's and Xbox's `*GameInfoTable` are its adapters at their old paths. A game card in a
+  Steam's, PSN's and Xbox's `*GameInfoTable` are its adapters at their old paths.
+  `achievement-view-toggle/` switches between rows and `achievement-table/achievement-table-mosaic/`. A game card in a
   group is `groups/group-game-card/GroupGameCard` (adapters `SortableItem`, `Steam-`, `Psn-`,
   `XboxSortableItem`), and a game on a category page is `status-game-card/StatusGameCard` (adapters
   `StatusGameItem`, `Steam-`, `Psn-`, `XboxStatusGameItem`); the two share their pieces in
