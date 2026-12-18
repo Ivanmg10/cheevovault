@@ -62,6 +62,9 @@ after `/api/me/streak` answers 502; `/design` logs a hydration mismatch. App fin
 **Watch out** — `base-schema.sql` is rebuilt from the code, not production's DDL. The seed copies `raKeyHash`'s
 derivation (`src/lib/raKey.ts` imports through `@/`, which plain Node does not resolve); keep the two in step. `next dev`
 writes an `AGENTS.md` on start; do not commit it from this branch.
+
+---
+
 ## 2026-12-18 — Onboarding baseline on develop (#246, `Ivanmg10/246`)
 
 **Did** — read-only review of `develop` (762cf15e): docs, code audit, browser QA, a map of every screen and a polish
