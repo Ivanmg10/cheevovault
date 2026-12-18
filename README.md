@@ -37,7 +37,7 @@ Live at [www.cheevovault.com](https://www.cheevovault.com) · pre-production at
   perfect/almost-there games, completion distribution.
 - **Collection** (`/coleccion`, yours alone) — every game you took to 100 %: the latest in big,
   a year-by-month calendar, this year's pace, how the collection grew, the weekday you finish
-  on, gaps and streaks, how long each took, and all of them by your order, year or month.
+  on, gaps and streaks, how long each took, and all of them by your order, year or month.
 - **Groups** — named collections of games, public or private, shareable.
 - **Social** — public profiles (opt-in), follow users, a following feed and
   user search, compare a game with someone else's progress. An achievement
@@ -126,22 +126,22 @@ skeleton for a minute or two, then the data. The sync runs after PSN traffic and
 ### Run it with fake data
 
 After `npm install`, run `npm run dev:mock` with Node 24. Open
-[the login form](http://localhost:3100/authPage) and use **`mock-password-1`** for any account.
+[the login form](http://localhost:3100/authPage) and use **`1234`** for any account.
 No environment file or platform account is needed. The launcher applies the base schema and
 all migrations to an in-memory PGlite database, seeds it and starts Next.js. Ctrl+C discards
 the session and all edits. Set `MOCK_PORT` (default 3100) or `MOCK_DB_PORT` (54329) to change ports.
 
 | Username | What to try |
 |---|---|
-| `mock_nuevo` | [Sign in with the welcome return path](http://localhost:3100/authPage?next=/welcome) for a new account with nothing linked. A normal login returns home. |
-| `mock_completo` | Admin with RA, Steam, verified PSN, Xbox and `/design`. Includes pins, groups, following, streak, collection and Vault Points. Build the preview at `/wrap/<current year>`. |
-| `mock_vacio` | All three libraries linked and empty |
-| `mock_fallos` | RA 500, Steam 503 and PSN awaiting its first sync |
-| `mock_amigo` | Public RA and Steam profile in following and rankings |
-| `spex_guy`, `ratman` | Public leaderboard profiles followed by `mock_completo` |
+| `nuevo` | [Sign in with the welcome return path](http://localhost:3100/authPage?next=/welcome) for a new account with nothing linked. A normal login returns home. |
+| `completo` | Admin with RA, Steam, verified PSN, Xbox and `/design`. Includes pins, groups, following, streak, collection and Vault Points. Build the preview at `/wrap/<current year>`. |
+| `vacio` | All three libraries linked and empty |
+| `fallos` | RA 500, Steam 503 and PSN awaiting its first sync |
+| `amigo` | Public RA and Steam profile in following and rankings |
+| `spex_guy`, `ratman` | Public leaderboard profiles followed by `completo` |
 | `bluesoul`, `lunapixel`, `trophywolf`, `cartucho88`, `pumpernickel`, `akane_rx` | Other public leaderboard profiles with different Vault Points totals |
 
-For `mock_completo`, the six latest games are Sly 2, Knights of the Old Republic II,
+For `completo`, the six latest games are Sly 2, Knights of the Old Republic II,
 Pokémon Ruby, Crazy Taxi, Age of Empires II: Definitive Edition and Skate 3, in that order.
 Sly 2 uses the real PS5 game definition and all 35 trophies from
 [the PSN fixture](scripts/mock/fixtures/psn-sly2.json). The player's six unlocks,
@@ -153,10 +153,10 @@ everything in it except `.gitkeep`. To add a CheevoVault avatar, put `<username>
 `<username>.jpg` or `<username>.webp` there and restart. The seed checks the image bytes
 and accepts files up to 512 KiB. Missing or invalid files leave the avatar unset.
 
-For `mock_completo`, you can also add `platform-ra.webp`, `platform-steam.webp`,
-`platform-psn.webp` and `platform-xbox.webp` to that folder. Playwright's `routeArt`
-serves each available image on the account page and the classic home profile cards.
-These platform URLs are fictional, so the images won't load in a normal browser.
+For `completo`, you can also add `platform-ra.webp`, `platform-steam.webp`,
+`platform-psn.webp` and `platform-xbox.webp` to that folder. The start copies the Steam,
+PSN and Xbox ones to `public/mock-avatars/` (ignored by git), so any browser shows them. The
+RA one only shows under Playwright's `routeArt`: the app always asks RA's own host for it.
 
 Both database URLs point to the local socket. Server fetches use fixtures for RA, Steam,
 OpenXBL, IGDB and Twitch. PSN reads stored snapshots. Other external fetches, including

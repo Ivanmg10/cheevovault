@@ -38,7 +38,7 @@ module.exports = function steamRouter({ hostname, pathname, searchParams: q }) {
   const input = JSON.parse(q.get('input_json') || '{}')
   const id = q.get('steamid') ?? q.get('steamids') ?? input.steamid
   const p = personas.find(p => p.steam && p.steam === id) ?? personas[1]
-  const empty = p.username === 'mock_vacio'
+  const empty = p.username === 'vacio'
   const game = steam.find(g => g.appId === Number(q.get('appid') ?? q.get('gameid')))
   const list = game?.achievements ?? []
   const routes = {
@@ -72,5 +72,5 @@ module.exports = function steamRouter({ hostname, pathname, searchParams: q }) {
     '/ISteamUser/ResolveVanityURL/v1': () => response({ steamid: p.steam, success: 1 }),
   }
   if (!Object.hasOwn(routes, path)) return null
-  return p.username === 'mock_fallos' ? Response.json({}, { status: 503 }) : routes[path]()
+  return p.username === 'fallos' ? Response.json({}, { status: 503 }) : routes[path]()
 }

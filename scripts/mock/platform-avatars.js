@@ -1,13 +1,14 @@
 const { statSync } = require('node:fs')
 const { join } = require('node:path')
 
-// These URLs are identifiers for Playwright only. Never include these files
-// in the public art downloader or its manifest.
+// Steam, PSN and Xbox pictures are copied to public/mock-avatars/ by start.mjs, so a
+// normal browser shows them. RA's stays a Playwright-only identifier: the app always
+// puts RA's host in front of UserPic. Never include these files in the art downloader.
 const urls = {
-  ra: 'https://retroachievements.org/UserPic/mock_completo.png',
-  steam: 'https://avatars.steamstatic.com/mock_completo_full.jpg',
-  psn: 'https://image.api.playstation.com/avatar/mock_completo.png',
-  xbox: 'https://images-eds-ssl.xboxlive.com/avatar/mock_completo.png',
+  ra: 'https://retroachievements.org/UserPic/completo.png',
+  steam: '/mock-avatars/platform-steam.webp',
+  psn: '/mock-avatars/platform-psn.webp',
+  xbox: '/mock-avatars/platform-xbox.webp',
 }
 
 function platformAvatars(dir = join(__dirname, 'avatars')) {
@@ -20,7 +21,7 @@ function platformAvatars(dir = join(__dirname, 'avatars')) {
     files,
     forUser(source, username) {
       const url = urls[source]
-      return username === 'mock_completo' && files.has(url) ? url : null
+      return username === 'completo' && files.has(url) ? url : null
     },
   }
 }

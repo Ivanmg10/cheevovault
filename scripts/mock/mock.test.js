@@ -6,10 +6,10 @@ const local = 'postgres://localhost:54329/postgres'
 
 test('the actual preload answers requests, including when Next wraps a Request object', () => {
   const result = execFileSync(process.execPath, ['-r', preload, '-e', `
-    fetch(new Request('https://retroachievements.org/API/API_GetUserProfile.php?u=mock_amigo'))
+    fetch(new Request('https://retroachievements.org/API/API_GetUserProfile.php?u=amigo'))
       .then(r => r.json()).then(data => console.log(data.User))
   `], { env: { ...process.env, DATABASE_URL: local, PREVIEW_DATABASE_URL: local } })
-  expect(String(result)).toContain('mock_amigo')
+  expect(String(result)).toContain('amigo')
 })
 
 test.each(['DATABASE_URL', 'PREVIEW_DATABASE_URL'])('refuses remote %s before startup', key => {
@@ -27,7 +27,7 @@ test('fresh schema, credentials, avatars and the six most recent games in the re
   const { toXboxGame, merge360Achievements } = require('../../src/utils/xboxMappers')
   const fetch = require('./network.js').mockFetch(jest.fn(), jest.fn())
   const read = async url => (await fetch('https://' + url)).json()
-  const ra = await read('retroachievements.org/API/API_GetUserRecentlyPlayedGames.php?u=mock_completo')
+  const ra = await read('retroachievements.org/API/API_GetUserRecentlyPlayedGames.php?u=completo')
   const steam = await read('api.steampowered.com/IPlayerService/GetOwnedGames/v1/?steamid=90000000000000002')
   const xbox = await read('api.xbl.io/v2/titles/9000000000000006')
   const feed = mergeRecentFeeds(ra, steam.response.games.map(toSteamGameProgress), 6, psn, xbox.content.titles.map(toXboxGame))
@@ -107,10 +107,10 @@ test('local requests pass and external requests fail closed', async () => {
 
 test('failures are scoped to the broken account', async () => {
   const fetch = require('./network.js').mockFetch(jest.fn(), jest.fn())
-  expect((await fetch('https://retroachievements.org/API/API_GetUserProfile.php?y=key_mock_fallos')).status).toBe(500)
+  expect((await fetch('https://retroachievements.org/API/API_GetUserProfile.php?y=key_fallos')).status).toBe(500)
   expect((await fetch('https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?steamid=90000000000000004')).status).toBe(503)
-  expect((await fetch('https://retroachievements.org/API/API_GetUserCompletedGames.php?u=mock_vacio')).status).toBe(200)
-  expect(await (await fetch('https://retroachievements.org/API/API_GetUserCompletedGames.php?y=key_mock_vacio')).json()).toEqual([])
+  expect((await fetch('https://retroachievements.org/API/API_GetUserCompletedGames.php?u=vacio')).status).toBe(200)
+  expect(await (await fetch('https://retroachievements.org/API/API_GetUserCompletedGames.php?y=key_vacio')).json()).toEqual([])
   const games = await fetch('https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?steamid=90000000000000003')
   expect(await games.json()).toMatchObject({ response: { game_count: 0, games: [] } })
   const twitch = await fetch('https://id.twitch.tv/oauth2/token')

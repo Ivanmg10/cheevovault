@@ -54,3 +54,4 @@ graphify-out/
 # Personal mock avatars stay on this machine.
 /scripts/mock/avatars/*
 !/scripts/mock/avatars/.gitkeep
+/public/mock-avatars/

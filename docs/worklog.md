@@ -33,6 +33,21 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-18 — Mock accounts: short names, password 1234, platform pictures in any browser (`fix/249-mock-accounts`)
+
+**Did** — #249 follow-up. The personas lose the `mock_` prefix (`nuevo`, `completo`, `vacio`, `fallos`, `amigo`) and
+all share the password `1234`, as the owner asked. `start.mjs` copies `completo`'s Steam, PSN and Xbox pictures from
+`scripts/mock/avatars/` to `public/mock-avatars/` (gitignored), and the fixtures point at them, so a normal browser shows
+them; before, they were fictional platform URLs only Playwright's `routeArt` answered.
+
+**Open** — RA's picture still only shows under `routeArt`: `raImageUrl` always puts RA's host in front of `UserPic`, so a
+browser asks retroachievements.org for `/UserPic/completo.png`. Fixing it means a change in `src/` or a real RA user name.
+
+**Watch out** — local avatar files follow the names: `completo.webp`, not `mock_completo.webp`. Never use `1234`
+outside the in-memory mock; `fetch-preload.js` still refuses a non-local database.
+
+---
+
 ## 2026-12-18 — Mock environment: the app signed in, offline, with fake data (`chore/249-mock-env`)
 
 **Did** — #249. `npm run dev:mock` (`scripts/mock/start.mjs`) starts an in-memory PGlite (`@electric-sql/pglite` 0.6.3 and

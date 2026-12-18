@@ -51,8 +51,8 @@ function profile(User, empty) {
 
 module.exports = function raRouter({ pathname, searchParams: q }) {
   const action = pathname.match(/^\/API\/API_Get(\w+)\.php$/)?.[1]
-  const user = q.get('u') ?? personas.find(p => p.key && p.key === q.get('y'))?.username ?? 'mock_completo'
-  const empty = user === 'mock_vacio'
+  const user = q.get('u') ?? personas.find(p => p.key && p.key === q.get('y'))?.username ?? 'completo'
+  const empty = user === 'vacio'
   const games = empty ? [] : ra
   const game = ra.find(g => g.raId === Number(q.get('g') ?? q.get('i')))
   const page = Results => ({ Results, Count: Results.length, Total: Results.length })
@@ -84,7 +84,7 @@ module.exports = function raRouter({ pathname, searchParams: q }) {
     }),
   }
   if (!Object.hasOwn(routes, action)) return null
-  if (user === 'mock_fallos' || q.get('y') === 'key_mock_fallos') return Response.json({}, { status: 500 })
+  if (user === 'fallos' || q.get('y') === 'key_fallos') return Response.json({}, { status: 500 })
   return Response.json(routes[action]())
 }
 module.exports.profile = profile
