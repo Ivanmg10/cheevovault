@@ -12,7 +12,7 @@ export const BADGE_SIZES = {
   56: { badge: 'w-14 h-14', img: 56 },
 } as const
 
-export const LARGE_BADGE_ROW = 'flex flex-wrap content-start gap-x-1.5 gap-y-2'
+export const LARGE_BADGE_ROW = 'grid grid-cols-[repeat(auto-fill,3.5rem)] justify-between content-start gap-x-1.5 gap-y-2'
 
 const BADGE_CLASS =
   'block rounded-box overflow-hidden shrink-0 transition-transform duration-100 hover:scale-110 focus-visible:scale-110 hover:z-10 relative focus-ring'

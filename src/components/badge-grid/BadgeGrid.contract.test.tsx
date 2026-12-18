@@ -171,7 +171,7 @@ test('the adapter forwards sections, figures and selection to a 56 px grid', () 
   for (const t of trophies) {
     const badge = screen.getByRole('button', { name: new RegExp(t.name) })
     expect(screen.getByRole('region', { name: t.name })).toContainElement(badge)
-    expect(badge.closest('ul')).toHaveClass('flex', 'flex-wrap', 'content-start', 'gap-x-1.5', 'gap-y-2')
+    expect(badge.closest('ul')).toHaveClass('grid', 'justify-between', 'content-start', 'gap-x-1.5', 'gap-y-2')
     expect(badge.querySelector('img')).toHaveClass('w-14', 'h-14')
     expect(badge.querySelector('img')).toHaveAttribute('width', '56')
     expect(badge.closest('li')).toHaveClass('flex', 'flex-col', 'items-center', 'gap-1')
