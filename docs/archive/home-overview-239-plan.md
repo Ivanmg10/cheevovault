@@ -1,5 +1,7 @@
 # Home overview: four figures, the heatmap by width, the pills hover, a lost session (#239)
 
+> **Archived 2026-12-18 (#246):** built and merged to `develop` (#245); this is its history. The look today: `docs/design-system.md`.
+
 The plan the design process asks for: the brief approved by the owner on 2026-12-17 (also on issue #239).
 
 ## The brief
@@ -144,7 +146,7 @@ Done when: tests green; no `getServerSession` or `useSession` added; `set-state-
 - `docs/design-system.md`: line ~118 (the `FIT_MAX_CELL` sentence) → the heatmap's cell comes from its width (12–28 px, square), the same in every layout; line ~348 drop the `--home-fit-trim` clause (keep the rest of the sentence true: the profile column's min-height is still there); in the `Figure` lines (~168, ~378) add: a pressable bare figure lights its mark on hover and focus, never a background (#239).
 - `docs/accounts.md` (near the session notes, lines ~99–110): the cause (the `session` callback's unguarded `loadUser`), the fix (`sessionFromToken`, the browser's session never reads the database), the home's recovery (`useSessionRecovery`), and what was ruled out: browsers share cookies across ports, so `localhost:3000` vs `:3001` alone does not lose the session; `NEXTAUTH_URL` on another port only affects sign-in redirects.
 - `docs/designs.md`: a row for the canvas (date 2026-12-17, link, for #239, v1 with the two artboards and the picks, built on this branch).
-- `docs/home-overview-239-plan.md`: this brief (the plan doc the design process asks for).
+- `docs/archive/home-overview-239-plan.md`: this brief (the plan doc the design process asks for).
 
 ---
 

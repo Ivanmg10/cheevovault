@@ -62,12 +62,36 @@ after `/api/me/streak` answers 502; `/design` logs a hydration mismatch. App fin
 **Watch out** — `base-schema.sql` is rebuilt from the code, not production's DDL. The seed copies `raKeyHash`'s
 derivation (`src/lib/raKey.ts` imports through `@/`, which plain Node does not resolve); keep the two in step. `next dev`
 writes an `AGENTS.md` on start; do not commit it from this branch.
+## 2026-12-18 — Onboarding baseline on develop (#246, `Ivanmg10/246`)
+
+**Did** — read-only review of `develop` (762cf15e): docs, code audit, browser QA, a map of every screen and a polish
+audit. Doc changes the owner approved: the #239 and #240 plans moved to `archive/` (both merged, #245 and #247) with
+their links; `designs.md` says both are in `develop`; `roadmap.md` drops the "three feats" item (collection and wrap
+shipped in 1.9.0) and keeps trayectoria (#170) as **parked by the owner**; README's scripts table gains `npx tsc
+--noEmit`, `demo-personas.mjs` and `measure-api-calls.js`; a short `AGENTS.md` points Codex to `CLAUDE.md` and the
+docs index (`next dev` appends its managed block there, expected).
+**Why** — #246: know what is covered before planning new fixes or design work.
+**Decisions** — signed-in screens were not looked at in a browser: no local Postgres or Docker, and pre's database
+is a copy of real data, which the issue rules out. The owner chose to cover them from code, tests and earlier canvases
+(option A). The QA server ran with an unreachable database and no platform keys. No code changed.
+**Open** — no issues were opened; the backlog is the owner's to file. Top items: login reports a database outage as
+wrong credentials (`authOptions.ts` throws, `LoginUserForm` maps every error to `invalidCredentials`); light themes
+fail AA on level colours (3.4–3.9:1, not in `themes.test.ts`) and on the accent over its tint on `--bg-main` (4.02:1;
+the test only checks `--bg-card`); `/authPage` puts the form below the fold at 760×360 and 800×450 (no `short:`).
+Also: an undo toast lasts 4 s (`useGroupPage.ts:205`); pins appear in two places (evidence for #242); axe findings on
+the landing (label in name, scroll regions without focus, two navs with one name) and no `<main>` on the auth pages;
+65 route answers carry a sentence, not a code; `CLAUDE.md` and `accounts.md` miss `admin/unlock` as the second
+`requireAdminRole()` exception; README does not mention the annual wrap; `roadmap.md` does not have #244's order yet.
+Not done here: a fixture environment for signed-in QA (the main blocker), Firefox, real touch. #170 still shows as
+closed on GitHub, and #244's table still has #240 as todo.
+**Watch out** — `npm run lint` in a checkout with `.playwright-mcp/` or `.audit/` fails on those folders (eslint
+ignores neither); CI is clean. `package-lock.json` still says 1.8.4: the pre-commit hook only syncs `package.json`.
 
 ---
 
 ## 2026-12-17 — Game page: achievements mosaic, screenshots at their size, missables block (`feat/240-game-mosaic-images-missables`)
 
-**Did** — #240 ([plan](game-page-mosaic-plan.md), canvas in [designs](designs.md)). The achievements card of the four
+**Did** — #240 ([plan](archive/game-page-mosaic-plan.md), canvas in [designs](designs.md)). The achievements card of the four
 game pages gets a table / mosaic switch (`AchievementViewToggle`, at the end of the toolbar, stored per browser as
 `game-achievement-layout`, table by default). The mosaic is the platform's own grid adapter, called by the shell
 through a `mosaic` render prop with `BadgeGridOverrides` (`onSelect`, `figure`, `sections`, `anchor`,
@@ -103,7 +127,7 @@ adapter turns off PSN's DLC folds and RA's missable note (the shell supplies its
 
 ## 2026-12-17 — Home overview: four figures, the heatmap by width, the pills hover, a lost session (`feat/239-home-overview`)
 
-**Did** — #239 ([plan](home-overview-239-plan.md)). `MainPageProfileRa` centres the connect link in the whole empty column.
+**Did** — #239 ([plan](archive/home-overview-239-plan.md)). `MainPageProfileRa` centres the connect link in the whole empty column.
 `MainPageCharts` and the home skeleton lost the title and its placeholder. The library's game calendar shares the new
 heatmap sizing. The pressable `Figure` row is on `/design`. In `authOptions.ts`, the browser's `session` callback uses
 only `sessionFromToken`. The server logs a failed RA key read and keeps the session without the key.

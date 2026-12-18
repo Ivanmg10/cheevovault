@@ -200,8 +200,11 @@ for f in migrations/*.sql; do psql "$DATABASE_URL" -f "$f"; done
 | `npm run dev:mock` | Local dev server with fake accounts, platform fixtures and disposable PGlite |
 | `npm test` | Jest |
 | `npm run lint` | ESLint (`react-hooks/set-state-in-effect` is an error) |
+| `npx tsc --noEmit` | Type check (CI runs it before lint) |
 | `npm run build` | Production build |
 | `node scripts/demo-rankings.mjs seed --follower=<you>` | Demo users with points and full Steam/PSN profiles, for trying the rankings and public profiles. **Preview database only** (refuses otherwise); `clear` removes them |
+| `scripts/demo-personas.mjs` | The demo users that `demo-rankings.mjs` seeds, one by one (data only, not run on its own) |
+| `scripts/measure-api-calls.js` | Run through Playwright `run-code`: the /api calls each main route makes on a full load, before and after a change (`docs/performance.md`) |
 
 ## Project layout
 
