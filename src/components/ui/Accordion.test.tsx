@@ -1,6 +1,32 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import AccordionItem from './Accordion'
 
+test('accent keeps the plus disc, thin ring and left bar', () => {
+  const { container } = render(<AccordionItem title="Q">A</AccordionItem>)
+  const root = container.firstElementChild!
+  expect(root).toHaveClass('ring-1')
+  expect(root.querySelector(':scope > .bg-accent')).toBeInTheDocument()
+  const plus = screen.getByTestId('IconPlus')
+  fireEvent.click(screen.getByRole('button'))
+  expect(plus.parentElement).toHaveClass('rotate-45', 'bg-accent')
+  expect(root).toHaveClass('shadow-lg')
+})
+
+test('danger keeps its two-pixel ring and rotates a chevron without a bar', () => {
+  const { container } = render(<AccordionItem title="Q" tone="danger">A</AccordionItem>)
+  const root = container.firstElementChild!
+  const button = screen.getByRole('button')
+  expect(root).toHaveClass('ring-2', 'ring-danger', 'bg-danger/[0.08]', 'hover:bg-danger/[0.12]')
+  expect(root.querySelector(':scope > .left-0')).toBeNull()
+  expect(screen.queryByTestId('IconPlus')).toBeNull()
+  const chevron = screen.getByTestId('IconChevronDown')
+  expect(chevron.parentElement).not.toHaveClass('rotate-180')
+  fireEvent.click(button)
+  expect(chevron.parentElement).toHaveClass('rotate-180')
+  expect(root).toHaveClass('ring-2', 'ring-danger', 'bg-danger/[0.08]')
+  expect(root).not.toHaveClass('shadow-lg')
+})
+
 test('the answer is in the page while closed, but not reachable', () => {
   render(<AccordionItem title="What is it?">An answer.</AccordionItem>)
   const button = screen.getByRole('button', { name: 'What is it?' })

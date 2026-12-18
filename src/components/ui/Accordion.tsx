@@ -2,25 +2,33 @@
 
 import { useId, useState, type ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { IconPlus } from '@tabler/icons-react'
+import { IconChevronDown, IconPlus } from '@tabler/icons-react'
 
 const EASE = [0.4, 0, 0.2, 1] as const
 
 /** Its colour: the accent (a question), or danger (a warning folded away, such as the missables of a game). */
 const TONE = {
   accent: {
+    ring: 'ring-1',
     open: 'bg-bg-card ring-accent/40 shadow-lg shadow-accent/10',
     closed: 'bg-bg-card/60 ring-ink/[0.06] hover:bg-bg-card hover:ring-ink/15',
     bar: 'bg-accent',
-    plus: 'bg-accent text-bg-main',
+    Icon: IconPlus,
+    size: 16,
+    controlOpen: 'bg-accent text-bg-main rotate-45',
+    controlClosed: 'bg-bg-main ring-1 ring-ink/10 text-text-secondary',
     index: 'text-accent',
     focus: 'focus-visible:ring-accent/70',
   },
   danger: {
-    open: 'bg-bg-card ring-danger/40 shadow-lg shadow-danger/10',
-    closed: 'bg-danger/[0.07] ring-danger/25 hover:bg-danger/10 hover:ring-danger/40',
-    bar: 'bg-danger',
-    plus: 'bg-danger text-bg-main',
+    ring: 'ring-2 ring-danger bg-danger/[0.08]',
+    open: '',
+    closed: 'hover:bg-danger/[0.12]',
+    bar: null,
+    Icon: IconChevronDown,
+    size: 18,
+    controlOpen: 'text-danger ring-1 ring-danger/45 rotate-180',
+    controlClosed: 'text-danger ring-1 ring-danger/45',
     index: 'text-danger',
     focus: 'focus-visible:ring-danger/70',
   },
@@ -75,9 +83,11 @@ export default function AccordionItem({
   return (
     <div
       id={rootId}
-      className={`relative overflow-hidden rounded-card ring-1 transition-[background-color,box-shadow] duration-300 ${open ? t.open : t.closed} ${className}`}
+      className={`relative overflow-hidden rounded-card ${t.ring} transition-[background-color,box-shadow] duration-300 ${open ? t.open : t.closed} ${className}`}
     >
-      <div aria-hidden="true" className={`absolute left-0 inset-y-0 w-1 ${t.bar} transition-transform duration-300 origin-top ${open ? 'scale-y-100' : 'scale-y-0'}`} />
+      {t.bar && (
+        <div aria-hidden="true" className={`absolute left-0 inset-y-0 w-1 ${t.bar} transition-transform duration-300 origin-top ${open ? 'scale-y-100' : 'scale-y-0'}`} />
+      )}
       <h3>
         <button
           type="button"
@@ -95,10 +105,10 @@ export default function AccordionItem({
           <span
             aria-hidden="true"
             className={`shrink-0 grid place-items-center size-8 rounded-full transition-all duration-300 ${
-              open ? `${t.plus} rotate-45` : 'bg-bg-main ring-1 ring-ink/10 text-text-secondary'
+              open ? t.controlOpen : t.controlClosed
             }`}
           >
-            <IconPlus size={16} />
+            <t.Icon size={t.size} />
           </span>
         </button>
       </h3>

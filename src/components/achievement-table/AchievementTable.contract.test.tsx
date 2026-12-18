@@ -358,6 +358,19 @@ describe.each(PLATFORMS.filter((p) => p.hasNotice))('$name, the missables panel 
   const toggle = () => screen.getByRole('button', { name: /Missable.*1/ })
   const body = () => document.getElementById(toggle().getAttribute('aria-controls')!)!
 
+  test('previews each unearned missable decoratively only while closed', () => {
+    p.render([...SPECS, { title: 'Another', noticed: true }])
+    const head = screen.getByRole('button', { name: /Missable.*2/ })
+    const icons = head.querySelectorAll('img')
+    expect(icons).toHaveLength(2)
+    icons.forEach((icon) => {
+      expect(icon).toHaveAttribute('alt', '')
+      expect(icon.closest('[aria-hidden="true"]')).toBeInTheDocument()
+    })
+    fireEvent.click(head)
+    expect(head.querySelector('img')).toBeNull()
+  })
+
   test('lists only unearned missables above the table and opens the detail', async () => {
     p.render(SPECS)
     expect(toggle().compareDocumentPosition(table()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -367,6 +380,7 @@ describe.each(PLATFORMS.filter((p) => p.hasNotice))('$name, the missables panel 
     fireEvent.click(toggle())
     expect(toggle()).toHaveAttribute('aria-expanded', 'true')
     expect(body()).not.toHaveAttribute('inert')
+    expect(within(body()).getByRole('list')).toHaveClass('grid-cols-1')
     const card = within(body()).getByRole('button')
     expect(card).toHaveTextContent('Lose me text')
     expect(card).toHaveTextContent('5 pts')
