@@ -4,7 +4,7 @@ const password = '1234'
 const rankingNames = ['spex_guy', 'ratman', 'bluesoul', 'lunapixel', 'trophywolf', 'cartucho88', 'pumpernickel', 'akane_rx']
 const personas = [
   ['nuevo', 'Welcome (/authPage?next=/welcome)'],
-  ['completo', 'Admin, /design, RA, Steam, verified PSN, Xbox, groups and streak'],
+  ['ivanxmarine', 'Admin, /design, RA, Steam, verified PSN, Xbox, groups and streak'],
   ['vacio', 'Empty libraries'],
   ['fallos', 'RA 500, Steam 503, PSN pending'],
   ['amigo', 'Public profile and rankings'],
@@ -15,11 +15,11 @@ const personas = [
   const hasRa = linked || (rank >= 0 && rank % 3 !== 0)
   const hasSteam = linked || (rank >= 0 && rank % 3 !== 1)
   return {
-    username, shows, password,
+    username, shows, password: username === 'ivanxmarine' ? 'marine2001' : password,
     key: hasRa ? 'key_' + username : null,
     steam: hasSteam ? String(90000000000000001n + BigInt(index)) : null,
     psn: index > 0 && index < 4 ? String(80000000000000001n + BigInt(index)) : null,
-    xbox: username === 'completo' ? '9000000000000006' : null,
+    xbox: username === 'ivanxmarine' ? '9000000000000006' : null,
   }
 })
 

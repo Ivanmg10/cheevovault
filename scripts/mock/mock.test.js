@@ -27,7 +27,7 @@ test('fresh schema, credentials, avatars and the six most recent games in the re
   const { toXboxGame, merge360Achievements } = require('../../src/utils/xboxMappers')
   const fetch = require('./network.js').mockFetch(jest.fn(), jest.fn())
   const read = async url => (await fetch('https://' + url)).json()
-  const ra = await read('retroachievements.org/API/API_GetUserRecentlyPlayedGames.php?u=completo')
+  const ra = await read('retroachievements.org/API/API_GetUserRecentlyPlayedGames.php?u=ivanxmarine')
   const steam = await read('api.steampowered.com/IPlayerService/GetOwnedGames/v1/?steamid=90000000000000002')
   const xbox = await read('api.xbl.io/v2/titles/9000000000000006')
   const feed = mergeRecentFeeds(ra, steam.response.games.map(toSteamGameProgress), 6, psn, xbox.content.titles.map(toXboxGame))

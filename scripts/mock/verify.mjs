@@ -21,12 +21,12 @@ try {
   await writeFile(raPath, 'RIFF1234WEBP')
   const local = platformAvatars(folder)
   const raUrl = '/mock-avatars/platform-ra.webp'
-  assert.equal(local.forUser('ra', 'completo'), raUrl)
+  assert.equal(local.forUser('ra', 'ivanxmarine'), raUrl)
   assert.equal(local.files.get(raUrl), raPath)
   assert.equal(local.forUser('ra', 'amigo'), null)
-  assert.equal(local.forUser('steam', 'completo'), null)
+  assert.equal(local.forUser('steam', 'ivanxmarine'), null)
   // Deliberately swapped extensions: the header decides the MIME type.
-  await writeFile(join(folder, 'completo.jpg'), Buffer.from('89504e470d0a1a0a', 'hex'))
+  await writeFile(join(folder, 'ivanxmarine.jpg'), Buffer.from('89504e470d0a1a0a', 'hex'))
   await writeFile(join(folder, 'spex_guy.webp'), Buffer.from('ffd8ff', 'hex'))
   await writeFile(join(folder, 'amigo.png'), 'RIFF1234WEBP')
   await writeFile(join(folder, 'nuevo.png'), '<svg/>')
@@ -36,9 +36,9 @@ try {
   const { rows } = await db.query('SELECT * FROM users')
   const uploaded = (await db.query('SELECT user_id,mime FROM user_avatars')).rows
   assert.equal(uploaded.length, 3)
-  const mime = { completo: 'image/png', spex_guy: 'image/jpeg', amigo: 'image/webp' }
+  const mime = { ivanxmarine: 'image/png', spex_guy: 'image/jpeg', amigo: 'image/webp' }
   assert.equal(rows.length, 13)
-  assert.deepEqual(rows.filter(u => u.admin).map(u => u.username), ['completo'])
+  assert.deepEqual(rows.filter(u => u.admin).map(u => u.username), ['ivanxmarine'])
   assert.equal(rows.filter(u => u.xboxxuid).length, 1)
   for (const p of accounts.personas) {
     const row = rows.find(u => u.username === p.username)
@@ -47,7 +47,7 @@ try {
       assert.match(row.avatar, new RegExp('^/api/avatar/' + row.id + '-[0-9]+$'))
     } else assert.equal(row.avatar, null)
     assert.ok(row.email_verified_at)
-    assert.ok(await bcrypt.compare('1234', row.password))
+    assert.ok(await bcrypt.compare(p.username === 'ivanxmarine' ? 'marine2001' : '1234', row.password))
     assert.equal(row.raid, p.key)
     assert.equal(row.steamid, p.steam)
     assert.equal(row.psnaccountid, p.psn)
@@ -71,7 +71,7 @@ try {
   const leaders = await db.query(`SELECT u.username, sum(g.points) AS points FROM users u
     JOIN score_games g ON g.user_id = u.id WHERE u.profile_public AND u.show_in_rankings
     AND g.account = CASE g.source WHEN 'ra' THEN u.rausername WHEN 'steam' THEN u.steamid END
-    AND u.username NOT IN ('nuevo','completo','vacio','fallos','amigo') GROUP BY u.id`)
+    AND u.username NOT IN ('nuevo','ivanxmarine','vacio','fallos','amigo') GROUP BY u.id`)
   assert.equal(new Set(leaders.rows.map(r => r.points)).size, 8)
   assert.equal(await count('pinned_achievements'), 4)
   assert.equal(await count('game_groups'), 2)

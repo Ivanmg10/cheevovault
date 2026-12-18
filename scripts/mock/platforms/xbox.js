@@ -38,7 +38,7 @@ function achievements(game, earnedOnly) {
 const ok = content => Response.json({ code: 200, content })
 module.exports = function xboxRouter({ pathname }) {
   if (pathname === '/v2/friends/search') return ok({ profileUsers: [{ id: xuid, settings: [
-    { id: 'Gamertag', value: 'Completo' }, { id: 'Gamerscore', value: '30' },
+    { id: 'Gamertag', value: 'IvanxMarine' }, { id: 'Gamerscore', value: '30' },
     ...(gamerpic ? [{ id: 'GameDisplayPicRaw', value: gamerpic }] : []),
   ] }] })
   if (/^\/v2\/titles\/\d+$/.test(pathname)) return ok({ titles, achievementSummary: { totalAchievementsUnlocked: 3 } })

@@ -20,7 +20,7 @@ function platformAvatars(dir = join(__dirname, 'avatars')) {
     files,
     forUser(source, username) {
       const url = urls[source]
-      return username === 'completo' && files.has(url) ? url : null
+      return username === 'ivanxmarine' && files.has(url) ? url : null
     },
   }
 }

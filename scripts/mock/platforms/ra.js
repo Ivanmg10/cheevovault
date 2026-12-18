@@ -51,7 +51,7 @@ function profile(User, empty) {
 
 module.exports = function raRouter({ pathname, searchParams: q }) {
   const action = pathname.match(/^\/API\/API_Get(\w+)\.php$/)?.[1]
-  const user = q.get('u') ?? personas.find(p => p.key && p.key === q.get('y'))?.username ?? 'completo'
+  const user = q.get('u') ?? personas.find(p => p.key && p.key === q.get('y'))?.username ?? 'ivanxmarine'
   const empty = user === 'vacio'
   const games = empty ? [] : ra
   const game = ra.find(g => g.raId === Number(q.get('g') ?? q.get('i')))

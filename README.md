@@ -126,7 +126,7 @@ skeleton for a minute or two, then the data. The sync runs after PSN traffic and
 ### Run it with fake data
 
 After `npm install`, run `npm run dev:mock` with Node 24. Open
-[the login form](http://localhost:3100/authPage) and use **`1234`** for any account.
+[the login form](http://localhost:3100/authPage) and use **`1234`** for any account (`ivanxmarine`: **`marine2001`**).
 No environment file or platform account is needed. The launcher applies the base schema and
 all migrations to an in-memory PGlite database, seeds it and starts Next.js. Ctrl+C discards
 the session and all edits. Set `MOCK_PORT` (default 3100) or `MOCK_DB_PORT` (54329) to change ports.
@@ -134,14 +134,14 @@ the session and all edits. Set `MOCK_PORT` (default 3100) or `MOCK_DB_PORT` (543
 | Username | What to try |
 |---|---|
 | `nuevo` | [Sign in with the welcome return path](http://localhost:3100/authPage?next=/welcome) for a new account with nothing linked. A normal login returns home. |
-| `completo` | Admin with RA, Steam, verified PSN, Xbox and `/design`. Includes pins, groups, following, streak, collection and Vault Points. Build the preview at `/wrap/<current year>`. |
+| `ivanxmarine` | Admin with RA, Steam, verified PSN, Xbox and `/design`. Includes pins, groups, following, streak, collection and Vault Points. Build the preview at `/wrap/<current year>`. |
 | `vacio` | All three libraries linked and empty |
 | `fallos` | RA 500, Steam 503 and PSN awaiting its first sync |
 | `amigo` | Public RA and Steam profile in following and rankings |
-| `spex_guy`, `ratman` | Public leaderboard profiles followed by `completo` |
+| `spex_guy`, `ratman` | Public leaderboard profiles followed by `ivanxmarine` |
 | `bluesoul`, `lunapixel`, `trophywolf`, `cartucho88`, `pumpernickel`, `akane_rx` | Other public leaderboard profiles with different Vault Points totals |
 
-For `completo`, the six latest games are Sly 2, Knights of the Old Republic II,
+For `ivanxmarine`, the six latest games are Sly 2, Knights of the Old Republic II,
 Pokémon Ruby, Crazy Taxi, Age of Empires II: Definitive Edition and Skate 3, in that order.
 Sly 2 uses the real PS5 game definition and all 35 trophies from
 [the PSN fixture](scripts/mock/fixtures/psn-sly2.json). The player's six unlocks,
@@ -153,7 +153,7 @@ everything in it except `.gitkeep`. To add a CheevoVault avatar, put `<username>
 `<username>.jpg` or `<username>.webp` there and restart. The seed checks the image bytes
 and accepts files up to 512 KiB. Missing or invalid files leave the avatar unset.
 
-For `completo`, you can also add `platform-ra.webp`, `platform-steam.webp`,
+For `ivanxmarine`, you can also add `platform-ra.webp`, `platform-steam.webp`,
 `platform-psn.webp` and `platform-xbox.webp` to that folder. The start copies them to
 `public/mock-avatars/` (ignored by git), so any browser shows them.
 

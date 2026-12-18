@@ -33,10 +33,10 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
-## 2026-12-18 — Mock accounts: short names, password 1234, platform pictures in any browser (`fix/249-mock-accounts`)
+## 2026-12-18 — Mock accounts: short names, own passwords, platform pictures in any browser (`fix/249-mock-accounts`)
 
-**Did** — #249 follow-up. The personas lose the `mock_` prefix (`nuevo`, `completo`, `vacio`, `fallos`, `amigo`) and
-all share the password `1234`, as the owner asked. `start.mjs` copies `completo`'s four platform pictures from
+**Did** — #249 follow-up. The personas lose the `mock_` prefix (`nuevo`, `ivanxmarine`, `vacio`, `fallos`, `amigo`); all use
+the password `1234` but `ivanxmarine` (`marine2001`), and its home is the classic layout, as the owner asked. `start.mjs` copies `ivanxmarine`'s four platform pictures from
 `scripts/mock/avatars/` to `public/mock-avatars/` (gitignored), and the fixtures point at them, so a normal browser shows
 them; before, they were fictional platform URLs only Playwright's `routeArt` answered.
 
@@ -44,8 +44,8 @@ them; before, they were fictional platform URLs only Playwright's `routeArt` ans
 anything, so the mock could not serve it. It now passes a whole `http(s)://` URL as it is (the owner's OK; RA never sends
 one, so production is unchanged), and the RA mock answers `http://localhost:<MOCK_PORT>/mock-avatars/platform-ra.webp`.
 
-**Watch out** — local avatar files follow the names: `completo.webp`, not `mock_completo.webp`. Never use `1234`
-outside the in-memory mock; `fetch-preload.js` still refuses a non-local database.
+**Watch out** — local avatar files follow the names: `ivanxmarine.webp`, not `mock_completo.webp`. These passwords
+exist only in the in-memory mock; `fetch-preload.js` still refuses a non-local database.
 
 ---
 
