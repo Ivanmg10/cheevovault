@@ -1,11 +1,13 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { copyFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { PGlite } from '@electric-sql/pglite'
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket'
 import { schema } from './schema.mjs'
 import { seed } from './seed.mjs'
 import accounts from './personas.js'
+import platformAvatars from './platform-avatars.js'
 
 const here = path => fileURLToPath(new URL(path, import.meta.url))
 function readPort(name, fallback) {
@@ -38,6 +40,8 @@ let listening = false
 try {
   const count = await schema(db)
   await seed(db)
+  await mkdir(here('../../public/mock-avatars'), { recursive: true })
+  for (const [src, file] of platformAvatars.files) await copyFile(file, here('../../public' + src))
   await server.start()
   listening = true
   console.log('[mock]', count, 'migrations, in memory at 127.0.0.1:' + dbPort, url)

@@ -43,7 +43,7 @@ function recent(games) {
 function profile(User, empty) {
   const avatar = forUser('ra', User)
   return {
-    User, ID: 100 + personas.findIndex(p => p.username === User), UserPic: avatar ? new URL(avatar).pathname : '', MemberSince: raDate(360),
+    User, ID: 100 + personas.findIndex(p => p.username === User), UserPic: avatar ? 'http://localhost:' + (process.env.MOCK_PORT ?? 3100) + avatar : '', MemberSince: raDate(360),
     Motto: 'One more level', RichPresenceMsg: empty ? '' : latest[0].title, LastGameID: empty ? null : latest[0].raId,
     TotalPoints: empty ? 0 : 1450, TotalTruePoints: empty ? 0 : 2300, TotalSoftcorePoints: 0,
   }
@@ -51,8 +51,8 @@ function profile(User, empty) {
 
 module.exports = function raRouter({ pathname, searchParams: q }) {
   const action = pathname.match(/^\/API\/API_Get(\w+)\.php$/)?.[1]
-  const user = q.get('u') ?? personas.find(p => p.key && p.key === q.get('y'))?.username ?? 'mock_completo'
-  const empty = user === 'mock_vacio'
+  const user = q.get('u') ?? personas.find(p => p.key && p.key === q.get('y'))?.username ?? 'ivanxmarine'
+  const empty = user === 'vacio'
   const games = empty ? [] : ra
   const game = ra.find(g => g.raId === Number(q.get('g') ?? q.get('i')))
   const page = Results => ({ Results, Count: Results.length, Total: Results.length })
@@ -84,7 +84,7 @@ module.exports = function raRouter({ pathname, searchParams: q }) {
     }),
   }
   if (!Object.hasOwn(routes, action)) return null
-  if (user === 'mock_fallos' || q.get('y') === 'key_mock_fallos') return Response.json({}, { status: 500 })
+  if (user === 'fallos' || q.get('y') === 'key_fallos') return Response.json({}, { status: 500 })
   return Response.json(routes[action]())
 }
 module.exports.profile = profile

@@ -11,9 +11,9 @@ const { secret, personas, rankingNames } = accounts
 const BCRYPT_COST = 12 // src/utils/authValidation.ts
 const json = JSON.stringify
 
-async function addUser(db, p, hash) {
+async function addUser(db, p) {
   const { username, key, steam, psn, xbox } = p
-  const full = username === 'mock_completo'
+  const full = username === 'ivanxmarine'
   // Legacy plaintext key plus the comparison HMAC from src/lib/raKey.ts.
   const keyHash = key && createHmac('sha256', secret + ':ra-key:hash').update(key).digest('hex')
   const { rows } = await db.query(
@@ -21,10 +21,10 @@ async function addUser(db, p, hash) {
        steamid,steamusername,psnaccountid,psnusername,psn_verified_at,xboxxuid,xboxgamertag,
        preferences,score_refreshed_at,created_at,last_seen_at)
      VALUES ($1,$2,$3,now(),$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,now(),$17,now()) RETURNING id`,
-    [username, username + '@example.invalid', hash, !!xbox, key, keyHash, key && username,
-      key && json(router.profile(username, username === 'mock_vacio')), steam, steam && username,
-      psn, psn && username, full ? date(30) : null, xbox, xbox && 'MockCompleto',
-      json(full ? { 'home-layout': 'cover', 'library-layout': 'cards' } : {}), date(username === 'mock_nuevo' ? 0 : 365)])
+    [username, username + '@example.invalid', await bcrypt.hash(p.password, BCRYPT_COST), !!xbox, key, keyHash, key && username,
+      key && json(router.profile(username, username === 'vacio')), steam, steam && username,
+      psn, psn && username, full ? date(30) : null, xbox, xbox && 'IvanxMarine',
+      json(full ? { 'home-layout': 'classic', 'library-layout': 'cards' } : {}), date(username === 'nuevo' ? 0 : 365)])
   return rows[0].id
 }
 
@@ -142,23 +142,22 @@ async function library(db, id) {
 }
 
 export async function seed(db, avatarDir) {
-  const hash = await bcrypt.hash(personas[0].password, BCRYPT_COST)
   const ids = {}
   for (const p of personas) {
-    const id = await addUser(db, p, hash)
+    const id = await addUser(db, p)
     ids[p.username] = id
-    if (p.username === 'mock_completo') {
+    if (p.username === 'ivanxmarine') {
       await snapshot(db, p, psn)
       await activity(db, id, p, [...ra, ...steam, ...psn])
       await library(db, id)
     }
-    if (p.username === 'mock_amigo') await activity(db, id, p, [...ra, ...steam])
-    if (p.username === 'mock_vacio') await snapshot(db, p, [])
+    if (p.username === 'amigo') await activity(db, id, p, [...ra, ...steam])
+    if (p.username === 'vacio') await snapshot(db, p, [])
     const rank = rankingNames.indexOf(p.username)
     if (rank >= 0) await leaderboard(db, id, p, rank)
   }
-  for (const name of ['mock_amigo', ...rankingNames.slice(0, 2)]) {
-    await db.query('INSERT INTO follows(follower_id,followed_id) VALUES ($1,$2)', [ids.mock_completo, ids[name]])
+  for (const name of ['amigo', ...rankingNames.slice(0, 2)]) {
+    await db.query('INSERT INTO follows(follower_id,followed_id) VALUES ($1,$2)', [ids.ivanxmarine, ids[name]])
   }
   await avatars(db, ids, avatarDir)
 }
