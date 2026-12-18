@@ -36,7 +36,7 @@ What to read, and when.
 | [`audits/antislop-v17.md`](audits/antislop-v17.md) | Before any cleanup, refactor or visual change from #77: the whole-project audit (code, visuals, identity), its plan and the owner's open decisions; per-area reports in `audits/antislop-v17/`, the v2 canvas brief in `audits/antislop-canvas-v2-brief.md`. |
 | [`audits/perf-security-apilimits-v17.md`](audits/perf-security-apilimits-v17.md) | The v1.7 performance, security and API-limits audit, with #101's measurements. `audits/78-round-design/` holds the round design's screenshots. |
 | [`brand/`](brand) | The logo's source files. The logo keeps its shape (`CLAUDE.md`). |
-| [`archive/`](archive) | Only for history: finished plans (the welcome, its style steps, Xbox's spike, the UI polish rounds, Steam v2) and the worklog before v1.7.0. Not true any more where they disagree with the docs above. |
+| [`archive/`](archive) | Only for history: finished plans (the welcome, its style steps, Xbox's spike, the UI polish rounds, Steam v2, the home overview #239, the game page mosaic #240) and the worklog before v1.7.0. Not true any more where they disagree with the docs above. |
 
 ## Where a piece of knowledge goes
 

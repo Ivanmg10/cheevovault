@@ -9,10 +9,8 @@ the owner wants to shape before anyone builds them: do not start them on your ow
 - [ ] **A shareable user card** for social networks (the user's wish, 2026-10-23). Concepts on the
       component library's canvas (`docs/designs.md`). Only data that is already public (what
       `profileTeaser` and the showcase show); anything more means changing `/privacy`. Not started.
-- [ ] **Three feats, designs approved (2026-11-21), ready to build when the owner says:** the collection
-      page (#171), trayectoria, the old `/diario` idea (#170), and the annual wrap (#172, wanted before
-      25 December 2026; needs #208, hours played per game and day, first). Each issue says what to build,
-      what it needs and what is left to decide; the canvases are in `docs/designs.md`.
+- [ ] **Trayectoria**, the old `/diario` idea (#170): design approved (2026-11-21, canvas in `docs/designs.md`),
+      **parked by the owner** (2026-12-18), not built. The issue shows as closed, but the work is not done.
 - [ ] **Styles to the user's taste** (the user's wish, 2026-10-23): the user chooses how parts of the
       site look. The first one: the home layout (*Classic*, default, or *Portada*), planned with the
       component library (`docs/ui-library-and-designs-plan.md`).
@@ -45,6 +43,8 @@ the owner wants to shape before anyone builds them: do not start them on your ow
 
 ## Done
 
+- The collection page `/coleccion` (#171) and the annual wrap `/wrap` (#172, with #208's hours per game
+  and day), released in 1.9.0 (2026-12-11).
 - Steam integration (1.0.0); public user profiles (1.4.0).
 - The component library and the record of every design (`ui-library-and-designs-plan.md`, `designs.md`;
   released in 1.7.0).
