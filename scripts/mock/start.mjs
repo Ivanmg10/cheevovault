@@ -41,7 +41,7 @@ try {
   const count = await schema(db)
   await seed(db)
   await mkdir(here('../../public/mock-avatars'), { recursive: true })
-  for (const [src, file] of platformAvatars.files) if (src.startsWith('/')) await copyFile(file, here('../../public' + src))
+  for (const [src, file] of platformAvatars.files) await copyFile(file, here('../../public' + src))
   await server.start()
   listening = true
   console.log('[mock]', count, 'migrations, in memory at 127.0.0.1:' + dbPort, url)

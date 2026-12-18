@@ -1,6 +1,5 @@
 import { fileURLToPath } from 'node:url'
 import manifest from './art/manifest.json' with { type: 'json' }
-import platformAvatars from './platform-avatars.js'
 
 export async function routeArt(context) {
   await context.route('**/*', route => {
@@ -17,8 +16,6 @@ export async function routeArt(context) {
         target = url.searchParams.get('url')
       } else return route.continue()
     }
-    const avatar = platformAvatars.files.get(target)
-    if (avatar) return route.fulfill({ path: avatar, contentType: 'image/webp' })
     const file = manifest[target]
     if (!file) return route.abort('blockedbyclient')
     return route.fulfill({ path: fileURLToPath(new URL('./art/' + file, import.meta.url)), contentType: 'image/webp' })

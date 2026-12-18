@@ -6,6 +6,11 @@ test('an RA path is a picture on RA’s site; none is none', () => {
   expect(raImageUrl(null)).toBeUndefined()
 })
 
+test('a whole URL passes as it is', () => {
+  expect(raImageUrl('http://localhost:3100/mock-avatars/platform-ra.webp')).toBe('http://localhost:3100/mock-avatars/platform-ra.webp')
+  expect(raImageUrl('https://example.com/a.png')).toBe('https://example.com/a.png')
+})
+
 test('a badge, locked or not; none is none', () => {
   expect(raBadgeUrl('123456')).toBe('https://media.retroachievements.org/Badge/123456.png')
   expect(raBadgeUrl('123456_lock')).toBe('https://media.retroachievements.org/Badge/123456_lock.png')

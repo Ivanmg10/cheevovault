@@ -154,9 +154,8 @@ everything in it except `.gitkeep`. To add a CheevoVault avatar, put `<username>
 and accepts files up to 512 KiB. Missing or invalid files leave the avatar unset.
 
 For `completo`, you can also add `platform-ra.webp`, `platform-steam.webp`,
-`platform-psn.webp` and `platform-xbox.webp` to that folder. The start copies the Steam,
-PSN and Xbox ones to `public/mock-avatars/` (ignored by git), so any browser shows them. The
-RA one only shows under Playwright's `routeArt`: the app always asks RA's own host for it.
+`platform-psn.webp` and `platform-xbox.webp` to that folder. The start copies them to
+`public/mock-avatars/` (ignored by git), so any browser shows them.
 
 Both database URLs point to the local socket. Server fetches use fixtures for RA, Steam,
 OpenXBL, IGDB and Twitch. PSN reads stored snapshots. Other external fetches, including

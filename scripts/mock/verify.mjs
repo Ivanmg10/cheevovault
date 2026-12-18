@@ -20,7 +20,7 @@ try {
   const raPath = join(folder, 'platform-ra.webp')
   await writeFile(raPath, 'RIFF1234WEBP')
   const local = platformAvatars(folder)
-  const raUrl = 'https://retroachievements.org/UserPic/completo.png'
+  const raUrl = '/mock-avatars/platform-ra.webp'
   assert.equal(local.forUser('ra', 'completo'), raUrl)
   assert.equal(local.files.get(raUrl), raPath)
   assert.equal(local.forUser('ra', 'amigo'), null)

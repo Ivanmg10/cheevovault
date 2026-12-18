@@ -43,7 +43,7 @@ function recent(games) {
 function profile(User, empty) {
   const avatar = forUser('ra', User)
   return {
-    User, ID: 100 + personas.findIndex(p => p.username === User), UserPic: avatar ? new URL(avatar).pathname : '', MemberSince: raDate(360),
+    User, ID: 100 + personas.findIndex(p => p.username === User), UserPic: avatar ? 'http://localhost:' + (process.env.MOCK_PORT ?? 3100) + avatar : '', MemberSince: raDate(360),
     Motto: 'One more level', RichPresenceMsg: empty ? '' : latest[0].title, LastGameID: empty ? null : latest[0].raId,
     TotalPoints: empty ? 0 : 1450, TotalTruePoints: empty ? 0 : 2300, TotalSoftcorePoints: 0,
   }
