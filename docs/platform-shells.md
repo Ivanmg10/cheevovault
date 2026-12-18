@@ -84,9 +84,15 @@ What an adapter may pass, and nothing else:
 - **The viewer's state from the platform's hooks**: `pins` (the favourites hook), `reveal` (the reveal hook).
   The adapter calls the hooks; the shell never imports a platform hook.
 - **What differs**: `columns` (a column is its head, its cell, its sort and its chip on the phone card),
-  `tags` (beside the name), `notice` (the line that keeps only some), `scopes` (tabs over the table),
+  `tags` (beside the name), `missable` (the achievements still at risk), `scopes` (tabs over the table),
   `detail` (tags and guide name, or `render` for a window of the platform's own), `sortMenu`,
   `keepSecretIcon`.
+- **Mosaic** (#240). The optional `mosaic` slot receives the full filtered list, selection, figure, sections,
+  anchors and highlights for deep links. Each adapter passes it as `grid` to its 56 px badge grid.
+  PSN keeps its DLC tabs. PSN and Xbox share reveal state across views. On devices without hover,
+  the badge eye is hidden so taps open details. Individual reveals remain available on table cards.
+  Both views use the table's detail window and load pins only through the table. The choice stays in this browser
+  under `game-achievement-layout`, defaulting to the table.
 
 A slot is a function of the entry that returns a node. A flag is only for a real, named difference
 (`keepSecretIcon`: Steam shows a secret one's picture). If a second platform would need a new flag,
@@ -99,8 +105,9 @@ The shell must keep these; an adapter carries each one. From the audit (HK, LB) 
 
 - **RA:** hardcore and softcore (ring, the mode under the date in the earned column), points, players and hardcore
   players as columns, the type tags (missable in red, `win_condition` reads "Win"), the missables still to
-  earn in a folded panel above (`MissablePanel` on `Accordion` in the danger tone, `#missables`, opened by the
-  hero's chip; a row opens the same window as the table, no table filter, #167), its own detail window (`AchievementModal`, with comments and unlocks). The pin is
+  earn in a fold above the toolbar (`MissablePanel`, #240), and its own detail window (`AchievementModal`, with
+  comments and unlocks). The fold starts closed. The hero's `#missables` link opens it. Each card gives the title
+  and description one line each and shows both in full on hover or focus if either is cut. The pin is
   last in the row on all four (#129). Its data hooks keep their retry loop (`useRetryingRead`). RA's pictures go through Next's image
   optimizer; the other hosts are `unoptimized`.
 - **Steam:** the library loads in two steps (the recent games first, then the whole library: `SteamGamesDataContext`), secret ones

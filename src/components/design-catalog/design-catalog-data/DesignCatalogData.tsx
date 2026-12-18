@@ -210,6 +210,7 @@ export default function DesignCatalogData() {
         <Compare>
           <ListRow media={<IconDeviceGamepad2 size={20} aria-hidden="true" />} title="Celeste" sub="Steam · 42 %" trailing={<Tag size="sm">PC</Tag>} />
           <ListRow media={<Avatar name="Palmera" size={40} />} title="Palmera" sub="Level 57" />
+          <ListRow look="card" wrap media={<Avatar name={T.steam.hiddenAchievement} size={48} />} title={T.steam.hiddenAchievement} sub={T.steam.hiddenAchievementDesc} />
         </Compare>
       </DesignCatalogPiece>
 

@@ -33,6 +33,42 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-17 — Game page: achievements mosaic, screenshots at their size, missables block (`feat/240-game-mosaic-images-missables`)
+
+**Did** — #240 ([plan](game-page-mosaic-plan.md), canvas in [designs](designs.md)). The achievements card of the four
+game pages gets a table / mosaic switch (`AchievementViewToggle`, at the end of the toolbar, stored per browser as
+`game-achievement-layout`, table by default). The mosaic is the platform's own grid adapter, called by the shell
+through a `mosaic` render prop with `BadgeGridOverrides` (`onSelect`, `figure`, `sections`, `anchor`,
+`highlighted`), so the filters, search, order, the detail window and its pin are the table's. Under "all" it groups
+unearned, then earned, each with a `CountHead`; under each 56 px badge the platform's figure (`mosaicFigure`: RA points
+in hardcore/softcore, Xbox gamerscore, Steam/PSN rarity). The hero's screenshots show at most at their real size,
+centred in their column, without the blurred copy. RA's missables fold above the toolbar with a danger
+`CountHead` and `ListRow look="card"` rows with `MissableCorner`. New library pieces:
+`CountHead`, `MissableCorner`, `ListRow look="card"`, `BadgeGrid` at 56 px with a figure. Texts in the nine languages
+(`gameInfoTable.view*`, `missablesHead`; `missableText` and `plurals.missableCount` removed).
+Polish pilot (owner, 18 Dec): missables fold in version B: light red fill, 2 px border (then muted to `ring-danger/45`, the full red was too bright), chevron, the icons in the closed head; cards fit on phones.
+Polish block 1 (owner, 18 Dec): the 56 px mosaic rows are a grid of 56 px columns spread edge to edge (version A); no empty strip at the right.
+Polish block 2 (owner, 18 Dec): with the mosaic saved, the game page loads as mosaic tiles (as many as the page knows, else 60), version B; compare pages keep the table skeleton.
+**Why** — The owner wanted to see the whole set at a glance as on the home, the small consoles' screenshots were
+upscaled and blurred, and the missables sentence read as AI copy.
+**Decisions** — The owner, on the canvas (v2 row): mosaic B with C's figures, screenshots A centred, missables A2 with
+the mosaic's head and no sentence; table by default, choice local to the browser, same toolbar, a tap opens the detail.
+The lead: group heads reuse `filterUnearned` / `filterEarned`; non-RA earned figures in `text-text-main`; the switch is
+icons-only on a phone; the skeleton stays table-shaped. After the review:
+a deep link (`#trophy-2`) lands on its badge in the mosaic too; the reveal eye over a secret badge is hidden on touch
+screens (`hover:none`), so a tap opens the detail instead of the spoiler (reveal from the table view there); a grid
+driven by the table does not read the pins again.
+**The owner, 2026-12-18** — The missables fold starts closed. The hero's `#missables` link opens it, and closing it
+clears the fragment. Equal-height cards give the title and description one line each. If either is cut, hover or
+keyboard focus shows both in full.
+**Built by** — Codex (tasks 1-3 and the review fixes), OpenCode explored, the lead wrote spec, canvas and brief.
+**Open** — The mosaic has no skeleton of its own (the table's shows while loading). Check on the real screen at 390,
+1280×800, ~800×450 and 2560 px, in Firefox too.
+**Watch out** — `BadgeGrid` with `onSelect` draws no detail of its own: the caller owns it. Passing `grid` to an
+adapter turns off PSN's DLC folds and RA's missable note (the shell supplies its own).
+
+---
+
 ## 2026-12-17 — Home overview: four figures, the heatmap by width, the pills hover, a lost session (`feat/239-home-overview`)
 
 **Did** — #239 ([plan](home-overview-239-plan.md)). `MainPageProfileRa` centres the connect link in the whole empty column.

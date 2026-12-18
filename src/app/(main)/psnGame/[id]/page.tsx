@@ -38,11 +38,11 @@ export default function PsnGamePage() {
   const { details, isLoading: detailsLoading } = usePsnGameDetails(isLinked ? titleId : null)
 
   if (titleId === null) notFound()
-  if (status === 'loading') return <GameInfoSkeleton />
+  if (status === 'loading') return <GameInfoSkeleton followLayout />
   if (!isLinked) return <GamePageNotLinked platform="PlayStation Network" connectLabel={T.psn.connect} />
 
   const game = fullLibrary.find((g) => g.titleId === titleId) ?? null
-  if (!game && libraryLoading) return <GameInfoSkeleton />
+  if (!game && libraryLoading) return <GameInfoSkeleton followLayout />
   if (!game && libraryError) {
     return <GamePageLibraryError title={T.psn.gamesError} reason={T.psn.errors[libraryError]} retryLabel={T.psn.retry} onRetry={refetch} />
   }
@@ -58,6 +58,7 @@ export default function PsnGamePage() {
           actions={trophies.length > 0 && <GameAiExport getSource={() => psnAiSource({ game, trophies, groups, details })} />}
         />
         <GameTableState
+          skeletonCount={game.maxPossible > 0 ? game.maxPossible : undefined}
           isLoading={isLoading}
           failed={Boolean(error)}
           errorText={T.psn.trophiesError}

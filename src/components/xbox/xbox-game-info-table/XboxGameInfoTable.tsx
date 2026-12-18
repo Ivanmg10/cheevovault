@@ -8,6 +8,7 @@ import { useXboxDetailOptions } from '@/hooks/useDetailOptions'
 import { useRevealed } from '@/hooks/useRevealed'
 import { useXboxRevealSecrets } from '@/hooks/useXboxRevealSecrets'
 import { xboxCompareItem } from '@/utils/gameCompare'
+import { XboxAchievementGrid } from '@/components/xbox/xbox-achievement-grid/XboxAchievementGrid'
 import AchievementTable from '@/components/achievement-table/AchievementTable'
 
 /**
@@ -62,6 +63,9 @@ export default function XboxGameInfoTable({
         concealAll: T.xbox.hideSecretAchievements,
       }}
       pins={pins}
+      mosaic={(grid) => (
+        <XboxAchievementGrid achievements={grid.items} gameId={gameId} gameTitle={gameTitle} reveal={reveal} badgeSize={56} grid={grid} />
+      )}
       reveal={reveal}
       columns={[gamerscore]}
       detail={detail}

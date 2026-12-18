@@ -53,3 +53,12 @@ test('a trophy opens with its grade, its DLC and guide links', async () => {
   expect(within(dialog).getByRole('link', { name: en.achievementDetail.psnProfiles })).toHaveAttribute('href', 'https://psnprofiles.com/search/games?q=Bloodborne')
   expect(within(dialog).getByRole('link', { name: en.achievementDetail.youtube }).getAttribute('href')).toContain('DLC%20one')
 })
+
+test('the DLC tabs scope the mosaic without a second DLC fold', () => {
+  render(<PsnGameInfoTable gameId={100} gameTitle="Astro Bot" trophies={WITH_DLC} groups={GROUPS} />)
+  fireEvent.click(screen.getByRole('button', { name: en.gameInfoTable.viewMosaic }))
+  fireEvent.click(screen.getByRole('tab', { name: /Winter Wonder/ }))
+  expect(screen.getByRole('button', { name: /^DLC one/ })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^Base one/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: /Winter Wonder/ })).toBeNull()
+})

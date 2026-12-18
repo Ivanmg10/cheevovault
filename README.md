@@ -28,7 +28,8 @@ Live at [www.cheevovault.com](https://www.cheevovault.com) · pre-production at
     one verified owner per account). Needs `migrations/046`.
 - **Library** — recently played, playing, want to play, completed, all games;
   filters by console/platform, hidden games, pinned games.
-- **Game pages** for each platform — achievement/trophy grid with rarity,
+- **Game pages** for each platform — an achievement table or mosaic, remembered in this browser,
+  with search, filters, rarity, unearned missables on RA,
   progress, hashes (RA), subsets, and an "Ask an AI" export of the game's
   achievements (no account data in it).
 - **Stats & activity** — heatmaps, streaks, best periods (in Vault Points, over your whole history),

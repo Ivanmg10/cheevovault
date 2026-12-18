@@ -16,8 +16,20 @@ const table = (o: Partial<Parameters<typeof GameTableState>[0]> = {}) =>
   )
 
 beforeEach(() => jest.clearAllMocks())
+afterEach(() => localStorage.clear())
 
 describe('GameTableState', () => {
+  test('uses the known count for a saved mosaic', () => {
+    localStorage.setItem('game-achievement-layout', 'mosaic')
+    const { container } = table({ isLoading: true, skeletonCount: 24 })
+    expect(container.querySelectorAll('.w-14.h-14')).toHaveLength(24)
+  })
+
+  test('keeps ten rows without a saved layout even with a known count', () => {
+    const { container } = table({ isLoading: true, skeletonCount: 24 })
+    expect(container.querySelectorAll('.shadow-hairline-b-soft')).toHaveLength(10)
+  })
+
   test('a skeleton while it loads, announced, and nothing else', () => {
     table({ isLoading: true, failed: true, isEmpty: true })
     expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true')
@@ -81,7 +93,9 @@ describe('UserGameCompareBody', () => {
   })
 
   test('while their list loads, a skeleton and not the comparison', () => {
-    body({ isLoading: true })
+    localStorage.setItem('game-achievement-layout', 'mosaic')
+    const { container } = body({ isLoading: true })
+    expect(container.querySelectorAll('.shadow-hairline-b-soft')).toHaveLength(10)
     expect(screen.getByRole('status')).toBeInTheDocument()
     expect(screen.queryByText('comparison')).not.toBeInTheDocument()
   })

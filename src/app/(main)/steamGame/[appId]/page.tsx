@@ -38,14 +38,14 @@ export default function SteamGamePage() {
   const { details, isLoading: detailsLoading } = useSteamGameDetails(isLinked ? appId : null)
 
   if (appId === null) notFound()
-  if (status === 'loading') return <GameInfoSkeleton />
+  if (status === 'loading') return <GameInfoSkeleton followLayout />
   if (!isLinked) return <GamePageNotLinked platform="Steam" connectLabel={T.userData.steamConnect} />
 
   const game = fullLibrary.find((g) => g.id === appId) ?? null
 
   // Nothing to title the page with yet.
   if (!game && !details && (libraryLoading || detailsLoading)) {
-    return <GameInfoSkeleton />
+    return <GameInfoSkeleton followLayout />
   }
 
   const title = game?.title ?? details?.name ?? `App ${appId}`
@@ -76,6 +76,7 @@ export default function SteamGamePage() {
           }
         />
         <GameTableState
+          skeletonCount={game?.achievementsLoaded && game.maxPossible > 0 ? game.maxPossible : undefined}
           isLoading={achievementsLoading}
           failed={Boolean(achievementsError)}
           errorText={T.steam.achievementsError}

@@ -166,3 +166,19 @@ test('no missables left, no warning', async () => {
   expect(screen.queryByText(/Missable left/)).not.toBeInTheDocument()
   jest.useRealTimers()
 })
+
+test('the 56 px grid keeps the missable mark without repeating the count', () => {
+  const props = { total: 1, gameId: 1, gameTitle: 'Game', numDistinctPlayers: 3, grid: {} }
+  const { container, rerender } = render(<AchievementGrid {...props} badgeSize={56} achievements={[]} />)
+  const checkSkeleton = () => {
+    const tile = container.querySelector('.animate-pulse')
+    expect(tile).toHaveClass('w-14', 'h-14')
+    expect(tile?.parentElement).toHaveClass('content-start', 'gap-x-1.5', 'gap-y-2')
+  }
+  checkSkeleton()
+  const missable = { ...unearnedAchievement, Type: 'missable' }
+  rerender(<AchievementGrid {...props} badgeSize={56} achievements={[missable]} />)
+  checkSkeleton()
+  expect(screen.queryByText(/Missable left/)).toBeNull()
+  expect(container.querySelector('button .bg-danger')).toHaveAttribute('aria-hidden', 'true')
+})

@@ -1,3 +1,5 @@
+import type { GameSource } from '@/types/game'
+import { formatRarity } from '@/utils/steamFeed'
 import type { CompareAchievement } from '@/utils/gameCompare'
 import { TROPHY_GRADE_RING } from '@/utils/psnTitles'
 
@@ -45,4 +47,18 @@ export function anchorOf(hash: string): string {
   } catch {
     return ''
   }
+}
+
+export function mosaicFigure(row: CompareAchievement, source: GameSource, lang: string): {
+  text: string
+  tone: 'hardcore' | 'softcore' | 'main' | 'muted'
+} | null {
+  const tone = row.earned ? 'main' : 'muted'
+  if (source === 'ra') {
+    if (row.points == null) return null
+    return { text: row.points.toLocaleString(lang), tone: !row.earned ? 'muted' : row.hardcore ? 'hardcore' : 'softcore' }
+  }
+  if (source === 'xbox') return row.gamerscore == null ? null : { text: row.gamerscore.toLocaleString(lang) + ' G', tone }
+  if (row.rarity == null || Number.isNaN(row.rarity)) return null
+  return { text: formatRarity(row.rarity, lang) + ' %', tone }
 }

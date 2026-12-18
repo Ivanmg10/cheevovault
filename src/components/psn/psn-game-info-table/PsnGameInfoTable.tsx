@@ -10,6 +10,7 @@ import { usePsnRevealHidden } from '@/hooks/usePsnRevealHidden'
 import { usePsnDetailOptions } from '@/hooks/useDetailOptions'
 import { psnCompareItem } from '@/utils/gameCompare'
 import { TROPHY_GRADE_COLOR } from '@/utils/psnTitles'
+import { PsnTrophyGrid } from '@/components/psn/psn-trophy-grid/PsnTrophyGrid'
 import AchievementTable from '@/components/achievement-table/AchievementTable'
 import PsnTrophyGroupTabs from './psn-trophy-group-tabs/PsnTrophyGroupTabs'
 
@@ -62,6 +63,9 @@ export default function PsnGameInfoTable({
         concealAll: T.psn.hideHiddenTrophies,
       }}
       pins={pins}
+      mosaic={(grid) => (
+        <PsnTrophyGrid trophies={grid.items} gameId={gameId} gameTitle={gameTitle} groups={groups} reveal={reveal} badgeSize={56} grid={grid} />
+      )}
       reveal={reveal}
       columns={[grade]}
       scopes={
