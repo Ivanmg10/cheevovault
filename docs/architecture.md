@@ -251,6 +251,8 @@ Scores are worked out ahead of time, not when a page asks (plan and formula:
 
 ## Tooling
 
+- `scripts/mock/` runs Next with an in-memory PGlite database, seeded personas, a server fetch preload and offline Playwright art routes.
+
 - `.githooks/pre-commit` bumps the patch in `src/lib/version.ts` and syncs
   `package.json`; `.githooks/commit-msg` enforces Conventional Commits.
 - `.github/workflows/pr-description.yml` fails a PR whose description leaves a

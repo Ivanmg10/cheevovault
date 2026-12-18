@@ -123,9 +123,67 @@ skeleton for a minute or two, then the data. The sync runs after PSN traffic and
 
   Labels, states, days left, calls, 429s, canary and cooldowns only; 30 reads per 15 minutes per address.
 
+### Run it with fake data
+
+After `npm install`, run `npm run dev:mock` with Node 24. Open
+[the login form](http://localhost:3100/authPage) and use **`mock-password-1`** for any account.
+No environment file or platform account is needed. The launcher applies the base schema and
+all migrations to an in-memory PGlite database, seeds it and starts Next.js. Ctrl+C discards
+the session and all edits. Set `MOCK_PORT` (default 3100) or `MOCK_DB_PORT` (54329) to change ports.
+
+| Username | What to try |
+|---|---|
+| `mock_nuevo` | [Sign in with the welcome return path](http://localhost:3100/authPage?next=/welcome) for a new account with nothing linked. A normal login returns home. |
+| `mock_completo` | Admin with RA, Steam, verified PSN, Xbox and `/design`. Includes pins, groups, following, streak, collection and Vault Points. Build the preview at `/wrap/<current year>`. |
+| `mock_vacio` | All three libraries linked and empty |
+| `mock_fallos` | RA 500, Steam 503 and PSN awaiting its first sync |
+| `mock_amigo` | Public RA and Steam profile in following and rankings |
+| `spex_guy`, `ratman` | Public leaderboard profiles followed by `mock_completo` |
+| `bluesoul`, `lunapixel`, `trophywolf`, `cartucho88`, `pumpernickel`, `akane_rx` | Other public leaderboard profiles with different Vault Points totals |
+
+For `mock_completo`, the six latest games are Sly 2, Knights of the Old Republic II,
+Pokémon Ruby, Crazy Taxi, Age of Empires II: Definitive Edition and Skate 3, in that order.
+Sly 2 uses the real PS5 game definition and all 35 trophies from
+[the PSN fixture](scripts/mock/fixtures/psn-sly2.json). The player's six unlocks,
+playtime and dates are simulated.
+The cover layout puts Sly 2 in the hero and starts the list below it with the next game.
+
+The mock works without `scripts/mock/avatars/`. This folder is local only. Git ignores
+everything in it except `.gitkeep`. To add a CheevoVault avatar, put `<username>.png`,
+`<username>.jpg` or `<username>.webp` there and restart. The seed checks the image bytes
+and accepts files up to 512 KiB. Missing or invalid files leave the avatar unset.
+
+For `mock_completo`, you can also add `platform-ra.webp`, `platform-steam.webp`,
+`platform-psn.webp` and `platform-xbox.webp` to that folder. Playwright's `routeArt`
+serves each available image on the account page and the classic home profile cards.
+These platform URLs are fictional, so the images won't load in a normal browser.
+
+Both database URLs point to the local socket. Server fetches use fixtures for RA, Steam,
+OpenXBL, IGDB and Twitch. PSN reads stored snapshots. Other external fetches, including
+Sony, Resend and Telegram, are blocked. Google Fonts use local fallbacks.
+In a normal browser the unoptimized images still load from public CDNs.
+For offline Playwright audits install the routes **before** opening a page.
+
+```js
+import { routeArt } from './scripts/mock/playwright-art.mjs'
+
+const context = await browser.newContext({ serviceWorkers: 'block' })
+await routeArt(context)
+const page = await context.newPage()
+await page.goto('http://localhost:3100/authPage')
+```
+
+`routeArt` serves the cached images (the fixtures' art and the sign-in's art wall) and aborts other non-local requests, including the local Steam sign-in, which would redirect to Steam. Run
+`node scripts/mock/generate.mjs` to rebuild the landing fixtures,
+`node scripts/mock/generate-steam.mjs` to refresh the two additional Steam achievement lists from public pages and
+`node scripts/mock/fetch-art.mjs` to refresh the art manually from public CDNs.
+
 ### Database
 
-Run every file in [`migrations/`](migrations) in order on a fresh database:
+The `users` table predates [`migrations/`](migrations). A fresh database needs a base
+schema first. [`scripts/mock/base-schema.sql`](scripts/mock/base-schema.sql) was rebuilt
+from the application for the mock only. It is not production DDL. Once the appropriate
+base schema exists, apply the migrations in order.
 
 ```bash
 for f in migrations/*.sql; do psql "$DATABASE_URL" -f "$f"; done
@@ -139,6 +197,7 @@ for f in migrations/*.sql; do psql "$DATABASE_URL" -f "$f"; done
 | Command | What |
 |---|---|
 | `npm run dev` | Dev server (Turbopack) |
+| `npm run dev:mock` | Local dev server with fake accounts, platform fixtures and disposable PGlite |
 | `npm test` | Jest |
 | `npm run lint` | ESLint (`react-hooks/set-state-in-effect` is an error) |
 | `npx tsc --noEmit` | Type check (CI runs it before lint) |
