@@ -1,0 +1,513 @@
+{
+ "source": "pre psn_games/psn_trophies, read-only, 2026-12-18",
+ "game": {
+  "title_id": "NPWR43316_00",
+  "service": "trophy2",
+  "name": "Sly 2: Band of Thieves",
+  "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/9be00721-c964-48ac-9295-817762ccf715.png",
+  "platform": "PS5",
+  "defined": {
+   "gold": 4,
+   "bronze": 14,
+   "silver": 16,
+   "platinum": 1
+  },
+  "has_dlc": false,
+  "groups": {},
+  "languages": [
+   "en-US"
+  ]
+ },
+ "trophies": [
+  {
+   "trophy_id": 0,
+   "type": "platinum",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/4239e64c-fd3a-449f-b3e2-df68a1cd500e.png",
+   "rarity": 9.1,
+   "texts": {
+    "en-US": [
+     "Brotherhood of Thieves",
+     "Unlock all trophies in Sly 2: Band of Thieves."
+    ]
+   }
+  },
+  {
+   "trophy_id": 1,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/0a454a04-6626-4017-b068-0ef616f7a681.png",
+   "rarity": 35.8,
+   "texts": {
+    "en-US": [
+     "Knock Them Out",
+     "Open the vault in Episode 1: The Black Chateau."
+    ]
+   }
+  },
+  {
+   "trophy_id": 2,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/461845a5-27bb-461b-8d43-6fa7d03669a3.png",
+   "rarity": 44.3,
+   "texts": {
+    "en-US": [
+     "Don't You Love When a Plan Comes Together?",
+     "Complete all jobs in Episode 1: The Black Chateau."
+    ]
+   }
+  },
+  {
+   "trophy_id": 3,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/1e707164-c1b3-473d-bd21-19a148e44292.png",
+   "rarity": 28.2,
+   "texts": {
+    "en-US": [
+     "I'm Going Insane",
+     "Open the vault in Episode 2: A Starry Eyed Encounter."
+    ]
+   }
+  },
+  {
+   "trophy_id": 4,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/c3fc6a56-3024-4d06-bcc6-dd69e8d76727.png",
+   "rarity": 36.7,
+   "texts": {
+    "en-US": [
+     "Savor the Moment",
+     "Complete all jobs in Episode 2: A Starry Eyed Encounter."
+    ]
+   }
+  },
+  {
+   "trophy_id": 5,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/4a8eb84b-9e1f-47fe-a29c-f36b7f5b1d34.png",
+   "rarity": 24,
+   "texts": {
+    "en-US": [
+     "It's a Shocker",
+     "Open the vault in Episode 3: The Predator Awakes."
+    ]
+   }
+  },
+  {
+   "trophy_id": 6,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/a5613603-d638-4a3d-ba29-c321cfca35cd.png",
+   "rarity": 30.7,
+   "texts": {
+    "en-US": [
+     "Bollywood Will Have to Wait",
+     "Complete all jobs in Episode 3: The Predator Awakes."
+    ]
+   }
+  },
+  {
+   "trophy_id": 7,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/8bb35301-31f2-4b6e-b66a-423aaa521d70.png",
+   "rarity": 21.2,
+   "texts": {
+    "en-US": [
+     "Go Long",
+     "Open the vault in Episode 4: Jailbreak."
+    ]
+   }
+  },
+  {
+   "trophy_id": 8,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/6282279a-14e7-4157-93f5-13ce464975da.png",
+   "rarity": 27.8,
+   "texts": {
+    "en-US": [
+     "Thank You, Wizard",
+     "Complete all jobs in Episode 4: Jailbreak."
+    ]
+   }
+  },
+  {
+   "trophy_id": 9,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/c8b82929-90b9-4d13-aee1-324f5e581a4b.png",
+   "rarity": 19.9,
+   "texts": {
+    "en-US": [
+     "You're Not You When You're Angry",
+     "Open the vault in Episode 5: A Tangled Web."
+    ]
+   }
+  },
+  {
+   "trophy_id": 10,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/b9557254-908a-4530-9dec-184c3d7bf418.png",
+   "rarity": 25.4,
+   "texts": {
+    "en-US": [
+     "Eye on the Prize",
+     "Complete all jobs in Episode 5: A Tangled Web."
+    ]
+   }
+  },
+  {
+   "trophy_id": 11,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/afe202f6-3ee2-40a0-8d06-c7da08b96b66.png",
+   "rarity": 19.4,
+   "texts": {
+    "en-US": [
+     "It's a Sleeper Hit",
+     "Open the vault in Episode 6: He Who Tames the Iron Horse."
+    ]
+   }
+  },
+  {
+   "trophy_id": 12,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/04bf371b-69c7-4a48-af6d-77433ed63c4a.png",
+   "rarity": 24.1,
+   "texts": {
+    "en-US": [
+     "Heist on Rails",
+     "Complete all jobs in Episode 6: He Who Tames the Iron Horse."
+    ]
+   }
+  },
+  {
+   "trophy_id": 13,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/8d496420-6695-41dc-813f-609d6afe9cdf.png",
+   "rarity": 18.5,
+   "texts": {
+    "en-US": [
+     "Shocking Moves",
+     "Open the vault in Episode 7: Menace in the North, Eh?"
+    ]
+   }
+  },
+  {
+   "trophy_id": 14,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/6a12583a-77c5-4008-a7fc-8139d7159f43.png",
+   "rarity": 22.6,
+   "texts": {
+    "en-US": [
+     "Is This the End of the Cooper Gang?",
+     "Complete all jobs in Episode 7: Menace in the North, Eh?"
+    ]
+   }
+  },
+  {
+   "trophy_id": 15,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/2a549081-c7d2-42f8-9de7-186bb0c127ac.png",
+   "rarity": 16.8,
+   "texts": {
+    "en-US": [
+     "Thievius Sneakius",
+     "Open the vault in Episode 8: Anatomy for Disaster."
+    ]
+   }
+  },
+  {
+   "trophy_id": 16,
+   "type": "gold",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/0eb32779-06a9-4668-b36d-ba5ad9ee8b5a.png",
+   "rarity": 21.1,
+   "texts": {
+    "en-US": [
+     "Victory, but at What Cost?",
+     "Complete all jobs in Episode 8: Anatomy for Disaster."
+    ]
+   }
+  },
+  {
+   "trophy_id": 17,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/eb05300f-781b-4488-aa9e-a80e69797c1d.png",
+   "rarity": 17.1,
+   "texts": {
+    "en-US": [
+     "Let Me Shine You",
+     "Listen to Dimitri's Greasy Sweet remix in Episode 1: The Black Chateau."
+    ]
+   }
+  },
+  {
+   "trophy_id": 18,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/cc90ac40-f66b-44eb-8f2c-8896d11da343.png",
+   "rarity": 40.4,
+   "texts": {
+    "en-US": [
+     "A Monetary Briefing",
+     "Find 10 cash briefcases in Episode 1: The Black Chateau."
+    ]
+   }
+  },
+  {
+   "trophy_id": 19,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/5d7c56dd-1ac3-441d-8223-2ce24fba4cb8.png",
+   "rarity": 10.7,
+   "texts": {
+    "en-US": [
+     "Sky Turtle",
+     "As Bentley, climb to the roof of Rajan's Palace in Episode 2: A Starry Eyed Encounter."
+    ]
+   }
+  },
+  {
+   "trophy_id": 20,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/c8437582-c021-456b-8ff8-f32f5f308154.png",
+   "rarity": 11.4,
+   "texts": {
+    "en-US": [
+     "Honorary Cooper",
+     "As Murray, bring a guard into the Safe House in Episode 2: A Starry Eyed Encounter."
+    ]
+   }
+  },
+  {
+   "trophy_id": 21,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/35ad8057-cfde-4b8a-9e0a-8304fb4ba4b4.png",
+   "rarity": 13.7,
+   "texts": {
+    "en-US": [
+     "Hidden Wealth",
+     "Find 10 unique cash briefcases in Episode 3: The Predator Awakes."
+    ]
+   }
+  },
+  {
+   "trophy_id": 22,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/479d0f3c-98d0-490a-bf43-70eace286f40.png",
+   "rarity": 11.5,
+   "texts": {
+    "en-US": [
+     "Ancient Sentry",
+     "When not in a job, defeat 3 guards with the tower turret in Episode 3: The Predator Awakes."
+    ]
+   }
+  },
+  {
+   "trophy_id": 23,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/d63840f4-5772-4e71-bcfa-5c78791b24e8.png",
+   "rarity": 10.1,
+   "texts": {
+    "en-US": [
+     "Wizard of Chaos",
+     "As Bentley, use a Snooze Bomb, Reduction Bomb, and Health Extractor on the same guard in Episode 4: Jailbreak."
+    ]
+   }
+  },
+  {
+   "trophy_id": 24,
+   "type": "gold",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/3a2d1464-9e0c-40e6-9d57-a8ca8876120f.png",
+   "rarity": 10.6,
+   "texts": {
+    "en-US": [
+     "Gone but Not Forgotten",
+     "Pay respect to a ghost of the past in Episode 5: A Tangled Web."
+    ]
+   }
+  },
+  {
+   "trophy_id": 25,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/5d35156b-cef5-41f9-aa41-24fd33eb76ae.png",
+   "rarity": 12.4,
+   "texts": {
+    "en-US": [
+     "Blind with Rage",
+     "As Sly, with the help of the Rage Bomb, defeat all 5 guards in the vault room without being detected in Episode 5: A Tangled Web."
+    ]
+   }
+  },
+  {
+   "trophy_id": 26,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/d918a39e-4b87-473d-a4d8-4becbf6fd052.png",
+   "rarity": 10.9,
+   "texts": {
+    "en-US": [
+     "Fear \"The Murray\"",
+     "As Murray, defeat a bear without taking damage in Episode 6: He Who Tames the Iron Horse."
+    ]
+   }
+  },
+  {
+   "trophy_id": 27,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/fe17ea9d-e622-4cc4-83a2-5f470800104e.png",
+   "rarity": 11.3,
+   "texts": {
+    "en-US": [
+     "No Resting until I Have Cooper!",
+     "As Sly, throw a Music Box at Carmelita in Episode 6: He Who Tames the Iron Horse."
+    ]
+   }
+  },
+  {
+   "trophy_id": 28,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/ed41e84e-7e72-4e0c-82c2-3b11066d9389.png",
+   "rarity": 18.4,
+   "texts": {
+    "en-US": [
+     "There's Nowhere to Go",
+     "Destroy 5 outhouses in Episode 7: Menace in the North, Eh?"
+    ]
+   }
+  },
+  {
+   "trophy_id": 29,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/dcd1fee3-0497-4ba4-8e9c-8c027d25ddbc.png",
+   "rarity": 15.1,
+   "texts": {
+    "en-US": [
+     "Make Me a Steel Omelet",
+     "Destroy 5 metal eggs in Episode 8: Anatomy for Disaster."
+    ]
+   }
+  },
+  {
+   "trophy_id": 30,
+   "type": "bronze",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/6034fb8c-6c9a-470a-962a-007a662a62b1.png",
+   "rarity": 24.5,
+   "texts": {
+    "en-US": [
+     "One and Done",
+     "As Murray, defeat 5 guards with the Fists of Flame."
+    ]
+   }
+  },
+  {
+   "trophy_id": 31,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/606ca29f-16be-4721-bd89-54ace521f9bd.png",
+   "rarity": 9.8,
+   "texts": {
+    "en-US": [
+     "Attack of the Giant Bentley!",
+     "As Bentley, shrink 4 guards at once."
+    ]
+   }
+  },
+  {
+   "trophy_id": 32,
+   "type": "silver",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/550107d0-e7d7-4e3b-9352-1aa37077f21b.png",
+   "rarity": 18.4,
+   "texts": {
+    "en-US": [
+     "Slyght of Hand",
+     "As Sly, pickpocket 5 pieces of loot without being detected."
+    ]
+   }
+  },
+  {
+   "trophy_id": 33,
+   "type": "gold",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/ac8183ec-74b0-4113-9373-ff16a06c48a1.png",
+   "rarity": 11.7,
+   "texts": {
+    "en-US": [
+     "No Challenge Too Daunting for the Cooper Gang",
+     "Obtain all powerups."
+    ]
+   }
+  },
+  {
+   "trophy_id": 34,
+   "type": "gold",
+   "group_id": "default",
+   "hidden": false,
+   "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR43316_00/75afd341-a7c4-4cda-b5f8-bf10a81310de.png",
+   "rarity": 9.8,
+   "texts": {
+    "en-US": [
+     "Master Thief",
+     "Sell 50 unique pieces of loot."
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,4978 @@
+[
+  {
+    "title": "Assassin's Creed Brotherhood",
+    "source": "psn",
+    "console": "PS4",
+    "trophySet": "NPWR11436_00",
+    "cover": "https://cdn.akamai.steamstatic.com/steam/apps/48190/library_600x900.jpg",
+    "art": "https://cdn.akamai.steamstatic.com/steam/apps/48190/header.jpg",
+    "earned": 51,
+    "total": 51,
+    "hours": 82,
+    "achievements": [
+      {
+        "id": 0,
+        "name": "Julius Caesar",
+        "detail": "Win every trophy.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/DB112A88346BA2F426DF2F32F892253014DB0E29.PNG",
+        "type": "platinum",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 5.9,
+        "texts": {
+          "en-US": [
+            "Julius Caesar",
+            "Win every trophy."
+          ],
+          "es-ES": [
+            "El César",
+            "Conseguir todos los trofeos."
+          ],
+          "de-DE": [
+            "Julius Caesar",
+            "Alle Trophäen gewinnen."
+          ],
+          "fr-FR": [
+            "Jules César",
+            "Remportez tous les trophées."
+          ],
+          "it-IT": [
+            "Giulio Cesare",
+            "Vinci tutti i trofei."
+          ],
+          "ja-JP": [
+            "ジュリアス・シーザー",
+            "全てのトロフィーを入手"
+          ],
+          "pl-PL": [
+            "Juliusz Cezar",
+            "Zdobądź każde z osiągnięć."
+          ],
+          "pt-PT": [
+            "Júlio César",
+            "Ganhe todos os troféus."
+          ],
+          "ru-RU": [
+            "Юлий Цезарь",
+            "Добыть все призы."
+          ]
+        },
+        "days": 25
+      },
+      {
+        "id": 1,
+        "name": "Technical Difficulties",
+        "detail": "Attempt to access DNA Sequence 9 for the first time.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/3A5F931965A67389F7B980A5279DF07241261819.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 93.4,
+        "texts": {
+          "en-US": [
+            "Technical Difficulties",
+            "Attempt to access DNA Sequence 9 for the first time."
+          ],
+          "es-ES": [
+            "Problemas técnicos",
+            "Intentar acceder a la secuencia 9 de ADN por primera vez."
+          ],
+          "de-DE": [
+            "Technische Schwierigkeiten",
+            "Zum ersten Mal versuchen, auf DNA-Sequenz 9 zuzugreifen."
+          ],
+          "fr-FR": [
+            "Hotline",
+            "Tentez d'accéder à la Séquence ADN 9 pour la première fois."
+          ],
+          "it-IT": [
+            "Difficoltà tecniche",
+            "Cerca di accedere alla sequenza genetica 9 per la prima volta."
+          ],
+          "ja-JP": [
+            "技術的な問題により",
+            "DNAシークエンス9にアクセスを試みる"
+          ],
+          "pl-PL": [
+            "Trudności techniczne",
+            "Podejmij próbę uzyskania dostępu do 9. Sekwencji DNA po raz pierwszy."
+          ],
+          "pt-PT": [
+            "Dificuldades Técnicas",
+            "Tente acessar a Sequência de DNA 9 pela primeira vez."
+          ],
+          "ru-RU": [
+            "Технические неполадки",
+            "Впервые попытаться получить доступ к 9-й последовательности ДНК."
+          ]
+        },
+        "days": 210
+      },
+      {
+        "id": 2,
+        "name": "Battle Wounds",
+        "detail": "Complete DNA Sequence 1.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/296DB262E21A468990C5801BB2B38CE63D4D83F6.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 77.5,
+        "texts": {
+          "en-US": [
+            "Battle Wounds",
+            "Complete DNA Sequence 1."
+          ],
+          "es-ES": [
+            "Heridas de batalla",
+            "Completar la secuencia 1 de ADN."
+          ],
+          "de-DE": [
+            "Kriegsverletzung",
+            "DNA-Sequenz 1 beenden."
+          ],
+          "fr-FR": [
+            "Blessures de guerre",
+            "Terminez la séquence ADN 1."
+          ],
+          "it-IT": [
+            "Ferite di guerra",
+            "Termina la sequenza genetica 1."
+          ],
+          "ja-JP": [
+            "戦いの傷",
+            "DNAシークエンス1を完了"
+          ],
+          "pl-PL": [
+            "Rany wojenne",
+            "Skompletuj 1. Sekwencję DNA."
+          ],
+          "pt-PT": [
+            "Feridas de Batalha",
+            "Complete a Sequência de DNA 1."
+          ],
+          "ru-RU": [
+            "Боевые раны",
+            "Пройти последовательность ДНК 1."
+          ]
+        },
+        "days": 206
+      },
+      {
+        "id": 3,
+        "name": "Sanctuary! Sanctuary!",
+        "detail": "Find a secure place to hide and re-enter the Animus.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/4AB59F7AEC6FDE08C85DB421956D75D8750E3590.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 74.1,
+        "texts": {
+          "en-US": [
+            "Sanctuary! Sanctuary!",
+            "Find a secure place to hide and re-enter the Animus."
+          ],
+          "es-ES": [
+            "¡Santuario, santuario!",
+            "Buscar un lugar seguro donde esconderse y volver a entrar en el Animus."
+          ],
+          "de-DE": [
+            "Altarraum! Altarraum!",
+            "Ein sicheres Versteck finden und den Animus wieder betreten."
+          ],
+          "fr-FR": [
+            "Droit d'asile",
+            "Trouvez une nouvelle planque et retournez dans l'Animus."
+          ],
+          "it-IT": [
+            "Tana! Tana!",
+            "Trova un posto sicuro dove nasconderti e rientra nell'Animus."
+          ],
+          "ja-JP": [
+            "聖域の章",
+            "新たなる隠れ家を見つけ、アニムスを再起動する"
+          ],
+          "pl-PL": [
+            "Sanktuarium! Sanktuarium!",
+            "Znajdź nową kryjówkę i wejdź ponownie do Animusa."
+          ],
+          "pt-PT": [
+            "Santuário! Santuário!",
+            "Encontre um lugar seguro para se esconder e voltar ao Animus."
+          ],
+          "ru-RU": [
+            "Спасите! Помогите!",
+            "Найти безопасное укрытие и снова войти в \"Анимус\"."
+          ]
+        },
+        "days": 203
+      },
+      {
+        "id": 4,
+        "name": "Rome in Ruins",
+        "detail": "Complete DNA Sequence 2.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/821319D888E91F5439D2830707A06EA3327B408D.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 66.2,
+        "texts": {
+          "en-US": [
+            "Rome in Ruins",
+            "Complete DNA Sequence 2."
+          ],
+          "es-ES": [
+            "Roma en ruinas",
+            "Completar la secuencia 2 de ADN."
+          ],
+          "de-DE": [
+            "Rom in Ruinen",
+            "DNA-Sequenz 2 beenden."
+          ],
+          "fr-FR": [
+            "Rome, ville ouverte",
+            "Terminez la séquence ADN 2."
+          ],
+          "it-IT": [
+            "Roma in rovina",
+            "Termina la sequenza genetica 2."
+          ],
+          "ja-JP": [
+            "ローマの休日",
+            "DNAシークエンス2を完了"
+          ],
+          "pl-PL": [
+            "Rzym w ruinach",
+            "Skompletuj 2. Sekwencję DNA."
+          ],
+          "pt-PT": [
+            "Roma em Ruínas",
+            "Complete a Sequência de DNA 2."
+          ],
+          "ru-RU": [
+            "Развалины Рима",
+            "Пройти последовательность ДНК 2."
+          ]
+        },
+        "days": 195
+      },
+      {
+        "id": 5,
+        "name": "Fixer-Upper",
+        "detail": "Complete DNA Sequence 3.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/76F6DA24F10DE097070E6DB4F067D05E4925A6F1.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 58.2,
+        "texts": {
+          "en-US": [
+            "Fixer-Upper",
+            "Complete DNA Sequence 3."
+          ],
+          "es-ES": [
+            "Arreglando las cosas",
+            "Completar la secuencia 3 de ADN."
+          ],
+          "de-DE": [
+            "Renovierungsarbeiten",
+            "DNA-Sequenz 3 beenden."
+          ],
+          "fr-FR": [
+            "Remise à neuf",
+            "Terminez la séquence ADN 3."
+          ],
+          "it-IT": [
+            "Investimenti immobiliari",
+            "Termina la sequenza genetica 3."
+          ],
+          "ja-JP": [
+            "ビフォーアフター",
+            "DNAシークエンス3を完了"
+          ],
+          "pl-PL": [
+            "Do remontu",
+            "Skompletuj 3. Sekwencję DNA."
+          ],
+          "pt-PT": [
+            "Mãozinha",
+            "Complete a Sequência de DNA 3."
+          ],
+          "ru-RU": [
+            "Мастер на все руки",
+            "Пройти последовательность ДНК 3."
+          ]
+        },
+        "days": 192
+      },
+      {
+        "id": 6,
+        "name": "Principessa in Another Castello",
+        "detail": "Complete DNA Sequence 4.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/A460A79AF3E951AAF2F8A08BC4FF6EA0A67B8506.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 53.6,
+        "texts": {
+          "en-US": [
+            "Principessa in Another Castello",
+            "Complete DNA Sequence 4."
+          ],
+          "es-ES": [
+            "Princesa de otro castillo",
+            "Completar la secuencia 4 de ADN."
+          ],
+          "de-DE": [
+            "Prinzessin in einer anderen Burg",
+            "DNA-Sequenz 4 beenden."
+          ],
+          "fr-FR": [
+            "Une vie de princesse",
+            "Terminez la séquence ADN 4."
+          ],
+          "it-IT": [
+            "Principessa in un altro castello",
+            "Termina la sequenza genetica 4."
+          ],
+          "ja-JP": [
+            "Thank you EZIO! But princess is…",
+            "DNAシークエンス4を完了"
+          ],
+          "pl-PL": [
+            "Księżniczka w innym Castello",
+            "Skompletuj 4. Sekwencję DNA."
+          ],
+          "pt-PT": [
+            "Principessa em Outro Castelo",
+            "Complete a Sequência de DNA 4."
+          ],
+          "ru-RU": [
+            "Твоя принцесса в другом замке",
+            "Пройти последовательность ДНК 4."
+          ]
+        },
+        "days": 180
+      },
+      {
+        "id": 7,
+        "name": "Fundraiser",
+        "detail": "Complete DNA Sequence 5.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/B72FA4806D463609D8527A9552D512909D948521.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 51.5,
+        "texts": {
+          "en-US": [
+            "Fundraiser",
+            "Complete DNA Sequence 5."
+          ],
+          "es-ES": [
+            "Recogiendo fondos",
+            "Completar la secuencia 5 de ADN."
+          ],
+          "de-DE": [
+            "Spendensammler",
+            "DNA-Sequenz 5 beenden."
+          ],
+          "fr-FR": [
+            "Collecteur de fonds",
+            "Terminez la séquence ADN 5."
+          ],
+          "it-IT": [
+            "Raccolta fondi",
+            "Termina la sequenza genetica 5."
+          ],
+          "ja-JP": [
+            "不良債権処理",
+            "DNAシークエンス5を完了"
+          ],
+          "pl-PL": [
+            "Kolekcjoner",
+            "Skompletuj 5. Sekwencję DNA."
+          ],
+          "pt-PT": [
+            "Levantando Fundos",
+            "Complete a Sequência de DNA 5."
+          ],
+          "ru-RU": [
+            "Сборщик пожертвований",
+            "Пройти последовательность ДНК 5."
+          ]
+        },
+        "days": 177
+      },
+      {
+        "id": 8,
+        "name": "Forget Paris",
+        "detail": "Complete DNA Sequence 6.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/FE6121E056F95BF2865ED968BAEDDE472DB65243.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 49.9,
+        "texts": {
+          "en-US": [
+            "Forget Paris",
+            "Complete DNA Sequence 6."
+          ],
+          "es-ES": [
+            "Olvídate de París",
+            "Completar la secuencia 6 de ADN."
+          ],
+          "de-DE": [
+            "Vergesst Paris",
+            "DNA-Sequenz 6 beenden."
+          ],
+          "fr-FR": [
+            "Au revoir Paris",
+            "Terminez la séquence ADN 6."
+          ],
+          "it-IT": [
+            "Parigi addio",
+            "Termina la sequenza genetica 6."
+          ],
+          "ja-JP": [
+            "ローマのパリジャン",
+            "DNAシークエンス6を完了"
+          ],
+          "pl-PL": [
+            "Zapomnij o Paryżu",
+            "Skompletuj 6. Sekwencję DNA."
+          ],
+          "pt-PT": [
+            "Esqueça Paris",
+            "Complete a Sequência de DNA 6."
+          ],
+          "ru-RU": [
+            "К черту Париж!",
+            "Пройти последовательность ДНК 6."
+          ]
+        },
+        "days": 173
+      },
+      {
+        "id": 9,
+        "name": "Bloody Sunday",
+        "detail": "Complete DNA Sequence 7.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/2ABECDECDFE047626078797C0C49BD0EC9DE90BB.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 47.8,
+        "texts": {
+          "en-US": [
+            "Bloody Sunday",
+            "Complete DNA Sequence 7."
+          ],
+          "es-ES": [
+            "Domingo sangriento",
+            "Completar la secuencia 7 de ADN."
+          ],
+          "de-DE": [
+            "Blutsonntag",
+            "DNA-Sequenz 7 beenden."
+          ],
+          "fr-FR": [
+            "Un dimanche sanglant",
+            "Terminez la séquence ADN 7."
+          ],
+          "it-IT": [
+            "Domenica di sangue",
+            "Termina la sequenza genetica 7."
+          ],
+          "ja-JP": [
+            "血の日曜日",
+            "DNAシークエンス7を完了"
+          ],
+          "pl-PL": [
+            "Krwawa Niedziela",
+            "Skompletuj 7. Sekwencję DNA."
+          ],
+          "pt-PT": [
+            "Domingo Sangrento",
+            "Complete a Sequência de DNA 7."
+          ],
+          "ru-RU": [
+            "Кровавое воскресенье",
+            "Пройти последовательность ДНК 7."
+          ]
+        },
+        "days": 169
+      },
+      {
+        "id": 10,
+        "name": "Vittoria Agli Assassini",
+        "detail": "Complete DNA Sequence 8.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/9C696B4D5D0B3929672A3F87EC4C7AB6803664B4.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 46.2,
+        "texts": {
+          "en-US": [
+            "Vittoria Agli Assassini",
+            "Complete DNA Sequence 8."
+          ],
+          "es-ES": [
+            "Victoria para los Asesinos",
+            "Completar la secuencia 8 de ADN."
+          ],
+          "de-DE": [
+            "Vittoria Agli Assassini",
+            "DNA-Sequenz 8 beenden."
+          ],
+          "fr-FR": [
+            "Vittoria agli Assassini",
+            "Terminez la séquence ADN 8."
+          ],
+          "it-IT": [
+            "Vittoria agli Assassini",
+            "Termina la sequenza genetica 8."
+          ],
+          "ja-JP": [
+            "アサシンに勝利を！",
+            "DNAシークエンス8を完了"
+          ],
+          "pl-PL": [
+            "Vittoria Agli Assassini",
+            "Skompletuj 8. Sekwencję DNA."
+          ],
+          "pt-PT": [
+            "Vittoria Agli Assassini",
+            "Complete a Sequência de DNA 8."
+          ],
+          "ru-RU": [
+            "Vittoria Agli Assassini",
+            "Пройти последовательность ДНК 8."
+          ]
+        },
+        "days": 166
+      },
+      {
+        "id": 11,
+        "name": "Requiescat In Pace",
+        "detail": "Complete DNA Sequence 9.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/7E3992892F6CE6E8CBAAB29575121637F0FADDED.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 46,
+        "texts": {
+          "en-US": [
+            "Requiescat In Pace",
+            "Complete DNA Sequence 9."
+          ],
+          "es-ES": [
+            "Descansa en paz",
+            "Completar la secuencia 9 de ADN."
+          ],
+          "de-DE": [
+            "Requiescat In Pace",
+            "DNA-Sequenz 9 beenden."
+          ],
+          "fr-FR": [
+            "Requiescat In Pace",
+            "Terminez la séquence ADN 9."
+          ],
+          "it-IT": [
+            "Requiescat in pace",
+            "Termina la sequenza genetica 9."
+          ],
+          "ja-JP": [
+            "安らかに眠れ",
+            "DNAシークエンス9を完了"
+          ],
+          "pl-PL": [
+            "Requiescat in Pace",
+            "Skompletuj 9. Sekwencję DNA."
+          ],
+          "pt-PT": [
+            "Requiescat in Pace",
+            "Complete a Sequência de DNA 9."
+          ],
+          "ru-RU": [
+            "Покойся с миром",
+            "Пройти последовательность ДНК 9."
+          ]
+        },
+        "days": 162
+      },
+      {
+        "id": 12,
+        "name": "A Knife to the Heart",
+        "detail": "Secure the Apple of Eden.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/8DE29CDAB27B89CFE74B8BED79CEE5B75EF85511.PNG",
+        "type": "gold",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 36.8,
+        "texts": {
+          "en-US": [
+            "A Knife to the Heart",
+            "Secure the Apple of Eden."
+          ],
+          "es-ES": [
+            "Un cuchillo en el corazón",
+            "Conseguir el Fruto del Edén."
+          ],
+          "de-DE": [
+            "Ein Messer ins Herz",
+            "Den Edenapfel sichern."
+          ],
+          "fr-FR": [
+            "Un coup de couteau en plein cœur",
+            "Emparez-vous de la Pomme d'Éden."
+          ],
+          "it-IT": [
+            "Una lama nel cuore",
+            "Impossessati della Mela dell'Eden."
+          ],
+          "ja-JP": [
+            "心に刺さったナイフ",
+            "エデンの果実を手にする"
+          ],
+          "pl-PL": [
+            "Nóż prosto w serce",
+            "Zdobądź Rajskie Jabłko."
+          ],
+          "pt-PT": [
+            "Faca no Coração",
+            "Obtenha a Maçã do Éden."
+          ],
+          "ru-RU": [
+            "Нож в сердце",
+            "Добыть Яблоко Эдема."
+          ]
+        },
+        "days": 147
+      },
+      {
+        "id": 13,
+        "name": "Perfect Recall",
+        "detail": "Achieve 100% Synchronization in any Sequence other than Sequence 1.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/A128BEC3A8DB109726FEFFED7087D670BA747ABF.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 35.5,
+        "texts": {
+          "en-US": [
+            "Perfect Recall",
+            "Achieve 100% Synchronization in any Sequence other than Sequence 1."
+          ],
+          "es-ES": [
+            "Recuerdo completo",
+            "Lograr el 100% de sincronización en una secuencia que no sea la secuencia 1."
+          ],
+          "de-DE": [
+            "Perfekte Erinnerung",
+            "100 % Synchronisation in einer anderen Sequenz als der ersten erreichen."
+          ],
+          "fr-FR": [
+            "Mémoire infaillible",
+            "Obtenez 100 % de synchronisation dans une séquence autre que la séquence 1."
+          ],
+          "it-IT": [
+            "Rievocazione perfetta",
+            "Ottieni il 100% di sincronizzazione in una sequenza diversa dalla 1."
+          ],
+          "ja-JP": [
+            "記憶鮮明",
+            "シンクロ率100%でシークエンス1以外のシークエンスを完了する"
+          ],
+          "pl-PL": [
+            "Pamięć doskonała",
+            "Osiągnij 100% synchronizacji z sekwencją - poza Sekwencją 1."
+          ],
+          "pt-PT": [
+            "Perfeita Lembrança",
+            "Obtenha 100% de sincronização em qualquer sequência exceto a sequência 1."
+          ],
+          "ru-RU": [
+            "Идеальная память",
+            "Добиться 100-процентной синхронизации в любой последовательности, кроме первой."
+          ]
+        },
+        "days": 140
+      },
+      {
+        "id": 14,
+        "name": "Déjà Vu",
+        "detail": "Replay a Memory.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/77929F7179BD38784581CEFE960F87C55BD4FBB0.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 23,
+        "texts": {
+          "en-US": [
+            "Déjà Vu",
+            "Replay a Memory."
+          ],
+          "es-ES": [
+            "Esto ya lo he visto",
+            "Repetir una memoria."
+          ],
+          "de-DE": [
+            "Déjà-vu",
+            "Eine Erinnerung erneut spielen."
+          ],
+          "fr-FR": [
+            "Un air de déjà-vu",
+            "Relancez une mémoire."
+          ],
+          "it-IT": [
+            "Déjà vu",
+            "Ripeti un ricordo."
+          ],
+          "ja-JP": [
+            "リプレイ復活記念",
+            "メモリーをリプレイする"
+          ],
+          "pl-PL": [
+            "Déjà Vu",
+            "Odtwórz ponownie wspomnienie."
+          ],
+          "pt-PT": [
+            "Déjà vu",
+            "Repita uma memória."
+          ],
+          "ru-RU": [
+            "Дежавю",
+            "Запустить воспоминание заново."
+          ]
+        },
+        "days": 92
+      },
+      {
+        "id": 15,
+        "name": "Undertaker 2.0",
+        "detail": "Discover the Shrine in the Catacombe di Roma.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/8E5A654DE3EC3F47962059C5B8C780BF5D649F3E.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 42,
+        "texts": {
+          "en-US": [
+            "Undertaker 2.0",
+            "Discover the Shrine in the Catacombe di Roma."
+          ],
+          "es-ES": [
+            "En la boca del lobo",
+            "Descubrir el santuario en las catacumbas de Roma."
+          ],
+          "de-DE": [
+            "Totengräber 2.0",
+            "Den Schrein in den Katakomben von Rom entdecken."
+          ],
+          "fr-FR": [
+            "Pompes funèbres",
+            "Découvrez le tombeau dans les catacombes de Rome."
+          ],
+          "it-IT": [
+            "Becchino 2.0",
+            "Scopri il santuario nelle catacombe di Roma."
+          ],
+          "ja-JP": [
+            "続おくりびと",
+            "ローマの地下墓地でロムルス教徒の寺院を見つける"
+          ],
+          "pl-PL": [
+            "Grabarz",
+            "Odkryj kapliczkę w rzymskich katakumbach."
+          ],
+          "pt-PT": [
+            "En la boca del lobo de Brotherhood",
+            "Descubra o santuário nas Catacombe di Roma."
+          ],
+          "ru-RU": [
+            "Гробовщик 2.0",
+            "Найти храм в римских катакомбах."
+          ]
+        },
+        "days": 151
+      },
+      {
+        "id": 16,
+        "name": "Golden Boy",
+        "detail": "Discover the Shrine in the Terme di Traiano.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/137B65F2C53A9A7784C9BA7400703FD6339F5AD3.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 66.7,
+        "texts": {
+          "en-US": [
+            "Golden Boy",
+            "Discover the Shrine in the Terme di Traiano."
+          ],
+          "es-ES": [
+            "El chico de oro",
+            "Descubrir el santuario en las Termas de Trajano."
+          ],
+          "de-DE": [
+            "Goldjunge",
+            "Den Schrein in den Trajansthermen entdecken."
+          ],
+          "fr-FR": [
+            "Le petit baigneur",
+            "Découvrez le tombeau dans les thermes de Trajan."
+          ],
+          "it-IT": [
+            "Ragazzo d'oro",
+            "Scopri il santuario nelle Terme di Traiano."
+          ],
+          "ja-JP": [
+            "ゴールデンボーイ",
+            "トラヤヌス大浴場でロムルス教徒の寺院を見つける"
+          ],
+          "pl-PL": [
+            "Łaziebny",
+            "Odkryj kapliczkę w Łaźni Trajana."
+          ],
+          "pt-PT": [
+            "Garoto de Ouro",
+            "Descubra o santuário nas Termas de Trajano."
+          ],
+          "ru-RU": [
+            "Золотой мальчик",
+            "Найти храм в термах Траяна."
+          ]
+        },
+        "days": 199
+      },
+      {
+        "id": 17,
+        "name": "Gladiator",
+        "detail": "Discover the Shrine in Il Colosseo.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/59290262D6651AA9F88BBE65045332FA0D15721E.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 42.3,
+        "texts": {
+          "en-US": [
+            "Gladiator",
+            "Discover the Shrine in Il Colosseo."
+          ],
+          "es-ES": [
+            "Gladiador",
+            "Descubrir el santuario en el Coliseo."
+          ],
+          "de-DE": [
+            "Gladiator",
+            "Den Schrein im Kolosseum entdecken."
+          ],
+          "fr-FR": [
+            "Gladiateur",
+            "Découvrez le tombeau dans le Colisée."
+          ],
+          "it-IT": [
+            "Gladiatore",
+            "Scopri il santuario nel Colosseo."
+          ],
+          "ja-JP": [
+            "ローマの拳闘士",
+            "コロッセオでロムルス教徒の寺院を見つける"
+          ],
+          "pl-PL": [
+            "Gladiator",
+            "Odkryj kapliczkę w Koloseum."
+          ],
+          "pt-PT": [
+            "Gladiador",
+            "Descubra o santuário no Colosseo."
+          ],
+          "ru-RU": [
+            "Гладиатор",
+            "Найти храм в Колизее."
+          ]
+        },
+        "days": 155
+      },
+      {
+        "id": 18,
+        "name": "Plumber",
+        "detail": "Discover the Shrine in the Cloaca Maxima.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/3DD8975D6E6409BF1C276C1FE0E4E519AD85F3F9.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 28.2,
+        "texts": {
+          "en-US": [
+            "Plumber",
+            "Discover the Shrine in the Cloaca Maxima."
+          ],
+          "es-ES": [
+            "El fontanero",
+            "Descubrir el santuario en la Cloaca Máxima."
+          ],
+          "de-DE": [
+            "Klempner",
+            "Den Schrein in der Cloaca Maxima entdecken."
+          ],
+          "fr-FR": [
+            "Plombier",
+            "Découvrez le tombeau dans la Cloaca Maxima."
+          ],
+          "it-IT": [
+            "Idraulico",
+            "Scopri il santuario nella Cloaca Maxima."
+          ],
+          "ja-JP": [
+            "例の配管工",
+            "クロアカ・マキシマでロムルス教徒の寺院を見つける"
+          ],
+          "pl-PL": [
+            "Hydraulik",
+            "Odkryj kapliczkę w Cloaca Maxima."
+          ],
+          "pt-PT": [
+            "Encanador",
+            "Descubra o santuário na Cloaca Maxima."
+          ],
+          "ru-RU": [
+            "Водопроводчик",
+            "Найти храм в Большой Клоаке."
+          ]
+        },
+        "days": 114
+      },
+      {
+        "id": 19,
+        "name": "One-Man Wrecking Crew",
+        "detail": "Discover the Shrine in Palazzo Laterano.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/AB2CD06C247C63FF25B3B51F616567EA18442F68.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 32.5,
+        "texts": {
+          "en-US": [
+            "One-Man Wrecking Crew",
+            "Discover the Shrine in Palazzo Laterano."
+          ],
+          "es-ES": [
+            "Un equipo que falla",
+            "Descubrir el santuario en el Palacio de Letrán."
+          ],
+          "de-DE": [
+            "Ein-Mann-Abrissfirma",
+            "Den Schrein im Lateranpalast entdecken."
+          ],
+          "fr-FR": [
+            "Visite officielle",
+            "Découvrez le tombeau dans le palais du Latran."
+          ],
+          "it-IT": [
+            "Smantellatore",
+            "Scopri il santuario nel Palazzo Laterano."
+          ],
+          "ja-JP": [
+            "狼教徒大発生中",
+            "ラテラノ宮殿でロムルス教徒の寺院を見つける"
+          ],
+          "pl-PL": [
+            "Człowiek-Demolka",
+            "Odkryj kapliczkę w Pałacu Laterańskim."
+          ],
+          "pt-PT": [
+            "Equipe de Demolição de um Homem Só",
+            "Descubra o santuário no Palácio de Latrão."
+          ],
+          "ru-RU": [
+            "Ликвидатор",
+            "Найти храм в Палаццо-Латерано."
+          ]
+        },
+        "days": 132
+      },
+      {
+        "id": 20,
+        "name": "Amen",
+        "detail": "Discover the Shrine in the Basilica di San Pietro.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/9FFB46D75BE52024FE7D5DAE723D6E6D79DDB50B.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 28.1,
+        "texts": {
+          "en-US": [
+            "Amen",
+            "Discover the Shrine in the Basilica di San Pietro."
+          ],
+          "es-ES": [
+            "Amén",
+            "Descubrir el santuario en la Basílica de San Pedro."
+          ],
+          "de-DE": [
+            "Amen",
+            "Den Schrein in der Basilica di San Pietro entdecken."
+          ],
+          "fr-FR": [
+            "Amen",
+            "Découvrez le tombeau dans la basilique Saint-Pierre."
+          ],
+          "it-IT": [
+            "Amen",
+            "Scopri il santuario nella Basilica di San Pietro."
+          ],
+          "ja-JP": [
+            "アーメン",
+            "旧サン・ピエトロ大聖堂でロムルス教徒の寺院を見つける"
+          ],
+          "pl-PL": [
+            "Amen",
+            "Odkryj kapliczkę w Bazylice św. Piotra."
+          ],
+          "pt-PT": [
+            "Amém",
+            "Descubra o santuário na Basílica de São Pedro."
+          ],
+          "ru-RU": [
+            "Аминь",
+            "Найти храм в базилике св. Петра."
+          ]
+        },
+        "days": 110
+      },
+      {
+        "id": 21,
+        "name": "Bang!",
+        "detail": "Destroy the Machine Gun.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/5E79650A50DDDE9FC25C38A122C2995DBD123211.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 54.2,
+        "texts": {
+          "en-US": [
+            "Bang!",
+            "Destroy the Machine Gun."
+          ],
+          "es-ES": [
+            "Ingenio infernal",
+            "Destruir la ametralladora."
+          ],
+          "de-DE": [
+            "Peng!",
+            "Das Maschinengewehr zerstören."
+          ],
+          "fr-FR": [
+            "Ratatatata !",
+            "Détruisez la mitrailleuse."
+          ],
+          "it-IT": [
+            "Bang!",
+            "Distruggi la mitragliatrice."
+          ],
+          "ja-JP": [
+            "ごめん、ダ・ヴィンチ",
+            "ダ・ヴィンチ設計の機関銃を破壊する"
+          ],
+          "pl-PL": [
+            "Bang!",
+            "Zniszcz karabin maszynowy."
+          ],
+          "pt-PT": [
+            "Bang!",
+            "Destrua a metralhadora."
+          ],
+          "ru-RU": [
+            "Бам!",
+            "Уничтожить пулемет."
+          ]
+        },
+        "days": 184
+      },
+      {
+        "id": 22,
+        "name": "Splash!",
+        "detail": "Destroy the Naval Cannon.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/534402D9F55641215EA1813835BB6B19B69D7177.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 35.8,
+        "texts": {
+          "en-US": [
+            "Splash!",
+            "Destroy the Naval Cannon."
+          ],
+          "es-ES": [
+            "¡Al agua!",
+            "Destruir el cañón naval."
+          ],
+          "de-DE": [
+            "Platsch!",
+            "Die Marine-Kanone zerstören."
+          ],
+          "fr-FR": [
+            "Plouf !",
+            "Détruisez le canon naval."
+          ],
+          "it-IT": [
+            "Splash!",
+            "Distruggi il cannone navale."
+          ],
+          "ja-JP": [
+            "すまん、ダ・ヴィンチ",
+            "ダ・ヴィンチ設計の船舶用兵器を破壊する"
+          ],
+          "pl-PL": [
+            "Chlup!",
+            "Zniszcz armatę."
+          ],
+          "pt-PT": [
+            "Splash!",
+            "Destrua o canhão naval."
+          ],
+          "ru-RU": [
+            "Бульк!",
+            "Уничтожить корабельную пушку."
+          ]
+        },
+        "days": 143
+      },
+      {
+        "id": 23,
+        "name": "Boom!",
+        "detail": "Destroy the Bomber.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/E23417CF09CA76EA56C3839285FB3F3F1AE47BA1.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 31.3,
+        "texts": {
+          "en-US": [
+            "Boom!",
+            "Destroy the Bomber."
+          ],
+          "es-ES": [
+            "¡A cubierto!",
+            "Destruir el bombardero."
+          ],
+          "de-DE": [
+            "Rumms!",
+            "Den Bomber zerstören."
+          ],
+          "fr-FR": [
+            "Badaboum !",
+            "Détruisez le bombardier."
+          ],
+          "it-IT": [
+            "Bum!",
+            "Distruggi la bombarda."
+          ],
+          "ja-JP": [
+            "悪いな、ダ・ヴィンチ",
+            "ダ・ヴィンチ設計の爆撃飛行機を破壊する"
+          ],
+          "pl-PL": [
+            "Bum!",
+            "Zniszcz machinę latającą."
+          ],
+          "pt-PT": [
+            "Bum!",
+            "Destrua o bombardeiro."
+          ],
+          "ru-RU": [
+            "Бум!",
+            "Уничтожить Бомбардировщик."
+          ]
+        },
+        "days": 125
+      },
+      {
+        "id": 24,
+        "name": "Kaboom!",
+        "detail": "Destroy the Tank.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/387DED3EFBE4A8509406B3C758F376214BEF1253.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 31.8,
+        "texts": {
+          "en-US": [
+            "Kaboom!",
+            "Destroy the Tank."
+          ],
+          "es-ES": [
+            "¡Para, soooo!",
+            "Destruir el carro blindado."
+          ],
+          "de-DE": [
+            "Kawumm!",
+            "Den Panzerwagen zerstören."
+          ],
+          "fr-FR": [
+            "Boum !",
+            "Détruisez le char."
+          ],
+          "it-IT": [
+            "Buuuuum!",
+            "Distruggi il carro armato."
+          ],
+          "ja-JP": [
+            "許せ、ダ・ヴィンチ",
+            "ダ・ヴィンチ設計の戦車を破壊する"
+          ],
+          "pl-PL": [
+            "Pierdut!",
+            "Zniszcz pojazd opancerzony."
+          ],
+          "pt-PT": [
+            "Cabum!",
+            "Destrua o tanque."
+          ],
+          "ru-RU": [
+            "Бабах!",
+            "Уничтожить Танк."
+          ]
+        },
+        "days": 129
+      },
+      {
+        "id": 25,
+        "name": "Home Improvement",
+        "detail": "Renovate 5 buildings in the Antico district.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/1D2A81F3F4B51BC47156C0B2E0690ADA2A0B4196.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 44.9,
+        "texts": {
+          "en-US": [
+            "Home Improvement",
+            "Renovate 5 buildings in the Antico district."
+          ],
+          "es-ES": [
+            "Reformas en casa",
+            "Renovar 5 edificios en el barrio antiguo."
+          ],
+          "de-DE": [
+            "Heimwerkerkönig",
+            "5 Gebäude im Bezirk Antico renovieren."
+          ],
+          "fr-FR": [
+            "Plan d'urbanisme",
+            "Rénovez 5 bâtiments dans le quartier Antico."
+          ],
+          "it-IT": [
+            "Riqualificazione urbana",
+            "Restaura 5 strutture nel distretto del Foro."
+          ],
+          "ja-JP": [
+            "素敵な生活",
+            "旧市街で5つの建物をアップグレード"
+          ],
+          "pl-PL": [
+            "Renowacja",
+            "Odnów 5 budowli w dzielnicy antycznej."
+          ],
+          "pt-PT": [
+            "Melhorias no Lar",
+            "Renove 5 prédios no distrito Antico."
+          ],
+          "ru-RU": [
+            "Домашний ремонт",
+            "Улучшить 5 зданий в районе Антико."
+          ]
+        },
+        "days": 158
+      },
+      {
+        "id": 26,
+        "name": "Tower Offense",
+        "detail": "Burn All Borgia Towers.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/5670F662E35F909F442D4452232B10808FF66F07.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 34,
+        "texts": {
+          "en-US": [
+            "Tower Offense",
+            "Burn All Borgia Towers."
+          ],
+          "es-ES": [
+            "Peón contra torre",
+            "Quemar todas las torres Borgia."
+          ],
+          "de-DE": [
+            "Turm-Offensive",
+            "Alle Borgia-Türme abfackeln."
+          ],
+          "fr-FR": [
+            "Tour à tour",
+            "Incendiez toutes les tours Borgia."
+          ],
+          "it-IT": [
+            "Torrerista",
+            "Incendia tutte le torri dei Borgia."
+          ],
+          "ja-JP": [
+            "ボルジーアの塔",
+            "全てのボルジアの塔を攻略する"
+          ],
+          "pl-PL": [
+            "Podpalacz",
+            "Spal wszystkie wieże Borgiów."
+          ],
+          "pt-PT": [
+            "Ataque à Torre",
+            "Mate todos os capitães dos Bórgia."
+          ],
+          "ru-RU": [
+            "Штурм башен",
+            "Сжечь все башни Борджиа."
+          ]
+        },
+        "days": 136
+      },
+      {
+        "id": 27,
+        "name": "Show Off",
+        "detail": "Complete 10 Guild Challenges.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/33EDE09A6B303A2482CB7D5812C6BEB83B5E46CD.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 24,
+        "texts": {
+          "en-US": [
+            "Show Off",
+            "Complete 10 Guild Challenges."
+          ],
+          "es-ES": [
+            "Demostrar lo que vales",
+            "Completar 10 retos de los gremios."
+          ],
+          "de-DE": [
+            "Auf den Putz hauen",
+            "10 Gilden-Herausforderungen beenden."
+          ],
+          "fr-FR": [
+            "Frimeur",
+            "Terminez 10 défis de Guilde."
+          ],
+          "it-IT": [
+            "Spaccone",
+            "Supera 10 sfide di gilda."
+          ],
+          "ja-JP": [
+            "力の証明",
+            "ギルド・チャレンジを10回クリアする"
+          ],
+          "pl-PL": [
+            "Pokazówka",
+            "Ukończ 10 wyzwań gildii."
+          ],
+          "pt-PT": [
+            "Exibido",
+            "Complete 10 desafios da Guilda."
+          ],
+          "ru-RU": [
+            "Хвастун",
+            "Выполнить 10 заданий гильдий."
+          ]
+        },
+        "days": 95
+      },
+      {
+        "id": 28,
+        "name": " ..   .- --   .- .-.. .. ...- .",
+        "detail": "Solve all of Subject 16’s puzzles.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/70FDA90439E9714E89D02F6CFC2D99699CA6B912.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 9.9,
+        "texts": {
+          "en-US": [
+            " ..   .- --   .- .-.. .. ...- .",
+            "Solve all of Subject 16’s puzzles."
+          ],
+          "es-ES": [
+            "...- .. ...- ---",
+            "Resolver todos los puzles del Sujeto 16."
+          ],
+          "de-DE": [
+            ".. -.-. ....   .-.. . -... .",
+            "Alle Rätsel von Subjekt 16 lösen."
+          ],
+          "fr-FR": [
+            "...- .. ...- .- -. -",
+            "Résolvez toutes les énigmes du Sujet 16."
+          ],
+          "it-IT": [
+            "... --- -. --- ...- .. ...- ---",
+            "Risolvi tutti gli enigmi del Soggetto 16."
+          ],
+          "ja-JP": [
+            "2,5,2",
+            "被検体16号のパズルを全て解読"
+          ],
+          "pl-PL": [
+            " ..   .- --   .- .-.. .. ...- .",
+            "Rozwiąż wszystkie zagadki, które pozostawił Obiekt 16."
+          ],
+          "pt-PT": [
+            " . ... - --- ..- ...- .. ...- ---",
+            "Resolva todos os enigmas do Paciente 16."
+          ],
+          "ru-RU": [
+            ".-.-  ...- .. .-- --- .---",
+            "Решить все загадки Объекта 16."
+          ]
+        },
+        "days": 58
+      },
+      {
+        "id": 29,
+        "name": "Perfectionist",
+        "detail": "Earn 3 gold medals in the Animus Virtual Training Program.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/8DC0B21A8D8C3B022AFA965D09D19254B2D79D56.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 10.4,
+        "texts": {
+          "en-US": [
+            "Perfectionist",
+            "Earn 3 gold medals in the Animus Virtual Training Program."
+          ],
+          "es-ES": [
+            "Perfeccionista",
+            "Ganar 3 medallas de oro en el programa de entrenamiento virtual del Animus."
+          ],
+          "de-DE": [
+            "Perfektionist",
+            "3 Goldmedaillen im virtuellen Animus-Trainingsprogramm gewinnen."
+          ],
+          "fr-FR": [
+            "Perfectionniste",
+            "Remportez 3 médailles d'or dans le programme d'entraînement virtuel de l'Animus."
+          ],
+          "it-IT": [
+            "Perfezionista",
+            "Ottieni 3 medaglie d'oro nel programma di addestramento virtuale dell'Animus."
+          ],
+          "ja-JP": [
+            "完璧主義者",
+            "バーチャルトレーニングで金メダルを3つ取る"
+          ],
+          "pl-PL": [
+            "Perfekcjonista",
+            "Zdobądź 3 złote medale z wirtualnego programu treningowego Animusa."
+          ],
+          "pt-PT": [
+            "Perfeccionista",
+            "Ganhe 3 medalhas de ouro no Programa de Treino Virtual do Animus."
+          ],
+          "ru-RU": [
+            "Перфекционист",
+            "Получить 3 золотых медали в виртуальной программе обучения."
+          ]
+        },
+        "days": 62
+      },
+      {
+        "id": 30,
+        "name": "Brotherhood",
+        "detail": "Recruit 3 Assassins.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/D247ED2B1152BE62CE57F656F031F5CB371CA578.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 55.2,
+        "texts": {
+          "en-US": [
+            "Brotherhood",
+            "Recruit 3 Assassins."
+          ],
+          "es-ES": [
+            "Hermandad",
+            "Reclutar a 3 Asesinos."
+          ],
+          "de-DE": [
+            "Bruderschaft",
+            "3 Assassinen rekrutieren."
+          ],
+          "fr-FR": [
+            "Fraternel",
+            "Recrutez 3 Assassins."
+          ],
+          "it-IT": [
+            "Confraternita",
+            "Recluta 3 Assassini."
+          ],
+          "ja-JP": [
+            "リクルーター",
+            "アサシンを3人スカウトする"
+          ],
+          "pl-PL": [
+            "Bractwo",
+            "Zwerbuj 3 Asasynów."
+          ],
+          "pt-PT": [
+            "Irmandade",
+            "Recrute 3 assassinos."
+          ],
+          "ru-RU": [
+            "Братство",
+            "Набрать трех рекрутов."
+          ]
+        },
+        "days": 188
+      },
+      {
+        "id": 31,
+        "name": "Welcome to the Brotherhood",
+        "detail": "Train a recruit up to the Rank of Assassin.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/BE66B3C487C0FD59B64FCEE6027733388742C69F.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 26.4,
+        "texts": {
+          "en-US": [
+            "Welcome to the Brotherhood",
+            "Train a recruit up to the Rank of Assassin."
+          ],
+          "es-ES": [
+            "Bienvenido a la Hermandad",
+            "Entrenar a un discípulo para que llegue al rango de Asesino."
+          ],
+          "de-DE": [
+            "Willkommen in der Bruderschaft",
+            "Einen Rekruten bis zum Rang Assassine ausbilden."
+          ],
+          "fr-FR": [
+            "Bienvenue dans la Confrérie",
+            "Formez une recrue jusqu'au rang d'Assassin."
+          ],
+          "it-IT": [
+            "Benvenuto nella Confraternita",
+            "Addestra un adepto fino al grado di Assassino."
+          ],
+          "ja-JP": [
+            "新人研修",
+            "弟子を1人アサシン（アサシーノ）のランクになるまで育てる"
+          ],
+          "pl-PL": [
+            "Witamy w Bractwie",
+            "Wyszkol rekruta do rangi Asasyna."
+          ],
+          "pt-PT": [
+            "Bem-vindo à Irmandade",
+            "Treine um recruta até o posto de Assassino."
+          ],
+          "ru-RU": [
+            "Добро пожаловать в Братство",
+            "Сделать из новичка ассасина."
+          ]
+        },
+        "days": 103
+      },
+      {
+        "id": 32,
+        "name": "Capture the Flag",
+        "detail": "Remove All Borgia Flags in Rome.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/566B14030CF2C6CF5672798206D88830D203220D.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 7.1,
+        "texts": {
+          "en-US": [
+            "Capture the Flag",
+            "Remove All Borgia Flags in Rome."
+          ],
+          "es-ES": [
+            "La toma de la bandera",
+            "Retirar todos los estandartes Borgia de Roma."
+          ],
+          "de-DE": [
+            "Fahnenträger",
+            "Alle Borgia-Banner aus Rom entfernen."
+          ],
+          "fr-FR": [
+            "Capture du drapeau",
+            "Retirez tous les drapeaux Borgia dans Rome."
+          ],
+          "it-IT": [
+            "Rubabandiera",
+            "Rimuovi tutte le bandiere dei Borgia da Roma."
+          ],
+          "ja-JP": [
+            "CTF",
+            "ローマで全てのボルジアの旗を取り除く"
+          ],
+          "pl-PL": [
+            "Zdobądź flagę",
+            "Usuń wszystkie flagi Borgiów w Rzymie."
+          ],
+          "pt-PT": [
+            "Capturar a Bandeira",
+            "Remova todas as bandeiras dos Bórgia em Roma."
+          ],
+          "ru-RU": [
+            "Захват флага",
+            "Устранить в Риме все флаги Борджиа."
+          ]
+        },
+        "days": 32
+      },
+      {
+        "id": 33,
+        "name": "In Memoriam",
+        "detail": "Collect All Feathers.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/23635FEBA39A7364066B20B352644E59B2DDFFD0.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 13.6,
+        "texts": {
+          "en-US": [
+            "In Memoriam",
+            "Collect All Feathers."
+          ],
+          "es-ES": [
+            "En memoria",
+            "Recoger todas las plumas."
+          ],
+          "de-DE": [
+            "In Gedenken",
+            "Alle Federn sammeln."
+          ],
+          "fr-FR": [
+            "In memoriam",
+            "Collectez toutes les plumes."
+          ],
+          "it-IT": [
+            "In memoriam",
+            "Raccogli tutte le piume."
+          ],
+          "ja-JP": [
+            "羽根枕完成",
+            "全ての羽を集める"
+          ],
+          "pl-PL": [
+            "In Memoriam",
+            "Zbierz wszystkie pióra."
+          ],
+          "pt-PT": [
+            "In Memoriam",
+            "Colete todas as penas."
+          ],
+          "ru-RU": [
+            "Вечная память",
+            "Собрать все перья."
+          ]
+        },
+        "days": 73
+      },
+      {
+        "id": 34,
+        "name": "Dust to Dust",
+        "detail": "Find 1 Artifact in 2012.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/AB9E72D4B5DC8FE5C956C1EBE8B966038C13C8C0.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 16.6,
+        "texts": {
+          "en-US": [
+            "Dust to Dust",
+            "Find 1 Artifact in 2012."
+          ],
+          "es-ES": [
+            "Polvo al polvo",
+            "Encontrar un artefacto en el año 2012."
+          ],
+          "de-DE": [
+            "Staub zu Staub",
+            "1 Artefakt im Jahr 2012 finden."
+          ],
+          "fr-FR": [
+            "Tu retourneras en poussière",
+            "Trouvez une relique en 2012."
+          ],
+          "it-IT": [
+            "Polvere alla polvere",
+            "Trova 1 manufatto nel 2012."
+          ],
+          "ja-JP": [
+            "ちりはちりに",
+            "現代編(2012年)で秘宝を一つ見つける"
+          ],
+          "pl-PL": [
+            "Z prochu powstałeś…",
+            "Znajdź 1 artefakt w 2012 roku."
+          ],
+          "pt-PT": [
+            "Do Pó ao Pó",
+            "Encontre um artefato em 2012."
+          ],
+          "ru-RU": [
+            "Прах к праху",
+            "Найти 1 артефакт в 2012 году."
+          ]
+        },
+        "days": 81
+      },
+      {
+        "id": 35,
+        "name": "Serial Killer",
+        "detail": "Perform an Execution Streak of 10 kills.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/305476864355D7D15DF019BA88966A1241B867C7.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 28.7,
+        "texts": {
+          "en-US": [
+            "Serial Killer",
+            "Perform an Execution Streak of 10 kills."
+          ],
+          "es-ES": [
+            "Asesino en serie",
+            "Hacer una racha de ejecución de 10 asesinatos."
+          ],
+          "de-DE": [
+            "Serienmörder",
+            "Eine 10er Blitzattentats-Serie erreichen."
+          ],
+          "fr-FR": [
+            "Tueur en série",
+            "Réussissez une Série de 10 exécutions."
+          ],
+          "it-IT": [
+            "Serial killer",
+            "Esegui una serie da 10 esecuzioni."
+          ],
+          "ja-JP": [
+            "シリアルキラー",
+            "エクスキューションストリークを10連させる"
+          ],
+          "pl-PL": [
+            "Seryjny zabójca",
+            "Wykonaj serię 10 likwidacji."
+          ],
+          "pt-PT": [
+            "Assassino em Série",
+            "Mate 10 pessoas com contra-ataque."
+          ],
+          "ru-RU": [
+            "Серийный убийца",
+            "Совершить серию из 10 казней."
+          ]
+        },
+        "days": 121
+      },
+      {
+        "id": 36,
+        "name": "Spring Cleaning",
+        "detail": "Kill a guard with a broom.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/DE28E5FC5FC997A7827F029495636D0B014C72C8.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 10.6,
+        "texts": {
+          "en-US": [
+            "Spring Cleaning",
+            "Kill a guard with a broom."
+          ],
+          "es-ES": [
+            "Limpieza de primavera",
+            "Matar a un guardia con una escoba."
+          ],
+          "de-DE": [
+            "Frühjahrsputz",
+            "Eine Wache mit einem Besen eliminieren."
+          ],
+          "fr-FR": [
+            "Ménage de printemps",
+            "Tuez un garde en utilisant un balai."
+          ],
+          "it-IT": [
+            "Pulizie di primavera",
+            "Uccidi una guardia con una scopa."
+          ],
+          "ja-JP": [
+            "道路清掃アドバンス",
+            "兵を1人、ほうきで倒す"
+          ],
+          "pl-PL": [
+            "Wiosenne porządki",
+            "Zabij strażnika miotłą."
+          ],
+          "pt-PT": [
+            "Limpeza de Primavera",
+            "Mate um guarda com uma vassoura."
+          ],
+          "ru-RU": [
+            "Генеральная уборка",
+            "Убить стражника метлой."
+          ]
+        },
+        "days": 66
+      },
+      {
+        "id": 37,
+        "name": "Your Wish is Granted",
+        "detail": "Throw money in a well.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/84F90068EA3A42B92B6139F379075626E6FAB727.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 13.9,
+        "texts": {
+          "en-US": [
+            "Your Wish is Granted",
+            "Throw money in a well."
+          ],
+          "es-ES": [
+            "Tus deseos son órdenes",
+            "Lanzar dinero en un pozo."
+          ],
+          "de-DE": [
+            "Euer Wunsch wird gewährt",
+            "Geld in einen Brunnen werfen."
+          ],
+          "fr-FR": [
+            "Meilleurs vœux",
+            "Jetez de l'argent dans un puits."
+          ],
+          "it-IT": [
+            "Esprimi un desiderio",
+            "Getta del denaro in un pozzo."
+          ],
+          "ja-JP": [
+            "その願い聞き届けましょう",
+            "願いを込めてお金を井戸に投げ入れる"
+          ],
+          "pl-PL": [
+            "Fortuna kołem się toczy",
+            "Wrzuć pieniądze do studni."
+          ],
+          "pt-PT": [
+            "Seu Desejo é uma Ordem",
+            "Jogue dinheiro em um poço."
+          ],
+          "ru-RU": [
+            "Исполнение желаний",
+            "Бросить деньги в колодец."
+          ]
+        },
+        "days": 77
+      },
+      {
+        "id": 38,
+        "name": "Fly Like an Eagle",
+        "detail": "Jump with the parachute off the top of Castel Sant'Angelo.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/719FB926D2B66031C22CCB1A45754C50ADCD9187.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 9.4,
+        "texts": {
+          "en-US": [
+            "Fly Like an Eagle",
+            "Jump with the parachute off the top of Castel Sant'Angelo."
+          ],
+          "es-ES": [
+            "Como un águila",
+            "Saltar en paracaídas desde lo alto del castillo de San Ángelo."
+          ],
+          "de-DE": [
+            "Wie ein Adler",
+            "Mit dem Fallschirm von der Spitze der Engelsburg springen."
+          ],
+          "fr-FR": [
+            "Vol plané",
+            "Sautez du haut du château Saint-Ange avec un parachute."
+          ],
+          "it-IT": [
+            "Il volo dell'aquila",
+            "Salta col paracadute dalla sommità di Castel Sant'Angelo."
+          ],
+          "ja-JP": [
+            "ダイブもいいけどジャンプもね",
+            "サンタンジェロ城の上からパラシュートを使ってジャンプする"
+          ],
+          "pl-PL": [
+            "Orła cień",
+            "Skocz ze spadochronem ze szczytu Castel Sant'Angelo."
+          ],
+          "pt-PT": [
+            "Voe como uma Águia",
+            "Pule com o paraquedas do topo do CASTELO DE SANTO ANGELO."
+          ],
+          "ru-RU": [
+            "Полет орла",
+            "Прыгнуть с парашютом с вершины замка Сан-Анжело."
+          ]
+        },
+        "days": 55
+      },
+      {
+        "id": 39,
+        "name": "The Gloves Come Off",
+        "detail": "Win the highest bet at the Fights.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/202B2A253C8B923BF9AE39665CBBA27B71F8E9BA.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 9,
+        "texts": {
+          "en-US": [
+            "The Gloves Come Off",
+            "Win the highest bet at the Fights."
+          ],
+          "es-ES": [
+            "Ponte los guantes",
+            "Ganar la mayor apuesta en las luchas."
+          ],
+          "de-DE": [
+            "Ohne Samthandschuhe",
+            "Die höchste Wette bei den Kämpfen gewinnen."
+          ],
+          "fr-FR": [
+            "Gants de boxe",
+            "Remportez la plus forte mise aux combats."
+          ],
+          "it-IT": [
+            "Via i guantoni",
+            "Vinci la scommessa più alta all'arena."
+          ],
+          "ja-JP": [
+            "熱きこぶしに",
+            "闘技場で最高掛金で勝利する"
+          ],
+          "pl-PL": [
+            "Rzucona rękawica",
+            "Wygraj najwyższą stawkę na arenie walk."
+          ],
+          "pt-PT": [
+            "Mostrando as Garras",
+            "Ganhe a aposta mais alta no clube de combate."
+          ],
+          "ru-RU": [
+            "Шутки кончились",
+            "Выиграть самую большую ставку в поединке."
+          ]
+        },
+        "days": 51
+      },
+      {
+        "id": 40,
+        "name": "Mailer Daemon",
+        "detail": "Access your email in 2012.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/211D4AC0A953FD59D91811AD0AABDE7E9B724032.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 28.7,
+        "texts": {
+          "en-US": [
+            "Mailer Daemon",
+            "Access your email in 2012."
+          ],
+          "es-ES": [
+            "Tienes un email",
+            "Acceder a tu correo en el año 2012."
+          ],
+          "de-DE": [
+            "Mailer Daemon",
+            "Im Jahr 2012 auf Ihre Emails zugreifen."
+          ],
+          "fr-FR": [
+            "Bon client",
+            "Accédez à vos e-mails en 2012."
+          ],
+          "it-IT": [
+            "C'è posta per te",
+            "Accedi alla tua e-mail nel 2012."
+          ],
+          "ja-JP": [
+            "Mailer Daemonさんからメールが届いています",
+            "現代編(2012年)でメールにアクセスする"
+          ],
+          "pl-PL": [
+            "Demon pocztowy",
+            "Sprawdź swojego e-maila w 2012 roku."
+          ],
+          "pt-PT": [
+            "Mailer Daemon",
+            "Acesse seu e-mail em 2012."
+          ],
+          "ru-RU": [
+            "Вам письмо",
+            "Открыть в 2012 году электронную почту."
+          ]
+        },
+        "days": 118
+      },
+      {
+        "id": 41,
+        "name": "Strong-Arm",
+        "detail": "Throw a Long Weapon, Heavy Weapon, and Smoke bomb more than 10 m at a guard.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/57A85327A6D0703C59F92C153AF59E441947A8AF.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 7.3,
+        "texts": {
+          "en-US": [
+            "Strong-Arm",
+            "Throw a Long Weapon, Heavy Weapon, and Smoke bomb more than 10 m at a guard."
+          ],
+          "es-ES": [
+            "Brazo fuerte",
+            "Lanzar un arma larga, una pesada y una bomba de humo a un guardia a más de 10 metros."
+          ],
+          "de-DE": [
+            "Starker Arm",
+            "Werfen Sie eine Langwaffe, schwere Waffe und Rauchbombe weiter als 10 m auf eine Wache."
+          ],
+          "fr-FR": [
+            "Lancer puissant",
+            "Lancez une arme d'hast, une arme lourde et une bombe fumigène à plus de 10 m sur un garde."
+          ],
+          "it-IT": [
+            "Fortebraccio",
+            "Lancia un'arma lunga, un'arma pesante e una bomba fumogena a una guardia a oltre 10 metri."
+          ],
+          "ja-JP": [
+            "剛腕自慢",
+            "長い武器、重い武器、煙幕を10メートル以上先にいる兵に投げる"
+          ],
+          "pl-PL": [
+            "Silnoręki",
+            "Ciśnij bronią długą, ciężką i petardą dymną dalej niż na 10 m, mierząc w strażnika."
+          ],
+          "pt-PT": [
+            "Braço Forte",
+            "Atire uma arma longa, arma pesada e bomba de fumaça a mais de 10 metros em um guarda."
+          ],
+          "ru-RU": [
+            "Сильная рука",
+            "Бросить длинное оружие, тяжелое оружие и дымовую шашку в стражника с расстояния в 10 м или дальше."
+          ]
+        },
+        "days": 36
+      },
+      {
+        "id": 42,
+        "name": "High Roller",
+        "detail": "Win 10000 florins playing Hazard.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/0734EBD3049D978F02B069F2AF3FE58C2C909C5A.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 11.1,
+        "texts": {
+          "en-US": [
+            "High Roller",
+            "Win 10000 florins playing Hazard."
+          ],
+          "es-ES": [
+            "El apostador",
+            "Ganar 10000 florines jugando al juego de los \"dados de la suerte\"."
+          ],
+          "de-DE": [
+            "Glücksspieler",
+            "Gewinnen Sie 10.000 Florin beim Würfelspiel Hazard."
+          ],
+          "fr-FR": [
+            "Joueur invétéré",
+            "Gagnez 10 000 florins au Jeu de dés."
+          ],
+          "it-IT": [
+            "Baciato dalla Fortuna",
+            "Vinci 10.000 fiorini ai dadi."
+          ],
+          "ja-JP": [
+            "VIPフロアへどうぞ",
+            "サイコロ勝負で10000フローリン勝つ"
+          ],
+          "pl-PL": [
+            "Hazardzista",
+            "Wygraj 10000f w kości."
+          ],
+          "pt-PT": [
+            "Sorte no Jogo",
+            "Ganhe 10.000 florins jogando Hazard."
+          ],
+          "ru-RU": [
+            "Азартный игрок",
+            "Выиграть в Азар 10000 флоринов."
+          ]
+        },
+        "days": 69
+      },
+      {
+        "id": 43,
+        "name": "il Principe",
+        "detail": "Receive 100% synch in ACB and full synch in all missions of the Da Vinci Disappearance.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/AA29F0E13666B7A6FB8688B78072A9FEBCBD5150.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 6.4,
+        "texts": {
+          "en-US": [
+            "il Principe",
+            "Receive 100% synch in ACB and full synch in all missions of the Da Vinci Disappearance."
+          ],
+          "es-ES": [
+            "El Príncipe",
+            "Conseguir 100% de sincro en ACB y la sincro completa en las misiones de La Desaparición de Da Vinci."
+          ],
+          "de-DE": [
+            "il Principe",
+            "Erreichen Sie 100 % Synchronität in ACB und allen Missionen von Da Vincis Verschwinden."
+          ],
+          "fr-FR": [
+            "Le Prince",
+            "Obtenez 100 % de synchronisation dans ACB et dans La Disparition de Da Vinci."
+          ],
+          "it-IT": [
+            "Il Principe",
+            "Ottieni il 100% di sincronia in ACB e in tutte le missioni di La scomparsa di da Vinci."
+          ],
+          "ja-JP": [
+            "縛りプレイの鬼",
+            "アサシンクリードブラザーフッド本編及び「ダ・ヴィンチ、失踪」シークエンス全てでシンクロ率100%達成"
+          ],
+          "pl-PL": [
+            "il Principe",
+            "Osiągnij 100% synchronizacji w ACB oraz we wszystkich misjach związanych z Porwaniem Da Vinciego."
+          ],
+          "pt-PT": [
+            "Principe",
+            "Receba 100% de sincronização em ACB e sincronização completa em todas as missões do Desaparecimento de Da Vinci."
+          ],
+          "ru-RU": [
+            "il Principe",
+            "Добиться 100% синхронизации в ACB и во всех заданиях дополнения \"Исчезновение да Винчи\"."
+          ]
+        },
+        "days": 29
+      },
+      {
+        "id": 44,
+        "name": "Airstrike",
+        "detail": "Kill 10 guards with a single arrow storm.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/2DAD140EE9703F28B319CBA027227EE2E000E9F7.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 19.5,
+        "texts": {
+          "en-US": [
+            "Airstrike",
+            "Kill 10 guards with a single arrow storm."
+          ],
+          "es-ES": [
+            "Ataque aéreo",
+            "Matar a 10 guardias con una lluvia de flechas."
+          ],
+          "de-DE": [
+            "Luftangriff",
+            "Töten Sie 10 Wachen mit einem einzigen Pfeilhagel."
+          ],
+          "fr-FR": [
+            "Frappe aérienne",
+            "Tuez 10 gardes en un seul déluge de flèches."
+          ],
+          "it-IT": [
+            "Attacco aereo",
+            "Uccidi 10 guardie con una sola tempesta di frecce."
+          ],
+          "ja-JP": [
+            "エアストライク",
+            "一回の矢の嵐で10人の兵を倒す"
+          ],
+          "pl-PL": [
+            "Gniew niebios",
+            "Zlikwiduj 10 strażników jednym deszczem strzał."
+          ],
+          "pt-PT": [
+            "Ataque Aéreo",
+            "Mate 10 guardas com uma só Tempestade de Flechas."
+          ],
+          "ru-RU": [
+            "Обстрел",
+            "Убить 10 стражников одним градом стрел."
+          ]
+        },
+        "days": 88
+      },
+      {
+        "id": 45,
+        "name": "GPS",
+        "detail": "Complete the Da Vinci Disappearance.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/7FBEFFBDEC6B543A241604699EBF1AA55453D1C7.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 26.9,
+        "texts": {
+          "en-US": [
+            "GPS",
+            "Complete the Da Vinci Disappearance."
+          ],
+          "es-ES": [
+            "GPS",
+            "Completar La Desaparición de Da Vinci."
+          ],
+          "de-DE": [
+            "GPS",
+            "Beenden Sie Da Vincis Verschwinden."
+          ],
+          "fr-FR": [
+            "GPS",
+            "Terminez La Disparition de Da Vinci."
+          ],
+          "it-IT": [
+            "GPS",
+            "Completa La scomparsa di da Vinci."
+          ],
+          "ja-JP": [
+            "ダ・ヴィンチ・大ピンチ！",
+            "「ダ・ヴィンチ、失踪」を完了する"
+          ],
+          "pl-PL": [
+            "GPS",
+            "Ukończ dodatek Porwanie Da Vinciego."
+          ],
+          "pt-PT": [
+            "GPS",
+            "Complete o Desaparecimento de Da Vinci."
+          ],
+          "ru-RU": [
+            "GPS",
+            "Пройти дополнение \"Исчезновение да Винчи\"."
+          ]
+        },
+        "days": 106
+      },
+      {
+        "id": 46,
+        "name": "Clowning Around",
+        "detail": "Beat up the 5 thirsty harlequins.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/FF6DC4D751C79DF4A393EBEB484AF7CB142503F0.PNG",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 7.4,
+        "texts": {
+          "en-US": [
+            "Clowning Around",
+            "Beat up the 5 thirsty harlequins."
+          ],
+          "es-ES": [
+            "Hacer el payaso",
+            "Dar una paliza a los 5 arlequines sedientos."
+          ],
+          "de-DE": [
+            "Herumkaspern",
+            "Verprügeln Sie die 5 durstigen Harlekins."
+          ],
+          "fr-FR": [
+            "Des clowns",
+            "Infligez une correction aux 5 arlequins."
+          ],
+          "it-IT": [
+            "Tragicommedia",
+            "Malmena i 5 Arlecchini assetati."
+          ],
+          "ja-JP": [
+            "むしゃくしゃしてやった",
+            "道化師を5人みつけて殴る"
+          ],
+          "pl-PL": [
+            "Sztukmistrz",
+            "Spraw lanie 5 żądnym zabawy arlekinom."
+          ],
+          "pt-PT": [
+            "Fazendo Palhaçadas",
+            "Espanque os 5 arlequins sedentos."
+          ],
+          "ru-RU": [
+            "Шуточки",
+            "Избить 5 арлекинов, которых мучит жажда."
+          ]
+        },
+        "days": 40
+      },
+      {
+        "id": 47,
+        "name": "Special Delivery",
+        "detail": "Double Assassinate from a parachute.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/16327ADC763AD581ABC5C68B0B7BFCA64AFC7179.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 8.9,
+        "texts": {
+          "en-US": [
+            "Special Delivery",
+            "Double Assassinate from a parachute."
+          ],
+          "es-ES": [
+            "Entrega especial",
+            "Hacer un asesinato doble desde un paracaídas."
+          ],
+          "de-DE": [
+            "Sonderzustellung",
+            "Führen Sie ein doppeltes Attentat von einem Fallschirm aus."
+          ],
+          "fr-FR": [
+            "Livraison spéciale",
+            "Exécutez un double assassinat depuis un parachute."
+          ],
+          "it-IT": [
+            "Consegna speciale",
+            "Effettua un doppio assassinio da un paracadute."
+          ],
+          "ja-JP": [
+            "空からのシ者",
+            "パラシュートからダブルアサシン"
+          ],
+          "pl-PL": [
+            "Przesyłka specjalna",
+            "Wykonaj podwójne zabójstwo, korzystając ze spadochronu."
+          ],
+          "pt-PT": [
+            "Entrega Especial",
+            "Faça um assassinato duplo de um paraquedas."
+          ],
+          "ru-RU": [
+            "Спецдоставка",
+            "Совершить двойное убийство, летя на парашюте."
+          ]
+        },
+        "days": 47
+      },
+      {
+        "id": 48,
+        "name": "Grand Theft Dressage",
+        "detail": "Steal 5 horses from their riders, while remaining on horseback.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/9E9DB94F9BB16B42D08A7E8AB757867C33C9C736.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 8.9,
+        "texts": {
+          "en-US": [
+            "Grand Theft Dressage",
+            "Steal 5 horses from their riders, while remaining on horseback."
+          ],
+          "es-ES": [
+            "Grand Theft Caballo",
+            "Robar 5 caballos a sus jinetes mientras cabalgas en el tuyo."
+          ],
+          "de-DE": [
+            "Schwerer Pferdediebstahl",
+            "Stehlen Sie Reitern 5 Pferde, ohne vom Pferd abzusteigen."
+          ],
+          "fr-FR": [
+            "Grand Theft Au trot",
+            "Volez 5 chevaux en désarçonnant leurs cavaliers, et sans poser le pied à terre. "
+          ],
+          "it-IT": [
+            "Grand Theft Dressage",
+            "Ruba 5 cavalli ai loro cavalieri rimanendo in sella."
+          ],
+          "ja-JP": [
+            "グランドセフトホース",
+            "騎乗したまま馬を敵から奪う（5頭連続）"
+          ],
+          "pl-PL": [
+            "Królestwo za konia!",
+            "Ukradnij 5 koni ich właścicielom, samemu działając konno."
+          ],
+          "pt-PT": [
+            "Grand Theft Caballo de Brotherhood",
+            "Roube 5 cavalos de seus cavaleiros enquanto cavalga."
+          ],
+          "ru-RU": [
+            "Великий конокрад",
+            "Украсть 5 лошадей, не вылезая из седла."
+          ]
+        },
+        "days": 44
+      },
+      {
+        "id": 49,
+        "name": "Going Up",
+        "detail": "Kill a guard with the bag that drops from a lift.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/C15EECD9BE7B34FDDF588E90E272F9E0C5DF1DDA.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 24.5,
+        "texts": {
+          "en-US": [
+            "Going Up",
+            "Kill a guard with the bag that drops from a lift."
+          ],
+          "es-ES": [
+            "Hacia arriba",
+            "Matar a un guardia con el saco que cae de una polea."
+          ],
+          "de-DE": [
+            "Aufstieg",
+            "Töten Sie eine Wache mit dem Gegengewicht, das Aufzüge hochzieht."
+          ],
+          "fr-FR": [
+            "On monte !",
+            "Tuez un garde avec le sac d'un palan. "
+          ],
+          "it-IT": [
+            "Estrema gravità",
+            "Uccidi una guardia con un sacco caduto da un montacarichi."
+          ],
+          "ja-JP": [
+            "お袋さん",
+            "昇降機起動時に落ちてくる袋を利用して敵を倒す"
+          ],
+          "pl-PL": [
+            "W górę!",
+            "Zlikwiduj strażnika za pomocą worka, który spada z windy."
+          ],
+          "pt-PT": [
+            "Subindo",
+            "Mate um guarda com um saco largado de um elevador."
+          ],
+          "ru-RU": [
+            "Воздух!",
+            "Убить стражника, уронив на него мешок с подъемника."
+          ]
+        },
+        "days": 99
+      },
+      {
+        "id": 50,
+        "name": "Easy Come, Easy Go",
+        "detail": "Pay 500 florins to an orator, then pickpocket him afterward.",
+        "iconUrl": "https://image.api.playstation.com/trophy/np/NPWR11436_00_00C89B12831B7D5D7ECB16CB8B7AE050E9BA8B8760/32158180216D548BDCCECFADC807056D6A337B5F.PNG",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 16.9,
+        "texts": {
+          "en-US": [
+            "Easy Come, Easy Go",
+            "Pay 500 florins to an orator, then pickpocket him afterward."
+          ],
+          "es-ES": [
+            "Dinero fácil",
+            "Pagar 500 florines a un orador y luego robarle."
+          ],
+          "de-DE": [
+            "Wie gewonnen, so zerronnen",
+            "Zahlen Sie einem Herold 500 Florin und holen Sie sich das Geld per Taschendiebstahl zurück."
+          ],
+          "fr-FR": [
+            "Ça va, ça vient…",
+            "Donnez 500 florins à un orateur, puis reprenez-les en lui faisant les poches."
+          ],
+          "it-IT": [
+            "Soldi facili",
+            "Paga un banditore 500 fiorini e poi borseggialo."
+          ],
+          "ja-JP": [
+            "自転車操業",
+            "先触れに500フローリンの賄賂を渡し、その後スリ取る"
+          ],
+          "pl-PL": [
+            "Łatwo przyszło, łatwo poszło",
+            "Zapłać 500 florenów heroldowi, a następnie okradnij go."
+          ],
+          "pt-PT": [
+            "O que vem fácil vai fácil",
+            "Pague 500 florins para um orador e roube-o logo depois."
+          ],
+          "ru-RU": [
+            "Легко нажил - легко прожил",
+            "Заплатить 500 флоринов глашатаю, а потом обокрасть его."
+          ]
+        },
+        "days": 84
+      }
+    ]
+  },
+  {
+    "title": "God of War Ragnarök",
+    "source": "psn",
+    "console": "PS5",
+    "trophySet": "NPWR22392_00",
+    "cover": "https://cdn.akamai.steamstatic.com/steam/apps/2322010/library_600x900.jpg",
+    "art": "https://cdn.akamai.steamstatic.com/steam/apps/2322010/header.jpg",
+    "earned": 31,
+    "total": 48,
+    "hours": 55,
+    "achievements": [
+      {
+        "id": 0,
+        "name": "The Bear and the Wolf",
+        "detail": "Collect all Trophies",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/2e8a3bfb-6da4-4133-b2ca-2b8c5042ed09.png",
+        "type": "platinum",
+        "groupId": "default",
+        "hidden": false,
+        "earned": false,
+        "rarity": 7.8,
+        "texts": {
+          "en-US": [
+            "The Bear and the Wolf",
+            "Collect all Trophies"
+          ],
+          "es-ES": [
+            "El oso y el lobo",
+            "Consigue todos los trofeos"
+          ],
+          "de-DE": [
+            "Der Bär und der Wolf",
+            "Sammeln Sie alle Trophäen."
+          ],
+          "fr-FR": [
+            "L'ours et le loup",
+            "Obtenez tous les trophées."
+          ],
+          "it-IT": [
+            "L'orso e il lupo",
+            "Ottieni tutti i trofei"
+          ],
+          "ja-JP": [
+            "成長の証",
+            "トロフィーをすべて獲得する"
+          ],
+          "pl-PL": [
+            "Niedźwiedź i wilk",
+            "Zbierz wszystkie trofea"
+          ],
+          "pt-PT": [
+            "O Urso e o Lobo",
+            "Obtenha todos os troféus"
+          ],
+          "ru-RU": [
+            "Медведь и волк",
+            "Получить все призы"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 1,
+        "name": "The Florist",
+        "detail": "Collect one flower from each of the nine realms",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/4e2a7166-6ca8-4e3d-bb25-189be82080e9.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": false,
+        "rarity": 11.3,
+        "texts": {
+          "en-US": [
+            "The Florist",
+            "Collect one flower from each of the nine realms"
+          ],
+          "es-ES": [
+            "Florista",
+            "Recoge una flor de cada uno de los Nueve Reinos"
+          ],
+          "de-DE": [
+            "Der Florist",
+            "Sammeln Sie je eine Blume aus allen neun Welten."
+          ],
+          "fr-FR": [
+            "Le fleuriste",
+            "Cueillez une fleur dans chacun des neuf royaumes."
+          ],
+          "it-IT": [
+            "Figlio dei fiori",
+            "Raccogli un fiore in ognuno dei Nove regni"
+          ],
+          "ja-JP": [
+            "旅路の花",
+            "九界のそれぞれの世界で花を手に入れる"
+          ],
+          "pl-PL": [
+            "Florysta",
+            "Zbierz po jednym kwiecie z każdego z dziewięciu światów"
+          ],
+          "pt-PT": [
+            "O Florista",
+            "Obtenha uma flor de cada um dos Nove Reinos"
+          ],
+          "ru-RU": [
+            "Флорист",
+            "Собрать по одному цветку в каждом из девяти миров"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 2,
+        "name": "The Librarian",
+        "detail": "Collect all of the Books",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/999a8e7b-dfb5-4ba7-8b3f-68c40aa0bb52.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": false,
+        "rarity": 11.1,
+        "texts": {
+          "en-US": [
+            "The Librarian",
+            "Collect all of the Books"
+          ],
+          "es-ES": [
+            "Ratón de biblioteca",
+            "Consigue todos los libros"
+          ],
+          "de-DE": [
+            "Der Bibliothekar",
+            "Sammeln Sie alle Bücher."
+          ],
+          "fr-FR": [
+            "L'archiviste",
+            "Collectez tous les livres."
+          ],
+          "it-IT": [
+            "Topo di biblioteca",
+            "Ottieni tutti i libri"
+          ],
+          "ja-JP": [
+            "本の虫",
+            "詩集をすべて手に入れる"
+          ],
+          "pl-PL": [
+            "Bibliotekarz",
+            "Zbierz wszystkie książki"
+          ],
+          "pt-PT": [
+            "O Bibliotecário",
+            "Obtenha todos os livros"
+          ],
+          "ru-RU": [
+            "Библиотекарь",
+            "Собрать все книги"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 3,
+        "name": "The Curator",
+        "detail": "Collect all of the Artifacts",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/859dcc94-269f-4874-a4ec-f28b483e1ccd.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": false,
+        "rarity": 10,
+        "texts": {
+          "en-US": [
+            "The Curator",
+            "Collect all of the Artifacts"
+          ],
+          "es-ES": [
+            "Coleccionista de antigüedades",
+            "Recoge todos los hallazgos"
+          ],
+          "de-DE": [
+            "Der Museumsleiter",
+            "Sammeln Sie alle Artefakte."
+          ],
+          "fr-FR": [
+            "Le conservateur",
+            "Collectez tous les artefacts."
+          ],
+          "it-IT": [
+            "Il curatore",
+            "Ottieni tutti gli artefatti"
+          ],
+          "ja-JP": [
+            "九界の骨董品",
+            "工芸品をすべて手に入れる"
+          ],
+          "pl-PL": [
+            "Kustosz",
+            "Zbierz wszystkie artefakty"
+          ],
+          "pt-PT": [
+            "O Curador",
+            "Obtenha todos os artefatos"
+          ],
+          "ru-RU": [
+            "Антиквар",
+            "Собрать все артефакты"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 4,
+        "name": "How it Started",
+        "detail": "Equip an Enchantment",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/2ec67c3b-6bee-4b7a-9a82-07561bf44a6f.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 49.3,
+        "texts": {
+          "en-US": [
+            "How it Started",
+            "Equip an Enchantment"
+          ],
+          "es-ES": [
+            "Cómo empezó",
+            "Equipa un encantamiento"
+          ],
+          "de-DE": [
+            "Wie alles begann",
+            "Rüsten Sie einen Zauber aus."
+          ],
+          "fr-FR": [
+            "Au commencement",
+            "Équipez un enchantement."
+          ],
+          "it-IT": [
+            "Dove tutto è iniziato",
+            "Equipaggia un incantesimo"
+          ],
+          "ja-JP": [
+            "はじめの一歩",
+            "呪力を装着する"
+          ],
+          "pl-PL": [
+            "Tak to się zaczęło",
+            "Wpraw zaklęcie"
+          ],
+          "pt-PT": [
+            "Como Tudo Começou",
+            "Equipe um Encantamento"
+          ],
+          "ru-RU": [
+            "Как всё начиналось",
+            "Вставить чары в гнездо"
+          ]
+        },
+        "days": 32
+      },
+      {
+        "id": 5,
+        "name": "Spit Shine",
+        "detail": "Upgrade one piece of armor",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/9d27b1ba-d357-4bb8-a714-35cde434ae40.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 63.9,
+        "texts": {
+          "en-US": [
+            "Spit Shine",
+            "Upgrade one piece of armor"
+          ],
+          "es-ES": [
+            "Impoluto",
+            "Mejora una pieza de armadura"
+          ],
+          "de-DE": [
+            "Auf Hochglanz",
+            "Verbessern Sie eine Rüstung."
+          ],
+          "fr-FR": [
+            "Lustrage",
+            "Améliorez un élément d'armure."
+          ],
+          "it-IT": [
+            "Lucidatura a sputo",
+            "Potenzia un pezzo di armatura"
+          ],
+          "ja-JP": [
+            "防具磨き",
+            "防具をアップグレードする"
+          ],
+          "pl-PL": [
+            "Wypolerowane",
+            "Ulepsz jeden element pancerza"
+          ],
+          "pt-PT": [
+            "Lustrado com Cuspe",
+            "Aprimore uma peça de armadura"
+          ],
+          "ru-RU": [
+            "Блестящая штучка",
+            "Улучшить один предмет брони"
+          ]
+        },
+        "days": 36
+      },
+      {
+        "id": 6,
+        "name": "Spartan Ways",
+        "detail": "Remember the Spartan teachings",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/151b65f4-414a-42b6-a583-ffe985f6ad35.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 43.9,
+        "texts": {
+          "en-US": [
+            "Spartan Ways",
+            "Remember the Spartan teachings"
+          ],
+          "es-ES": [
+            "A la espartana",
+            "Recuerda las enseñanzas espartanas"
+          ],
+          "de-DE": [
+            "Spartanische Methoden",
+            "Prägen Sie sich die Lehren Spartas ein."
+          ],
+          "fr-FR": [
+            "La voie du Spartiate",
+            "Rappelez-vous l'enseignement des Spartiates."
+          ],
+          "it-IT": [
+            "Questa è Sparta",
+            "Ricorda gli insegnamenti di Sparta"
+          ],
+          "ja-JP": [
+            "スパルタに敵なし",
+            "全てのスパルタン・レイジを習得する"
+          ],
+          "pl-PL": [
+            "Spartańskie tradycje",
+            "Pamiętaj o spartańskich naukach"
+          ],
+          "pt-PT": [
+            "Estilo Espartano",
+            "Recorda-te dos ensinamentos espartanos"
+          ],
+          "ru-RU": [
+            "Обычаи Спарты",
+            "Вспомнить, чему учили в Спарте"
+          ]
+        },
+        "days": 30
+      },
+      {
+        "id": 7,
+        "name": "Full Belly",
+        "detail": "Obtain all of the Apples of Iðunn and Horns of Blood Mead",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/a8fe7e21-6794-439d-811b-645fcabf648a.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 16.1,
+        "texts": {
+          "en-US": [
+            "Full Belly",
+            "Obtain all of the Apples of Iðunn and Horns of Blood Mead"
+          ],
+          "es-ES": [
+            "Tripa llena",
+            "Obtén todas las manzanas de Iðunn y los cuernos de hidromiel sangrienta"
+          ],
+          "de-DE": [
+            "Voller Bauch",
+            "Sammeln Sie alle Iðunn-Äpfel und Hörner mit Blutmet."
+          ],
+          "fr-FR": [
+            "Panse pleine",
+            "Trouvez toutes les pommes d'Iðunn et les cornes d'hydromel sanglant."
+          ],
+          "it-IT": [
+            "Pancia piena",
+            "Ottieni tutte le mele di Iðunn e tutti i corni di idromele sanguigno"
+          ],
+          "ja-JP": [
+            "底なしの活力",
+            "イズンのリンゴと血の蜜酒をすべて手に入れる"
+          ],
+          "pl-PL": [
+            "Pełen brzuch",
+            "Zdobądź wszystkie jabłka Iðunn i rogi krwistego miodu"
+          ],
+          "pt-PT": [
+            "Barriga Cheia",
+            "Obtenha todas as Maçãs de Iðunn e Frascos de Hidromel Sangrento"
+          ],
+          "ru-RU": [
+            "Полное брюхо",
+            "Собрать все яблоки Идунн и рога мёда крови"
+          ]
+        },
+        "days": 5
+      },
+      {
+        "id": 8,
+        "name": "Knock off the Rust",
+        "detail": "Purchase a Skill",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/c3a0eac6-6b2d-42f8-9735-90fb3ff7ef8f.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 66.4,
+        "texts": {
+          "en-US": [
+            "Knock off the Rust",
+            "Purchase a Skill"
+          ],
+          "es-ES": [
+            "Recuperando la forma",
+            "Compra una habilidad"
+          ],
+          "de-DE": [
+            "Rost abschlagen",
+            "Kaufen Sie eine Fähigkeit."
+          ],
+          "fr-FR": [
+            "Décrassage",
+            "Achetez une compétence."
+          ],
+          "it-IT": [
+            "Chi ben comincia",
+            "Acquista un'abilità"
+          ],
+          "ja-JP": [
+            "肩慣らし",
+            "スキルを獲得する"
+          ],
+          "pl-PL": [
+            "Powrót do formy",
+            "Kup umiejętność"
+          ],
+          "pt-PT": [
+            "Desenferrujando",
+            "Compre uma habilidade"
+          ],
+          "ru-RU": [
+            "Стряхнём ржавчину",
+            "Приобрести навык"
+          ]
+        },
+        "days": 37
+      },
+      {
+        "id": 9,
+        "name": "A Grizzly Encounter",
+        "detail": "Battle the Bear",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/5b684b07-f559-4578-82a2-2563bb1668b0.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 79.7,
+        "texts": {
+          "en-US": [
+            "A Grizzly Encounter",
+            "Battle the Bear"
+          ],
+          "es-ES": [
+            "Un encuentro osado",
+            "Combate contra el oso"
+          ],
+          "de-DE": [
+            "Eine bärige Begegnung",
+            "Kämpfen Sie gegen den Bären."
+          ],
+          "fr-FR": [
+            "De mauvais poil",
+            "Affrontez l'ours."
+          ],
+          "it-IT": [
+            "Pelle d'orso",
+            "Affronta l'orso"
+          ],
+          "ja-JP": [
+            "迷える熊",
+            "熊と戦う"
+          ],
+          "pl-PL": [
+            "Miś był bardzo niegrzeczny dziś",
+            "Zmierz się z niedźwiedziem"
+          ],
+          "pt-PT": [
+            "Um Conflito Selvagem",
+            "Enfrente o urso"
+          ],
+          "ru-RU": [
+            "Знакомство с гризли",
+            "Сразиться с медведем"
+          ]
+        },
+        "days": 40
+      },
+      {
+        "id": 10,
+        "name": "Blood Debt",
+        "detail": "Battle the God of Thunder",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/7a660128-5075-4b2f-beec-1371196ceff0.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 76,
+        "texts": {
+          "en-US": [
+            "Blood Debt",
+            "Battle the God of Thunder"
+          ],
+          "es-ES": [
+            "Deuda de sangre",
+            "Combate contra el dios del trueno"
+          ],
+          "de-DE": [
+            "Blutschuld",
+            "Kämpfen Sie gegen den Gott des Donners."
+          ],
+          "fr-FR": [
+            "Dette de sang",
+            "Affrontez le dieu du tonnerre."
+          ],
+          "it-IT": [
+            "Debito di sangue",
+            "Affronta il Dio del Tuono"
+          ],
+          "ja-JP": [
+            "血の償い",
+            "雷神と戦う"
+          ],
+          "pl-PL": [
+            "Dług krwi",
+            "Zmierz się z bogiem piorunów"
+          ],
+          "pt-PT": [
+            "Dívida de Sangue",
+            "Enfrente o deus do trovão"
+          ],
+          "ru-RU": [
+            "Кровавый долг",
+            "Сразиться с богом грома"
+          ]
+        },
+        "days": 39
+      },
+      {
+        "id": 11,
+        "name": "Backyard Brawl",
+        "detail": "Battle the Mysterious Valkyrie",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/cbdd4e0e-4438-472a-b95f-f0040b08ea9a.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 50.8,
+        "texts": {
+          "en-US": [
+            "Backyard Brawl",
+            "Battle the Mysterious Valkyrie"
+          ],
+          "es-ES": [
+            "Bronca en el jardín",
+            "Combate contra la valquiria misteriosa"
+          ],
+          "de-DE": [
+            "Hinterhofkeilerei",
+            "Kämpfen Sie gegen die geheimnisvolle Walküre."
+          ],
+          "fr-FR": [
+            "Combat à domicile",
+            "Affrontez la mystérieuse Valkyrie."
+          ],
+          "it-IT": [
+            "Rissa di strada",
+            "Affronta la Valchiria misteriosa"
+          ],
+          "ja-JP": [
+            "憎しみの果てに",
+            "謎のヴァルキュリアと戦う"
+          ],
+          "pl-PL": [
+            "Podwórkowa bójka",
+            "Zmierz się z tajemniczą walkirią"
+          ],
+          "pt-PT": [
+            "Briga Familiar",
+            "Enfrente a Valquíria misteriosa"
+          ],
+          "ru-RU": [
+            "Дворовая драка",
+            "Сразиться с таинственной валькирией"
+          ]
+        },
+        "days": 34
+      },
+      {
+        "id": 12,
+        "name": "Root of the Problem",
+        "detail": "Battle Níðhögg",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/c9314163-6f75-44b0-b919-0636a613f786.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 49.3,
+        "texts": {
+          "en-US": [
+            "Root of the Problem",
+            "Battle Níðhögg"
+          ],
+          "es-ES": [
+            "La raíz del problema",
+            "Combate contra Níðhögg"
+          ],
+          "de-DE": [
+            "Wurzel des Problems",
+            "Kämpfen Sie gegen Níðhöggr."
+          ],
+          "fr-FR": [
+            "La racine du problème",
+            "Affrontez Níðhögg."
+          ],
+          "it-IT": [
+            "La radice del problema",
+            "Affronta Níðhögg"
+          ],
+          "ja-JP": [
+            "根深き問題",
+            "ニーズホッグと戦う"
+          ],
+          "pl-PL": [
+            "Z korzeniami",
+            "Zmierz się z Níðhögg"
+          ],
+          "pt-PT": [
+            "Raiz do Problema",
+            "Enfrente a Níðhögg"
+          ],
+          "ru-RU": [
+            "Корень проблемы",
+            "Сразиться с Нидхёгг"
+          ]
+        },
+        "days": 31
+      },
+      {
+        "id": 13,
+        "name": "The Cauldron",
+        "detail": "Destroy Grýla's cauldron",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/4e1a9a0b-1105-45fd-8cf3-fe81b15c2e65.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 51.1,
+        "texts": {
+          "en-US": [
+            "The Cauldron",
+            "Destroy Grýla's cauldron"
+          ],
+          "es-ES": [
+            "El caldero",
+            "Destruye el caldero de Grýla"
+          ],
+          "de-DE": [
+            "Der Kessel",
+            "Zerstören Sie Grýlas Kessel."
+          ],
+          "fr-FR": [
+            "Le chaudron",
+            "Détruisez le chaudron de Grýla."
+          ],
+          "it-IT": [
+            "Il calderone",
+            "Distruggi il calderone di Grýla"
+          ],
+          "ja-JP": [
+            "巨人の大釜",
+            "グリーラの大釜を破壊する"
+          ],
+          "pl-PL": [
+            "Kocioł",
+            "Zniszcz kocioł Grýli"
+          ],
+          "pt-PT": [
+            "O Caldeirão",
+            "Destrua o caldeirão de Grýla"
+          ],
+          "ru-RU": [
+            "Котёл",
+            "Разбить котёл Грилы"
+          ]
+        },
+        "days": 35
+      },
+      {
+        "id": 14,
+        "name": "Off the Leash",
+        "detail": "Battle Garm",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/8f82cdfd-5bdd-482f-a2b2-1f078ea17b0a.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 43.6,
+        "texts": {
+          "en-US": [
+            "Off the Leash",
+            "Battle Garm"
+          ],
+          "es-ES": [
+            "Sin correa",
+            "Combate contra Garm"
+          ],
+          "de-DE": [
+            "Von der Leine gelassen",
+            "Kämpfen Sie gegen Garm."
+          ],
+          "fr-FR": [
+            "Chien errant",
+            "Affrontez Garm."
+          ],
+          "it-IT": [
+            "Accalappiacani",
+            "Affronta Garm"
+          ],
+          "ja-JP": [
+            "野放しの獣",
+            "ガルムと戦う"
+          ],
+          "pl-PL": [
+            "Uwaga, zły pies",
+            "Zmierz się z Garmem"
+          ],
+          "pt-PT": [
+            "Sem Coleira",
+            "Enfrente Garm"
+          ],
+          "ru-RU": [
+            "Без поводка",
+            "Сразиться с Гармом"
+          ]
+        },
+        "days": 29
+      },
+      {
+        "id": 15,
+        "name": "Comeuppance",
+        "detail": "Battle Heimdall",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/08497237-e224-48bc-bf06-f818fe52e8f2.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 42.5,
+        "texts": {
+          "en-US": [
+            "Comeuppance",
+            "Battle Heimdall"
+          ],
+          "es-ES": [
+            "Su merecido",
+            "Combate contra Heimdall"
+          ],
+          "de-DE": [
+            "Wohlverdiente Strafe",
+            "Kämpfen Sie gegen Heimdall."
+          ],
+          "fr-FR": [
+            "On récolte ce qu'on sème",
+            "Affrontez Heimdall."
+          ],
+          "it-IT": [
+            "Il giusto castigo ",
+            "Affronta Heimdall"
+          ],
+          "ja-JP": [
+            "因果応報",
+            "ヘイムダルと戦う"
+          ],
+          "pl-PL": [
+            "Zasłużona kara",
+            "Zmierz się z Hajmdalem"
+          ],
+          "pt-PT": [
+            "Retribuição",
+            "Enfrente Heimdall"
+          ],
+          "ru-RU": [
+            "Возмездие",
+            "Сразиться с Хеймдаллем"
+          ]
+        },
+        "days": 27
+      },
+      {
+        "id": 16,
+        "name": "Better Together",
+        "detail": "Battle Hrist and Mist",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/3eac913b-b197-42ae-b2a0-4a80a9505e77.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 41.3,
+        "texts": {
+          "en-US": [
+            "Better Together",
+            "Battle Hrist and Mist"
+          ],
+          "es-ES": [
+            "Mejor juntos",
+            "Combate contra Hrist y Mist"
+          ],
+          "de-DE": [
+            "Gemeinsam besser",
+            "Kämpfen Sie gegen Hrist und Mist."
+          ],
+          "fr-FR": [
+            "L'union fait la force",
+            "Affrontez Hrist et Mist."
+          ],
+          "it-IT": [
+            "L'unione fa la forza",
+            "Affronta il Padre di tutti"
+          ],
+          "ja-JP": [
+            "一心同体",
+            "フリストとミストと戦う"
+          ],
+          "pl-PL": [
+            "Razem raźniej",
+            "Zmierz się z Hrist i Mist"
+          ],
+          "pt-PT": [
+            "Melhores Juntas",
+            "Enfrente Hrist e Mist"
+          ],
+          "ru-RU": [
+            "Командная работа",
+            "Сразиться с Христ и Мист"
+          ]
+        },
+        "days": 26
+      },
+      {
+        "id": 17,
+        "name": "Phalanx",
+        "detail": "Obtain all Shields",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/b94e7ff1-31f2-4fd1-8612-e1f16597daba.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 18.9,
+        "texts": {
+          "en-US": [
+            "Phalanx",
+            "Obtain all Shields"
+          ],
+          "es-ES": [
+            "Falange",
+            "Obtén todos los escudos"
+          ],
+          "de-DE": [
+            "Phalanx",
+            "Erhalten Sie alle Schilde."
+          ],
+          "fr-FR": [
+            "Phalange",
+            "Obtenez tous les boucliers."
+          ],
+          "it-IT": [
+            "Falange",
+            "Ottieni tutti gli scudi"
+          ],
+          "ja-JP": [
+            "ファランクス",
+            "盾をすべて手に入れる"
+          ],
+          "pl-PL": [
+            "Falanga",
+            "Zdobądź wszystkie tarcze"
+          ],
+          "pt-PT": [
+            "Falange",
+            "Obtenha todos os escudos"
+          ],
+          "ru-RU": [
+            "Фаланга",
+            "Собрать все щиты"
+          ]
+        },
+        "days": 11
+      },
+      {
+        "id": 18,
+        "name": "Collector",
+        "detail": "Obtain all Relics and Sword Hilts",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/a859da71-060a-45ec-902c-3bae4791511f.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": false,
+        "rarity": 8.5,
+        "texts": {
+          "en-US": [
+            "Collector",
+            "Obtain all Relics and Sword Hilts"
+          ],
+          "es-ES": [
+            "Coleccionista",
+            "Obtén todas las reliquias y empuñaduras de espada"
+          ],
+          "de-DE": [
+            "Sammler",
+            "Erhalten Sie alle Reliquien und Schwerthefte."
+          ],
+          "fr-FR": [
+            "Collectionneur",
+            "Obtenez toutes les reliques et poignées d'épée."
+          ],
+          "it-IT": [
+            "Collezionista",
+            "Ottieni tutti i cimeli e le else"
+          ],
+          "ja-JP": [
+            "飽くなき探求",
+            "レリックと剣の柄頭をすべて手に入れる"
+          ],
+          "pl-PL": [
+            "Kolekcjoner",
+            "Zdobądź wszystkie relikty i rękojeści"
+          ],
+          "pt-PT": [
+            "Coletor",
+            "Obtenha todas as relíquias e punhos de espadas"
+          ],
+          "ru-RU": [
+            "Коллекционер",
+            "Собрать все реликвии и рукояти мечей"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 19,
+        "name": "Dragon Slayer",
+        "detail": "Craft the Dragon Scaled Armor Set",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/ffcbf202-7fca-4d15-99df-de2fac3375a7.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 17.3,
+        "texts": {
+          "en-US": [
+            "Dragon Slayer",
+            "Craft the Dragon Scaled Armor Set"
+          ],
+          "es-ES": [
+            "Matadragones",
+            "Fabrica el conjunto de armadura de escamas de dragón"
+          ],
+          "de-DE": [
+            "Drachentöter",
+            "Stellen Sie das Drachenschuppen-Rüstungsset her."
+          ],
+          "fr-FR": [
+            "Pourfendeur de dragons",
+            "Fabriquez l'armure en écailles de dragon."
+          ],
+          "it-IT": [
+            "Ammazza-draghi",
+            "Crea il set di armatura Scaglie di drago"
+          ],
+          "ja-JP": [
+            "竜殺しの鎧",
+            "竜鱗の防具一式をクラフトする"
+          ],
+          "pl-PL": [
+            "Smokobójca",
+            "Stwórz zestaw Pancerza ze Smoczej Łuski"
+          ],
+          "pt-PT": [
+            "Matador de Dragões",
+            "Confeccione o Conjunto de Armadura de Escamas de Dragão"
+          ],
+          "ru-RU": [
+            "Драконоборец",
+            "Создать комплект брони из драконьей чешуи"
+          ]
+        },
+        "days": 6
+      },
+      {
+        "id": 20,
+        "name": "How it's Going",
+        "detail": "Fully repair the Amulet of Yggdrasil",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/144f1e03-5bfa-4918-b95d-548ab0adf14e.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 19.2,
+        "texts": {
+          "en-US": [
+            "How it's Going",
+            "Fully repair the Amulet of Yggdrasil"
+          ],
+          "es-ES": [
+            "Cómo va",
+            "Repara por completo el amuleto de Yggdrasil"
+          ],
+          "de-DE": [
+            "Wie‘s so läuft",
+            "Reparieren Sie das Yggdrasil-Amulett vollständig."
+          ],
+          "fr-FR": [
+            "Comme neuve",
+            "Réparez entièrement l'amulette d'Yggdrasil."
+          ],
+          "it-IT": [
+            "Chi ben prosegue",
+            "Ripara completamente l'amuleto di Yggdrasill"
+          ],
+          "ja-JP": [
+            "世界樹の実り",
+            "ユグドラシルのアミュレットを最大までアップグレードする"
+          ],
+          "pl-PL": [
+            "A tak jest teraz",
+            "W pełni napraw Amulet Yggdrasilu"
+          ],
+          "pt-PT": [
+            "A História Agora",
+            "Repare totalmente o Amuleto da Yggdrasil"
+          ],
+          "ru-RU": [
+            "Как всё развивается",
+            "Полностью починить амулет Иггдрасиля"
+          ]
+        },
+        "days": 13
+      },
+      {
+        "id": 21,
+        "name": "Funeral for a Friend",
+        "detail": "Attend the funeral",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/28d3cdd7-c435-4d20-8424-21e045fa0a2d.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 25.5,
+        "texts": {
+          "en-US": [
+            "Funeral for a Friend",
+            "Attend the funeral"
+          ],
+          "es-ES": [
+            "Funeral por un amigo",
+            "Asiste al funeral"
+          ],
+          "de-DE": [
+            "Begräbnis für einen Freund",
+            "Wohnen Sie dem Begräbnis bei."
+          ],
+          "fr-FR": [
+            "Funérailles d'un ami",
+            "Assistez aux funérailles."
+          ],
+          "it-IT": [
+            "Addio a un amico",
+            "Partecipa al funerale"
+          ],
+          "ja-JP": [
+            "友との別れ",
+            "葬式に出席する"
+          ],
+          "pl-PL": [
+            "Pogrzeb przyjaciela",
+            "Weź udział w pogrzebie"
+          ],
+          "pt-PT": [
+            "Funeral de um Amigo",
+            "Compareça ao funeral"
+          ],
+          "ru-RU": [
+            "Похороны друга",
+            "Присутствовать на похоронах"
+          ]
+        },
+        "days": 16
+      },
+      {
+        "id": 22,
+        "name": "Rebel Leader",
+        "detail": "Return the Hammer of the Rebellion",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/8ba365eb-ee71-4d4a-be77-7374ed3003b1.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 28.9,
+        "texts": {
+          "en-US": [
+            "Rebel Leader",
+            "Return the Hammer of the Rebellion"
+          ],
+          "es-ES": [
+            "Líder rebelde",
+            "Devuelve el martillo a la rebelión"
+          ],
+          "de-DE": [
+            "Rebellenanführer",
+            "Bringen Sie den Hammer der Rebellion zurück."
+          ],
+          "fr-FR": [
+            "Meneur rebelle",
+            "Restituez le marteau de la révolution."
+          ],
+          "it-IT": [
+            "Leader ribelle",
+            "Recupera il Martello della ribellione"
+          ],
+          "ja-JP": [
+            "反乱の指導者",
+            "反乱軍の鎚を取り戻す"
+          ],
+          "pl-PL": [
+            "Przywódca rebelii",
+            "Zwróć Młot Buntu"
+          ],
+          "pt-PT": [
+            "Líder dos Rebeldes",
+            "Devolva o martelo da rebelião"
+          ],
+          "ru-RU": [
+            "Лидер восстания",
+            "Вернуть Молот восстания"
+          ]
+        },
+        "days": 17
+      },
+      {
+        "id": 23,
+        "name": "New Friends",
+        "detail": "Fetch Lúnda's orb",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/10c012c0-330a-473e-a8cb-85f4e1bfa4fd.png",
+        "type": "bronze",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 33.8,
+        "texts": {
+          "en-US": [
+            "New Friends",
+            "Fetch Lúnda's orb"
+          ],
+          "es-ES": [
+            "Nuevos amigos",
+            "Consigue el orbe de Lúnda"
+          ],
+          "de-DE": [
+            "Neue Freunde",
+            "Holen Sie Lúndas Kugel."
+          ],
+          "fr-FR": [
+            "Nouvelles amitiés",
+            "Rapportez l'orbe de Lúnda."
+          ],
+          "it-IT": [
+            "Nuove amicizie",
+            "Prendi la sfera di Lúnda"
+          ],
+          "ja-JP": [
+            "新たな友",
+            "ルンダのオーブを送り届ける"
+          ],
+          "pl-PL": [
+            "Nowi znajomi",
+            "Dostarcz kulę Lúndzie"
+          ],
+          "pt-PT": [
+            "Novas Amizades",
+            "Consiga o orbe de Lúnda"
+          ],
+          "ru-RU": [
+            "Новые друзья",
+            "Принести сферу Лунды"
+          ]
+        },
+        "days": 22
+      },
+      {
+        "id": 24,
+        "name": "Full Gufa",
+        "detail": "Free the Hafgufas",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/6c34a76b-2f4c-4933-b1a6-40de73432331.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 29.8,
+        "texts": {
+          "en-US": [
+            "Full Gufa",
+            "Free the Hafgufas"
+          ],
+          "es-ES": [
+            "Hafgufa doble",
+            "Libera a los hafgufas"
+          ],
+          "de-DE": [
+            "Gufa total",
+            "Befreien Sie die Hafgufas."
+          ],
+          "fr-FR": [
+            "Gufa bien",
+            "Libérez les hafgufas."
+          ],
+          "it-IT": [
+            "Gufa del buon augurio",
+            "Libera gli Hafgufa"
+          ],
+          "ja-JP": [
+            "砂漠の歌うたい",
+            "二匹のハーヴグーヴァを解放する"
+          ],
+          "pl-PL": [
+            "Hafgufa ci ufa",
+            "Uwolnij hafgufy"
+          ],
+          "pt-PT": [
+            "Hafgufa Inteiro",
+            "Liberte os Hafgufas"
+          ],
+          "ru-RU": [
+            "Защита животных",
+            "Освободить хафгуф"
+          ]
+        },
+        "days": 18
+      },
+      {
+        "id": 25,
+        "name": "Making Amends",
+        "detail": "Free the Lyngbakr",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/6553f5ed-0cc1-485d-a039-14b5e2284913.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 35.5,
+        "texts": {
+          "en-US": [
+            "Making Amends",
+            "Free the Lyngbakr"
+          ],
+          "es-ES": [
+            "Arreglando las cosas",
+            "Libera al lyngbakr"
+          ],
+          "de-DE": [
+            "Wiedergutmachung",
+            "Befreien Sie den Lyngbakr."
+          ],
+          "fr-FR": [
+            "Mea culpa",
+            "Libérez le lyngbakr."
+          ],
+          "it-IT": [
+            "Perdono",
+            "Libera il Lyngbakr"
+          ],
+          "ja-JP": [
+            "告白と贖罪",
+            "リングバークを解放する"
+          ],
+          "pl-PL": [
+            "Zadośćuczynienie",
+            "Uwolnij Lyngbakra"
+          ],
+          "pt-PT": [
+            "Corrigindo Erros",
+            "Liberte o Lyngbakr"
+          ],
+          "ru-RU": [
+            "Исправление ошибки",
+            "Освободить люнгбакра"
+          ]
+        },
+        "days": 24
+      },
+      {
+        "id": 26,
+        "name": "It Was a Good Day",
+        "detail": "Retrieve Mardöll",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/505c3559-7435-4bcf-9ec4-d0ebf631a5ac.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 32.5,
+        "texts": {
+          "en-US": [
+            "It Was a Good Day",
+            "Retrieve Mardöll"
+          ],
+          "es-ES": [
+            "Fue un buen día",
+            "Recupera a Mardöll"
+          ],
+          "de-DE": [
+            "Es war ein guter Tag",
+            "Holen Sie Mardöll."
+          ],
+          "fr-FR": [
+            "Une bonne journée",
+            "Récupérez Mardöll."
+          ],
+          "it-IT": [
+            "Che bella giornata",
+            "Recupera Mardöll"
+          ],
+          "ja-JP": [
+            "新たな門出",
+            "マルドルを取り戻す"
+          ],
+          "pl-PL": [
+            "To był dobry dzień",
+            "Odzyskaj Mardöll"
+          ],
+          "pt-PT": [
+            "Foi um Bom Dia",
+            "Recupere a Mardöll"
+          ],
+          "ru-RU": [
+            "Хороший денёк",
+            "Забрать Мардёлл"
+          ]
+        },
+        "days": 21
+      },
+      {
+        "id": 27,
+        "name": "Invasive Species ",
+        "detail": "Complete all of the Crater Hunts",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/f1cf27ed-259a-4853-8b3f-44cd35879392.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 17.8,
+        "texts": {
+          "en-US": [
+            "Invasive Species ",
+            "Complete all of the Crater Hunts"
+          ],
+          "es-ES": [
+            "Especie invasora",
+            "Completa todas las cacerías del cráter"
+          ],
+          "de-DE": [
+            "Invasive Spezies",
+            "Schließen Sie alle Kraterjagden ab."
+          ],
+          "fr-FR": [
+            "Espèces invasives",
+            "Terminez toutes les chasses du cratère."
+          ],
+          "it-IT": [
+            "Specie invasive ",
+            "Completa tutte le battute di caccia nel Cratere"
+          ],
+          "ja-JP": [
+            "自然の護り手",
+            "大穴に潜む脅威をすべて排除する"
+          ],
+          "pl-PL": [
+            "Gatunek inwazyjny",
+            "Ukończ wszystkie polowania w kraterze"
+          ],
+          "pt-PT": [
+            "Espécies Invasoras",
+            "Faça todas as caçadas em cratera"
+          ],
+          "ru-RU": [
+            "Чуждый вид",
+            "Истребить все цели охоты в кратере"
+          ]
+        },
+        "days": 10
+      },
+      {
+        "id": 28,
+        "name": "Besties",
+        "detail": "Pet Speki and Svanna",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/93dc902e-4c00-433d-ae00-418c2cfa6466.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 31.2,
+        "texts": {
+          "en-US": [
+            "Besties",
+            "Pet Speki and Svanna"
+          ],
+          "es-ES": [
+            "Coleguillas",
+            "Acaricia a Speki y a Svanna"
+          ],
+          "de-DE": [
+            "Beste Freunde",
+            "Streicheln Sie Speki und Svanna."
+          ],
+          "fr-FR": [
+            "Braves bêtes",
+            "Caressez Speki et Svanna."
+          ],
+          "it-IT": [
+            "Migliori amici",
+            "Accarezza Speki e Svanna"
+          ],
+          "ja-JP": [
+            "家族の一員",
+            "スペキとスヴァンナを撫でる"
+          ],
+          "pl-PL": [
+            "Najlepsze przyjaciółki",
+            "Pogłaszcz Speki i Svannę"
+          ],
+          "pt-PT": [
+            "Melhores Amigos",
+            "Faça carinho em Speki e Svanna"
+          ],
+          "ru-RU": [
+            "Любимцы",
+            "Погладить Спеки и Сванну"
+          ]
+        },
+        "days": 20
+      },
+      {
+        "id": 29,
+        "name": "Rightful Place",
+        "detail": "Return all the Lindwyrms to Ratatoskr",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/e1db9876-e6e5-4793-8a76-a68d5ac922e5.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 17.8,
+        "texts": {
+          "en-US": [
+            "Rightful Place",
+            "Return all the Lindwyrms to Ratatoskr"
+          ],
+          "es-ES": [
+            "El lugar correcto",
+            "Devuelve todos los Lindwyrms a Ratatöskr"
+          ],
+          "de-DE": [
+            "Rechtmäßiger Ort",
+            "Bringen Sie Ratatöskr alle Lindwürmer zurück."
+          ],
+          "fr-FR": [
+            "Chaque chose à sa place",
+            "Rapportez tous les lindworms à Ratatoskr."
+          ],
+          "it-IT": [
+            "Il giusto posto",
+            "Riporta tutti i Lindwyrm a Ratatöskr"
+          ],
+          "ja-JP": [
+            "帰るべき場所",
+            "リントヴルムをすべてラタトスクのもとまで連れ戻す"
+          ],
+          "pl-PL": [
+            "Należne miejsce",
+            "Zwróć wszystkie lindwyrmy Ratatoskowi"
+          ],
+          "pt-PT": [
+            "Lugar de Direito",
+            "Devolva todos os Lindwyrms para Ratatoskr"
+          ],
+          "ru-RU": [
+            "Законное место",
+            "Вернуть всех линдвурмов Рататоску"
+          ]
+        },
+        "days": 8
+      },
+      {
+        "id": 30,
+        "name": "Pure of Hart",
+        "detail": "Return the Stags of the Four Seasons",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/e5541c0b-c376-48ac-a846-2c49c065c70b.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 19,
+        "texts": {
+          "en-US": [
+            "Pure of Hart",
+            "Return the Stags of the Four Seasons"
+          ],
+          "es-ES": [
+            "Pureza de corazón",
+            "Devuelve los ciervos de las cuatro estaciones"
+          ],
+          "de-DE": [
+            "Reinen Herzens",
+            "Bringen Sie die Hirsche der vier Jahreszeiten zurück."
+          ],
+          "fr-FR": [
+            "Cerf-vice rendu",
+            "Ramenez les cerfs des quatre saisons."
+          ],
+          "it-IT": [
+            "Le stagioni della purezza",
+            "Recupera i Cervi delle quattro stagioni"
+          ],
+          "ja-JP": [
+            "管理人の頼み",
+            "四季の牡鹿を連れ戻す"
+          ],
+          "pl-PL": [
+            "Czyste serce",
+            "Zwróć Jelenie Pór Roku"
+          ],
+          "pt-PT": [
+            "Coração Puro",
+            "Devolva os Cervos das Quatro Estações"
+          ],
+          "ru-RU": [
+            "Оленевод",
+            "Вернуть Оленей Времён года"
+          ]
+        },
+        "days": 12
+      },
+      {
+        "id": 31,
+        "name": "Trials by Fire",
+        "detail": "Complete the Trials of Muspelheim",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/3f5c593b-b479-4a2f-bd79-cff555623bf6.png",
+        "type": "silver",
+        "groupId": "default",
+        "hidden": true,
+        "earned": false,
+        "rarity": 13.3,
+        "texts": {
+          "en-US": [
+            "Trials by Fire",
+            "Complete the Trials of Muspelheim"
+          ],
+          "es-ES": [
+            "Pruebas de fuego",
+            "Completa las pruebas de Muspelheim"
+          ],
+          "de-DE": [
+            "Feuerprüfungen",
+            "Schließen Sie die Prüfungen von Muspelheim ab."
+          ],
+          "fr-FR": [
+            "L'épreuve du feu",
+            "Terminez les épreuves de Muspellheim."
+          ],
+          "it-IT": [
+            "Prove del fuoco",
+            "Completa le sfide di Muspelheim"
+          ],
+          "ja-JP": [
+            "灼熱の試練",
+            "ムスペルヘイムの試練をすべて達成する"
+          ],
+          "pl-PL": [
+            "Próby ognia",
+            "Ukończ próby Muspelheimu"
+          ],
+          "pt-PT": [
+            "Teste de Fogo",
+            "Conclua as Provas de Muspelheim"
+          ],
+          "ru-RU": [
+            "Испытания огнём",
+            "Пройти испытания Муспельхейма"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 32,
+        "name": "Ready for Commitment",
+        "detail": "Fully upgrade one armor set",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/eca08e73-0f8b-4975-90e6-61d01c28eee8.png",
+        "type": "gold",
+        "groupId": "default",
+        "hidden": false,
+        "earned": true,
+        "rarity": 14.4,
+        "texts": {
+          "en-US": [
+            "Ready for Commitment",
+            "Fully upgrade one armor set"
+          ],
+          "es-ES": [
+            "A punto para comprometerse",
+            "Mejora por completo un conjunto de armadura"
+          ],
+          "de-DE": [
+            "Bindungsbereit",
+            "Verbessern Sie ein Rüstungsset vollständig."
+          ],
+          "fr-FR": [
+            "Engagement total",
+            "Améliorez au maximum une armure."
+          ],
+          "it-IT": [
+            "Pronto all'azione",
+            "Potenzia al massimo un set di armatura"
+          ],
+          "ja-JP": [
+            "万全の備え",
+            "防具一式を最大までアップグレードする"
+          ],
+          "pl-PL": [
+            "Dobre przygotowanie",
+            "W pełni ulepsz jeden zestaw pancerza"
+          ],
+          "pt-PT": [
+            "Pronto para o Compromisso",
+            "Aprimore totalmente um conjunto de armadura"
+          ],
+          "ru-RU": [
+            "Полная готовность",
+            "Полностью улучшить один комплект брони"
+          ]
+        },
+        "days": 2
+      },
+      {
+        "id": 33,
+        "name": "Ragnarök",
+        "detail": "Battle the All-Father",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/4c272b99-ff73-4815-89ce-e93e720b18fa.png",
+        "type": "gold",
+        "groupId": "default",
+        "hidden": true,
+        "earned": true,
+        "rarity": 40.6,
+        "texts": {
+          "en-US": [
+            "Ragnarök",
+            "Battle the All-Father"
+          ],
+          "es-ES": [
+            "Ragnarök",
+            "Combate contra el Padre Supremo"
+          ],
+          "de-DE": [
+            "Ragnarök",
+            "Kämpfen Sie gegen den Allvater."
+          ],
+          "fr-FR": [
+            "Ragnarök",
+            "Affrontez le Père de tout."
+          ],
+          "it-IT": [
+            "Ragnarök",
+            "Combatti il Padre di tutti"
+          ],
+          "ja-JP": [
+            "ラグナロク",
+            "主神と戦う"
+          ],
+          "pl-PL": [
+            "Ragnarök",
+            "Zmierz się z Wszechojcem"
+          ],
+          "pt-PT": [
+            "Ragnarök",
+            "Enfrente o Pai-de-Todos"
+          ],
+          "ru-RU": [
+            "Рагнарёк",
+            "Сразиться со Всеотцом"
+          ]
+        },
+        "days": 25
+      },
+      {
+        "id": 34,
+        "name": "Grave Mistake",
+        "detail": "Battle King Hrólf",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/1754492c-24d5-44f0-8710-ea58e460a613.png",
+        "type": "gold",
+        "groupId": "default",
+        "hidden": true,
+        "earned": false,
+        "rarity": 12.6,
+        "texts": {
+          "en-US": [
+            "Grave Mistake",
+            "Battle King Hrólf"
+          ],
+          "es-ES": [
+            "Grave error",
+            "Combate contra el rey Hrólf"
+          ],
+          "de-DE": [
+            "Schwerer Fehler",
+            "Kämpfen Sie gegen König Hrólf."
+          ],
+          "fr-FR": [
+            "Grave erreur",
+            "Affrontez le roi Hrólf."
+          ],
+          "it-IT": [
+            "Un grave errore",
+            "Affronta re Hrólf"
+          ],
+          "ja-JP": [
+            "王位なる過ち",
+            "フロールフ王と戦う"
+          ],
+          "pl-PL": [
+            "Śmiertelny błąd",
+            "Zmierz się z królem Hrolfem"
+          ],
+          "pt-PT": [
+            "Erro Grave",
+            "Enfrente o Rei Hrólf"
+          ],
+          "ru-RU": [
+            "Холодный приём",
+            "Сразиться с королём Хрольфом"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 35,
+        "name": "The True Queen",
+        "detail": "Battle Gná",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/f85e1635-f7b9-4b03-9236-4f5dca50a5c8.png",
+        "type": "gold",
+        "groupId": "default",
+        "hidden": true,
+        "earned": false,
+        "rarity": 12.1,
+        "texts": {
+          "en-US": [
+            "The True Queen",
+            "Battle Gná"
+          ],
+          "es-ES": [
+            "La auténtica reina",
+            "Lucha contra Gná"
+          ],
+          "de-DE": [
+            "Die wahre Königin",
+            "Kämpfen Sie gegen Gná."
+          ],
+          "fr-FR": [
+            "La reine légitime",
+            "Affrontez Gná."
+          ],
+          "it-IT": [
+            "La vera regina",
+            "Affronta Gná"
+          ],
+          "ja-JP": [
+            "真の女王",
+            "グナーと戦う"
+          ],
+          "pl-PL": [
+            "Prawdziwa Królowa",
+            "Zmierz się z Gną"
+          ],
+          "pt-PT": [
+            "A Verdadeira Rainha",
+            "Enfrente Gná"
+          ],
+          "ru-RU": [
+            "Истинная королева",
+            "Сразиться с Гна"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 36,
+        "name": "God of Hope",
+        "detail": "Master Valhalla and master thyself",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/90753ee0-3711-441b-9012-72e0802209ed.png",
+        "type": "silver",
+        "groupId": "001",
+        "hidden": true,
+        "earned": false,
+        "rarity": 8.6,
+        "texts": {
+          "en-US": [
+            "God of Hope",
+            "Master Valhalla and master thyself"
+          ],
+          "es-ES": [
+            "Dios de la esperanza",
+            "Domina el Valhalla y domínate a ti mismo"
+          ],
+          "de-DE": [
+            "Gott der Hoffnung",
+            "Meistern Sie Walhall und sich selbst."
+          ],
+          "fr-FR": [
+            "Dieu de l’espoir",
+            "Maîtrisez le Valhalla et maîtrisez-vous."
+          ],
+          "it-IT": [
+            "Dio della Speranza",
+            "Domina il Valhalla e domina te stesso"
+          ],
+          "ja-JP": [
+            "希望の神",
+            "ヴァルハラを極め、己を極めん"
+          ],
+          "pl-PL": [
+            "Bóg nadziei",
+            "Zapanuj nad Walhallą i nad sobą"
+          ],
+          "pt-PT": [
+            "Deus da Esperança",
+            "Domine Valhalla e a si mesmo"
+          ],
+          "ru-RU": [
+            "Бог надежды",
+            "Одолеть Вальгаллу и себя"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 37,
+        "name": "Invitation Accepted",
+        "detail": "Discover the secret of Valhalla",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/e8c3c4cc-f976-480a-b977-13dd30b15805.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": false,
+        "earned": true,
+        "rarity": 20.7,
+        "texts": {
+          "en-US": [
+            "Invitation Accepted",
+            "Discover the secret of Valhalla"
+          ],
+          "es-ES": [
+            "Invitación aceptada",
+            "Descubre el secreto del Valhalla"
+          ],
+          "de-DE": [
+            "Einladung angenommen",
+            "Entdecken Sie das Geheimnis von Walhall."
+          ],
+          "fr-FR": [
+            "Invitation acceptée",
+            "Découvrez le secret du Valhalla."
+          ],
+          "it-IT": [
+            "Invito accettato",
+            "Scopri il segreto del Valhalla"
+          ],
+          "ja-JP": [
+            "ヴァルハラの招待状",
+            "ヴァルハラの秘密を探る"
+          ],
+          "pl-PL": [
+            "Zaproszenie przyjęte",
+            "Odkryj tajemnicę Walhalli"
+          ],
+          "pt-PT": [
+            "Convite Aceito",
+            "Descubra o segredo de Valhalla"
+          ],
+          "ru-RU": [
+            "Приглашение принято",
+            "Открыть секрет Вальгаллы"
+          ]
+        },
+        "days": 15
+      },
+      {
+        "id": 38,
+        "name": "Dark Odyssey",
+        "detail": "Participate in the sacrifice",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/5f0a4886-c023-455e-8304-d8dfc83d6224.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": true,
+        "earned": true,
+        "rarity": 15,
+        "texts": {
+          "en-US": [
+            "Dark Odyssey",
+            "Participate in the sacrifice"
+          ],
+          "es-ES": [
+            "Odisea oscura",
+            "Participa en el sacrificio"
+          ],
+          "de-DE": [
+            "Dunkle Odyssee",
+            "Nehmen Sie am Opfer teil."
+          ],
+          "fr-FR": [
+            "Odyssée noire",
+            "Participez au sacrifice."
+          ],
+          "it-IT": [
+            "Odissea oscura",
+            "Partecipa al sacrificio"
+          ],
+          "ja-JP": [
+            "苦難の旅",
+            "生贄を捧げる"
+          ],
+          "pl-PL": [
+            "Mroczna odyseja",
+            "Weź udział w poświęceniu"
+          ],
+          "pt-PT": [
+            "Odisseia Obscura",
+            "Participe do sacrifício"
+          ],
+          "ru-RU": [
+            "Тёмная одиссея",
+            "Участвовать в жертвоприношении"
+          ]
+        },
+        "days": 3
+      },
+      {
+        "id": 39,
+        "name": "Blood, Sweat, and Týr",
+        "detail": "Battle Týr",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/6f66aa47-bab7-493a-9bb7-42bafb12f5f6.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": true,
+        "earned": false,
+        "rarity": 12.8,
+        "texts": {
+          "en-US": [
+            "Blood, Sweat, and Týr",
+            "Battle Týr"
+          ],
+          "es-ES": [
+            "Sangre, sudor y Tyr",
+            "Lucha contra Tyr"
+          ],
+          "de-DE": [
+            "Blut, Schweiß und Týr",
+            "Kämpfen Sie gegen Týr."
+          ],
+          "fr-FR": [
+            "Du sang, de la sueur et Týr",
+            "Affrontez Týr."
+          ],
+          "it-IT": [
+            "Sangue, sudore e Týr",
+            "Lotta con Týr"
+          ],
+          "ja-JP": [
+            "軍神との手合わせ",
+            "テュールと戦う"
+          ],
+          "pl-PL": [
+            "Krew, pot i Týr",
+            "Stocz walkę z Týrem"
+          ],
+          "pt-PT": [
+            "Sangue, Suor e Týr",
+            "Enfrente o Týr"
+          ],
+          "ru-RU": [
+            "Кровь, пот и Тюр",
+            "Сразиться с Тюром"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 40,
+        "name": "Scry Me a River",
+        "detail": "Reclaim Kratos' Oath Stone",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/37f1b15e-b4de-42a8-a3ce-c76b1d6675b0.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": true,
+        "earned": false,
+        "rarity": 12.2,
+        "texts": {
+          "en-US": [
+            "Scry Me a River",
+            "Reclaim Kratos' Oath Stone"
+          ],
+          "es-ES": [
+            "Adivinación y lágrimas",
+            "Consigue la piedra del juramento de Kratos"
+          ],
+          "de-DE": [
+            "Becken der Erinnerung",
+            "Erlangen Sie Kratos‘ Eidstein zurück."
+          ],
+          "fr-FR": [
+            "Gravé dans la roche",
+            "Récupérez la pierre de serment de Kratos."
+          ],
+          "it-IT": [
+            "Un tuffo nel passato",
+            "Rivendica la Pietra del Giuramento di Kratos"
+          ],
+          "ja-JP": [
+            "囚われの鎖",
+            "クレイトスの誓いの石を取り戻す"
+          ],
+          "pl-PL": [
+            "Kamień z serca",
+            "Odzyskaj kamień przysięgi Kratosa"
+          ],
+          "pt-PT": [
+            "Visão e Juramento",
+            "Recupere a Pedra do Juramento de Kratos"
+          ],
+          "ru-RU": [
+            "Великое предсказание",
+            "Вернуть камень клятвы Кратоса"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 41,
+        "name": "Wayfarer",
+        "detail": "Visit all 9 Realms in Valhalla",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/7312c633-e686-45f4-a79c-df516ee3dfcc.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": false,
+        "earned": false,
+        "rarity": 8.2,
+        "texts": {
+          "en-US": [
+            "Wayfarer",
+            "Visit all 9 Realms in Valhalla"
+          ],
+          "es-ES": [
+            "Viajero",
+            "Visita los 9 reinos en el Valhalla"
+          ],
+          "de-DE": [
+            "Wanderer",
+            "Besuchen Sie alle 9 Welten in Walhall."
+          ],
+          "fr-FR": [
+            "Voyageur",
+            "Visiter les neuf royaumes au Valhalla"
+          ],
+          "it-IT": [
+            "Viandante",
+            "Visita tutti e 9 i Regni nel Valhalla"
+          ],
+          "ja-JP": [
+            "流浪人",
+            "ヴァルハラで9つすべての世界を訪れる"
+          ],
+          "pl-PL": [
+            "Wędrowiec",
+            "Odwiedź wszystkie 9 światów Walhalli"
+          ],
+          "pt-PT": [
+            "Andarilho",
+            "Visite os 9 reinos em Valhalla"
+          ],
+          "ru-RU": [
+            "Путешественник",
+            "Посетите все 9 миров Вальгаллы"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 42,
+        "name": "No Kratos, No Scry",
+        "detail": "Reclaim Pandora's Statue",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/87881d8a-cf6a-4bb2-b0a0-55a2a0ae9f01.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": true,
+        "earned": false,
+        "rarity": 9.8,
+        "texts": {
+          "en-US": [
+            "No Kratos, No Scry",
+            "Reclaim Pandora's Statue"
+          ],
+          "es-ES": [
+            "Sin Kratos no hay pathos",
+            "Consigue la estatua de Pandora"
+          ],
+          "de-DE": [
+            "Statuen-Wahrsagung",
+            "Erlangen Sie Pandoras Statue zurück."
+          ],
+          "fr-FR": [
+            "Tous les malheurs du monde",
+            "Récupérez la statue de Pandore."
+          ],
+          "it-IT": [
+            "Niente Kratos, niente profezia",
+            "Rivendica la Statua di Pandora"
+          ],
+          "ja-JP": [
+            "希望があれば戦える",
+            "パンドラの像を取り戻す"
+          ],
+          "pl-PL": [
+            "Gdzie Pandora nie może…",
+            "Odzyskaj posąg Pandory"
+          ],
+          "pt-PT": [
+            "Sem Kratos, Sem Visões",
+            "Recupere a Estátua de Pandora"
+          ],
+          "ru-RU": [
+            "Нет Кратоса - нет предсказаний",
+            "Вернуть статую Пандоры"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 43,
+        "name": "Fight at the Forum",
+        "detail": "Participate in a fight at The Forum arena",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/3bbbf09a-329f-47d6-ae80-c57917b16a06.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": false,
+        "earned": false,
+        "rarity": 3.7,
+        "texts": {
+          "en-US": [
+            "Fight at the Forum",
+            "Participate in a fight at The Forum arena"
+          ],
+          "es-ES": [
+            "Pelea en el Foro",
+            "Participa en una lucha en la arena del Foro"
+          ],
+          "de-DE": [
+            "Kampf im Forum",
+            "Nehmen Sie an einem Kampf in der Forum-Arena teil."
+          ],
+          "fr-FR": [
+            "Fracas au forum",
+            "Prenez part à un combat dans l'arène du forum."
+          ],
+          "it-IT": [
+            "Lotta nel Foro",
+            "Partecipa a una lotta nell'Arena del Foro"
+          ],
+          "ja-JP": [
+            "広場での戦い",
+            "広場での戦闘に参加する"
+          ],
+          "pl-PL": [
+            "Walka na Forum",
+            "Weź udział w walce na arenie Forum"
+          ],
+          "pt-PT": [
+            "Disputa no Fórum",
+            "Participe de uma luta na arena do Fórum"
+          ],
+          "ru-RU": [
+            "Драка на Форуме",
+            "Участвовать в бою на Форуме"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 44,
+        "name": "Easy Come, Easy Go",
+        "detail": "Acquire more than 15,000 Fleeting Echoes on a single attempt",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/fd01601f-6ca6-40d3-acbd-061fc4ec1954.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": false,
+        "earned": false,
+        "rarity": 5.2,
+        "texts": {
+          "en-US": [
+            "Easy Come, Easy Go",
+            "Acquire more than 15,000 Fleeting Echoes on a single attempt"
+          ],
+          "es-ES": [
+            "Lo que fácil viene, fácil se va",
+            "Obtén más de 15 000 ecos efímeros en un único intento"
+          ],
+          "de-DE": [
+            "Alle auf einen Streich",
+            "Erlangen Sie mehr als 15.000 flüchtige Echos bei einem einzigen Versuch."
+          ],
+          "fr-FR": [
+            "Ça va, ça vient",
+            "Obtenez plus de 15 000 échos fugaces en une seule tentative."
+          ],
+          "it-IT": [
+            "Così come viene, se ne va",
+            "Ottieni più di 15.000 echi effimeri in un singolo tentativo"
+          ],
+          "ja-JP": [
+            "悪銭身に付かず",
+            "１度の試練で刹那のこだまを15,000以上獲得する"
+          ],
+          "pl-PL": [
+            "Łatwo przyszło, łatwo poszło",
+            "Zdobądź co najmniej 15 000 szt. ulotnego echa w trakcie jednej próby"
+          ],
+          "pt-PT": [
+            "O Que Vem Fácil, Vai Fácil",
+            "Adquira mais de 15.000 Ecos Fugazes em uma única tentativa"
+          ],
+          "ru-RU": [
+            "Легко пришло, легко ушло",
+            "Получить больше 15 000 мимолётных эхо за одну попытку прохождения"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 45,
+        "name": "Understood the Assignment",
+        "detail": "Complete 9 Mastery Quests",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/18d1e4f2-a90d-4d7a-b4b8-374ddf2ea30c.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": false,
+        "earned": false,
+        "rarity": 5.2,
+        "texts": {
+          "en-US": [
+            "Understood the Assignment",
+            "Complete 9 Mastery Quests"
+          ],
+          "es-ES": [
+            "Queda claro",
+            "Cumple 9 misiones de dominio"
+          ],
+          "de-DE": [
+            "Aufgabe verstanden",
+            "Schließen Sie 9 Meisterung-Aufgaben ab."
+          ],
+          "fr-FR": [
+            "Bon élève",
+            "Terminez 9 quêtes de maîtrise."
+          ],
+          "it-IT": [
+            "Capito il compito",
+            "Completa 9 missioni Maestria"
+          ],
+          "ja-JP": [
+            "神髄を探りし者",
+            "神髄の試練を９つ完了する"
+          ],
+          "pl-PL": [
+            "Solidna firma",
+            "Ukończ 9 zadań biegłości"
+          ],
+          "pt-PT": [
+            "Tarefa Compreendida",
+            "Conclua 9 Missões de Maestria"
+          ],
+          "ru-RU": [
+            "Задача ясна",
+            "Выполнить 9 заданий мастерства"
+          ]
+        },
+        "days": null
+      },
+      {
+        "id": 46,
+        "name": "Style Points",
+        "detail": "Equip a Cosmetic Armor",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/ff58f339-039a-4a62-b32b-be8babb8bdde.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": false,
+        "earned": true,
+        "rarity": 17.5,
+        "texts": {
+          "en-US": [
+            "Style Points",
+            "Equip a Cosmetic Armor"
+          ],
+          "es-ES": [
+            "Puntos de estilo",
+            "Equípate con una armadura cosmética"
+          ],
+          "de-DE": [
+            "Stilpunkte",
+            "Rüsten Sie eine kosmetische Rüstung aus."
+          ],
+          "fr-FR": [
+            "Sens du style",
+            "Équipez-vous d'une armure cosmétique."
+          ],
+          "it-IT": [
+            "Punti stile",
+            "Indossa un'armatura cosmetica"
+          ],
+          "ja-JP": [
+            "伊達者",
+            "外見を変更した鎧を装備する"
+          ],
+          "pl-PL": [
+            "Punkty za styl",
+            "Załóż skórkę pancerza"
+          ],
+          "pt-PT": [
+            "Pontos de Estilo",
+            "Equipe uma Armadura Cosmética"
+          ],
+          "ru-RU": [
+            "Баллы за стиль",
+            "Выбрать вид брони"
+          ]
+        },
+        "days": 7
+      },
+      {
+        "id": 47,
+        "name": "You Again?",
+        "detail": "Find all 3 Boat Captain Keys",
+        "iconUrl": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR22392_00/afed0109-a963-4116-ab03-0a9568b9cc32.png",
+        "type": "bronze",
+        "groupId": "001",
+        "hidden": true,
+        "earned": false,
+        "rarity": 7.2,
+        "texts": {
+          "en-US": [
+            "You Again?",
+            "Find all 3 Boat Captain Keys"
+          ],
+          "es-ES": [
+            "¿Tú otra vez?",
+            "Encuentra las 3 llaves del capitán"
+          ],
+          "de-DE": [
+            "Du schon wieder?",
+            "Finden Sie alle 3 Schiffskapitänsschlüssel."
+          ],
+          "fr-FR": [
+            "Encore toi ?",
+            "Trouver les trois clés du capitaine de bateau."
+          ],
+          "it-IT": [
+            "Di nuovo tu?",
+            "Trova tutte e 3 le chiavi del capitano della nave"
+          ],
+          "ja-JP": [
+            "またお前か",
+            "船長の鍵を３つすべて見つける"
+          ],
+          "pl-PL": [
+            "Znowu ty?",
+            "Znajdź wszystkie 3 klucze kapitana"
+          ],
+          "pt-PT": [
+            "Você de Novo?",
+            "Encontre as 3 Chaves do Capitão"
+          ],
+          "ru-RU": [
+            "Опять ты?",
+            "Найти все 3 ключа капитана"
+          ]
+        },
+        "days": null
+      }
+    ]
+  }
+]

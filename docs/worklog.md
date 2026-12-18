@@ -33,6 +33,38 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-18 — Mock environment: the app signed in, offline, with fake data (`chore/249-mock-env`)
+
+**Did** — #249. `npm run dev:mock` (`scripts/mock/start.mjs`) starts an in-memory PGlite (`@electric-sql/pglite` 0.6.3 and
+`-socket` 0.3.4, devDependencies) on 127.0.0.1:54329, applies `scripts/mock/base-schema.sql` and all 53 migrations, seeds
+13 personas (`seed.mjs`, password `mock-password-1`: `mock_nuevo`, `mock_completo` (admin, RA + Steam + verified PSN +
+Xbox), `mock_vacio`, `mock_fallos` (RA 500, Steam 503, PSN never synced), `mock_amigo`, 8 ranking profiles) and runs
+`next dev` on :3100 with `fetch-preload.js` in `NODE_OPTIONS`. The preload refuses to start unless both `DATABASE_URL` and
+`PREVIEW_DATABASE_URL` are local, and answers RA, Steam, OpenXBL, IGDB and Twitch from `platforms/*.js` and `fixtures/`;
+every other server fetch (Sony, Resend, Telegram…) is blocked and logged. `playwright-art.mjs` (`routeArt`) serves the
+cached art (`scripts/mock/art/`, 5.5 MB, refreshed by hand with `fetch-art.mjs`, the sign-in's art wall included) and
+aborts every other non-local request, so audits run offline. Nothing under `src/` changed. README has the section.
+
+**Why** — the onboarding audit (#246) could only see signed-out screens: pre is a copy of real data and there was no
+local database, so signed-in QA was blocked.
+
+**Decisions** — The owner chose the recent games (Sly 2 PS5, KOTOR II, Pokémon Ruby, Crazy Taxi DC, AoE II DE, Skate 3)
+and that `mock_completo` is the admin (no separate `mock_admin`). Sly 2's 35 trophies are real: read once, read-only, from
+pre's shared `psn_games` / `psn_trophies` (game data, no user data) into `fixtures/psn-sly2.json`, with the owner's OK.
+Avatars are the owner's images and stay **local only** (`scripts/mock/avatars/` is gitignored: the repo is public and they
+are copyrighted stills and photos); the seed loads `<username>.webp` as an uploaded avatar, and `platform-*.webp` are
+`mock_completo`'s platform pictures, served only through `routeArt`. The pg pool is forced to one connection in the
+preload: PGlite has one unnamed portal, and a pool of five interleaved parameterized queries.
+
+**Open** — `mock_fallos` keeps its skeletons past 45 s while the app retries the 503s, and its header streak reads "0 d"
+after `/api/me/streak` answers 502; `/design` logs a hydration mismatch. App findings for the signed-in audit, not mock bugs.
+
+**Watch out** — `base-schema.sql` is rebuilt from the code, not production's DDL. The seed copies `raKeyHash`'s
+derivation (`src/lib/raKey.ts` imports through `@/`, which plain Node does not resolve); keep the two in step. `next dev`
+writes an `AGENTS.md` on start; do not commit it from this branch.
+
+---
+
 ## 2026-12-17 — Game page: achievements mosaic, screenshots at their size, missables block (`feat/240-game-mosaic-images-missables`)
 
 **Did** — #240 ([plan](game-page-mosaic-plan.md), canvas in [designs](designs.md)). The achievements card of the four
