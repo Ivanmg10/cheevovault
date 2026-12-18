@@ -1,5 +1,7 @@
 # Game page: achievements mosaic, screenshots, missables — plan (#240)
 
+> **Archived 2026-12-18 (#246):** built and merged to `develop` (#247); this is its history. The look today: `docs/design-system.md`.
+
 Issue #240, the `## Spec` and `## Design` comments on it, and the approved canvas
 (https://claude.ai/artifact/G85jqYdMdbS5Cqic1ZX9vK, **row v2**, owner, 2026-12-17). This file is the brief the build follows;
 it stands alone.
