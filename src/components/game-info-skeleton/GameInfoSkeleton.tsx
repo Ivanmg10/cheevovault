@@ -1,6 +1,7 @@
 'use client'
 
 import { useLanguage } from '@/context/LanguageContext'
+import { useAchievementLayout } from '@/hooks/useAchievementLayout'
 import GameInfoSkeletonTable from './game-info-skeleton-table/GameInfoSkeletonTable'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { MEDIA_GRID } from '@/components/game-hero/game-hero-media/GameHeroMedia'
@@ -8,16 +9,17 @@ import { COVER_SLOT } from '@/components/game-hero/game-hero-cover/GameHeroCover
 import { PORTRAIT } from '@/utils/coverRatio'
 
 /**
- * A game page (RA or Steam) while it loads, in the page's own layout: the
+ * A game page while it loads, in the page's own layout: the
  * hero (box art, chips, title, progress, facts, buttons; tiles and
- * screenshots), then the achievements' card with its tabs and rows. It sits where the page will be, under the
+ * screenshots), then the achievements' card with its tabs and rows or tiles. It sits where the page will be, under the
  * bar, instead of covering the screen, and the content lands on the same
  * shapes. Announced once as loading; the shapes are hidden. The cover holds
  * the platform's usual shape (`ratio`, as `GameHeroCover` holds it): a 2:3
  * portrait by default, IGDB's 3:4 on Xbox, RA's box by console.
  */
-export default function GameInfoSkeleton({ ratio = PORTRAIT }: { ratio?: number }) {
+export default function GameInfoSkeleton({ ratio = PORTRAIT, followLayout = false }: { ratio?: number, followLayout?: boolean }) {
   const { T } = useLanguage()
+  const [layout] = useAchievementLayout()
 
   return (
     <main role="status" aria-busy="true" className="flex-1 flex flex-col items-center text-text-main">
@@ -58,7 +60,7 @@ export default function GameInfoSkeleton({ ratio = PORTRAIT }: { ratio?: number 
           </div>
         </section>
 
-        <GameInfoSkeletonTable />
+        <GameInfoSkeletonTable layout={followLayout ? layout : 'table'} />
       </div>
     </main>
   )

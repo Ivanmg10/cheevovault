@@ -14,6 +14,7 @@ const CARD = `${SURFACE} p-6 ${GAME_SECTION_WIDTH} mt-7 mb-5`
  */
 export default function GameTableState({
   isLoading,
+  skeletonCount,
   failed,
   errorText,
   hint,
@@ -24,6 +25,7 @@ export default function GameTableState({
   children,
 }: {
   isLoading: boolean
+  skeletonCount?: number
   failed: boolean
   errorText: string
   /** A second line under the error (a private profile and how to fix it). */
@@ -34,7 +36,7 @@ export default function GameTableState({
   isEmpty: boolean
   children: ReactNode
 }) {
-  if (isLoading) return <GameTableLoading />
+  if (isLoading) return <GameTableLoading followLayout count={skeletonCount} />
   if (failed) {
     return (
       <section className={`${CARD} flex flex-col items-center gap-2 text-center`}>

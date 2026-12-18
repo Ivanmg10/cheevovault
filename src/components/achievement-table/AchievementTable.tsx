@@ -6,12 +6,12 @@ import { IconTrophyOff } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import type { GameSource } from '@/types/game'
 import type { AchievementColumn, AchievementView, DetailOptions, MosaicGrid, PinControl, RevealControl, TableTexts } from '@/types/achievementTable'
-import { useStoredChoice } from '@/hooks/useStoredChoice'
+import { useAchievementLayout } from '@/hooks/useAchievementLayout'
 import { useAchievementTable } from '@/hooks/useAchievementTable'
 import type { CompareAchievement } from '@/utils/gameCompare'
 import type { TableEntry } from '@/utils/achievementTable'
 import { tableColumns } from './tableColumns'
-import AchievementViewToggle, { ACHIEVEMENT_LAYOUTS, type AchievementLayout } from '@/components/achievement-view-toggle/AchievementViewToggle'
+import AchievementViewToggle from '@/components/achievement-view-toggle/AchievementViewToggle'
 import AchievementTableMosaic from './achievement-table-mosaic/AchievementTableMosaic'
 import AchievementTableToolbar from '@/components/achievement-table-toolbar/AchievementTableToolbar'
 import MissablePanel from '@/components/missable-panel/MissablePanel'
@@ -65,7 +65,7 @@ export type AchievementTableProps<T> = {
 export default function AchievementTable<T>(props: AchievementTableProps<T>) {
   const { source, gameId, gameTitle, items, toRow, texts, pins, reveal, sortMenu, tags, cardNote, missable, scopes, mosaic, detail, keepSecretIcon } = props
   const { T } = useLanguage()
-  const [layout, setLayout] = useStoredChoice<AchievementLayout>('game-achievement-layout', ACHIEVEMENT_LAYOUTS, 'table')
+  const [layout, setLayout] = useAchievementLayout()
   const panelId = useId()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const entries = useMemo(() => items.map((item, order) => ({ item, row: toRow(item), order })), [items, toRow])

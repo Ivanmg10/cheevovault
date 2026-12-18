@@ -40,7 +40,7 @@ export default function GameInfo() {
     )
   }
 
-  if (!game) return <GameInfoSkeleton ratio={raBoxRatio(null)} />
+  if (!game) return <GameInfoSkeleton followLayout ratio={raBoxRatio(null)} />
 
   const showSelector = subsetsLoading || subsets.length > 0 || parentId !== null
   const heroImage = game.ImageTitle ?? game.ImageIngame ?? null

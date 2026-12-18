@@ -47,12 +47,12 @@ export default function XboxGamePage() {
   const { details, isLoading: detailsLoading } = useXboxGameDetails(isLinked ? titleId : null)
 
   if (titleId === null) notFound()
-  if (status === 'loading') return <GameInfoSkeleton ratio={IGDB_COVER} />
+  if (status === 'loading') return <GameInfoSkeleton followLayout ratio={IGDB_COVER} />
   if (!enabled) notFound()
   if (!isLinked) return <GamePageNotLinked platform="Xbox" connectLabel={T.xbox.connect} />
 
   const listed = fullLibrary.find((g) => g.titleId === titleId) ?? null
-  if (!listed && libraryLoading) return <GameInfoSkeleton ratio={IGDB_COVER} />
+  if (!listed && libraryLoading) return <GameInfoSkeleton followLayout ratio={IGDB_COVER} />
   if (!listed && libraryError) {
     return <GamePageLibraryError title={T.xbox.gamesError} reason={T.xbox.errors[libraryError]} retryLabel={T.xbox.retry} onRetry={refetch} />
   }
@@ -71,6 +71,7 @@ export default function XboxGamePage() {
           actions={achievements.length > 0 && <GameAiExport getSource={() => xboxAiSource({ game, achievements, details })} />}
         />
         <GameTableState
+          skeletonCount={game.totalKnown && game.maxPossible > 0 ? game.maxPossible : undefined}
           isLoading={isLoading}
           failed={Boolean(error)}
           errorText={T.xbox.achievementsError}
