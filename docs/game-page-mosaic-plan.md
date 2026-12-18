@@ -21,7 +21,8 @@ it stands alone.
    - the box is the image, and the blurred copy behind it goes;
    - a narrow one is centred in its column, its caption centred under it.
 3. **The missables panel (RA)** folds above the toolbar and starts closed. It contains
-   - a head "Missable / 2" (danger label, the mark, the count), with no explanatory sentence;
+   - a head "Missable / 2" (danger label, the mark, the count). While closed, a decorative row of grayscale (24 px on phones, 28 px from sm)
+     badges with danger rings wraps under the count on phones. Opening the panel removes the row.
    - the missables as cards in a grid: the 48 px icon with the mosaic's danger ring and corner, the name, RA's
      description, and the points. The name and description each take one line. If either is cut, hover or focus
      shows both in full.
@@ -30,7 +31,12 @@ it stands alone.
 
 ## Decisions (who)
 
+- **The owner, 2026-12-18 (polish block 2, version B)** chose mosaic tiles for the game page's loading skeleton
+  when the mosaic is saved. Steam, PSN and Xbox use the library's achievement count when known. Otherwise the
+  skeleton draws 60 tiles. Compare pages keep the table skeleton.
 - **The owner, 2026-12-18** requested a closed fold and equal-height cards with the full clipped text on hover.
+  The approved [Polish · piloto perdibles v1](https://claude.ai/artifact/G85jqYdMdbS5Cqic1ZX9vK) version B (v1.1)
+  replaces A2. Both states keep a light red fill and a 2 px danger ring. The chevron turns up when open.
 - **The owner, 2026-12-17:**
   - stored in this browser, not synced;
   - same toolbar for both views;
@@ -59,7 +65,8 @@ Three tasks. **1 and 3 share no file and can run together; 2 needs 1.** Every pa
 1. **`src/components/badge-grid/BadgeGrid.tsx`** (and `src/types/badgeGrid.ts` if the props type lives there):
    - `badgeSize?: 40 | 48 | 56`.
      - Size 56 is `w-14 h-14`, image 56, in `badge-grid-badge/BadgeGridBadge.tsx`'s `BADGE_SIZES`.
-     - At 56 the list (and its loading skeleton row) is `flex flex-wrap content-start gap-x-1.5 gap-y-2`.
+     - At 56 the list and its loading skeleton use `grid grid-cols-[repeat(auto-fill,3.5rem)] justify-between content-start gap-x-1.5 gap-y-2`.
+       Fixed 56 px columns spread edge to edge, leaving no empty strip on the right.
      - Sizes 40 and 48 keep `gap-1` exactly: the contract test checks it.
    - `onSelect?: (a: T) => void`. When given, a click on a badge calls `onSelect(a)` after hiding the tooltip, and the
      grid renders **no window of its own** (`detail` is not used).
@@ -210,8 +217,11 @@ Three tasks. **1 and 3 share no file and can run together; 2 needs 1.** Every pa
 
    ```tsx
    <AccordionItem id={MISSABLES_ID} tone="danger" className="scroll-mt-24" open={open} onOpenChange={onOpenChange}
-     title={<CountHead as="span" label={T.gameInfoTable.missablesHead} count={views.length} tone="danger" />}>
-     <ul className="grid gap-2 sm:grid-cols-[repeat(auto-fill,minmax(21.25rem,1fr))]">
+     title={<span className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+       <CountHead as="span" label={T.gameInfoTable.missablesHead} count={views.length} tone="danger" />
+       {!open && <span aria-hidden="true" className="flex flex-wrap gap-1 sm:gap-1.5">{/* 24 px badges, 28 px from sm */}</span>}
+     </span>}>
+     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(21.25rem,1fr))]">
        {/* one per view */}
        <li><ListRow look="card" {...handlers} onClick={v.onOpen}
          media={<span className="relative block w-12 h-12 rounded-box overflow-hidden ring-2 ring-danger">
@@ -238,7 +248,8 @@ Three tasks. **1 and 3 share no file and can run together; 2 needs 1.** Every pa
        platform can;
      - the figure under a badge (RA points, Steam/PSN rarity, Xbox gamerscore);
      - the choice survives a remount through `localStorage` key `game-achievement-layout`.
-   - **The missables block** (the `hasNotice` describe), its three cases rewritten:
+   - **The missables block** (the `hasNotice` describe)
+     - the closed head previews each unearned missable and the open grid allows a single column to shrink on phones.
      - it sits above the table with the head "Missable" and the count, lists only the unearned with their
        description and points, and a card opens its window;
      - it starts closed, opens on `#missables` and clears the fragment on manual close;
