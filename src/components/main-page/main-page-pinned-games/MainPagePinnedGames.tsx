@@ -18,7 +18,7 @@ import {
 } from '@dnd-kit/sortable'
 import { useLanguage } from '@/context/LanguageContext'
 import { usePinnedGames } from '@/context/PinnedGamesContext'
-import { MainViewToggle } from '@/components/main-view-toggle/MainViewToggle'
+import { RememberedHeight } from '@/components/ui/RememberedHeight'
 import ViewEntrance from '@/components/view-entrance/ViewEntrance'
 import PinnedGameRow from './pinned-game-row/PinnedGameRow'
 import PinGameCard from './pin-game-card/PinGameCard'
@@ -30,8 +30,21 @@ import { notify } from '@/lib/notify'
 import { GameRowSkeleton } from '@/components/ui/GameRowSkeleton'
 import { SectionFallback } from '@/components/ui/SectionFallback'
 
+const GRID = 'grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3'
+
+export function PinnedGamesSkeleton() {
+  return (
+    <RememberedHeight id="pinned-games" loading>
+      <div className={GRID}>
+        <GameRowSkeleton />
+        <GameRowSkeleton />
+      </div>
+    </RememberedHeight>
+  )
+}
+
 export default function MainPagePinnedGames() {
-  const { T } = useLanguage()
+  const { T, lang } = useLanguage()
   const { pins, isLoading, error, retry, reorder } = usePinnedGames()
   const [localPins, setLocalPins] = useState<GameRef[] | null>(null)
   // Keys, not ids: an RA game and a Steam app can share an id.
@@ -77,27 +90,24 @@ export default function MainPagePinnedGames() {
   }
 
   return (
-    <section className="main-content bg-bg-card text-text-main m-3 rounded-tile p-4 flex flex-col flex-1 min-h-0 gap-2 overflow-hidden">
-      <div className="flex items-center gap-2 shrink-0">
-        <MainViewToggle />
+    <section aria-labelledby="pinned-games-title" className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-2">
+        <h3 id="pinned-games-title" className="text-xl font-bold">{T.pinnedGames.title}</h3>
+        {pins.length > 0 && <span className="text-xs text-text-secondary tabular-nums">{pins.length.toLocaleString(lang)}</span>}
       </div>
-
-      <div className="flex-1 overflow-y-auto">
-        {error && !isLoading && pins.length === 0 ? (
-          <SectionFallback error onRefresh={retry}>
-            <div className="min-h-20" />
-          </SectionFallback>
-        ) : isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <GameRowSkeleton />
-            <GameRowSkeleton />
-          </div>
-        ) : expandedKey !== null && displayPins.some((p) => gameKey(p.source, p.id) === expandedKey) ? (
-          renderRow(displayPins.find((p) => gameKey(p.source, p.id) === expandedKey)!, true)
-        ) : (
+      {error && !isLoading && pins.length === 0 ? (
+        <SectionFallback error onRefresh={retry}>
+          <div className="min-h-20" />
+        </SectionFallback>
+      ) : isLoading ? (
+        <PinnedGamesSkeleton />
+      ) : expandedKey !== null && displayPins.some((p) => gameKey(p.source, p.id) === expandedKey) ? (
+        renderRow(displayPins.find((p) => gameKey(p.source, p.id) === expandedKey)!, true)
+      ) : (
+        <RememberedHeight id="pinned-games" loading={false}>
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={keys} strategy={rectSortingStrategy}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className={GRID}>
                 {displayPins.map((pin, i) => (
                   <ViewEntrance key={gameKey(pin.source, pin.id)} kind="tile" index={i}>
                     {renderRow(pin, false)}
@@ -109,8 +119,8 @@ export default function MainPagePinnedGames() {
               </div>
             </SortableContext>
           </DndContext>
-        )}
-      </div>
+        </RememberedHeight>
+      )}
     </section>
   )
 }

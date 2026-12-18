@@ -92,6 +92,7 @@ export const pl: Translations = {
     openGame: 'Otwórz stronę gry',
   },
   mainPage: {
+    homeTitle: 'Strona główna',
     playing: 'W toku',
     noGamesInProgressSub: 'Rozpocznij grę na RetroAchievements, a pojawi się tutaj',
     wantToPlay: 'Nierozpoczęte',
@@ -102,8 +103,6 @@ export const pl: Translations = {
   },
   pinnedGames: {
     title: 'Pinned games',
-    emptyTitle: 'Brak przypiętych gier',
-    empty: 'Przypinaj gry w sekcji Ostatnio grane, by śledzić je tutaj',
     pinAria: 'Pin game',
     unpinAria: 'Unpin game',
     error: 'Nie udało się zaktualizować przypięcia. Spróbuj ponownie.',
@@ -1032,7 +1031,6 @@ export const pl: Translations = {
     sectionActivity: 'Aktywność',
     sectionPinned: 'Przypięte',
     sectionGroups: 'Grupy',
-    viewGroup: 'Otwórz grupę',
     groupEmpty: 'W tej grupie nie ma jeszcze gier',
     groupLoadFailed: 'Nie udało się wczytać tej grupy',
     perfectOn: '100% dnia {date}',
@@ -1058,6 +1056,8 @@ export const pl: Translations = {
     cancel: 'Anuluj',
   },
   groups: {
+    openGroup: 'Otwórz grupę',
+    viewAll: 'Zobacz wszystkie grupy',
     title: 'Grupy',
     newGroup: 'Nowa grupa',
     editGroup: 'Edytuj grupę',
@@ -1321,7 +1321,8 @@ export const pl: Translations = {
   },
   showcase: {
     title: 'Gablota osiągnięć',
-    hint: 'Do pięciu zdobytych osiągnięć, widocznych na twoim profilu i dla osób, które cię obserwują.',
+    hint: 'Do pięciu zdobytych osiągnięć, widocznych na twoim profilu i dla osób, które cię obserwują. Pierwsze jest wyróżnione.',
+    featured: 'Wyróżnione',
     add: 'Dodaj do gabloty',
     remove: 'Usuń z gabloty',
     count: '{n} z 5',

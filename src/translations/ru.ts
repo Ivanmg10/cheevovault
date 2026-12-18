@@ -92,6 +92,7 @@ export const ru: Translations = {
     openGame: 'Открыть страницу игры',
   },
   mainPage: {
+    homeTitle: 'Главная',
     playing: 'В процессе',
     noGamesInProgressSub: 'Начните игру на RetroAchievements, и она появится здесь',
     wantToPlay: 'Не начаты',
@@ -102,8 +103,6 @@ export const ru: Translations = {
   },
   pinnedGames: {
     title: 'Pinned games',
-    emptyTitle: 'Нет закреплённых игр',
-    empty: 'Закрепляйте игры в разделе «Недавно сыгранные», чтобы следить за ними здесь',
     pinAria: 'Pin game',
     unpinAria: 'Unpin game',
     error: 'Не удалось обновить закрепление. Попробуйте ещё раз.',
@@ -1032,7 +1031,6 @@ export const ru: Translations = {
     sectionActivity: 'Активность',
     sectionPinned: 'Закреплённые',
     sectionGroups: 'Группы',
-    viewGroup: 'Открыть группу',
     groupEmpty: 'В этой группе пока нет игр',
     groupLoadFailed: 'Не удалось загрузить группу',
     perfectOn: '100% — {date}',
@@ -1058,6 +1056,8 @@ export const ru: Translations = {
     cancel: 'Отмена',
   },
   groups: {
+    openGroup: 'Открыть группу',
+    viewAll: 'Все группы',
     title: 'Группы',
     newGroup: 'Новая группа',
     editGroup: 'Редактировать группу',
@@ -1321,7 +1321,8 @@ export const ru: Translations = {
   },
   showcase: {
     title: 'Витрина достижений',
-    hint: 'До пяти полученных достижений — на вашем профиле и для тех, кто на вас подписан.',
+    hint: 'До пяти полученных достижений на вашем профиле и для тех, кто на вас подписан. Первое достижение главное.',
+    featured: 'Главное',
     add: 'Добавить в витрину',
     remove: 'Убрать из витрины',
     count: '{n} из 5',

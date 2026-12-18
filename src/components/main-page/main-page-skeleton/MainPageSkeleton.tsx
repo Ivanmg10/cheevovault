@@ -1,7 +1,6 @@
 'use client'
 
 import { useLanguage } from '@/context/LanguageContext'
-import { useOptionalMainView } from '@/context/MainViewContext'
 import MainPageSkeletonBody from './main-page-skeleton-body/MainPageSkeletonBody'
 
 /**
@@ -13,14 +12,12 @@ import MainPageSkeletonBody from './main-page-skeleton-body/MainPageSkeletonBody
  */
 export default function MainPageSkeleton() {
   const { T } = useLanguage()
-  // Signed out there are no app providers: the landing's skeleton is the plain one.
-  const pinned = useOptionalMainView()?.view === 'pinned'
 
   return (
     <div role="status" aria-busy="true" className="flex flex-col min-h-full">
       <span className="sr-only">{T.loadingPage.title}</span>
-      <MainPageSkeletonBody cover={false} pinned={pinned} label={T.loadingPage.title} />
-      <MainPageSkeletonBody cover pinned={pinned} label={T.loadingPage.title} />
+      <MainPageSkeletonBody cover={false} label={T.loadingPage.title} />
+      <MainPageSkeletonBody cover label={T.loadingPage.title} />
     </div>
   )
 }

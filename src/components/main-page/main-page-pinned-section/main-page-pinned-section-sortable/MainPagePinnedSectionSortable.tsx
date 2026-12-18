@@ -7,7 +7,7 @@ import MainPagePinnedSectionSortableItem from '../main-page-pinned-section-sorta
 
 /**
  * A grid of tiles the user can put in their own order by dragging each one's
- * grip, for the pinned achievements and the pinned games alike. It only
+ * grip, for the showcase and achievements to get alike. It only
  * reports the new order; saving it is the caller's.
  */
 export default function MainPagePinnedSectionSortable<T>({
@@ -16,6 +16,7 @@ export default function MainPagePinnedSectionSortable<T>({
   labelOf,
   onReorder,
   className,
+  itemClassName,
   renderItem,
 }: {
   items: T[]
@@ -23,7 +24,8 @@ export default function MainPagePinnedSectionSortable<T>({
   labelOf: (item: T) => string
   onReorder: (next: T[]) => void
   className: string
-  renderItem: (item: T, handle: ReactNode) => ReactNode
+  itemClassName?: (index: number) => string
+  renderItem: (item: T, handle: ReactNode, index: number) => ReactNode
 }) {
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
   const ids = items.map(idOf)
@@ -37,9 +39,9 @@ export default function MainPagePinnedSectionSortable<T>({
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={ids} strategy={rectSortingStrategy}>
         <ul className={`${className} enter-cards`}>
-          {items.map((item) => (
-            <MainPagePinnedSectionSortableItem key={idOf(item)} id={idOf(item)} label={labelOf(item)}>
-              {(handle) => renderItem(item, handle)}
+          {items.map((item, index) => (
+            <MainPagePinnedSectionSortableItem key={idOf(item)} id={idOf(item)} label={labelOf(item)} className={itemClassName?.(index)}>
+              {(handle) => renderItem(item, handle, index)}
             </MainPagePinnedSectionSortableItem>
           ))}
         </ul>

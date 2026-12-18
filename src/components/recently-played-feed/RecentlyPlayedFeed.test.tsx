@@ -1,7 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import RecentlyPlayedFeed from './RecentlyPlayedFeed'
 import { useRecentlyPlayedGames } from '@/hooks/useRecentlyPlayedGames'
-import { MainViewProvider } from '@/context/MainViewContext'
 import { useSteamGamesData } from '@/context/SteamGamesDataContext'
 
 jest.mock('@/hooks/useRecentlyPlayedGames', () => ({
@@ -11,24 +10,21 @@ jest.mock('@/context/SteamGamesDataContext', () => ({
   useSteamGamesData: jest.fn(() => ({ recent: [] })),
 }))
 
-function renderWithProviders(skipLatest = false) {
-  return render(
-    <MainViewProvider>
-      <RecentlyPlayedFeed skipLatest={skipLatest} />
-    </MainViewProvider>
-  )
+function renderRecent(skipLatest = false) {
+  return render(<RecentlyPlayedFeed skipLatest={skipLatest} />)
 }
 
 test('shows a loading skeleton while fetching, not the empty state', () => {
   ;(useRecentlyPlayedGames as jest.Mock).mockReturnValue({ games: [], isLoading: true })
-  const { container } = renderWithProviders()
+  const { container } = renderRecent()
   expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
   expect(screen.queryByText('No games')).not.toBeInTheDocument()
 })
 
 test('shows an empty state once loading finishes with no recently played games, instead of an empty skeleton list', () => {
   ;(useRecentlyPlayedGames as jest.Mock).mockReturnValue({ games: [], isLoading: false })
-  const { container } = renderWithProviders()
+  const { container } = renderRecent()
+  expect(screen.getByRole('heading', { level: 2, name: 'Recently played' })).toBeInTheDocument()
   expect(screen.getByText('No games')).toBeInTheDocument()
   expect(container.querySelectorAll('.animate-pulse').length).toBe(0)
 })
@@ -39,7 +35,7 @@ test('keeps the skeleton while Steam or PSN is still loading, RA games already i
     isLoading: false,
   })
   ;(useSteamGamesData as jest.Mock).mockReturnValue({ recent: [], recentLoading: true })
-  const { container } = renderWithProviders()
+  const { container } = renderRecent()
   expect(container.querySelectorAll('.animate-pulse').length).toBeGreaterThan(0)
   expect(screen.queryByText('RA Only')).not.toBeInTheDocument()
   ;(useSteamGamesData as jest.Mock).mockReturnValue({ recent: [] })
@@ -61,7 +57,7 @@ describe('merged RA + Steam feed', () => {
   function renderFeed(steam: unknown[] = [STEAM_GAME]) {
     ;(useRecentlyPlayedGames as jest.Mock).mockReturnValue({ games: [RA_GAME], isLoading: false })
     ;(useSteamGamesData as jest.Mock).mockReturnValue({ recent: steam })
-    return renderWithProviders()
+    return renderRecent()
   }
 
   afterEach(() => {
@@ -77,7 +73,7 @@ describe('merged RA + Steam feed', () => {
   test('the cover feed leaves out the game already in its hero', () => {
     ;(useRecentlyPlayedGames as jest.Mock).mockReturnValue({ games: [RA_GAME], isLoading: false })
     ;(useSteamGamesData as jest.Mock).mockReturnValue({ recent: [STEAM_GAME] })
-    renderWithProviders(true)
+    renderRecent(true)
     expect(screen.queryByText('Steam Game')).not.toBeInTheDocument()
     expect(screen.getByText('RA Game')).toBeInTheDocument()
   })

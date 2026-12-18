@@ -4,7 +4,6 @@ import { RecentAchievementsProvider } from '@/context/RecentAchievementsContext'
 import { RecentlyPlayedGamesProvider } from '@/context/RecentlyPlayedGamesContext'
 import { ActivityHeatmapYearProvider } from '@/context/ActivityHeatmapYearContext'
 import { GamesDataProvider } from '@/context/GamesDataContext'
-import { MainViewProvider } from '@/context/MainViewContext'
 import { BackInterceptProvider } from '@/context/BackInterceptContext'
 import { MainPlatformProvider } from '@/context/MainPlatformContext'
 import { PinnedGamesProvider } from '@/context/PinnedGamesContext'
@@ -22,7 +21,7 @@ import PresenceHeartbeat from '@/components/presence-heartbeat/PresenceHeartbeat
 /** `wrapPreview` is the server's `WRAP_PREVIEW` (the main layout is dynamic), so the wrap's way in can show outside its window without a request first. */
 export function MainProviders({ children, wrapPreview = false }: { children: React.ReactNode; wrapPreview?: boolean }) {
   return (
-    <MainViewProvider>
+    <>
       <PreferencesSync />
       <PresenceHeartbeat />
       <BackInterceptProvider>
@@ -55,6 +54,6 @@ export function MainProviders({ children, wrapPreview = false }: { children: Rea
       </RaPlaytimeProvider>
       </HiddenGamesProvider>
       </BackInterceptProvider>
-    </MainViewProvider>
+    </>
   )
 }

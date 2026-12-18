@@ -27,12 +27,13 @@ beforeEach(() => {
 })
 
 test('the showcase, then an empty slot for each free place', () => {
-  setup([item('1', 1), item('2', 2)])
+  setup([item('1', 1), item('2', 2), item('3', 3)])
   render(<MainPagePinnedSectionShowcase />)
   expect(screen.getByRole('heading', { name: en.showcase.title })).toBeInTheDocument()
   expect(screen.getByText('Logro 1')).toBeInTheDocument()
-  expect(screen.getAllByRole('button', { name: en.showcase.addSlot })).toHaveLength(3)
-  expect(screen.getAllByRole('button', { name: en.showcase.addSlot })[0]).toHaveClass('h-44')
+  expect(screen.getAllByRole('button', { name: en.showcase.addSlot })).toHaveLength(2)
+  expect(screen.getByText(en.showcase.featured).closest('li')).toHaveClass('col-span-2')
+  expect(screen.getByText(en.showcase.featured).closest('article')).toHaveTextContent('Logro 1')
   fireEvent.click(screen.getByRole('button', { name: `${en.showcase.remove}: Logro 1` }))
   expect(remove).toHaveBeenCalledWith(item('1', 1))
 })
@@ -40,6 +41,9 @@ test('the showcase, then an empty slot for each free place', () => {
 test('a free slot opens the picker', async () => {
   setup([])
   render(<MainPagePinnedSectionShowcase />)
+  const slots = screen.getAllByRole('button', { name: en.showcase.addSlot })
+  expect(slots).toHaveLength(5)
+  expect(slots[0]).toHaveClass('col-span-2')
   fireEvent.click(screen.getAllByRole('button', { name: en.showcase.addSlot })[0])
   const dialog = await screen.findByRole('dialog', { name: en.showcase.pickerTitle })
   expect(within(dialog).getByText(en.showcase.pickerNone)).toBeInTheDocument()

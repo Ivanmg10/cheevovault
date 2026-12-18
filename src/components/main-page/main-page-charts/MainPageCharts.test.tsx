@@ -46,7 +46,10 @@ jest.mock('./main-page-month-compare/MainPageMonthCompare', () => mockProbe('mon
 jest.mock('./main-page-habits/MainPageHabits', () => mockProbe('habits'))
 jest.mock('../main-page-browse/main-page-console-nav/MainPageConsoleNav', () => mockProbe('nav'))
 jest.mock('../main-page-groups-section/MainPageGroupsSection', () => mockProbe('groups'))
-jest.mock('../main-page-pinned-section/MainPagePinnedSection', () => mockProbe('favorites'))
+jest.mock('../main-page-pinned-section/MainPagePinnedSection', () => ({
+  __esModule: true,
+  default: ({ gamesReady }: { gamesReady: boolean }) => <div data-testid="favorites">{gamesReady && <div data-testid="games" />}</div>,
+}))
 jest.mock('../main-page-friends/MainPageFriends', () => ({
   __esModule: true,
   default: ({ active }: { active: boolean }) => <div data-testid="friends" data-active={String(active)} />,
@@ -333,4 +336,22 @@ test('the PlayStation 60 days come from the year, without a second request (#101
   render(<MainPageCharts />)
   expect(screen.getByTestId('daily')).toHaveTextContent('Recent PSN')
   expect(screen.getByTestId('daily')).not.toHaveTextContent('Old PSN')
+})
+
+test('idle preload waits for a visit before mounting pinned games', () => {
+  jest.useFakeTimers()
+  try {
+    platform('ra')
+    render(<MainPageCharts />)
+    act(() => jest.advanceTimersByTime(2000))
+    expect(screen.getByTestId('favorites')).toBeInTheDocument()
+    expect(screen.queryByTestId('games')).toBeNull()
+    expect(screen.getByTestId('daily').closest('[aria-hidden="true"]')).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: 'Pinned' }))
+    expect(screen.getByTestId('games')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Overview' }))
+    expect(screen.getByTestId('games')).toBeInTheDocument()
+  } finally {
+    jest.useRealTimers()
+  }
 })

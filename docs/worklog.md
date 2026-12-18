@@ -33,6 +33,40 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-18 — Home: pinned games in one place, a featured showcase, groups as tabs (`feat/242-home-pins-showcase-groups`)
+
+**Did** — #242, from the canvas the owner approved (pins **B**, showcase **B**, groups **A v2**; `docs/designs.md`).
+Pinned games live only in Stats & Activity's Pinned tab: `MainViewContext` and `main-view-toggle/` are gone, the home's
+left column is always Recently played, and `MainPagePinnedGames` became the tab's card (the old `-section-games` and
+`-game-tile` folders deleted). The showcase's first item is featured (`showcase-tile/showcaseLayout.ts`: `SHOWCASE_GRID`,
+`showcaseSlot`; `ShowcaseTile featured`), on the home and the public profile alike. Groups are one card: `Tabs` with
+each group's %, `MainPageGroupsNew` (create), "View all groups"; the group's header is one link to its page (the
+edit pencil sits beside it, never inside), covers in 4/6/8/12 columns, "Add games" once as the last tile.
+Also the home's `sr-only` h1 (`T.mainPage.homeTitle`) and the daily chart without `aria-hidden` (the #251 axe findings).
+
+**Why** — The owner's request in #242: pinned games were in two places, the showcase was five equal tiles that broke at
+390 px, and the groups section was a feature plus a list that said the same thing twice.
+
+**Decisions** — Pinned panels mount hidden at idle, but the games card only mounts once the Pinned tab was opened
+(`seen` in `MainPageCharts`, `gamesReady`): each RA row reads `getGameProgression`, and the idle preload would have
+paid it on every home visit. "Featured" is position 0, no column. After Codex's review: the group tabs control a real
+`tabpanel`, the pencil and the showcase ✕ are `tap-target`, the group counts go through `toLocaleString(lang)`, and
+creating a group refreshes the list. QA moved two things: on a phone the group name wraps to two lines (it was cut to
+"Weekend pi…") and at `uhd` the covers are 12 columns (8 made RA's 96 px icons 272 px).
+
+**Open** — Creating the *first* group with initial games can show it empty until a reload: the feature mounts and reads
+the group before the games are added (it did before #242 too). axe still reports, outside this change: a `<main>`
+inside the layout's `<main>`, `label-content-name-mismatch` on the header's streak and settings and on Recently
+played's toggles, and on the public profile the `dl` of preferences and `text-psn` contrast.
+
+**Watch out** — An arbitrary `min-[…px]:` loses to `xl:` in Tailwind v4 (it sorts first): use `uhd:` for 2560.
+The Playwright MCP browser sent no mouse or keyboard events this session; QA ran from a script with
+`~/.dev-workflow/tools`' Playwright and `scripts/mock/playwright-art.mjs`.
+
+Built by: lead (Opus) spec, canvas, brief, review and QA; Codex implemented and did the first review; OpenCode explored.
+
+---
+
 ## 2026-12-18 — Mock accounts: short names, own passwords, platform pictures in any browser (`fix/249-mock-accounts`)
 
 **Did** — #249 follow-up. The personas lose the `mock_` prefix (`nuevo`, `ivanxmarine`, `vacio`, `fallos`, `amigo`); all use

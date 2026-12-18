@@ -57,6 +57,7 @@ export default function MainPageCharts() {
   // Someone else's page: their numbers, without the viewer's own pins, groups and library browser.
   const visitor = useSubject() !== null
   const [section, setSection] = useState('overview')
+  const [seen, setSeen] = useState(() => new Set(['overview']))
   const [activitySince] = useState(() => new Date(Date.now() - 60 * 86_400_000).toISOString())
   const idPrefix = useId().replace(/:/g, '')
   const reduceMotion = useReducedMotion()
@@ -68,6 +69,7 @@ export default function MainPageCharts() {
   // sticky header, and holds it there while a section that loads once opened grows.
   const openSection = (id: string) => {
     setSection(id)
+    setSeen((prev) => prev.has(id) ? prev : new Set(prev).add(id))
     scrollToTop()
   }
   const { achievements, isLoading: achLoading, error: achError, refetch: refetchAch } = useRecentAchievements()
@@ -141,7 +143,7 @@ export default function MainPageCharts() {
           <ChartCard className="xl:[contain:size]">
             <Kicker>{T.cards.dailyAchievements}</Kicker>
             <SectionFallback error={achError} onRefresh={refetchAch}>
-              <div aria-hidden="true" className="flex-1 min-h-0 flex flex-col">
+              <div className="flex-1 min-h-0 flex flex-col">
                 <AchievementsLineChart fill achievements={recent} isLoading={achLoading} />
               </div>
             </SectionFallback>
@@ -198,7 +200,7 @@ export default function MainPageCharts() {
       </SectionFallback>
     ),
     // Goals, not activity: a section of their own, where they are seen (only on your own page).
-    pinned: <MainPagePinnedSection />,
+    pinned: <MainPagePinnedSection gamesReady={seen.has('pinned')} />,
     groups: <MainPageGroupsSection />,
     // Loads only once opened: each friend costs a few platform calls.
     friends: <MainPageFriends active={section === 'friends'} myRecent={recent} />,
@@ -243,7 +245,7 @@ export default function MainPageCharts() {
                 animate={open ? { opacity: 1, y: 0 } : { opacity: 0, y: reduceMotion ? 0 : 6 }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               >
-                {open || idle || !LOADS_ITS_OWN.has(id) ? panels[id] : null}
+                {seen.has(id) || idle || !LOADS_ITS_OWN.has(id) ? panels[id] : null}
               </motion.div>
             )
           })}

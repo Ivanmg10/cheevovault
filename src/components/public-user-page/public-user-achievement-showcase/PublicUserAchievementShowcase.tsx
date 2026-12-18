@@ -8,10 +8,9 @@ import { SHOWCASE_MAX, showcaseKey } from '@/utils/showcase'
 import { SectionFallback } from '@/components/ui/SectionFallback'
 import SectionHead from '@/components/ui/SectionHead'
 import EmptyState from '@/components/empty-state/EmptyState'
+import { SHOWCASE_GRID, showcaseSlot } from '@/components/showcase-tile/showcaseLayout'
 import ShowcaseTile from '@/components/showcase-tile/ShowcaseTile'
 import { Skeleton } from '@/components/ui/Skeleton'
-
-const GRID = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3'
 
 /**
  * Someone's achievement showcase on their public profile: the earned
@@ -27,9 +26,9 @@ export default function PublicUserAchievementShowcase() {
     <section aria-labelledby="public-showcase-title" className="flex flex-col gap-3">
       <SectionHead as="h3" size="lg" id="public-showcase-title" title={T.showcase.title} />
       {isLoading ? (
-        <div aria-busy="true" className={GRID}>
+        <div aria-busy="true" className={SHOWCASE_GRID}>
           {Array.from({ length: SHOWCASE_MAX }, (_, i) => (
-            <Skeleton key={i} radius="tile" className="min-h-44" />
+            <Skeleton key={i} radius="tile" className={showcaseSlot(i)} />
           ))}
         </div>
       ) : error ? (
@@ -39,10 +38,10 @@ export default function PublicUserAchievementShowcase() {
       ) : items.length === 0 ? (
         <EmptyState icon={<IconTrophy className="w-6 h-6" />} title={T.showcase.emptyPublic} size="compact" className="py-6" />
       ) : (
-        <ul className={`${GRID} enter-cards`}>
-          {items.map((item) => (
-            <li key={showcaseKey(item)}>
-              <ShowcaseTile item={item} subject={subject} />
+        <ul className={`${SHOWCASE_GRID} enter-cards`}>
+          {items.map((item, i) => (
+            <li key={showcaseKey(item)} className={showcaseSlot(i)}>
+              <ShowcaseTile item={item} subject={subject} featured={i === 0} />
             </li>
           ))}
         </ul>

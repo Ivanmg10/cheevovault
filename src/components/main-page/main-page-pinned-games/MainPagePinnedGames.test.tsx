@@ -1,14 +1,9 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import MainPagePinnedGames from './MainPagePinnedGames'
 import { usePinnedGames } from '@/context/PinnedGamesContext'
-import { useMainView } from '@/context/MainViewContext'
 
 jest.mock('@/context/PinnedGamesContext', () => ({
   usePinnedGames: jest.fn(),
-}))
-
-jest.mock('@/context/MainViewContext', () => ({
-  useMainView: jest.fn(),
 }))
 
 jest.mock('./pinned-game-row/PinnedGameRow', () => ({
@@ -74,7 +69,6 @@ jest.mock('@dnd-kit/sortable', () => ({
   rectSortingStrategy: jest.fn(),
 }))
 
-const setView = jest.fn()
 const reorder = jest.fn()
 
 function raPins(...ids: number[]) {
@@ -84,7 +78,6 @@ function raPins(...ids: number[]) {
 beforeEach(() => {
   jest.clearAllMocks()
   capturedOnDragEnd = null
-  ;(useMainView as jest.Mock).mockReturnValue({ setView })
   reorder.mockResolvedValue(undefined)
 })
 
@@ -131,11 +124,12 @@ test('clicking an expanded row again collapses it back to the full grid', () => 
   expect(screen.getByTestId('pin-game-card')).toBeInTheDocument()
 })
 
-test('switches back to the recently played view', () => {
-  ;(usePinnedGames as jest.Mock).mockReturnValue({ pins: raPins(), isLoading: false, reorder })
+test('labels the games and count without a view switch', () => {
+  ;(usePinnedGames as jest.Mock).mockReturnValue({ pins: raPins(10, 20), isLoading: false, reorder })
   render(<MainPagePinnedGames />)
-  fireEvent.click(screen.getByRole('tab', { name: 'Recently played' }))
-  expect(setView).toHaveBeenCalledWith('recent')
+  expect(screen.getByRole('heading', { level: 3, name: 'Pinned games' })).toBeInTheDocument()
+  expect(screen.getByText('2')).toBeInTheDocument()
+  expect(screen.queryByRole('tablist')).toBeNull()
 })
 
 test('reorders the pinned games on drag end', async () => {

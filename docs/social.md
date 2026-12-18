@@ -167,6 +167,9 @@ Two different things; do not mix them up again.
 - **Achievements to get** ("Logros por conseguir", the old "Logros fijados"): the user's
   own goals, `pinned_achievements`, `/api/favorites`. **Private**: GET ignores `?user=`,
   and nothing shows them to anyone else. Do not add a place that does.
+- **The first item is the featured one** (#242, the owner's pick, 2026-12-18): half the showcase, the large badge, the
+  description; the other four are smaller tiles. Position 0 is the only flag: dragging another one first changes it, with no
+  column or migration. Same layout on the public profile (`showcaseLayout.ts` beside `ShowcaseTile`).
 - Managed in the Pinned section (showcase block on top, `MainPagePinnedSectionShowcase`).
   Its "+" opens `ShowcasePickerModal`: the user's games with something earned
   (`useProfileLibrary`, those with an unlock this year first), then a game's achievements

@@ -92,6 +92,7 @@ export const fr: Translations = {
     openGame: 'Ouvrir la page du jeu',
   },
   mainPage: {
+    homeTitle: 'Accueil',
     playing: 'En cours',
     noGamesInProgressSub: 'Commencez un jeu sur RetroAchievements et il apparaîtra ici',
     wantToPlay: 'Pas commencé',
@@ -102,8 +103,6 @@ export const fr: Translations = {
   },
   pinnedGames: {
     title: 'Pinned games',
-    emptyTitle: 'Aucun jeu épinglé',
-    empty: 'Épingle des jeux depuis Joués récemment pour les suivre ici',
     pinAria: 'Pin game',
     unpinAria: 'Unpin game',
     error: 'Impossible de mettre à jour l’épinglage. Réessaie.',
@@ -1032,7 +1031,6 @@ export const fr: Translations = {
     sectionActivity: 'Activité',
     sectionPinned: 'Épinglés',
     sectionGroups: 'Groupes',
-    viewGroup: 'Ouvrir le groupe',
     groupEmpty: 'Aucun jeu dans ce groupe pour l’instant',
     groupLoadFailed: 'Impossible de charger ce groupe',
     perfectOn: '100 % le {date}',
@@ -1058,6 +1056,8 @@ export const fr: Translations = {
     cancel: 'Annuler',
   },
   groups: {
+    openGroup: 'Ouvrir le groupe',
+    viewAll: 'Voir tous les groupes',
     title: 'Groupes',
     newGroup: 'Nouveau groupe',
     editGroup: 'Modifier le groupe',
@@ -1321,7 +1321,8 @@ export const fr: Translations = {
   },
   showcase: {
     title: 'Vitrine de succès',
-    hint: 'Jusqu’à cinq succès que tu as obtenus, montrés sur ton profil et à ceux qui te suivent.',
+    hint: 'Jusqu’à cinq succès que tu as obtenus, montrés sur ton profil et à ceux qui te suivent. Le premier est mis en avant.',
+    featured: 'À la une',
     add: 'Ajouter à la vitrine',
     remove: 'Retirer de la vitrine',
     count: '{n} sur 5',

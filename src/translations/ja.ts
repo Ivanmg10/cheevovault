@@ -92,6 +92,7 @@ export const ja: Translations = {
     openGame: 'ゲームページを開く',
   },
   mainPage: {
+    homeTitle: 'ホーム',
     playing: '進行中',
     noGamesInProgressSub: 'RetroAchievementsでゲームを開始するとここに表示されます',
     wantToPlay: '未着手',
@@ -102,8 +103,6 @@ export const ja: Translations = {
   },
   pinnedGames: {
     title: 'Pinned games',
-    emptyTitle: 'ピン留めしたゲームはありません',
-    empty: '最近プレイしたゲームからピン留めすると、ここで追えます',
     pinAria: 'Pin game',
     unpinAria: 'Unpin game',
     error: 'ピン留めを更新できませんでした。もう一度お試しください。',
@@ -1032,7 +1031,6 @@ export const ja: Translations = {
     sectionActivity: 'アクティビティ',
     sectionPinned: 'ピン留め',
     sectionGroups: 'グループ',
-    viewGroup: 'グループを開く',
     groupEmpty: 'このグループにはまだゲームがありません',
     groupLoadFailed: 'このグループを読み込めませんでした',
     perfectOn: '{date} に100%',
@@ -1058,6 +1056,8 @@ export const ja: Translations = {
     cancel: 'キャンセル',
   },
   groups: {
+    openGroup: 'グループを開く',
+    viewAll: 'すべてのグループを見る',
     title: 'グループ',
     newGroup: '新しいグループ',
     editGroup: 'グループを編集',
@@ -1321,7 +1321,8 @@ export const ja: Translations = {
   },
   showcase: {
     title: '実績ショーケース',
-    hint: '獲得した実績を最大5件、プロフィールとフォロワーに見せられます。',
+    hint: '獲得した実績を最大5件、プロフィールとフォロワーに見せられます。最初の1つがメインになります。',
+    featured: 'メイン',
     add: 'ショーケースに追加',
     remove: 'ショーケースから外す',
     count: '{n} / 5',

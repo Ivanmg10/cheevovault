@@ -92,6 +92,7 @@ export const de: Translations = {
     openGame: 'Spielseite öffnen',
   },
   mainPage: {
+    homeTitle: 'Startseite',
     playing: 'In Arbeit',
     noGamesInProgressSub: 'Starte ein Spiel auf RetroAchievements und es erscheint hier',
     wantToPlay: 'Nicht begonnen',
@@ -102,8 +103,6 @@ export const de: Translations = {
   },
   pinnedGames: {
     title: 'Pinned games',
-    emptyTitle: 'Keine angehefteten Spiele',
-    empty: 'Hefte Spiele unter „Zuletzt gespielt“ an, um sie hier zu verfolgen',
     pinAria: 'Pin game',
     unpinAria: 'Unpin game',
     error: 'Das Anheften konnte nicht aktualisiert werden. Versuch es erneut.',
@@ -1032,7 +1031,6 @@ export const de: Translations = {
     sectionActivity: 'Aktivität',
     sectionPinned: 'Angeheftet',
     sectionGroups: 'Gruppen',
-    viewGroup: 'Gruppe öffnen',
     groupEmpty: 'Noch keine Spiele in dieser Gruppe',
     groupLoadFailed: 'Diese Gruppe konnte nicht geladen werden',
     perfectOn: '100 % am {date}',
@@ -1058,6 +1056,8 @@ export const de: Translations = {
     cancel: 'Abbrechen',
   },
   groups: {
+    openGroup: 'Gruppe öffnen',
+    viewAll: 'Alle Gruppen ansehen',
     title: 'Gruppen',
     newGroup: 'Neue Gruppe',
     editGroup: 'Gruppe bearbeiten',
@@ -1321,7 +1321,8 @@ export const de: Translations = {
   },
   showcase: {
     title: 'Erfolgsvitrine',
-    hint: 'Bis zu fünf Erfolge, die du geholt hast, auf deinem Profil und für alle, die dir folgen.',
+    hint: 'Bis zu fünf Erfolge, die du geholt hast, auf deinem Profil und für alle, die dir folgen. Der erste steht im Fokus.',
+    featured: 'Im Fokus',
     add: 'Zur Vitrine hinzufügen',
     remove: 'Aus der Vitrine nehmen',
     count: '{n} von 5',

@@ -92,6 +92,7 @@ export const it: Translations = {
     openGame: 'Apri la pagina del gioco',
   },
   mainPage: {
+    homeTitle: 'Home',
     playing: 'In corso',
     noGamesInProgressSub: 'Inizia un gioco su RetroAchievements e apparirà qui',
     wantToPlay: 'Non iniziati',
@@ -102,8 +103,6 @@ export const it: Translations = {
   },
   pinnedGames: {
     title: 'Pinned games',
-    emptyTitle: 'Nessun gioco fissato',
-    empty: 'Fissa i giochi da Giocati di recente per seguirli qui',
     pinAria: 'Pin game',
     unpinAria: 'Unpin game',
     error: 'Impossibile aggiornare il gioco fissato. Riprova.',
@@ -1032,7 +1031,6 @@ export const it: Translations = {
     sectionActivity: 'Attività',
     sectionPinned: 'Fissati',
     sectionGroups: 'Gruppi',
-    viewGroup: 'Apri il gruppo',
     groupEmpty: 'Ancora nessun gioco in questo gruppo',
     groupLoadFailed: 'Impossibile caricare questo gruppo',
     perfectOn: '100% il {date}',
@@ -1058,6 +1056,8 @@ export const it: Translations = {
     cancel: 'Annulla',
   },
   groups: {
+    openGroup: 'Apri gruppo',
+    viewAll: 'Vedi tutti i gruppi',
     title: 'Gruppi',
     newGroup: 'Nuovo gruppo',
     editGroup: 'Modifica gruppo',
@@ -1321,7 +1321,8 @@ export const it: Translations = {
   },
   showcase: {
     title: 'Vetrina degli obiettivi',
-    hint: 'Fino a cinque obiettivi che hai ottenuto, mostrati sul tuo profilo e a chi ti segue.',
+    hint: 'Fino a cinque obiettivi che hai ottenuto, mostrati sul tuo profilo e a chi ti segue. Il primo è quello principale.',
+    featured: 'In evidenza',
     add: 'Aggiungi alla vetrina',
     remove: 'Togli dalla vetrina',
     count: '{n} di 5',

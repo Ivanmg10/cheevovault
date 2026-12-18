@@ -8,14 +8,13 @@ import { useOwnShowcase } from '@/context/ShowcaseContext'
 import { SHOWCASE_MAX, showcaseKey } from '@/utils/showcase'
 import { SectionFallback } from '@/components/ui/SectionFallback'
 import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
+import { SHOWCASE_GRID, showcaseSlot } from '@/components/showcase-tile/showcaseLayout'
 import ShowcaseTile from '@/components/showcase-tile/ShowcaseTile'
 import MainPagePinnedSectionSortable from '../main-page-pinned-section-sortable/MainPagePinnedSectionSortable'
 import { Skeleton } from '@/components/ui/Skeleton'
 
 // Downloaded the first time it is opened, not with the page.
 const ShowcasePickerModal = dynamic(() => import('@/components/showcase-picker-modal/ShowcasePickerModal'), { loading: () => null })
-
-const SLOT = 'w-[calc(50%-0.375rem)] sm:w-40 h-44'
 
 /**
  * The achievement showcase, at the top of the Pinned section: up to five
@@ -42,9 +41,9 @@ export default function MainPagePinnedSectionShowcase() {
       </div>
 
       {isLoading ? (
-        <div aria-busy="true" className="flex flex-wrap gap-3">
+        <div aria-busy="true" className={SHOWCASE_GRID}>
           {Array.from({ length: SHOWCASE_MAX }, (_, i) => (
-            <Skeleton key={i} radius="tile" className={SLOT} />
+            <Skeleton key={i} radius="tile" className={showcaseSlot(i)} />
           ))}
         </div>
       ) : error ? (
@@ -52,7 +51,7 @@ export default function MainPagePinnedSectionShowcase() {
           <p className="text-sm text-center py-6">{T.showcase.loadError}</p>
         </SectionFallback>
       ) : (
-        <div className="flex flex-wrap gap-3">
+        <div className={SHOWCASE_GRID}>
           {items.length > 0 && (
             <MainPagePinnedSectionSortable
               items={items}
@@ -60,10 +59,9 @@ export default function MainPagePinnedSectionShowcase() {
               labelOf={(i) => i.title}
               onReorder={reorder}
               className="contents"
-              renderItem={(item, handle) => (
-                <div className={SLOT}>
-                  <ShowcaseTile item={item} handle={handle} onRemove={() => remove(item)} />
-                </div>
+              itemClassName={showcaseSlot}
+              renderItem={(item, handle, index) => (
+                <ShowcaseTile item={item} handle={handle} onRemove={() => remove(item)} featured={index === 0} />
               )}
             />
           )}
@@ -72,7 +70,7 @@ export default function MainPagePinnedSectionShowcase() {
               key={i}
               type="button"
               onClick={() => setPickerOpen(true)}
-              className={`${SLOT} rounded-tile border-2 border-dashed border-ink/15 text-text-secondary hover:text-accent hover:border-accent/50 flex flex-col items-center justify-center gap-2 text-xs transition-colors focus-ring`}
+              className={`${showcaseSlot(items.length + i)} h-full rounded-tile border-2 border-dashed border-ink/15 text-text-secondary hover:text-accent hover:border-accent/50 flex flex-col items-center justify-center gap-2 text-xs transition-colors focus-ring`}
             >
               <IconPlus size={22} aria-hidden="true" />
               {T.showcase.addSlot}

@@ -92,6 +92,7 @@ export const pt: Translations = {
     openGame: 'Abrir a página do jogo',
   },
   mainPage: {
+    homeTitle: 'Início',
     playing: 'Em progresso',
     noGamesInProgressSub: 'Inicie um jogo no RetroAchievements e ele aparecerá aqui',
     wantToPlay: 'Por começar',
@@ -102,8 +103,6 @@ export const pt: Translations = {
   },
   pinnedGames: {
     title: 'Pinned games',
-    emptyTitle: 'Sem jogos fixados',
-    empty: 'Fixa jogos em Jogados recentemente para os seguir aqui',
     pinAria: 'Pin game',
     unpinAria: 'Unpin game',
     error: 'Não foi possível atualizar a fixação. Tenta novamente.',
@@ -1032,7 +1031,6 @@ export const pt: Translations = {
     sectionActivity: 'Atividade',
     sectionPinned: 'Fixados',
     sectionGroups: 'Grupos',
-    viewGroup: 'Abrir grupo',
     groupEmpty: 'Ainda não há jogos neste grupo',
     groupLoadFailed: 'Não foi possível carregar este grupo',
     perfectOn: '100% a {date}',
@@ -1058,6 +1056,8 @@ export const pt: Translations = {
     cancel: 'Cancelar',
   },
   groups: {
+    openGroup: 'Abrir grupo',
+    viewAll: 'Ver todos os grupos',
     title: 'Grupos',
     newGroup: 'Novo grupo',
     editGroup: 'Editar grupo',
@@ -1321,7 +1321,8 @@ export const pt: Translations = {
   },
   showcase: {
     title: 'Vitrine de conquistas',
-    hint: 'Até cinco conquistas que obtiveste, mostradas no teu perfil e a quem te segue.',
+    hint: 'Até cinco conquistas que obtiveste, mostradas no teu perfil e a quem te segue. O primeiro é o principal.',
+    featured: 'Principal',
     add: 'Adicionar à vitrine',
     remove: 'Tirar da vitrine',
     count: '{n} de 5',

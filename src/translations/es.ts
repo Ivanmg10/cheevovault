@@ -92,6 +92,7 @@ export const es: Translations = {
     openGame: 'Abrir la página del juego',
   },
   mainPage: {
+    homeTitle: 'Inicio',
     playing: 'En progreso',
     noGamesInProgressSub: 'Empieza un juego en RetroAchievements y aparecerá aquí',
     wantToPlay: 'Sin empezar',
@@ -102,8 +103,6 @@ export const es: Translations = {
   },
   pinnedGames: {
     title: 'Juegos fijados',
-    emptyTitle: 'Sin juegos fijados',
-    empty: 'Fija juegos desde Jugados recientemente para seguirlos aquí',
     pinAria: 'Fijar juego',
     unpinAria: 'Quitar fijado',
     error: 'No se pudo actualizar el fijado. Inténtalo de nuevo.',
@@ -1032,7 +1031,6 @@ export const es: Translations = {
     sectionActivity: 'Actividad',
     sectionPinned: 'Fijados',
     sectionGroups: 'Grupos',
-    viewGroup: 'Ver grupo',
     groupEmpty: 'Este grupo aún no tiene juegos',
     groupLoadFailed: 'No se pudo cargar este grupo',
     perfectOn: '100% el {date}',
@@ -1058,6 +1056,8 @@ export const es: Translations = {
     cancel: 'Cancelar',
   },
   groups: {
+    openGroup: 'Abrir grupo',
+    viewAll: 'Ver todos los grupos',
     title: 'Grupos',
     newGroup: 'Nuevo grupo',
     editGroup: 'Editar grupo',
@@ -1321,7 +1321,8 @@ export const es: Translations = {
   },
   showcase: {
     title: 'Vitrina de logros',
-    hint: 'Hasta cinco logros que has conseguido, para enseñar en tu perfil y a quien te sigue.',
+    hint: 'Hasta cinco logros que has conseguido, para enseñar en tu perfil y a quien te sigue. El primero es el principal.',
+    featured: 'Principal',
     add: 'Añadir a la vitrina',
     remove: 'Quitar de la vitrina',
     count: '{n} de 5',

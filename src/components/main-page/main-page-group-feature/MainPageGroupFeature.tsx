@@ -29,9 +29,8 @@ const AddGameModal = dynamic(() => import('@/components/groups/add-game-modal/Ad
 const GroupModal = dynamic(() => import('@/components/groups/GroupModal'), { loading: () => null })
 
 /** Covers shown before a "+N more" tile; small, so a big group still takes a row or two. */
-const SHOWN = 11
-// At most 88px a cover: RA's icons are 96px, so they are never blown up.
-const GRID = 'grid gap-3 grid-cols-[repeat(auto-fill,minmax(4.5rem,5.5rem))]'
+const SHOWN = 14
+export const GRID = 'grid gap-3 grid-cols-4 sm:grid-cols-6 xl:grid-cols-8 uhd:grid-cols-12'
 
 /**
  * The group shown in full: its covers faded behind a ring with how far along
@@ -76,59 +75,61 @@ export default function MainPageGroupFeature({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative rounded-card overflow-hidden ring-1 ring-ink/5 bg-bg-main">
-        {covers.length > 0 && (
-          <div aria-hidden="true" className="absolute inset-0 grid opacity-25" style={{ gridTemplateColumns: `repeat(${covers.length}, minmax(0, 1fr))` }}>
-            {covers.map((sources, i) => (
-              <GroupCoverImage key={i} sources={sources} className="blur-[2px]" />
-            ))}
-          </div>
-        )}
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-bg-main via-bg-main/80 to-bg-main/30" />
-        <div className="relative flex items-center gap-4 p-4">
-          {pct !== null ? (
-            <CircularProgress
-              earned={counts.earned}
-              total={counts.total}
-              size={76}
-              strokeWidth={7}
-              ariaLabel={`${pct}%`}
-              center={<span className={`text-base font-bold ${pct >= 100 ? 'text-success' : 'text-text-main'}`}>{pct}%</span>}
-            />
-          ) : (
-            <GroupIcon group={group} />
+      <div className="relative">
+        <Link
+          href={`/groups/${group.id}`}
+          className="group/hero block relative rounded-card overflow-hidden ring-1 ring-ink/5 bg-bg-main hover:ring-2 hover:ring-accent/50 transition-shadow focus-ring"
+        >
+          {covers.length > 0 && (
+            <div aria-hidden="true" className="absolute inset-0 grid opacity-25" style={{ gridTemplateColumns: `repeat(${covers.length}, minmax(0, 1fr))` }}>
+              {covers.map((sources, i) => (
+                <GroupCoverImage key={i} sources={sources} className="blur-[2px]" />
+              ))}
+            </div>
           )}
-          <div className="flex flex-col gap-1 min-w-0 flex-1">
-            <h3 className="text-lg font-bold tracking-tight truncate">
-              <Link
-                href={`/groups/${group.id}`}
-                className="hover:underline underline-offset-2 decoration-text-main/40 rounded focus-ring"
-              >
-                {group.title}
-              </Link>
-            </h3>
-            <p className="text-xs text-text-secondary truncate">
-              <Facts items={[plural(items.length || group.game_count, T.plurals.games, lang), counts.total > 0 && T.groups.summary.replace('{earned}', counts.earned.toLocaleString(lang)).replace('{total}', counts.total.toLocaleString(lang))]} />
-            </p>
-            {items.length > 0 && (
-              <ul className="flex flex-wrap gap-1.5 mt-1 text-[11px]">
-                <li className="px-2 py-0.5 rounded-full bg-success/15 text-success">{T.groups.completedCount.replace('{n}', String(states.done))}</li>
-                <li className="px-2 py-0.5 rounded-full bg-bg-card text-text-main">{T.groups.startedCount.replace('{n}', String(states.started))}</li>
-                <li className="px-2 py-0.5 rounded-full bg-bg-card text-text-main">{T.groups.notStartedCount.replace('{n}', String(states.notStarted))}</li>
-              </ul>
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-bg-main via-bg-main/80 to-bg-main/30" />
+          <div className="relative flex flex-wrap items-center gap-4 p-4 sm:pr-16">
+            {pct !== null ? (
+              <CircularProgress
+                earned={counts.earned}
+                total={counts.total}
+                size={76}
+                strokeWidth={7}
+                ariaLabel={`${pct}%`}
+                center={<span className={`text-base font-bold ${pct >= 100 ? 'text-success' : 'text-text-main'}`}>{pct}%</span>}
+              />
+            ) : (
+              <GroupIcon group={group} />
             )}
+            <div className="flex flex-col gap-1 min-w-0 flex-1">
+              <h3 className="font-display italic font-extrabold text-2xl sm:text-3xl leading-none max-sm:pr-10 max-sm:line-clamp-2 sm:truncate">{group.title}</h3>
+              <p className="text-xs text-text-secondary truncate">
+                <Facts items={[plural(items.length || group.game_count, T.plurals.games, lang), counts.total > 0 && T.groups.summary.replace('{earned}', counts.earned.toLocaleString(lang)).replace('{total}', counts.total.toLocaleString(lang))]} />
+              </p>
+              {items.length > 0 && (
+                <ul className="flex flex-wrap gap-1.5 mt-1 text-[11px]">
+                  <li className="px-2 py-0.5 rounded-full bg-success/15 text-success">{T.groups.completedCount.replace('{n}', states.done.toLocaleString(lang))}</li>
+                  <li className="px-2 py-0.5 rounded-full bg-bg-card text-text-main">{T.groups.startedCount.replace('{n}', states.started.toLocaleString(lang))}</li>
+                  <li className="px-2 py-0.5 rounded-full bg-bg-card text-text-main">{T.groups.notStartedCount.replace('{n}', states.notStarted.toLocaleString(lang))}</li>
+                </ul>
+              )}
+            </div>
+            <span className="basis-full sm:basis-auto sm:ml-auto flex items-center gap-1.5 text-sm font-semibold text-text-secondary group-hover/hero:text-accent">
+              {T.groups.openGroup}
+              <IconArrowRight className="w-4 h-4" aria-hidden="true" />
+            </span>
           </div>
-          {onEdit && (
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              aria-label={T.groups.editGroup}
-              className="self-start p-2 rounded-chip bg-bg-card/80 ring-1 ring-ink/10 text-text-secondary hover:text-text-main transition-colors shrink-0 focus-ring"
-            >
-              <IconEdit className="w-4 h-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        </Link>
+        {onEdit && (
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            aria-label={T.groups.editGroup}
+            className="absolute top-3 right-3 tap-target p-2 rounded-chip bg-bg-card/80 ring-1 ring-ink/10 text-text-secondary hover:text-text-main transition-colors shrink-0 focus-ring"
+          >
+            <IconEdit className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
       {group.description && <p className="text-sm text-text-secondary -mt-1">{group.description}</p>}
 
@@ -138,14 +139,14 @@ export default function MainPageGroupFeature({
           className="flex items-center gap-3 rounded-tile bg-bg-main px-3 py-2.5 hover:bg-ink/5 transition-colors min-w-0 focus-ring"
         >
           <Kicker as="span" size="sm" tone="accent" className="shrink-0">{T.groups.nextUp}</Kicker>
-          <span className="text-sm truncate flex-1">{T.groups.nextUpLeft.replace('{left}', String(closest.left)).replace('{game}', closest.item.title)}</span>
+          <span className="text-sm truncate flex-1">{T.groups.nextUpLeft.replace('{left}', closest.left.toLocaleString(lang)).replace('{game}', closest.item.title)}</span>
           <IconArrowRight className="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true" />
         </Link>
       )}
 
       {isLoading ? (
         <div className={GRID} aria-busy="true">
-          {Array.from({ length: 6 }, (_, i) => (
+          {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} radius="tile" className="aspect-square" />
           ))}
         </div>
@@ -175,20 +176,22 @@ export default function MainPageGroupFeature({
                 href={`/groups/${group.id}`}
                 className="flex items-center justify-center aspect-square rounded-tile border-2 border-dashed border-ink/10 text-sm font-semibold text-text-secondary hover:text-accent hover:border-accent/50 transition-colors focus-ring"
               >
-                {T.groups.moreGames.replace('{n}', String(items.length - SHOWN))}
+                {T.groups.moreGames.replace('{n}', (items.length - SHOWN).toLocaleString(lang))}
               </Link>
             </li>
           )}
+          <li>
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="w-full aspect-square rounded-tile border-2 border-dashed border-ink/10 text-text-secondary hover:text-accent hover:border-accent/50 flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors focus-ring"
+            >
+              <IconPlus size={18} aria-hidden="true" />
+              {T.groups.addGames}
+            </button>
+          </li>
         </ul>
       )}
-
-      <Link
-        href={`/groups/${group.id}`}
-        className="self-start flex items-center gap-1.5 text-sm font-medium text-text-secondary hover:text-text-main transition-colors rounded focus-ring"
-      >
-        {T.cards.viewGroup}
-        <IconArrowRight size={14} aria-hidden="true" />
-      </Link>
 
       {onEdit && (
         <LazyWhenOpened open={editing}>

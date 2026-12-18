@@ -93,6 +93,7 @@ export const en = {
     openGame: 'Open game page',
   },
   mainPage: {
+    homeTitle: 'Home',
     playing: 'In progress',
     noGamesInProgressSub: 'Start a game on RetroAchievements and it will appear here',
     wantToPlay: 'Not started',
@@ -103,8 +104,6 @@ export const en = {
   },
   pinnedGames: {
     title: 'Pinned games',
-    emptyTitle: 'No pinned games',
-    empty: 'Pin games from Recently played to follow them here',
     pinAria: 'Pin game',
     unpinAria: 'Unpin game',
     error: 'Could not update the pin. Try again.',
@@ -1033,7 +1032,6 @@ export const en = {
     sectionActivity: 'Activity',
     sectionPinned: 'Pinned',
     sectionGroups: 'Groups',
-    viewGroup: 'Open group',
     groupEmpty: 'No games in this group yet',
     groupLoadFailed: 'Could not load this group',
     perfectOn: '100% on {date}',
@@ -1059,6 +1057,8 @@ export const en = {
     cancel: 'Cancel',
   },
   groups: {
+    openGroup: 'Open group',
+    viewAll: 'See all groups',
     title: 'Groups',
     newGroup: 'New group',
     editGroup: 'Edit group',
@@ -1322,7 +1322,8 @@ export const en = {
   },
   showcase: {
     title: 'Achievement showcase',
-    hint: 'Up to five achievements you have earned, shown on your profile and to whoever follows you.',
+    hint: 'Up to five achievements you have earned, shown on your profile and to whoever follows you. The first one is featured.',
+    featured: 'Featured',
     add: 'Add to showcase',
     remove: 'Take out of showcase',
     count: '{n} of 5',

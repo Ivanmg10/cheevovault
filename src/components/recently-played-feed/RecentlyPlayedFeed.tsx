@@ -7,7 +7,6 @@ import { RetroAchievementsGameWithAchievements } from '@/types/types'
 import { IconDeviceGamepad2 } from '@tabler/icons-react'
 import { notify } from '@/lib/notify'
 import RaGameItem from '@/components/ra-game-item/RaGameItem'
-import { MainViewToggle } from '@/components/main-view-toggle/MainViewToggle'
 import ViewEntrance from '@/components/view-entrance/ViewEntrance'
 import RaRecentlyPlayedExpanded from '@/components/recently-played-feed/ra-recently-played-expanded/RaRecentlyPlayedExpanded'
 import EmptyState from '@/components/empty-state/EmptyState'
@@ -83,7 +82,7 @@ export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?
       {/* Header */}
       <div className="flex items-center gap-2 shrink-0">
         {/* Pinned games are the viewer's own, so another user's page has no such view. */}
-        {subject ? <SectionHead as="h2" size="lg" title={T.cards.recentlyPlayed} className="flex-1" /> : <MainViewToggle />}
+        <SectionHead as="h2" size="lg" title={T.cards.recentlyPlayed} className="flex-1" />
       </div>
 
       {/* Cards */}
