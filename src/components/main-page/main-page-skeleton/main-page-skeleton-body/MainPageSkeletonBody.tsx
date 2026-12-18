@@ -45,7 +45,6 @@ export default function MainPageSkeletonBody({ cover, label }: { cover: boolean;
 
         <div className="home-fit-main flex flex-col min-h-0 min-w-0 lg:col-start-1 lg:row-start-1">
           <div className="m-3 bg-bg-card rounded-tile p-4 flex flex-col flex-1 min-h-0 gap-2">
-            <Skeleton className="h-[1.875rem] sm:h-[2.125rem] w-48 max-w-full shrink-0" />
             <div className="home-fit-scroll flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
               {Array.from({ length: ROWS }, (_, i) => (
                 <GameRowSkeleton key={i} className="flex-1 min-h-[116px] lg:min-h-0" />

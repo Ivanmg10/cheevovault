@@ -26,7 +26,6 @@ function renderGrid(onReorder = jest.fn()) {
       labelOf={(i) => i.name}
       onReorder={onReorder}
       className="grid"
-      itemClassName={(index) => 'slot-' + index}
       renderItem={(i, handle) => (
         <div>
           {i.name}
@@ -41,7 +40,6 @@ function renderGrid(onReorder = jest.fn()) {
 test('each tile gets a grip named after it, in a list', () => {
   renderGrid()
   expect(screen.getAllByRole('listitem')).toHaveLength(3)
-  screen.getAllByRole('listitem').forEach((li, index) => expect(li).toHaveClass('slot-' + index))
   expect(screen.getByRole('button', { name: `${en.cards.dragToReorder}: Beta` })).toBeInTheDocument()
 })
 

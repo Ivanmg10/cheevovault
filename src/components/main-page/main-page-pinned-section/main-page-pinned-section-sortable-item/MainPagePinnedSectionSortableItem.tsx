@@ -15,13 +15,11 @@ import { useLanguage } from '@/context/LanguageContext'
 export default function MainPagePinnedSectionSortableItem({
   id,
   label,
-  className = '',
   children,
 }: {
   id: string
   /** What is being moved, for the grip's accessible name. */
   label: string
-  className?: string
   children: (handle: ReactNode) => ReactNode
 }) {
   const { T } = useLanguage()
@@ -44,7 +42,7 @@ export default function MainPagePinnedSectionSortableItem({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`relative h-full ${isDragging ? 'z-10 opacity-70 shadow-2xl' : ''} ${className}`}
+      className={`relative h-full ${isDragging ? 'z-10 opacity-70 shadow-2xl' : ''}`}
     >
       {children(handle)}
     </li>

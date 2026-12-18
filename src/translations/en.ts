@@ -1322,8 +1322,8 @@ export const en = {
   },
   showcase: {
     title: 'Achievement showcase',
-    hint: 'Up to five achievements you have earned, shown on your profile and to whoever follows you. The first one is featured.',
-    featured: 'Featured',
+    hint: 'Up to five achievements you have earned, shown on your profile and to whoever follows you.',
+    edit: 'Edit showcase',
     add: 'Add to showcase',
     remove: 'Take out of showcase',
     count: '{n} of 5',

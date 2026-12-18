@@ -24,7 +24,7 @@ test('draws both layouts, each in its own box, for the CSS to show one before Re
 
 test('shows recently played without a provider', () => {
   const { container } = render(<MainPageSkeleton />)
-  expect(container.querySelector('.home-fit-scroll')).toBeInTheDocument()
+  expect(container.querySelectorAll('.home-fit-scroll:only-child')).toHaveLength(2)
 })
 
 test('the skeleton keeps the same space above the stats as the page', () => {

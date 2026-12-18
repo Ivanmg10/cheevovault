@@ -1321,8 +1321,8 @@ export const de: Translations = {
   },
   showcase: {
     title: 'Erfolgsvitrine',
-    hint: 'Bis zu fünf Erfolge, die du geholt hast, auf deinem Profil und für alle, die dir folgen. Der erste steht im Fokus.',
-    featured: 'Im Fokus',
+    hint: 'Bis zu fünf Erfolge, die du geholt hast, auf deinem Profil und für alle, die dir folgen.',
+    edit: 'Erfolgsvitrine bearbeiten',
     add: 'Zur Vitrine hinzufügen',
     remove: 'Aus der Vitrine nehmen',
     count: '{n} von 5',

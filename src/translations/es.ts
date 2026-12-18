@@ -1321,8 +1321,8 @@ export const es: Translations = {
   },
   showcase: {
     title: 'Vitrina de logros',
-    hint: 'Hasta cinco logros que has conseguido, para enseñar en tu perfil y a quien te sigue. El primero es el principal.',
-    featured: 'Principal',
+    hint: 'Hasta cinco logros que has conseguido, para enseñar en tu perfil y a quien te sigue.',
+    edit: 'Editar vitrina',
     add: 'Añadir a la vitrina',
     remove: 'Quitar de la vitrina',
     count: '{n} de 5',

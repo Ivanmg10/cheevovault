@@ -30,7 +30,7 @@ const GroupModal = dynamic(() => import('@/components/groups/GroupModal'), { loa
 
 /** Covers shown before a "+N more" tile; small, so a big group still takes a row or two. */
 const SHOWN = 14
-export const GRID = 'grid gap-3 grid-cols-4 sm:grid-cols-6 xl:grid-cols-8 uhd:grid-cols-12'
+export const GRID = 'grid gap-3 grid-cols-4 sm:grid-cols-[repeat(auto-fill,minmax(7rem,1fr))]'
 
 /**
  * The group shown in full: its covers faded behind a ring with how far along

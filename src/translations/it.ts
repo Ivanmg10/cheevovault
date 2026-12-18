@@ -1321,8 +1321,8 @@ export const it: Translations = {
   },
   showcase: {
     title: 'Vetrina degli obiettivi',
-    hint: 'Fino a cinque obiettivi che hai ottenuto, mostrati sul tuo profilo e a chi ti segue. Il primo è quello principale.',
-    featured: 'In evidenza',
+    hint: 'Fino a cinque obiettivi che hai ottenuto, mostrati sul tuo profilo e a chi ti segue.',
+    edit: 'Modifica vetrina',
     add: 'Aggiungi alla vetrina',
     remove: 'Togli dalla vetrina',
     count: '{n} di 5',

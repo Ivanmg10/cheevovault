@@ -1321,8 +1321,8 @@ export const pt: Translations = {
   },
   showcase: {
     title: 'Vitrine de conquistas',
-    hint: 'Até cinco conquistas que obtiveste, mostradas no teu perfil e a quem te segue. O primeiro é o principal.',
-    featured: 'Principal',
+    hint: 'Até cinco conquistas que obtiveste, mostradas no teu perfil e a quem te segue.',
+    edit: 'Editar vitrine',
     add: 'Adicionar à vitrine',
     remove: 'Tirar da vitrine',
     count: '{n} de 5',

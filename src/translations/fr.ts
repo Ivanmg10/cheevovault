@@ -1321,8 +1321,8 @@ export const fr: Translations = {
   },
   showcase: {
     title: 'Vitrine de succès',
-    hint: 'Jusqu’à cinq succès que tu as obtenus, montrés sur ton profil et à ceux qui te suivent. Le premier est mis en avant.',
-    featured: 'À la une',
+    hint: 'Jusqu’à cinq succès que tu as obtenus, montrés sur ton profil et à ceux qui te suivent.',
+    edit: 'Modifier la vitrine',
     add: 'Ajouter à la vitrine',
     remove: 'Retirer de la vitrine',
     count: '{n} sur 5',

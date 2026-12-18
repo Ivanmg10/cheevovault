@@ -19,7 +19,6 @@ import XboxGameItem from '@/components/xbox/xbox-game-item/XboxGameItem'
 import { RecentFeedItem } from '@/utils/steamFeed'
 import { useRecentFeed } from '@/hooks/useRecentFeed'
 import { useSubject } from '@/context/SubjectContext'
-import SectionHead from '@/components/ui/SectionHead'
 import { withSubject } from '@/utils/withSubject'
 import { raAchievementList } from '@/utils/gameAchievements'
 import { FEED_VIEW_MOTION, feedViewTransition } from '@/utils/feedViewMotion'
@@ -79,11 +78,7 @@ export default function RecentlyPlayedFeed({ skipLatest = false }: { skipLatest?
 
   return (
     <div className="flex flex-col flex-1 min-h-0 gap-2">
-      {/* Header */}
-      <div className="flex items-center gap-2 shrink-0">
-        {/* Pinned games are the viewer's own, so another user's page has no such view. */}
-        <SectionHead as="h2" size="lg" title={T.cards.recentlyPlayed} className="flex-1" />
-      </div>
+      <h2 className="sr-only">{T.cards.recentlyPlayed}</h2>
 
       {/* Cards */}
       <div className="flex flex-col flex-1 min-h-0">

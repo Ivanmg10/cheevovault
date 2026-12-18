@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import MainPagePinnedGames from './MainPagePinnedGames'
 import { usePinnedGames } from '@/context/PinnedGamesContext'
 
@@ -68,6 +68,8 @@ jest.mock('@dnd-kit/sortable', () => ({
   sortableKeyboardCoordinates: jest.fn(),
   rectSortingStrategy: jest.fn(),
 }))
+
+jest.mock('framer-motion', () => ({ ...jest.requireActual('framer-motion'), useReducedMotion: () => true }))
 
 const reorder = jest.fn()
 
@@ -191,4 +193,19 @@ describe('RA and Steam pins together', () => {
     expect(screen.getByTestId('row-730')).toBeInTheDocument()
     expect(screen.getByTestId('pin-game-card')).toBeInTheDocument()
   })
+})
+
+test('opening and closing scroll the section into view with reduced motion', async () => {
+  jest.mocked(usePinnedGames).mockReturnValue({
+    pins: raPins(10), isLoading: false, reorder, error: false, retry: jest.fn(),
+    isPinned: jest.fn(), pinGame: jest.fn(), unpinGame: jest.fn(),
+  })
+  render(<MainPagePinnedGames />)
+  const section = screen.getByRole('region', { name: 'Pinned games' })
+  section.scrollIntoView = jest.fn()
+  for (const count of [1, 2]) {
+    fireEvent.click(screen.getByTestId('row-10'))
+    await waitFor(() => expect(section.scrollIntoView).toHaveBeenCalledTimes(count))
+    expect(section.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' })
+  }
 })

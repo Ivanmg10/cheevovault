@@ -6,12 +6,12 @@ import { IconPlus } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useOwnShowcase } from '@/context/ShowcaseContext'
 import { SHOWCASE_MAX, showcaseKey } from '@/utils/showcase'
+import ShowcaseShelf, { ShowcaseShelfSkeleton } from '@/components/showcase-tile/showcase-shelf/ShowcaseShelf'
+import Button from '@/components/ui/Button'
+import { SLOT, SQUARE } from '@/components/showcase-tile/showcaseLayout'
 import { SectionFallback } from '@/components/ui/SectionFallback'
 import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
-import { SHOWCASE_GRID, showcaseSlot } from '@/components/showcase-tile/showcaseLayout'
-import ShowcaseTile from '@/components/showcase-tile/ShowcaseTile'
 import MainPagePinnedSectionSortable from '../main-page-pinned-section-sortable/MainPagePinnedSectionSortable'
-import { Skeleton } from '@/components/ui/Skeleton'
 
 // Downloaded the first time it is opened, not with the page.
 const ShowcasePickerModal = dynamic(() => import('@/components/showcase-picker-modal/ShowcasePickerModal'), { loading: () => null })
@@ -23,8 +23,9 @@ const ShowcasePickerModal = dynamic(() => import('@/components/showcase-picker-m
  * an empty slot opens the picker of the year's achievements.
  */
 export default function MainPagePinnedSectionShowcase() {
-  const { T } = useLanguage()
+  const { T, lang } = useLanguage()
   const showcase = useOwnShowcase()
+  const [editing, setEditing] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   if (!showcase) return null
   const { items, isLoading, error, retry, remove, reorder } = showcase
@@ -37,46 +38,52 @@ export default function MainPagePinnedSectionShowcase() {
           <h3 id="showcase-title" className="text-xl font-bold">{T.showcase.title}</h3>
           <p className="text-xs text-text-secondary">{T.showcase.hint}</p>
         </div>
-        {!isLoading && !error && <span className="text-xs text-text-secondary tabular-nums">{T.showcase.count.replace('{n}', String(items.length))}</span>}
+        {!isLoading && !error && (
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-text-secondary tabular-nums">{T.showcase.count.replace('{n}', items.length.toLocaleString(lang))}</span>
+            <Button variant="secondary" size="sm" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+              {editing ? T.cards.done : T.showcase.edit}
+            </Button>
+          </div>
+        )}
       </div>
 
       {isLoading ? (
-        <div aria-busy="true" className={SHOWCASE_GRID}>
-          {Array.from({ length: SHOWCASE_MAX }, (_, i) => (
-            <Skeleton key={i} radius="tile" className={showcaseSlot(i)} />
-          ))}
-        </div>
+        <ShowcaseShelfSkeleton />
       ) : error ? (
         <SectionFallback error onRefresh={retry}>
           <p className="text-sm text-center py-6">{T.showcase.loadError}</p>
         </SectionFallback>
       ) : (
-        <div className={SHOWCASE_GRID}>
-          {items.length > 0 && (
-            <MainPagePinnedSectionSortable
-              items={items}
-              idOf={showcaseKey}
-              labelOf={(i) => i.title}
-              onReorder={reorder}
-              className="contents"
-              itemClassName={showcaseSlot}
-              renderItem={(item, handle, index) => (
-                <ShowcaseTile item={item} handle={handle} onRemove={() => remove(item)} featured={index === 0} />
+        <ShowcaseShelf items={items}>
+          {(renderSlot) => (
+            <>
+              {items.length > 0 && (
+                <MainPagePinnedSectionSortable
+                  items={items}
+                  idOf={showcaseKey}
+                  labelOf={(item) => item.title}
+                  onReorder={reorder}
+                  className="contents"
+                  renderItem={(item, handle, index) => editing ? renderSlot(index, handle, () => remove(item)) : renderSlot(index)}
+                />
               )}
-            />
+              {Array.from({ length: free }, (_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className={`${SLOT} group text-sm text-text-secondary hover:text-accent rounded-tile focus-ring`}
+                >
+                  <span className={`${SQUARE} border-2 border-dashed border-ink/15 group-hover:border-accent/50 transition-colors`}>
+                    <IconPlus size={28} aria-hidden="true" />
+                  </span>
+                  {T.showcase.addSlot}
+                </button>
+              ))}
+            </>
           )}
-          {Array.from({ length: free }, (_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setPickerOpen(true)}
-              className={`${showcaseSlot(items.length + i)} h-full rounded-tile border-2 border-dashed border-ink/15 text-text-secondary hover:text-accent hover:border-accent/50 flex flex-col items-center justify-center gap-2 text-xs transition-colors focus-ring`}
-            >
-              <IconPlus size={22} aria-hidden="true" />
-              {T.showcase.addSlot}
-            </button>
-          ))}
-        </div>
+        </ShowcaseShelf>
       )}
 
       <LazyWhenOpened open={pickerOpen}>

@@ -18,6 +18,7 @@ import {
 } from '@dnd-kit/sortable'
 import { useLanguage } from '@/context/LanguageContext'
 import { usePinnedGames } from '@/context/PinnedGamesContext'
+import { useSectionScroll } from '@/hooks/useSectionScroll'
 import { RememberedHeight } from '@/components/ui/RememberedHeight'
 import ViewEntrance from '@/components/view-entrance/ViewEntrance'
 import PinnedGameRow from './pinned-game-row/PinnedGameRow'
@@ -49,11 +50,13 @@ export default function MainPagePinnedGames() {
   const [localPins, setLocalPins] = useState<GameRef[] | null>(null)
   // Keys, not ids: an RA game and a Steam app can share an id.
   const [expandedKey, setExpandedKey] = useState<string | null>(null)
+  const { ref, scrollToTop } = useSectionScroll<HTMLElement>()
   const displayPins = localPins ?? pins
   const keys = displayPins.map((p) => gameKey(p.source, p.id))
 
   function toggleExpand(key: string) {
     setExpandedKey((current) => (current === key ? null : key))
+    scrollToTop()
   }
 
   function renderRow(pin: GameRef, isOpen: boolean) {
@@ -90,7 +93,12 @@ export default function MainPagePinnedGames() {
   }
 
   return (
-    <section aria-labelledby="pinned-games-title" className="flex flex-col gap-4">
+    // The tabs stick below lg. On short screens only the tabs stay at the top.
+    <section
+      ref={ref}
+      aria-labelledby="pinned-games-title"
+      className="flex flex-col gap-4 scroll-mt-29 sm:max-lg:any-pointer-coarse:scroll-mt-31 lg:scroll-mt-16 short:scroll-mt-13 sm:max-lg:any-pointer-coarse:short:scroll-mt-15 lg:short:scroll-mt-0"
+    >
       <div className="flex items-center justify-between gap-2">
         <h3 id="pinned-games-title" className="text-xl font-bold">{T.pinnedGames.title}</h3>
         {pins.length > 0 && <span className="text-xs text-text-secondary tabular-nums">{pins.length.toLocaleString(lang)}</span>}

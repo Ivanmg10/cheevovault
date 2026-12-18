@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import MainPageGroupFeature from './MainPageGroupFeature'
+import MainPageGroupFeature, { GRID } from './MainPageGroupFeature'
 import { en } from '@/translations/en'
 import { useGroupDetail } from '@/hooks/useGroupDetail'
 import { useSteamGamesData } from '@/context/SteamGamesDataContext'
@@ -130,4 +130,8 @@ test('the last cover slot opens add games', async () => {
   expect(button.closest('li')).toBe(button.closest('ul')?.lastElementChild)
   fireEvent.click(button)
   expect(await screen.findByTestId('add-modal')).toHaveTextContent('Pokémon')
+})
+
+test('fits as many seven-rem covers as possible above phone widths', () => {
+  expect(GRID).toBe('grid gap-3 grid-cols-4 sm:grid-cols-[repeat(auto-fill,minmax(7rem,1fr))]')
 })

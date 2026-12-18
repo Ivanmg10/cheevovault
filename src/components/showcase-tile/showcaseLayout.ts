@@ -1,6 +1,4 @@
-/** The featured item takes two columns (and two rows from lg), the other four one cell each. */
-export const SHOWCASE_GRID = 'grid grid-cols-2 lg:grid-cols-4 lg:grid-rows-[repeat(2,minmax(8.75rem,auto))] gap-3'
-
-export function showcaseSlot(index: number) {
-  return index === 0 ? 'col-span-2 lg:row-span-2 min-h-36' : 'min-h-36 lg:min-h-0'
-}
+export const SHELF = 'flex gap-3 overflow-x-auto sm:grid sm:grid-cols-5 sm:justify-items-center items-start shadow-hairline-b px-1 pt-1 pb-3 [&>ul>li]:flex-none sm:[&>ul>li]:w-full'
+// A narrow five-column grid can have less than 9rem per cell. Keep squares within their tracks.
+export const SLOT = 'flex-none w-32 sm:w-36 uhd:w-48 max-w-full flex flex-col items-center gap-2 text-center'
+export const SQUARE = 'size-32 sm:size-36 uhd:size-48 max-w-full aspect-square sm:h-auto uhd:h-auto rounded-tile flex items-center justify-center'

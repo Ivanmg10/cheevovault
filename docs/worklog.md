@@ -33,6 +33,28 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-18 — Home and public profile, #242 round 2 (`feat/242-home-pins-showcase-groups`)
+
+**Did** — After trying the first version, the owner chose showcase C. `ShowcaseShelf` shares the selection,
+detail and skeleton across both pages. Only the owner can reveal the reorder and remove controls.
+Recently played keeps a screen-reader heading and gives the rows the space. Group covers auto-fill from
+7rem above phone widths. Opening or closing a pinned game scrolls back to the section.
+
+**Why** — The owner's four notes after trying round 1 on localhost: no "Recently played" title (rows a bit taller
+instead), showcase C rather than B, smaller group covers, and the page following a pinned game when it opens.
+
+**Decisions** — Both recent lists cover the same area, including accounts without RA; the title stays as an `sr-only`
+h2. The scroll margin accounts for the sticky tabs below lg, their larger touch targets and the header scrolling away
+on short screens. A removed showcase item moves the pick to the last slot (`useWhenChanged`), it does not jump back
+when the slot is refilled. `showcase.featured` is gone and `showcase.hint` is back to its pre-#242 text.
+
+**Watch out** — On a touch screen the grip in edit mode has a 44 px box that covers the badge's corner; it only shows
+while editing. QA (mock, Chromium 390/800×450/1280×800/1600/2560 and Firefox 1600): no new axe findings.
+
+Built by: Codex implemented; lead reviewed, fixed the shelf's setState in render and ran the QA.
+
+---
+
 ## 2026-12-18 — Home: pinned games in one place, a featured showcase, groups as tabs (`feat/242-home-pins-showcase-groups`)
 
 **Did** — #242, from the canvas the owner approved (pins **B**, showcase **B**, groups **A v2**; `docs/designs.md`).

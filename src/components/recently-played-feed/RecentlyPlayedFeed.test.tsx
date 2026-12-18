@@ -24,7 +24,7 @@ test('shows a loading skeleton while fetching, not the empty state', () => {
 test('shows an empty state once loading finishes with no recently played games, instead of an empty skeleton list', () => {
   ;(useRecentlyPlayedGames as jest.Mock).mockReturnValue({ games: [], isLoading: false })
   const { container } = renderRecent()
-  expect(screen.getByRole('heading', { level: 2, name: 'Recently played' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 2, name: 'Recently played' })).toHaveClass('sr-only')
   expect(screen.getByText('No games')).toBeInTheDocument()
   expect(container.querySelectorAll('.animate-pulse').length).toBe(0)
 })

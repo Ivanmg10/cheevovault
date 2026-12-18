@@ -1321,8 +1321,8 @@ export const pl: Translations = {
   },
   showcase: {
     title: 'Gablota osiągnięć',
-    hint: 'Do pięciu zdobytych osiągnięć, widocznych na twoim profilu i dla osób, które cię obserwują. Pierwsze jest wyróżnione.',
-    featured: 'Wyróżnione',
+    hint: 'Do pięciu zdobytych osiągnięć, widocznych na twoim profilu i dla osób, które cię obserwują.',
+    edit: 'Edytuj gablotę',
     add: 'Dodaj do gabloty',
     remove: 'Usuń z gabloty',
     count: '{n} z 5',

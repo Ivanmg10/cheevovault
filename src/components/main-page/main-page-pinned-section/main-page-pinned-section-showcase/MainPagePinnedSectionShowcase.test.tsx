@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent, within, act } from '@testing-library/react'
 import MainPagePinnedSectionShowcase from './MainPagePinnedSectionShowcase'
 import { useOwnShowcase } from '@/context/ShowcaseContext'
 import { useActivityHeatmapYear } from '@/context/ActivityHeatmapYearContext'
@@ -26,16 +26,26 @@ beforeEach(() => {
   })
 })
 
-test('the showcase, then an empty slot for each free place', () => {
+test('selecting shows detail and only edit mode exposes reorder and removal', () => {
   setup([item('1', 1), item('2', 2), item('3', 3)])
   render(<MainPagePinnedSectionShowcase />)
   expect(screen.getByRole('heading', { name: en.showcase.title })).toBeInTheDocument()
-  expect(screen.getByText('Logro 1')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Logro 1', pressed: true })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Logro 2' }))
+  expect(screen.getByText('Zelda').closest('[aria-live="polite"]')).toHaveTextContent('Logro 2')
   expect(screen.getAllByRole('button', { name: en.showcase.addSlot })).toHaveLength(2)
-  expect(screen.getByText(en.showcase.featured).closest('li')).toHaveClass('col-span-2')
-  expect(screen.getByText(en.showcase.featured).closest('article')).toHaveTextContent('Logro 1')
+  const grip = { name: en.cards.dragToReorder + ': Logro 1' }
+  expect(screen.queryByRole('button', grip)).toBeNull()
+  expect(screen.queryByRole('button', { name: en.showcase.remove + ': Logro 1' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: en.showcase.edit, pressed: false }))
+  const handle = screen.getByRole('button', grip)
+  expect(handle).toHaveAttribute('tabindex', '0')
+  expect(screen.getAllByRole('button', { name: en.showcase.addSlot })).toHaveLength(2)
   fireEvent.click(screen.getByRole('button', { name: `${en.showcase.remove}: Logro 1` }))
   expect(remove).toHaveBeenCalledWith(item('1', 1))
+  fireEvent.click(screen.getByRole('button', { name: en.cards.done, pressed: true }))
+  expect(screen.queryByRole('button', grip)).toBeNull()
+  expect(screen.queryByRole('button', { name: en.showcase.remove + ': Logro 1' })).toBeNull()
 })
 
 test('a free slot opens the picker', async () => {
@@ -43,7 +53,6 @@ test('a free slot opens the picker', async () => {
   render(<MainPagePinnedSectionShowcase />)
   const slots = screen.getAllByRole('button', { name: en.showcase.addSlot })
   expect(slots).toHaveLength(5)
-  expect(slots[0]).toHaveClass('col-span-2')
   fireEvent.click(screen.getAllByRole('button', { name: en.showcase.addSlot })[0])
   const dialog = await screen.findByRole('dialog', { name: en.showcase.pickerTitle })
   expect(within(dialog).getByText(en.showcase.pickerNone)).toBeInTheDocument()
@@ -54,4 +63,17 @@ test('full: no empty slot', () => {
   render(<MainPagePinnedSectionShowcase />)
   expect(screen.queryByRole('button', { name: en.showcase.addSlot })).not.toBeInTheDocument()
   expect(screen.getByText(en.showcase.count.replace('{n}', '5'))).toBeInTheDocument()
+})
+
+test('the edit grip starts and cancels a keyboard drag', async () => {
+  setup([item('1', 1), item('2', 2)])
+  render(<MainPagePinnedSectionShowcase />)
+  fireEvent.click(screen.getByRole('button', { name: en.showcase.edit }))
+  const grip = screen.getByRole('button', { name: en.cards.dragToReorder + ': Logro 1' })
+  fireEvent.keyDown(grip, { code: 'Space' })
+  expect(grip).toHaveAttribute('aria-pressed', 'true')
+  // dnd-kit attaches its document listener on the next tick.
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)))
+  fireEvent.keyDown(document, { code: 'Escape' })
+  expect(grip).not.toHaveAttribute('aria-pressed')
 })
