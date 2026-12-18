@@ -21,7 +21,7 @@ const TONE = {
     focus: 'focus-visible:ring-accent/70',
   },
   danger: {
-    ring: 'ring-2 ring-danger bg-danger/[0.08]',
+    ring: 'ring-2 ring-danger/45 bg-danger/[0.08]',
     open: '',
     closed: 'hover:bg-danger/[0.12]',
     bar: null,

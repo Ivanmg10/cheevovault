@@ -408,7 +408,7 @@ guard test (`src/components/ui/uiGuard.test.ts`) fails when one appears outside 
   edge to edge so the leftover width is shared between columns instead of left at the end of the row.
   The loading skeleton follows the saved layout (`useAchievementLayout`), so a saved mosaic loads as mosaic tiles.
   RA missables use a danger `AccordionItem` that starts closed. The danger tone
-  keeps a light red fill and a 2 px danger ring in both states, without a bar or shadow. Only the closed fill darkens
+  keeps a light red fill and a 2 px muted danger ring (`ring-danger/45`, the chevron's) in both states, without a bar or shadow. Only the closed fill darkens
   on hover. The chevron turns 180° when open. The closed head previews the unearned missables as decorative icons (24 px on phones, 28 px from sm). Each
   `ListRow look="card"` has a 48 px badge and one line each for the title and description. If either line
   overflows, `CursorTooltip` shows both in full on hover or focus.

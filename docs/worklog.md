@@ -46,7 +46,7 @@ centred in their column, without the blurred copy. RA's missables fold above the
 `CountHead` and `ListRow look="card"` rows with `MissableCorner`. New library pieces:
 `CountHead`, `MissableCorner`, `ListRow look="card"`, `BadgeGrid` at 56 px with a figure. Texts in the nine languages
 (`gameInfoTable.view*`, `missablesHead`; `missableText` and `plurals.missableCount` removed).
-Polish pilot (owner, 18 Dec): missables fold in version B: light red fill, 2 px border, chevron, the icons in the closed head; cards fit on phones.
+Polish pilot (owner, 18 Dec): missables fold in version B: light red fill, 2 px border (then muted to `ring-danger/45`, the full red was too bright), chevron, the icons in the closed head; cards fit on phones.
 Polish block 1 (owner, 18 Dec): the 56 px mosaic rows are a grid of 56 px columns spread edge to edge (version A); no empty strip at the right.
 Polish block 2 (owner, 18 Dec): with the mosaic saved, the game page loads as mosaic tiles (as many as the page knows, else 60), version B; compare pages keep the table skeleton.
 **Why** — The owner wanted to see the whole set at a glance as on the home, the small consoles' screenshots were

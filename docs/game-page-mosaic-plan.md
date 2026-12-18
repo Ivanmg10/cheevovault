@@ -36,7 +36,7 @@ it stands alone.
   skeleton draws 60 tiles. Compare pages keep the table skeleton.
 - **The owner, 2026-12-18** requested a closed fold and equal-height cards with the full clipped text on hover.
   The approved [Polish · piloto perdibles v1](https://claude.ai/artifact/G85jqYdMdbS5Cqic1ZX9vK) version B (v1.1)
-  replaces A2. Both states keep a light red fill and a 2 px danger ring. The chevron turns up when open.
+  replaces A2. Both states keep a light red fill and a 2 px muted danger ring (`ring-danger/45`, owner 2026-12-18: the full red was too bright). The chevron turns up when open.
 - **The owner, 2026-12-17:**
   - stored in this browser, not synced;
   - same toolbar for both views;

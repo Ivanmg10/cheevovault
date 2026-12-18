@@ -16,14 +16,14 @@ test('danger keeps its two-pixel ring and rotates a chevron without a bar', () =
   const { container } = render(<AccordionItem title="Q" tone="danger">A</AccordionItem>)
   const root = container.firstElementChild!
   const button = screen.getByRole('button')
-  expect(root).toHaveClass('ring-2', 'ring-danger', 'bg-danger/[0.08]', 'hover:bg-danger/[0.12]')
+  expect(root).toHaveClass('ring-2', 'ring-danger/45', 'bg-danger/[0.08]', 'hover:bg-danger/[0.12]')
   expect(root.querySelector(':scope > .left-0')).toBeNull()
   expect(screen.queryByTestId('IconPlus')).toBeNull()
   const chevron = screen.getByTestId('IconChevronDown')
   expect(chevron.parentElement).not.toHaveClass('rotate-180')
   fireEvent.click(button)
   expect(chevron.parentElement).toHaveClass('rotate-180')
-  expect(root).toHaveClass('ring-2', 'ring-danger', 'bg-danger/[0.08]')
+  expect(root).toHaveClass('ring-2', 'ring-danger/45', 'bg-danger/[0.08]')
   expect(root).not.toHaveClass('shadow-lg')
 })
 
