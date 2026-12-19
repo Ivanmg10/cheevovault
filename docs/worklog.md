@@ -68,15 +68,16 @@ yellow hardcore ring never shows (the owner prefers it that way). The mock sent 
 a thick ring clipped on the left; it now sends the number, like RA. If the ring is ever wanted,
 fix the comparison and give the list room for it (its box clips 4 px outside the badge).
 
-**Pictures guaranteed** — `start.mjs` stops with the list of missing pictures when the avatar folder
-has some but not all (every persona but `nuevo`, plus `platform-ra/steam/psn/xbox`). Not versioned: the
-repo is public and the pictures are copyrighted characters. Game art was already versioned and tested
+**Pictures guaranteed** — the 16 mock pictures are now versioned in `scripts/mock/avatars/` (the owner
+decided on 2026-12-19, knowing the repo is public and they are copyrighted characters; the earlier
+"stay local" rule is gone, and with it the main-checkout lookup). `start.mjs` stops with the list of
+missing pictures (every persona but `nuevo`, plus `platform-ra/steam/psn/xbox`), and `mock.test.js`
+checks the folder has them all. Game art was already versioned and tested
 (`mock.test.js`: every catalog URL in the manifest, every file present). Checked 2026-12-19 on :3100:
 the 62 distinct images of the home and rankings all load.
 
-**Watch out** — Keep git-ignored avatars in the main checkout's `scripts/mock/avatars/`.
-Any local avatar selects the whole worktree folder. A shell `MOCK_AVATARS_DIR` overrides
-both. The mock redirects `localhost` to `127.0.0.1` before mounting the persona hook.
+**Watch out** — A new persona needs its picture in `scripts/mock/avatars/` or the mock will not start.
+A shell `MOCK_AVATARS_DIR` replaces the folder. The mock redirects `localhost` to `127.0.0.1` before mounting the persona hook.
 Use `--coverage=false` for focused Jest runs because thresholds are global.
 
 ---

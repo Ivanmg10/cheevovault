@@ -7,45 +7,14 @@ const path = require('node:path')
 const preload = path.join(__dirname, 'fetch-preload.js')
 const local = 'postgres://localhost:54329/postgres'
 
-describe('mock avatar directory', () => {
-  let root, folder, main, exec
-  beforeEach(() => {
-    root = fs.mkdtempSync(path.join(tmpdir(), 'mock avatars-'))
-    folder = path.join(root, 'local')
-    main = path.join(root, 'scripts', 'mock', 'avatars')
-    exec = jest.fn(() => `worktree ${root}\n\nworktree ${folder}\n`)
-  })
-  afterEach(() => fs.rmSync(root, { recursive: true, force: true }))
+test('MOCK_AVATARS_DIR wins over the versioned folder', () => {
+  expect(avatarDir({ env: { MOCK_AVATARS_DIR: 'C:/mine' }, local: 'C:/repo' })).toBe('C:/mine')
+  expect(avatarDir({ env: {}, local: 'C:/repo' })).toBe('C:/repo')
+})
 
-  test('an explicit directory wins even when empty', () => {
-    fs.mkdirSync(folder)
-    fs.writeFileSync(path.join(folder, 'user.jpg'), '')
-    expect(avatarDir({ env: { MOCK_AVATARS_DIR: root }, local: folder, exec })).toBe(root)
-    expect(exec).not.toHaveBeenCalled()
-  })
-
-  test.each(['png', 'jpg', 'webp'])('a local .%s wins without Git', ext => {
-    fs.mkdirSync(folder)
-    fs.writeFileSync(path.join(folder, 'user.' + ext), '')
-    expect(avatarDir({ env: {}, local: folder, exec })).toBe(folder)
-    expect(exec).not.toHaveBeenCalled()
-  })
-
-  test('uses the first checkout when local entries are not images', () => {
-    fs.mkdirSync(path.join(folder, 'directory.png'), { recursive: true })
-    fs.writeFileSync(path.join(folder, 'notes.txt'), '')
-    fs.mkdirSync(main, { recursive: true })
-    fs.writeFileSync(path.join(main, 'platform-ra.webp'), '')
-    expect(avatarDir({ env: {}, local: folder, exec })).toBe(main)
-    expect(exec).toHaveBeenCalledWith('git', ['worktree', 'list', '--porcelain'],
-      expect.objectContaining({ cwd: path.resolve(__dirname, '../..') }))
-  })
-
-  test('falls back to the local path when neither folder exists or Git fails', () => {
-    expect(avatarDir({ env: {}, local: folder, exec })).toBe(folder)
-    exec.mockImplementation(() => { throw new Error('no Git') })
-    expect(avatarDir({ env: {}, local: folder, exec })).toBe(folder)
-  })
+test('every persona and platform picture is in the repository', () => {
+  const { personas } = require('./personas')
+  expect(missingAvatars(path.join(__dirname, 'avatars'), personas.map(p => p.username))).toEqual([])
 })
 
 test('missingAvatars names every persona and platform picture not in the folder', () => {

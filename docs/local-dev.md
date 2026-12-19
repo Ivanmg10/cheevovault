@@ -96,17 +96,15 @@ or Next exit, the mock cleans up the child processes and closes the socket and d
   The server returns local WebP bytes. A missing Steam size such as `header.jpg` can use
   another stored picture of the same app. An unresolved image on a known image host
   returns 404, avoiding a fetch exception and a 502 from `/api/image-proxy`.
-- **Custom avatars are git-ignored.** Put them once in the main checkout's
-  `scripts/mock/avatars/` or set `MOCK_AVATARS_DIR` in the shell. The override wins.
-  Otherwise, any PNG, JPG or WebP in this worktree's avatar folder makes the mock use
-  that folder for all avatars. Restart the mock and check `[mock] avatars from <dir>`.
+- **The mock's pictures are versioned** in `scripts/mock/avatars/` (the owner's choice, 2026-12-19),
+  so every worktree and clone has them. `MOCK_AVATARS_DIR` in the shell points at another set.
+  Restart the mock and check `[mock] avatars from <dir>`.
   Use `<username>.png`, `.jpg` or `.webp` up to 512 KiB.
   For the admin's platform avatars use `platform-ra.webp`, `platform-steam.webp`,
   `platform-psn.webp` and `platform-xbox.webp`. Startup copies those into `public/mock-avatars/`.
 - **The mock refuses to start with some pictures missing** (`missingAvatars`): every persona but
-  `nuevo` and the four platform pictures. It names the missing ones and the folder. A folder with no
-  pictures at all only warns (a fresh clone shows initials). They stay out of git on purpose: the
-  repository is public and the pictures are not ours to publish.
+  `nuevo` and the four platform pictures. It names the missing ones and the folder; a test
+  (`mock.test.js`) checks the versioned folder has them all.
 
 ## Playwright screenshots
 

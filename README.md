@@ -132,8 +132,7 @@ skeleton for a minute or two, then the data. The sync runs after PSN traffic and
 Browsers share cookies across ports on the same host. Using separate hosts keeps
 the mock's automatic sign-in as `ivanxmarine` from replacing your app session.
 Use the coloured dot to switch mock accounts.
-Share mock avatars across worktrees via the main checkout's `scripts/mock/avatars/`
-or set `MOCK_AVATARS_DIR` in the shell.
+The mock's pictures are in `scripts/mock/avatars/`; `MOCK_AVATARS_DIR` in the shell uses another set.
 For the mock alone, run `npm run local -- --only mock` without an environment file.
 See [Local development](docs/local-dev.md) for ports, shutdown, personas and screenshots.
 
