@@ -1,8 +1,29 @@
 /** @jest-environment node */
 const { execFileSync, spawnSync } = require('node:child_process')
+const fs = require('node:fs')
+const { tmpdir } = require('node:os')
+const { avatarDir, missingAvatars } = require('./avatar-dir')
 const path = require('node:path')
 const preload = path.join(__dirname, 'fetch-preload.js')
 const local = 'postgres://localhost:54329/postgres'
+
+test('MOCK_AVATARS_DIR wins over the versioned folder', () => {
+  expect(avatarDir({ env: { MOCK_AVATARS_DIR: 'C:/mine' }, local: 'C:/repo' })).toBe('C:/mine')
+  expect(avatarDir({ env: {}, local: 'C:/repo' })).toBe('C:/repo')
+})
+
+test('every persona and platform picture is in the repository', () => {
+  const { personas } = require('./personas')
+  expect(missingAvatars(path.join(__dirname, 'avatars'), personas.map(p => p.username))).toEqual([])
+})
+
+test('missingAvatars names every persona and platform picture not in the folder', () => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mock-avatars-'))
+  for (const f of ['amigo.webp', 'platform-ra.png', 'platform-steam.webp', 'platform-psn.jpg']) fs.writeFileSync(path.join(dir, f), '')
+  expect(missingAvatars(dir, ['amigo', 'nuevo', 'vacio'])).toEqual(['vacio', 'platform-xbox'])
+  expect(missingAvatars(path.join(dir, 'none'), ['amigo'])).toEqual(['amigo', 'platform-ra', 'platform-steam', 'platform-psn', 'platform-xbox'])
+  fs.rmSync(dir, { recursive: true })
+})
 
 test('the actual preload answers requests, including when Next wraps a Request object', () => {
   const result = execFileSync(process.execPath, ['-r', preload, '-e', `
@@ -43,7 +64,7 @@ test('fresh schema, credentials, avatars and the six most recent games in the re
 
 const endpoints = [
   ['ra', 'retroachievements.org/API/API_GetUserCompletedGames.php', [expect.objectContaining({ GameID: 576 })]],
-  ['steam', 'api.steampowered.com/IPlayerService/GetOwnedGames/v1/', { response: { game_count: 7 } }],
+  ['steam', 'api.steampowered.com/IPlayerService/GetOwnedGames/v1/', { response: { game_count: 16 } }],
   ['xbox', 'api.xbl.io/v2/titles/123', { content: { titles: expect.any(Array) } }],
   ['igdb', 'api.igdb.com/v4/games', [expect.objectContaining({ name: expect.any(String) })]],
 ]
@@ -63,11 +84,11 @@ test('routeArt blocks the Steam sign-in redirect and serves Steam icons locally'
     import manifest from './art/manifest.json' with { type: 'json' }
     await routeArt({ route: async (_, handle) => {
       for (const url of [
-        'http://localhost:3100/api/auth/steam',
+        'http://127.0.0.1:3100/api/auth/steam',
         'http://127.0.0.1:3100/api/auth/steam?intent=link&next=/user',
-        'http://localhost:3100/api/auth/steam/?intent=signin',
-        'http://localhost:3100/api/auth/session',
-        'http://localhost:3100/api/steam/icon?appid=' + Object.keys(manifest).find(u => u.endsWith('/library_600x900.jpg')).split('/apps/')[1].split('/')[0],
+        'http://127.0.0.1:3100/api/auth/steam/?intent=signin',
+        'http://127.0.0.1:3100/api/auth/session',
+        'http://127.0.0.1:3100/api/steam/icon?appid=' + Object.keys(manifest).find(u => u.endsWith('/library_600x900.jpg')).split('/apps/')[1].split('/')[0],
       ]) {
         console.log(await handle({
           request: () => ({ url: () => url }),
@@ -118,7 +139,6 @@ test('failures are scoped to the broken account', async () => {
 })
 
 test('all catalog art is available offline within the size budget', () => {
-  const fs = require('node:fs')
   const catalog = require('./catalog.js')
   const manifest = require('./art/manifest.json')
   const dir = path.join(__dirname, 'art')
@@ -133,4 +153,100 @@ test('all catalog art is available offline within the size budget', () => {
       expect(files).toContain(manifest[url])
     }
   }
+})
+
+test('the mock client gets only the ordered persona fields', () => {
+  const { mockEnv, personas, rankingNames } = require('./personas.js')
+  expect(mockEnv).toMatchObject({ NEXT_DIST_DIR: '.next-mock', NEXT_PUBLIC_MOCK: '1' })
+  const rows = JSON.parse(mockEnv.NEXT_PUBLIC_MOCK_PERSONAS)
+  expect(rows.map(p => p.username)).toEqual(['ivanxmarine', 'nuevo', 'vacio', 'fallos', 'amigo'])
+  expect(rows.map(p => p.color)).toEqual(['warning', 'success', 'platinum', 'danger', 'psn-light'])
+  for (const { username, color, label, password } of personas) {
+    expect(label).toBeTruthy()
+    if (rankingNames.includes(username)) continue
+    expect(rows.find(p => p.username === username)).toEqual({ username, password, label, color, landing: username === 'nuevo' ? '/welcome' : '/' })
+  }
+})
+
+test('manifest hosts serve local WebP bytes and return 404 for missing images', async () => {
+  const send = jest.fn()
+  const fetch = require('./network.js').mockFetch(send, jest.fn())
+  const manifest = require('./art/manifest.json')
+  for (const [host, url] of new Map(Object.keys(manifest).map(url => [new URL(url).hostname, url]))) {
+    const response = await fetch(new Request(url))
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toBe('image/webp')
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(require('node:fs').readFileSync(path.join(__dirname, 'art', manifest[url])))
+    expect((await fetch('https://' + host + '/missing.png')).status).toBe(404)
+  }
+  expect(send).not.toHaveBeenCalled()
+})
+
+test('RA and Steam API art resolves through the same URLs as the app', async () => {
+  const { raImageUrl, raBadgeUrl } = require('../../src/utils/raAssets')
+  const { steamAssetUrl } = require('../../src/lib/steamAssets')
+  const manifest = require('./art/manifest.json')
+  const fetch = require('./network.js').mockFetch(jest.fn(), jest.fn())
+  const read = async url => (await fetch('https://' + url)).json()
+  const ra = action => read('retroachievements.org/API/API_Get' + action + '.php?u=ivanxmarine')
+  const { Results } = await ra('UserCompletionProgress')
+  for (const game of Results) {
+    const detail = await read('retroachievements.org/API/API_GetGameInfoAndUserProgress.php?u=ivanxmarine&g=' + game.GameID)
+    if (game.HighestAwardKind === 'mastered') {
+      expect(detail.NumAwardedToUserHardcore).toBe(detail.NumAchievements)
+      expect(Object.values(detail.Achievements).every(a => a.DateEarnedHardcore)).toBe(true)
+    }
+    for (const icon of [game.ImageIcon, detail.ImageBoxArt]) expect(manifest[raImageUrl(icon)]).toBeDefined()
+    for (const a of Object.values(detail.Achievements)) expect(manifest[raBadgeUrl(a.BadgeName)]).toBeDefined()
+  }
+  const awards = await ra('UserAwards')
+  expect(awards).toMatchObject({ MasteryAwardsCount: 1, BeatenHardcoreAwardsCount: 1 })
+  for (const a of awards.VisibleUserAwards) expect(manifest[raImageUrl(a.ImageIcon)]).toBeDefined()
+  const { response } = await read('api.steampowered.com/IPlayerService/GetOwnedGames/v1/?steamid=90000000000000002')
+  for (const { appid } of response.games) {
+    expect(manifest[steamAssetUrl(appid, 'cover')]).toBeDefined()
+    const store = await read('store.steampowered.com/api/appdetails?appids=' + appid)
+    expect(manifest[store[appid].data.header_image]).toBeDefined()
+    const { game } = await read('api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?appid=' + appid)
+    for (const a of game.availableGameStats.achievements) {
+      expect(manifest[a.icon]).toBeDefined()
+      expect(manifest[a.icongray]).toBeDefined()
+    }
+  }
+})
+
+test.each(['SIGINT', 'SIGTERM', 'exit'])('Windows cleans up the Next tree once on %s', async event => {
+  const { EventEmitter } = require('node:events')
+  const { waitForNext } = require('./child.js')
+  const child = Object.assign(new EventEmitter(), { pid: 123 })
+  const runtime = Object.assign(new EventEmitter(), { platform: 'win32' })
+  const taskkill = jest.fn(() => ({ status: 0 }))
+  const result = waitForNext(child, runtime, taskkill)
+  if (event !== 'exit') runtime.emit(event)
+  child.emit('exit', 1)
+  expect(await result).toBe(event === 'exit' ? 1 : 0)
+  expect(taskkill).toHaveBeenCalledTimes(1)
+  expect(taskkill).toHaveBeenCalledWith('taskkill', ['/PID', '123', '/T', '/F'], { windowsHide: true })
+  expect(runtime.eventNames()).toEqual([])
+})
+
+test('Unix signals the whole Next process group', async () => {
+  const { EventEmitter } = require('node:events')
+  const { waitForNext } = require('./child.js')
+  const child = Object.assign(new EventEmitter(), { pid: 123 })
+  const runtime = Object.assign(new EventEmitter(), { platform: 'linux', kill: jest.fn() })
+  const result = waitForNext(child, runtime)
+  runtime.emit('SIGTERM')
+  child.emit('exit', null)
+  expect(await result).toBe(0)
+  expect(runtime.kill).toHaveBeenCalledWith(-123, 'SIGTERM')
+})
+
+test('a Steam picture size that was not stored falls back to one stored for the same game', () => {
+  const { artFile } = require('./art.js')
+  const manifest = require('./art/manifest.json')
+  const cover = Object.keys(manifest).find(url => /\/steam\/apps\/\d+\/library_600x900/.test(url))
+  const app = /\/apps\/(\d+)\//.exec(cover)[1]
+  expect(artFile(`https://cdn.akamai.steamstatic.com/steam/apps/${app}/capsule_unknown.jpg`)).toMatch(/\.webp$/)
+  expect(artFile('https://cdn.akamai.steamstatic.com/steam/apps/999999999/header.jpg')).toBeNull()
 })

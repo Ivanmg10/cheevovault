@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-mock/
 /out/
 
 # production
@@ -51,7 +52,5 @@ graphify-out/
 # antislop audit (#77): screenshots and working notes
 .audit/
 
-# Personal mock avatars stay on this machine.
-/scripts/mock/avatars/*
-!/scripts/mock/avatars/.gitkeep
+# Copied from scripts/mock/avatars/ when the mock starts.
 /public/mock-avatars/

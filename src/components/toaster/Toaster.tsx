@@ -12,11 +12,12 @@ import ToastItem from './toast-item/ToastItem'
  */
 export default function Toaster() {
   const toasts = useToasts()
+  const bottom = process.env.NEXT_PUBLIC_MOCK === '1' ? 'bottom-16' : 'bottom-4'
 
   return (
     <ol
       aria-live="polite"
-      className="fixed z-[60] bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 sm:w-96 flex flex-col gap-2 pointer-events-none"
+      className={`fixed z-[60] ${bottom} inset-x-4 sm:inset-x-auto sm:right-4 sm:w-96 flex flex-col gap-2 pointer-events-none`}
     >
       <AnimatePresence initial={false}>
         {toasts.map((toast) => (

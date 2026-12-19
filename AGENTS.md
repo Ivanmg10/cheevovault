@@ -4,6 +4,8 @@ Read [`CLAUDE.md`](CLAUDE.md) first: the rules every task obeys. The docs index 
 [`docs/README.md`](docs/README.md); read the area's doc before working in it and update it
 when behaviour changes. What each session did: [`docs/worklog.md`](docs/worklog.md).
 
+Start servers only with `npm run local` once at task end, never per message. It reuses healthy servers. Never run `npm run dev` or `npm run dev:mock` as an agent shell child. See [Local development](docs/local-dev.md).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

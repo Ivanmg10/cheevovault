@@ -1,7 +1,9 @@
 import { readdir, readFile, stat } from 'node:fs/promises'
+import { join } from 'node:path'
+import platformAvatars from './platform-avatars.js'
 import { AVATAR_MAX_BYTES, avatarUrl, sniffImageType } from '../../src/lib/avatarImage.ts'
 
-export async function avatars(db, ids, dir = new URL('./avatars/', import.meta.url)) {
+export async function avatars(db, ids, dir = platformAvatars.dir) {
   const files = await readdir(dir, { withFileTypes: true }).catch(error => {
     if (error.code === 'ENOENT') return []
     throw error
@@ -10,7 +12,7 @@ export async function avatars(db, ids, dir = new URL('./avatars/', import.meta.u
     for (const ext of ['png', 'jpg', 'webp']) {
       const file = name + '.' + ext
       if (!files.some(f => f.isFile() && f.name === file)) continue
-      const path = new URL(file, dir)
+      const path = dir instanceof URL ? new URL(file, dir) : join(dir, file)
       const { size } = await stat(path)
       const bytes = size > AVATAR_MAX_BYTES ? null : await readFile(path)
       const mime = bytes && bytes.length <= AVATAR_MAX_BYTES && sniffImageType(bytes)

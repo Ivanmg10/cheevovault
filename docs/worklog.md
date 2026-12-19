@@ -33,6 +33,55 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-19 — Local launcher and mock switcher (#256) (`fix/256-local-launcher-and-mocks`)
+
+**Did** — Added [the local launcher](local-dev.md), automatic mock sign-in, a persona menu,
+more varied libraries and rankings, and local art for the image proxy. In `dev-workflow`
+(`29667f0`), `/build` now runs the launcher once at task end and its `codex exec` invocation
+drops the redundant sandbox flag because `--approve-for-me` already implies workspace-write.
+
+**Why** — An agent shell could leave Next holding a port after its workers died. The app
+and mock also competed for the same Next lock. Detached servers now use separate output folders.
+
+**Decisions** — Built A v3, border 1 (ring and halo), with a colour per persona. Keep the
+menu to five accounts plus Signed out. Eight more profiles populate the rankings.
+Stop and restart close the Windows console too. Missing Steam sizes reuse art for the
+same app. Other unresolved images on known hosts return 404.
+
+**Review fixes** — Use http://127.0.0.1:3100 for the mock and http://localhost:3000 for
+the app. Browsers share cookies across ports on the same host, so separate hosts keep
+mock sign-in from replacing the app's session. Windows listener detection now checks
+the foreign address instead of the translated TCP state.
+
+**QA** — On 2026-12-19 two launcher runs left exactly two windows. A different worktree's
+server on :3000 restarted from this folder. `--stop` freed :3000, :3100 and :54329.
+Any route on :3100 opened as `ivanxmarine` and switching needed no password. The production
+build contained no persona data. It emitted the pill chunk, but only `NEXT_PUBLIC_MOCK=1`
+loads it and the production persona list is empty.
+
+**Open** — Killing Turbopack workers did not reproduce the original “Jest worker encountered”
+failure because Next recovered on its own. Unit tests cover detection of that response.
+
+**Hardcore ring** — RA's recent unlocks send `HardcoreMode` as the number `1`, while
+`MainPageProfileRaAchievements` compares with the string `'1'`, so with real data the
+yellow hardcore ring never shows (the owner prefers it that way). The mock sent `'1'` and drew
+a thick ring clipped on the left; it now sends the number, like RA. If the ring is ever wanted,
+fix the comparison and give the list room for it (its box clips 4 px outside the badge).
+
+**Pictures guaranteed** — the 16 mock pictures are now versioned in `scripts/mock/avatars/` (the owner
+decided on 2026-12-19, knowing the repo is public and they are copyrighted characters; the earlier
+"stay local" rule is gone, and with it the main-checkout lookup). `start.mjs` stops with the list of
+missing pictures (every persona but `nuevo`, plus `platform-ra/steam/psn/xbox`), and `mock.test.js`
+checks the folder has them all. Game art was already versioned and tested
+(`mock.test.js`: every catalog URL in the manifest, every file present). Checked 2026-12-19 on :3100:
+the 62 distinct images of the home and rankings all load.
+
+**Watch out** — A new persona needs its picture in `scripts/mock/avatars/` or the mock will not start.
+A shell `MOCK_AVATARS_DIR` replaces the folder. The mock redirects `localhost` to `127.0.0.1` before mounting the persona hook.
+Use `--coverage=false` for focused Jest runs because thresholds are global.
+
+---
+
 ## 2026-12-19 — Home collection platform filter (#241)
 
 **Did** — Enabled the existing "Your numbers" buttons in `MainPageCollection` and added section-specific
@@ -196,7 +245,7 @@ them; before, they were fictional platform URLs only Playwright's `routeArt` ans
 
 **Decisions** — RA sends `UserPic` as a path and `raImageUrl` (`src/utils/raAssets.ts`) put RA's host in front of
 anything, so the mock could not serve it. It now passes a whole `http(s)://` URL as it is (the owner's OK; RA never sends
-one, so production is unchanged), and the RA mock answers `http://localhost:<MOCK_PORT>/mock-avatars/platform-ra.webp`.
+one, so production is unchanged), and the RA mock serves `/mock-avatars/platform-ra.webp` on the mock host.
 
 **Watch out** — local avatar files follow the names: `ivanxmarine.webp`, not `mock_completo.webp`. These passwords
 exist only in the in-memory mock; `fetch-preload.js` still refuses a non-local database.

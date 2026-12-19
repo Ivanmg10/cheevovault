@@ -1,3 +1,8 @@
+import { psnVerifiedFor, PSN_VERIFIED_JOINED } from '../../src/lib/vaultGate.ts'
+import { RULES_VERSION, scoreGame } from '../../src/utils/vaultScore.ts'
+import { raScoreInputs, steamScoreInputs, psnScoreInputs } from '../../src/utils/vaultScoreInputs.ts'
+import { psnBaseCompletedAt, latestFullSetCompletedAt } from '../../src/utils/completionDates.ts'
+import { raBadgeUrl } from '../../src/utils/raAssets.ts'
 import bcrypt from 'bcrypt'
 import { createHmac } from 'node:crypto'
 import catalog from './catalog.js'
@@ -45,7 +50,7 @@ async function snapshot(db, p, games) {
   for (const g of games) {
     const definition = g.definition
     const earned = g.achievements.filter(a => a.earned)
-    const last = date(Math.min(...earned.map(a => a.days)))
+    const last = earned.length ? date(Math.min(...earned.map(a => a.days))) : null
     const game = {
       _source: 'psn', titleId: g.trophySet, id: idOf(g), title: g.title, consoleName: g.console,
       service: definition?.service ?? (g.console === 'PS5' ? 'trophy2' : 'trophy'),
@@ -68,14 +73,34 @@ async function snapshot(db, p, games) {
   }
 }
 
+function score(g) {
+  const earnedAt = a => a.days === null ? null : date(a.days)
+  if (g.raId) {
+    const list = g.achievements.map(a => ({ ...a, DateEarnedHardcore: earnedAt(a) }))
+    return scoreGame(raScoreInputs(list, g.players), g.players, g.award === 'mastered' ? date(g.played) : null)
+  }
+  if (g.appId) {
+    const list = g.achievements.map(a => ({ ...a, achieved: Number(a.days !== null), unlocktime: a.days === null ? 0 : seconds(a.days) }))
+    const inputs = steamScoreInputs(list, new Map(list.map(a => [a.apiname, a.globalPct])))
+    return scoreGame(inputs, undefined, latestFullSetCompletedAt(inputs))
+  }
+  const trophies = g.achievements.map(a => ({ ...a, earnedAt: earnedAt(a) }))
+  return scoreGame(psnScoreInputs(trophies), undefined, psnBaseCompletedAt(trophies))
+}
+
+async function addScore(db, id, p, g) {
+  const result = score(g)
+  const account = g.raId ? p.username : p[g.source]
+  await db.query(`INSERT INTO score_games(user_id,source,game_id,account,title,points,earned,total,completed,unlocks,rules_version)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+  [id, g.source, idOf(g), account, g.title, result.points, result.earned, result.total, result.completed, json(result.unlocks), RULES_VERSION])
+  return result.points
+}
+
 async function activity(db, id, p, games) {
   for (const g of games) {
-    const account = g.raId ? p.username : p[g.source]
     const earned = g.achievements.filter(a => a.days !== null)
-    const unlocks = earned.map(a => [seconds(a.days), p.psn ? 20 : 15])
-    await db.query(`INSERT INTO score_games(user_id,source,game_id,account,title,points,earned,total,completed,unlocks,rules_version)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$7::int=$8::int,$9,4)`,
-    [id, g.source, idOf(g), account, g.title, unlocks.reduce((sum, u) => sum + u[1], 0), earned.length, g.total, json(unlocks)])
+    await addScore(db, id, p, g)
     if (g.hours) await db.query(`INSERT INTO playtime_days(user_id,source,game_key,day,minutes)
       SELECT $1,$2,$3,current_date - d - $5::int,($4::int * (20-d) / 20) FROM generate_series(0,19) d`,
     [id, g.source, String(g.appId ?? g.trophySet ?? g.raId), g.hours * 60, g.played])
@@ -84,29 +109,37 @@ async function activity(db, id, p, games) {
       for (const a of earned) await db.query('INSERT INTO steam_unlocks VALUES ($1,$2,$3,$4,$5)', [id, p.steam, g.appId, a.apiname, date(a.days)])
     }
   }
-  await periods(db, id)
 }
 
-async function periods(db, id) {
-  await db.query(`INSERT INTO score_periods
-    SELECT user_id,source,left(period,1),date_trunc(period,now())::date,sum((x->>1)::int)
-    FROM score_games CROSS JOIN jsonb_array_elements(unlocks) x CROSS JOIN unnest(ARRAY['week','month']) period
-    WHERE user_id = $1 AND to_timestamp((x->>0)::bigint) >= date_trunc(period,now())
-    GROUP BY user_id,source,period`, [id])
+// Derive both calendars from the same UTC unlocks, including at a year boundary.
+async function periods(db) {
+  await db.exec(`INSERT INTO score_periods
+    SELECT g.user_id,g.source,left(period,1),date_trunc(period,to_timestamp((x->>0)::bigint) AT TIME ZONE 'UTC')::date AS start,
+      sum((x->>1)::int)
+    FROM score_games g JOIN users u ON u.id=g.user_id CROSS JOIN jsonb_array_elements(unlocks) x CROSS JOIN unnest(ARRAY['week','month']) period
+    LEFT JOIN hidden_games h ON h.user_id=g.user_id AND h.source=g.source AND h.game_id=g.game_id
+    WHERE h.user_id IS NULL AND ${PSN_VERIFIED_JOINED} AND (x->>0)::bigint > 0
+    GROUP BY g.user_id,g.source,period,start`)
+  await db.exec(`INSERT INTO score_snapshots
+    SELECT user_id,date_trunc('week',now() AT TIME ZONE 'UTC')::date,rank() OVER (ORDER BY sum(points) DESC),sum(points)
+    FROM score_periods WHERE kind='w' AND ${psnVerifiedFor('source', 'user_id')}
+      AND start < date_trunc('week',now() AT TIME ZONE 'UTC')::date
+    GROUP BY user_id`)
 }
 
 async function leaderboard(db, id, p, index) {
+  const now = new Date()
+  const previousMonth = Math.floor((now.getTime() - Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15)) / 86400000)
   const games = [...(p.key ? ra : []), ...(p.steam ? steam : [])]
   let total = 0
   for (const [i, g] of games.entries()) {
-    const points = 125 + 87 * index + 46 * i
-    total += points
-    const unlocks = [[seconds(0), 25 + index], [seconds(9), points - 25 - index]]
-    await db.query(`INSERT INTO score_games(user_id,source,game_id,account,title,points,earned,total,completed,unlocks,rules_version)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,4)`,
-    [id, g.source, idOf(g), g.raId ? p.username : p.steam, g.title, points, g.earned, g.total, g.earned === g.total, json(unlocks)])
+    const achievements = g.achievements.map((a, j) => {
+      const earned = j < Math.ceil(g.total * (index + 2) / 11)
+      const days = j === 0 ? [0, 7, previousMonth][i % 3] : (i + j) % 10 < index + 1 ? 0 : 7
+      return { ...a, days: earned ? days : null }
+    })
+    total += await addScore(db, id, p, { ...g, achievements, award: null })
   }
-  await periods(db, id)
   // Keep the mock leaderboard totals stable when a player signs in.
   await db.query(`INSERT INTO steam_cache(cache_key,user_id,cache_data,expires_at)
     VALUES ($1,$2,$3,now() + interval '1 day')`, ['score:fill:' + id, id,
@@ -114,6 +147,9 @@ async function leaderboard(db, id, p, index) {
 }
 
 async function library(db, id) {
+  const hidden = steam.find(g => g.appId === 413150)
+  await db.query(`INSERT INTO hidden_games(user_id,source,game_id,title,image) VALUES ($1,'steam',$2,$3,$4)`,
+    [id, hidden.appId, hidden.title, hidden.cover])
   const skate = catalog.xbox[0]
   await db.query(`INSERT INTO pinned_games(user_id,game_id,source,position) VALUES ($1,$2,'xbox',3)`, [id, skate.titleId])
   const [name, description, gamerscore] = skate.achievements[2]
@@ -130,9 +166,15 @@ async function library(db, id) {
     await db.query(`INSERT INTO showcase_achievements(user_id,source,game_id,achievement_key,game_title,title,description,badge,earned_at,position)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
     [id, g.source, idOf(g), String(won.ID ?? won.id), g.title, won.Title ?? won.title ?? won.name,
-      won.Description ?? won.description ?? won.detail, won.badgeUrl ?? won.iconUrl ?? 'https://media.retroachievements.org/Badge/' + won.BadgeName + '.png', date(won.days), position])
+      won.Description ?? won.description ?? won.detail, won.badgeUrl ?? won.iconUrl ?? raBadgeUrl(won.BadgeName), date(won.days), position])
   }
-  for (const [title, visible, games] of [['Weekend picks', true, [ra[0], steam[0], psn[1]]], ['Hall of fame', false, [steam[2], psn[0]]]]) {
+  const groups = [
+    ['Retro favourites', true, ra.slice(0, 7)],
+    ['Next up', false, [...steam, ...psn].filter(g => !g.earned && g.total)],
+    ['Weekend picks', true, [ra[0], steam[0], psn[1]]],
+    ['Hall of fame', false, [steam[2], psn[0]]],
+  ]
+  for (const [title, visible, games] of groups) {
     const { rows } = await db.query('INSERT INTO game_groups(user_id,title,is_public) VALUES ($1,$2,$3) RETURNING id', [id, title, visible])
     for (const [i, g] of games.entries()) await db.query(`INSERT INTO game_group_items
       (group_id,game_id,source,title,image_icon,console_name,pct_won,num_awarded,max_possible,position)
@@ -151,13 +193,22 @@ export async function seed(db, avatarDir) {
       await activity(db, id, p, [...ra, ...steam, ...psn])
       await library(db, id)
     }
-    if (p.username === 'amigo') await activity(db, id, p, [...ra, ...steam])
+    if (p.username === 'amigo') {
+      // A current unlock even on Mondays, without changing the admin's recent feed.
+      const [first, ...others] = steam
+      const achievements = first.achievements.map((a, i) => i === 0 ? { ...a, days: 0 } : a)
+      await activity(db, id, p, [...ra, { ...first, achievements, played: 0 }, ...others])
+    }
     if (p.username === 'vacio') await snapshot(db, p, [])
     const rank = rankingNames.indexOf(p.username)
     if (rank >= 0) await leaderboard(db, id, p, rank)
   }
-  for (const name of ['amigo', ...rankingNames.slice(0, 2)]) {
+  for (const name of ['amigo', ...rankingNames.slice(0, 5)]) {
     await db.query('INSERT INTO follows(follower_id,followed_id) VALUES ($1,$2)', [ids.ivanxmarine, ids[name]])
   }
+  for (const name of ['amigo', rankingNames[0], ...rankingNames.slice(5, 7)]) {
+    await db.query('INSERT INTO follows(follower_id,followed_id) VALUES ($1,$2)', [ids[name], ids.ivanxmarine])
+  }
+  await periods(db)
   await avatars(db, ids, avatarDir)
 }

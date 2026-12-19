@@ -40,6 +40,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     "node_modules/**",
     ".next/**",
+    ".next-mock/**",
     "out/**",
     "build/**",
     "coverage/**",
