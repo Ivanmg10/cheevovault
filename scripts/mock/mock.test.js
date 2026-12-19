@@ -1,8 +1,52 @@
 /** @jest-environment node */
 const { execFileSync, spawnSync } = require('node:child_process')
+const fs = require('node:fs')
+const { tmpdir } = require('node:os')
+const { avatarDir } = require('./avatar-dir')
 const path = require('node:path')
 const preload = path.join(__dirname, 'fetch-preload.js')
 const local = 'postgres://localhost:54329/postgres'
+
+describe('mock avatar directory', () => {
+  let root, folder, main, exec
+  beforeEach(() => {
+    root = fs.mkdtempSync(path.join(tmpdir(), 'mock avatars-'))
+    folder = path.join(root, 'local')
+    main = path.join(root, 'scripts', 'mock', 'avatars')
+    exec = jest.fn(() => `worktree ${root}\n\nworktree ${folder}\n`)
+  })
+  afterEach(() => fs.rmSync(root, { recursive: true, force: true }))
+
+  test('an explicit directory wins even when empty', () => {
+    fs.mkdirSync(folder)
+    fs.writeFileSync(path.join(folder, 'user.jpg'), '')
+    expect(avatarDir({ env: { MOCK_AVATARS_DIR: root }, local: folder, exec })).toBe(root)
+    expect(exec).not.toHaveBeenCalled()
+  })
+
+  test.each(['png', 'jpg', 'webp'])('a local .%s wins without Git', ext => {
+    fs.mkdirSync(folder)
+    fs.writeFileSync(path.join(folder, 'user.' + ext), '')
+    expect(avatarDir({ env: {}, local: folder, exec })).toBe(folder)
+    expect(exec).not.toHaveBeenCalled()
+  })
+
+  test('uses the first checkout when local entries are not images', () => {
+    fs.mkdirSync(path.join(folder, 'directory.png'), { recursive: true })
+    fs.writeFileSync(path.join(folder, 'notes.txt'), '')
+    fs.mkdirSync(main, { recursive: true })
+    fs.writeFileSync(path.join(main, 'platform-ra.webp'), '')
+    expect(avatarDir({ env: {}, local: folder, exec })).toBe(main)
+    expect(exec).toHaveBeenCalledWith('git', ['worktree', 'list', '--porcelain'],
+      expect.objectContaining({ cwd: path.resolve(__dirname, '../..') }))
+  })
+
+  test('falls back to the local path when neither folder exists or Git fails', () => {
+    expect(avatarDir({ env: {}, local: folder, exec })).toBe(folder)
+    exec.mockImplementation(() => { throw new Error('no Git') })
+    expect(avatarDir({ env: {}, local: folder, exec })).toBe(folder)
+  })
+})
 
 test('the actual preload answers requests, including when Next wraps a Request object', () => {
   const result = execFileSync(process.execPath, ['-r', preload, '-e', `
@@ -118,7 +162,6 @@ test('failures are scoped to the broken account', async () => {
 })
 
 test('all catalog art is available offline within the size budget', () => {
-  const fs = require('node:fs')
   const catalog = require('./catalog.js')
   const manifest = require('./art/manifest.json')
   const dir = path.join(__dirname, 'art')

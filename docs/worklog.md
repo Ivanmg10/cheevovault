@@ -62,8 +62,16 @@ loads it and the production persona list is empty.
 **Open** — Killing Turbopack workers did not reproduce the original “Jest worker encountered”
 failure because Next recovered on its own. Unit tests cover detection of that response.
 
-**Watch out** — Copy git-ignored `scripts/mock/avatars/` into new worktrees for custom
-avatars. Use `--coverage=false` for focused Jest runs because thresholds are global.
+**Hardcore ring** — RA's recent unlocks send `HardcoreMode` as the number `1`, while
+`MainPageProfileRaAchievements` compares with the string `'1'`, so with real data the
+yellow hardcore ring never shows (the owner prefers it that way). The mock sent `'1'` and drew
+a thick ring clipped on the left; it now sends the number, like RA. If the ring is ever wanted,
+fix the comparison and give the list room for it (its box clips 4 px outside the badge).
+
+**Watch out** — Keep git-ignored avatars in the main checkout's `scripts/mock/avatars/`.
+Any local avatar selects the whole worktree folder. A shell `MOCK_AVATARS_DIR` overrides
+both. The mock redirects `localhost` to `127.0.0.1` before mounting the persona hook.
+Use `--coverage=false` for focused Jest runs because thresholds are global.
 
 ---
 

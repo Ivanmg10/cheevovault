@@ -12,7 +12,22 @@ import MockPillMenu from './mock-pill-menu/MockPillMenu'
 
 const PREFIX = '[mock] '
 
-export default function MockPill() {
+type Props = { location?: Pick<Location, 'hostname' | 'href' | 'replace'> }
+
+export default function MockPill({ location = window.location }: Props) {
+  const redirect = location.hostname === 'localhost'
+  useEffect(() => {
+    if (!redirect) return
+    const url = new URL(location.href)
+    url.hostname = '127.0.0.1'
+    location.replace(url.href)
+  }, [location, redirect])
+
+  // Keep the app's localhost session untouched while navigation is pending.
+  return redirect ? null : <PersonaPill />
+}
+
+function PersonaPill() {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const state = useMockPersona()

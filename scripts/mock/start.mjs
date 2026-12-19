@@ -40,6 +40,7 @@ const server = new PGLiteSocketServer({ db, host: '127.0.0.1', port: dbPort, max
 let listening = false
 try {
   const count = await schema(db)
+  console.log('[mock] avatars from ' + platformAvatars.dir)
   await seed(db)
   await mkdir(here('../../public/mock-avatars'), { recursive: true })
   for (const [src, file] of platformAvatars.files) await copyFile(file, here('../../public' + src))

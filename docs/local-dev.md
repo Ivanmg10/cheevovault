@@ -5,7 +5,8 @@ Open [the app](http://localhost:3000) for the database configured in `.env.local
 [the mock](http://127.0.0.1:3100) for disposable data. The mock needs no keys or setup.
 Keep the mock on `127.0.0.1` and the app on `localhost`, even with custom ports.
 Browsers share cookies across ports on the same host, so the mock's automatic sign-in
-could otherwise replace the app's session cookie.
+could otherwise replace the app's session cookie. If you open the mock on `localhost`,
+it redirects to the same URL on `127.0.0.1` before signing in.
 
 | Command | Effect |
 |---|---|
@@ -95,8 +96,11 @@ or Next exit, the mock cleans up the child processes and closes the socket and d
   The server returns local WebP bytes. A missing Steam size such as `header.jpg` can use
   another stored picture of the same app. An unresolved image on a known image host
   returns 404, avoiding a fetch exception and a 502 from `/api/image-proxy`.
-- **Custom avatars are git-ignored.** Copy them into `scripts/mock/avatars/` in each new
-  worktree and restart the mock. Use `<username>.png`, `.jpg` or `.webp` up to 512 KiB.
+- **Custom avatars are git-ignored.** Put them once in the main checkout's
+  `scripts/mock/avatars/` or set `MOCK_AVATARS_DIR` in the shell. The override wins.
+  Otherwise, any PNG, JPG or WebP in this worktree's avatar folder makes the mock use
+  that folder for all avatars. Restart the mock and check `[mock] avatars from <dir>`.
+  Use `<username>.png`, `.jpg` or `.webp` up to 512 KiB.
   For the admin's platform avatars use `platform-ra.webp`, `platform-steam.webp`,
   `platform-psn.webp` and `platform-xbox.webp`. Startup copies those into `public/mock-avatars/`.
 

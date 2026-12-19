@@ -50,7 +50,7 @@ function awards(games) {
 function recent(games) {
   return games.flatMap(g => g.achievements.filter(a => a.days !== null).map(a => ({
     ...a, AchievementID: a.ID, GameID: g.raId, GameTitle: g.title, ConsoleName: g.console,
-    GameIcon: new URL(g.cover).pathname, HardcoreMode: '1', Date: raDate(a.days),
+    GameIcon: new URL(g.cover).pathname, HardcoreMode: 1, Date: raDate(a.days),
   }))).sort((a, b) => b.Date.localeCompare(a.Date))
 }
 

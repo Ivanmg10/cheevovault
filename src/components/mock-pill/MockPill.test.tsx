@@ -1,3 +1,4 @@
+/** @jest-environment-options {"url":"http://127.0.0.1:3100/"} */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useMockPersona } from '@/hooks/useMockPersona'
 import MockPill from './MockPill'
@@ -14,7 +15,16 @@ const state = {
 }
 
 beforeEach(() => {
+  jest.mocked(useMockPersona).mockClear()
   jest.mocked(useMockPersona).mockReturnValue(state)
+})
+
+test('localhost redirects the full URL before mounting the persona hook', () => {
+  const replace = jest.fn()
+  const location = { hostname: 'localhost', href: 'http://localhost:3210/authPage?next=%2Fgames#login', replace }
+  render(<MockPill location={location} />)
+  expect(replace).toHaveBeenCalledWith('http://127.0.0.1:3210/authPage?next=%2Fgames#login')
+  expect(useMockPersona).not.toHaveBeenCalled()
 })
 
 test('the slot stays empty outside the mock', () => {
