@@ -32,6 +32,18 @@ test('"by year" groups them, newest first, undated last', () => {
   expect(headings).toEqual(['2026· 1', '2025· 1', `${en.cards.undated}· 1`])
 })
 
+test('platform changes narrow the chips and reset the selection to All', () => {
+  const props = { allGames: GAMES, dates: DATES, order: [] }
+  const { rerender } = render(<CollectionGrid {...props} games={GAMES.slice(0, 2)} platform="ra" />)
+  const chips = within(screen.getByRole('group', { name: en.cards.sectionCollection }))
+  const labels = () => chips.getAllByRole('button').map((button) => button.textContent)
+  expect(labels()).toEqual([`${en.cards.filterAll} 2`, `${en.cards.filterRaHc} 1`, `${en.cards.filterRaSc} 1`])
+  fireEvent.click(chips.getByRole('button', { name: `${en.cards.filterRaSc} 1` }))
+  rerender(<CollectionGrid {...props} games={GAMES.slice(2)} platform="steam" />)
+  expect(labels()).toEqual([`${en.cards.filterAll} 1`, 'Steam 1'])
+  expect(chips.getByRole('button', { pressed: true })).toHaveTextContent(en.cards.filterAll)
+})
+
 test('the chips narrow it to one kind, with how many each has', () => {
   renderGrid()
   fireEvent.click(screen.getByRole('button', { name: `${en.cards.filterRaSc} 1` }))

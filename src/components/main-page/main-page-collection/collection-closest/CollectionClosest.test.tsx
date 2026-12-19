@@ -27,6 +27,12 @@ test('PSN games under way join them; a finished one does not', () => {
   expect(titles()).toEqual(['PS 2'])
 })
 
+test('only PSN games compete for places when PlayStation is selected', () => {
+  render(<CollectionClosest platform="psn" inProgress={[ra(1, '0.9'), ra(2, '0.8')]} steamGames={[steam(3, 7)]}
+    psnGames={[psnGameFixture({ title: 'Journey', pctWon: 50 })]} />)
+  expect(titles()).toEqual(['Journey'])
+})
+
 test('nothing near 100%: no card at all, so the collection takes the row', () => {
   const { container } = render(<CollectionClosest />)
   expect(container).toBeEmptyDOMElement()

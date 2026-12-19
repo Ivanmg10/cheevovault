@@ -8,9 +8,8 @@ import { useLanguage } from '@/context/LanguageContext'
 import { useWhenChanged } from '@/hooks/useWhenChanged'
 import { useCollectionView, type CollectionView } from '@/hooks/useCollectionView'
 import { formatMonth } from '@/utils/dates'
-import { PLATFORM_NAME } from '@/utils/gameRef'
 import { plural } from '@/utils/utils'
-import { filterPerfects, groupPerfectsByMonth, groupPerfectsByYear, type PerfectFilter, type PerfectGame } from '@/utils/perfectGames'
+import { filterPerfects, perfectFilterOptions, groupPerfectsByMonth, groupPerfectsByYear, type PerfectFilter, type PerfectGame } from '@/utils/perfectGames'
 import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
 import BrowseSearchChips from '@/components/main-page/main-page-browse/browse-search-chips/BrowseSearchChips'
 import CollectionTile, { COLLECTION_GRID } from '@/components/main-page/main-page-collection/collection-tile/CollectionTile'
@@ -58,13 +57,6 @@ export default function CollectionAllGames({
     if (view === 'month') return groupPerfectsByMonth(shown, dates).map((g) => ({ key: String(g.month), label: g.month === null ? T.cards.undated : formatMonth(g.month, lang), games: g.games }))
     return []
   }, [view, shown, dates, lang, T.cards.undated])
-  const labels: Record<PerfectFilter, string> = {
-    all: T.cards.filterAll, raHc: T.cards.filterRaHc, raSc: T.cards.filterRaSc,
-    steam: PLATFORM_NAME.steam, psn: PLATFORM_NAME.psn, xbox: PLATFORM_NAME.xbox,
-  }
-  const filters: PerfectFilter[] = platform === 'ra' ? ['all', 'raHc', 'raSc']
-    : platform ? ['all', platform] : ['all', 'raHc', 'raSc', 'steam', 'psn']
-  if (!platform && games.some((g) => g.source === 'xbox')) filters.push('xbox')
 
   return (
     <div className="flex flex-col gap-4">
@@ -98,7 +90,7 @@ export default function CollectionAllGames({
         label={T.cards.sectionCollection}
         value={filter}
         onChange={setFilter}
-        options={filters.map((value) => ({ value, label: `${labels[value]} ${filterPerfects(games, value).length.toLocaleString(lang)}` }))}
+        options={perfectFilterOptions(games, platform, T, lang)}
       />
 
       <div className="min-h-44">

@@ -33,6 +33,19 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-19 — Home collection platform filter (#241)
+
+**Did** — Enabled the existing "Your numbers" buttons in `MainPageCollection` and added section-specific
+status text in all nine languages. Tests cover toggling Steam, chip changes and the closest PSN games.
+
+**Why** — The home page now offers the same filtering as `/coleccion` within its Collection section.
+
+**Decisions** — Filter before limiting the shelf and closest games so older matches can fill the available
+places. Keep the totals and reorder dialog global. The chips over both grids come from one helper, `perfectFilterOptions`
+(`src/utils/perfectGames.ts`), instead of a copy in `CollectionGrid` and `CollectionAllGames`.
+
+---
+
 ## 2026-12-19 — #241 collection filter, deep toasts, copies count whole (`feat/241-collection-filter-toasts-copies`)
 
 **Did** — The "Your numbers" platform tiles on `/coleccion` filter the whole page (`CollectionNumbersTile`, state in

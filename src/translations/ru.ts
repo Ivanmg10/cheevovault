@@ -2149,6 +2149,7 @@ export const ru: Translations = {
   },
   collectionPage: {
     filterOnly: 'Только {platform} на всей странице',
+    filterOnlySection: 'Только {platform} в этом разделе',
     filterClear: 'Показать все',
     partial: 'Не удалось прочитать {platforms}; коллекция показана без этих игр.',
     partialRetry: 'Повторить',

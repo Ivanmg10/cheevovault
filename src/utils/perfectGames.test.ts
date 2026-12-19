@@ -1,4 +1,6 @@
-import { applyPerfectOrder, buildPerfectGames, countPerfectGames, filterPerfects, groupPerfectsByMonth, groupPerfectsByYear, latestPerfects, perfectDates } from './perfectGames'
+import { applyPerfectOrder, buildPerfectGames, countPerfectGames, filterPerfects, perfectFilterOptions, groupPerfectsByMonth, groupPerfectsByYear, latestPerfects, perfectDates } from './perfectGames'
+import { en } from '@/translations/en'
+import type { PerfectGame } from './perfectGames'
 import type { RetroAchievementsGameCompleted } from '@/types/types'
 import type { SteamGameProgress } from '@/types/steam'
 import { psnGameFixture } from '@/test-utils/psnFixtures'
@@ -221,5 +223,25 @@ describe('Xbox', () => {
     const games = pg.buildPerfectGames([], [], [], [done])
     expect(pg.filterPerfects(games, 'xbox')).toHaveLength(1)
     expect(pg.filterPerfects(games, 'psn')).toHaveLength(0)
+  })
+})
+
+describe('perfectFilterOptions', () => {
+  const game = (source: PerfectGame['source'], hardcore = false) => ({ source, hardcore }) as PerfectGame
+  const games = [game('ra', true), game('ra'), game('steam'), game('steam'), game('psn'), game('xbox')]
+  const values = (platform: Parameters<typeof perfectFilterOptions>[1]) => perfectFilterOptions(games, platform, en, 'en').map((o) => o.value)
+
+  test('every chip with no platform, Xbox only when it has games', () => {
+    expect(values(null)).toEqual(['all', 'raHc', 'raSc', 'steam', 'psn', 'xbox'])
+    expect(perfectFilterOptions(games.slice(0, 5), null, en, 'en').map((o) => o.value)).not.toContain('xbox')
+  })
+
+  test('one platform keeps its own chip; RA keeps hardcore and softcore', () => {
+    expect(values('steam')).toEqual(['all', 'steam'])
+    expect(values('ra')).toEqual(['all', 'raHc', 'raSc'])
+  })
+
+  test('labels carry the counts', () => {
+    expect(perfectFilterOptions(games, 'steam', en, 'en').map((o) => o.label)).toEqual([`${en.cards.filterAll} 6`, 'Steam 2'])
   })
 })

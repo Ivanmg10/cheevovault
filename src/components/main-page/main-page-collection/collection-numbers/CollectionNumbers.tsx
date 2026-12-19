@@ -41,6 +41,7 @@ export default function CollectionNumbers({
   psnGames = [],
   xboxGames = [],
   large = false,
+  scope = 'page',
   selected,
   onSelect,
 }: {
@@ -50,6 +51,7 @@ export default function CollectionNumbers({
   xboxGames?: XboxGameProgress[]
   /** The title at a page card's size (the collection page's), not the home strip's. */
   large?: boolean
+  scope?: 'page' | 'section'
   selected?: GameSource | null
   onSelect?: (source: GameSource) => void
 }) {
@@ -157,7 +159,7 @@ export default function CollectionNumbers({
           {selected && (
             <>
               <span aria-hidden="true" className={`${MARK} font-extrabold text-accent`} />
-              {fill(T.collectionPage.filterOnly, { platform: PLATFORM_NAME[selected] })}
+              {fill(scope === 'section' ? T.collectionPage.filterOnlySection : T.collectionPage.filterOnly, { platform: PLATFORM_NAME[selected] })}
               <Button variant="quiet" size="sm" onClick={() => onSelect(selected)}>{T.collectionPage.filterClear}</Button>
             </>
           )}

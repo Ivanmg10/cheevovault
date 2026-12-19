@@ -45,6 +45,11 @@ test('the selected platform is announced and can be cleared or switched', () => 
   expect(onSelect).toHaveBeenLastCalledWith('ra')
 })
 
+test('the home filter announces its section scope', () => {
+  render(<CollectionNumbers awards={null} steamGames={[steam(1, 10)]} selected="steam" onSelect={jest.fn()} scope="section" />)
+  expect(screen.getByRole('status')).toHaveTextContent('Only Steam in this section')
+})
+
 test('a platform with nothing to say is left out', () => {
   render(<CollectionNumbers awards={null} steamGames={[]} />)
   expect(screen.queryByRole('region', { name: 'RetroAchievements' })).not.toBeInTheDocument()

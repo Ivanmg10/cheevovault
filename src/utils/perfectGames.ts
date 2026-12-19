@@ -3,13 +3,14 @@ import { classifyPsnGame } from '@/utils/psnTitles'
 import type { PsnGameProgress } from '@/types/psn'
 import { classifyXboxGame } from '@/utils/xboxTitles'
 import type { XboxGameProgress } from '@/types/xbox'
-import { gameKey } from '@/utils/gameRef'
+import { gameKey, PLATFORM_NAME } from '@/utils/gameRef'
 import type { RetroAchievementsGameCompleted, UserAward } from '@/types/types'
 import type { SteamGameProgress } from '@/types/steam'
 import { validCompletionDate } from '@/utils/completionDates'
 import { parseUnlockTime, unlockDay } from '@/utils/dates'
 import { raImageUrl } from '@/utils/raAssets'
 import type { GameSource } from '@/types/game'
+import type { Translations } from '@/translations/en'
 
 /**
  * A game with every achievement, from either platform, in one shape — what
@@ -247,6 +248,22 @@ export function filterPerfects(games: PerfectGame[], filter: PerfectFilter): Per
   if (filter === 'psn') return games.filter((g) => g.source === 'psn')
   if (filter === 'xbox') return games.filter((g) => g.source === 'xbox')
   return games
+}
+
+/**
+ * The chips over a list of perfect games, with their counts in the reader's language. Narrowed to one platform
+ * (the "Your numbers" filter), only that platform's chip stays: RA keeps hardcore and softcore. Xbox shows only with
+ * games of its own.
+ */
+export function perfectFilterOptions(games: PerfectGame[], platform: GameSource | null | undefined, T: Translations, lang: string) {
+  const labels: Record<PerfectFilter, string> = {
+    all: T.cards.filterAll, raHc: T.cards.filterRaHc, raSc: T.cards.filterRaSc,
+    steam: PLATFORM_NAME.steam, psn: PLATFORM_NAME.psn, xbox: PLATFORM_NAME.xbox,
+  }
+  const filters: PerfectFilter[] = platform === 'ra' ? ['all', 'raHc', 'raSc']
+    : platform ? ['all', platform] : ['all', 'raHc', 'raSc', 'steam', 'psn']
+  if (!platform && games.some((g) => g.source === 'xbox')) filters.push('xbox')
+  return filters.map((value) => ({ value, label: `${labels[value]} ${filterPerfects(games, value).length.toLocaleString(lang)}` }))
 }
 
 /**

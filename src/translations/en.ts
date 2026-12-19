@@ -2150,6 +2150,7 @@ export const en = {
   },
   collectionPage: {
     filterOnly: 'Only {platform} across the page',
+    filterOnlySection: 'Only {platform} in this section',
     filterClear: 'Show all',
     partial: '{platforms} could not be read; the collection shows without its games.',
     partialRetry: 'Try again',
