@@ -66,7 +66,7 @@ is drawn in the next free place (a non-deferrable index would refuse PUT's swaps
 **Open** — axe `label-content-name-mismatch` on the picker's disabled "In the showcase" tiles (`aria-label` "Title · En la
 vitrina"), older than this round; for #251.
 
-**Watch out** — Apply migration 055 once in pre and prod before deploying. Running it again would
+**Watch out** — Migration 055 was applied to pre and prod on 2026-12-19, ahead of the code. Running it again would
 collapse intentional gaps. The mock loads it automatically before seeding.
 
 ---
