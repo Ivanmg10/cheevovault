@@ -2148,6 +2148,8 @@ export const es: Translations = {
     },
   },
   collectionPage: {
+    filterOnly: 'Solo {platform} en toda la página',
+    filterClear: 'Ver todas',
     partial: 'No se pudo leer {platforms}; la colección se muestra sin sus juegos.',
     partialRetry: 'Reintentar',
     title: 'Colección',

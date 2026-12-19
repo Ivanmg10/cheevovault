@@ -41,6 +41,11 @@ const fromOklab = ([L, a, b]: number[]) => {
   return triplet(OKLAB_BACK.map((row) => fromLinear(dot(row, lms))))
 }
 
+export function deepen(rgb: string, lightness: number, chroma: number) {
+  const [L, a, b] = toOklab(rgb)
+  return fromOklab([L * lightness, a * chroma, b * chroma])
+}
+
 /** `color-mix(in oklab, rgb(hue) share%, rgb(other))`, which is how `streakInk` blends a tier's hue into the text colour. */
 export function mixOklab(hue: string, share: number, other: string) {
   const [a, b] = [toOklab(hue), toOklab(other)]

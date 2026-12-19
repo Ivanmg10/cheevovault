@@ -32,7 +32,7 @@ export const de: VaultGuideText = {
     points: [
       'Ein Spiel abzuschließen (100 %) bringt ein Fünftel dazu.',
       'Auf RetroAchievements zählen Softcore-Erfolge halb, und nur Hardcore schließt ein Spiel ab.',
-      'Dasselbe Spiel noch einmal auf einer Plattform (andere Region, PS4 und PS5) zählt beim zweiten Mal halb und danach ein Zehntel.',
+      'Ist dasselbe Spiel mehrfach aufgeführt (andere Region, PS4 und PS5), zählt es jedes Mal voll: Jede Trophäenliste beginnt bei null.',
     ],
   },
   example: {
@@ -107,7 +107,7 @@ export const fr: VaultGuideText = {
     points: [
       'Terminer un jeu (100 %) ajoute un cinquième.',
       'Sur RetroAchievements, les succès en softcore comptent moitié, et seul le hardcore termine un jeu.',
-      'Le même jeu listé à nouveau sur une plateforme (autre région, PS4 et PS5) compte moitié la deuxième fois, puis un dixième.',
+      'Si le même jeu apparaît plusieurs fois (autre région, PS4 et PS5), il compte en totalité à chaque fois : chaque liste de trophées repart de zéro.',
     ],
   },
   example: {
@@ -182,7 +182,7 @@ export const it: VaultGuideText = {
     points: [
       'Completare un gioco (100%) aggiunge un quinto.',
       'Su RetroAchievements gli obiettivi in softcore contano la metà, e solo l’hardcore completa un gioco.',
-      'Lo stesso gioco ripetuto su una piattaforma (altra regione, PS4 e PS5) conta la metà la seconda volta, poi un decimo.',
+      'Se lo stesso gioco compare più volte (altra regione, PS4 e PS5), conta per intero ogni volta: ogni lista di trofei parte da zero.',
     ],
   },
   example: {
@@ -257,7 +257,7 @@ export const ja: VaultGuideText = {
     points: [
       'ゲームをコンプリート（100%）すると5分の1が加算されます。',
       'RetroAchievementsではソフトコアの実績は半分で、コンプリートはハードコアのみです。',
-      '同じプラットフォームで重複したゲーム（別地域、PS4とPS5）は2本目が半分、それ以降は10分の1です。',
+      '同じゲームが複数ある場合（別の地域版、PS4版とPS5版など）も、それぞれのポイントがすべて加算されます。トロフィーリストごとにゼロから始まるためです。',
     ],
   },
   example: {
@@ -332,7 +332,7 @@ export const pl: VaultGuideText = {
     points: [
       'Ukończenie gry (100%) dodaje jedną piątą.',
       'W RetroAchievements osiągnięcia w softcore liczą się w połowie, a grę kończy tylko hardcore.',
-      'Ta sama gra powtórzona na jednej platformie (inny region, PS4 i PS5) liczy się w połowie za drugim razem, a potem w jednej dziesiątej.',
+      'Jeśli ta sama gra pojawia się kilka razy (inny region, PS4 i PS5), za każdym razem liczy się w całości: każda lista trofeów zaczyna się od zera.',
     ],
   },
   example: {
@@ -407,7 +407,7 @@ export const pt: VaultGuideText = {
     points: [
       'Completar um jogo (100%) soma mais um quinto.',
       'No RetroAchievements, as conquistas em softcore contam metade, e só o hardcore completa um jogo.',
-      'O mesmo jogo repetido numa plataforma (outra região, PS4 e PS5) conta metade da segunda vez, e um décimo a partir daí.',
+      'Se o mesmo jogo aparecer várias vezes (outra região, PS4 e PS5), conta por inteiro de cada vez: cada lista de troféus começa do zero.',
     ],
   },
   example: {
@@ -482,7 +482,7 @@ export const ru: VaultGuideText = {
     points: [
       'Полное прохождение (100%) добавляет пятую часть.',
       'В RetroAchievements достижения в softcore считаются наполовину, а пройти игру можно только в hardcore.',
-      'Та же игра, повторённая на одной платформе (другой регион, PS4 и PS5), во второй раз считается наполовину, а дальше на одну десятую.',
+      'Если одна и та же игра встречается несколько раз (другой регион, PS4 и PS5), каждый раз она засчитывается полностью: в каждом списке трофеев прогресс начинается с нуля.',
     ],
   },
   example: {

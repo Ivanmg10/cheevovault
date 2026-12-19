@@ -103,6 +103,7 @@ export default function MainHeader() {
       if (searchOpen || !hasPlatform) return
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key.length !== 1) return
+      if (e.key === ' ') return
       const tag = (document.activeElement?.tagName ?? '').toLowerCase()
       if (['input', 'textarea', 'select'].includes(tag)) return
       if (document.activeElement?.getAttribute('contenteditable')) return

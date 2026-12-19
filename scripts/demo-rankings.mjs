@@ -29,7 +29,7 @@
  */
 import fs from 'node:fs'
 import pg from 'pg'
-import { RULES_VERSION, scoreGame, stackFactors, stackKey } from '../src/utils/vaultScore.ts'
+import { RULES_VERSION, scoreGame } from '../src/utils/vaultScore.ts'
 import { psnGradeShare, psnScoreInputs, steamScoreInputs } from '../src/utils/vaultScoreInputs.ts'
 import { monthStart, weekStart } from '../src/utils/vaultLevel.ts'
 import { PERSONAS } from './demo-personas.mjs'
@@ -329,21 +329,20 @@ async function seedPersona(client, persona, pool) {
   const monday = weekStart(new Date())
   for (const [source, games, account] of [['steam', steam, accounts.steam], ['psn', psn, accounts.psn]]) {
     if (games.length === 0) continue
-    const factors = stackFactors(games.map((g) => ({ key: stackKey(g.title), points: g.score.points })))
-    const list = games.map((g, i) => ({ game_id: g.id, title: g.title, ...g.score, stack_factor: factors[i] }))
+    const list = games.map((g) => ({ game_id: g.id, title: g.title, ...g.score }))
     await client.query(
-      `INSERT INTO score_games (user_id, source, game_id, account, title, points, stack_factor, earned, total, completed, provisional, unlocks, rules_version)
-       SELECT $1, $2, g.game_id, $3, g.title, g.points, g.stack_factor, g.earned, g.total, g.completed, false, g.unlocks, $4
-       FROM jsonb_to_recordset($5::jsonb) AS g(game_id bigint, title text, points int, stack_factor real, earned int, total int, completed boolean, unlocks jsonb)`,
+      `INSERT INTO score_games (user_id, source, game_id, account, title, points, earned, total, completed, provisional, unlocks, rules_version)
+       SELECT $1, $2, g.game_id, $3, g.title, g.points, g.earned, g.total, g.completed, false, g.unlocks, $4
+       FROM jsonb_to_recordset($5::jsonb) AS g(game_id bigint, title text, points int, earned int, total int, completed boolean, unlocks jsonb)`,
       [id, source, account, RULES_VERSION, JSON.stringify(list)],
     )
     for (const g of list) {
-      total += g.points * g.stack_factor
+      total += g.points
       for (const [t, p] of g.unlocks) {
         if (!t || !p) continue
         const date = new Date(t * 1000)
-        if (weekStart(date) === monday) thisWeek += p * g.stack_factor
-        for (const key of [`${source}|w|${weekStart(date)}`, `${source}|m|${monthStart(date)}`]) periods.set(key, (periods.get(key) ?? 0) + p * g.stack_factor)
+        if (weekStart(date) === monday) thisWeek += p
+        for (const key of [`${source}|w|${weekStart(date)}`, `${source}|m|${monthStart(date)}`]) periods.set(key, (periods.get(key) ?? 0) + p)
       }
     }
   }
@@ -384,7 +383,7 @@ async function seedDemo(client, follower) {
   // Where they stood on Monday: before this week's points, among the real users too (their totals as they are now).
   const monday = weekStart(new Date())
   const { rows: real } = await client.query(
-    `SELECT u.id, SUM(g.points * g.stack_factor) AS total FROM users u JOIN score_games g ON g.user_id = u.id
+    `SELECT u.id, SUM(g.points) AS total FROM users u JOIN score_games g ON g.user_id = u.id
      WHERE u.password <> $1 AND u.profile_public AND u.show_in_rankings AND g.flag IS DISTINCT FROM 'suspect' GROUP BY u.id`,
     [MARK],
   )

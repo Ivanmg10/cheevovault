@@ -1,5 +1,6 @@
 import { en } from '@/translations/en'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import MainHeader from './MainHeader'
 import { useSession } from 'next-auth/react'
 import { usePathname } from 'next/navigation'
@@ -22,6 +23,17 @@ describe('type to search', () => {
   beforeEach(() => {
     mockSearchModal.mockClear()
     ;(useSession as jest.Mock).mockReturnValue({ data: { user: { name: 'Ivan', rausername: 'Ivan' } } })
+  })
+
+  test('Space activates a focused page button without opening search', async () => {
+    const user = userEvent.setup()
+    const onClick = jest.fn()
+    render(<><MainHeader /><button onClick={onClick}>Steam</button></>)
+    screen.getByRole('button', { name: 'Steam' }).focus()
+
+    await user.keyboard(' ')
+    expect(mockSearchModal).not.toHaveBeenCalled()
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 
   test('a printable key opens search with that key typed in', async () => {

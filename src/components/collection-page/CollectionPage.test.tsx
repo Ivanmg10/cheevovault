@@ -14,7 +14,15 @@ jest.mock('@/hooks/useCollectionFacts', () => ({ useCollectionFacts: jest.fn() }
 jest.mock('@/hooks/useCollectionHours', () => ({ useCollectionHours: jest.fn() }))
 jest.mock('@/components/game-cover/GameCover', () => ({ __esModule: true, default: ({ id }: { id: number }) => <span data-testid={`cover-${id}`} /> }))
 jest.mock('@/components/game-icon/GameIcon', () => ({ __esModule: true, default: ({ id }: { id: number }) => <span data-testid={`icon-${id}`} /> }))
-jest.mock('@/components/main-page/main-page-collection/collection-numbers/CollectionNumbers', () => ({ __esModule: true, default: () => <div data-testid="numbers" /> }))
+jest.mock('@/components/main-page/main-page-collection/collection-numbers/CollectionNumbers', () => ({
+  __esModule: true,
+  default: ({ onSelect }: { onSelect: (source: 'ra' | 'steam') => void }) => (
+    <div data-testid="numbers">
+      <button onClick={() => onSelect('ra')}>RetroAchievements</button>
+      <button onClick={() => onSelect('steam')}>Steam</button>
+    </div>
+  ),
+}))
 // The lazy plot and the order modal: drawn on their own, tested on their own.
 jest.mock('next/dynamic', () => ({ __esModule: true, default: () => () => <div data-testid="lazy" /> }))
 
@@ -26,6 +34,7 @@ const DATES = new Map([['ra:1', '2026-03-09 10:00:00'], ['ra:2', '2026-03-14 10:
 
 const data = (over: Record<string, unknown> = {}) => ({
   games: GAMES,
+  allGames: GAMES,
   ordered: applyPerfectOrder(GAMES, []),
   counts: countPerfectGames(GAMES),
   dates: DATES,
@@ -56,6 +65,28 @@ beforeEach(() => {
   ;(useCollectionHours as jest.Mock).mockReturnValue(kept())
   ;(useCollectionData as jest.Mock).mockReturnValue(data())
   ;(useCollectionFirsts as jest.Mock).mockReturnValue(firsts())
+})
+
+test('a platform press filters the hero and all games, a second press restores both', () => {
+  const portal = { ...game(4, 'Portal'), key: 'steam:4', source: 'steam' as const, hardcore: false, date: '2026-03-15 10:00:00' }
+  const allGames = [...GAMES, portal]
+  jest.mocked(useCollectionData).mockImplementation((platform) => {
+    const games = platform ? allGames.filter((g) => g.source === platform) : allGames
+    return data({ allGames, games, ordered: games, counts: countPerfectGames(games), latest: platform ? data().latest : [portal] }) as ReturnType<typeof useCollectionData>
+  })
+  render(<CollectionPage />)
+  const hero = within(screen.getByRole('region', { name: en.collectionPage.title }))
+  const all = within(screen.getByRole('group', { name: en.cards.sectionCollection }).parentElement!)
+  const toggle = screen.getByRole('button', { name: 'RetroAchievements' })
+  expect(hero.getByText('Portal')).toBeInTheDocument()
+  expect(all.getByText('Portal')).toBeInTheDocument()
+  fireEvent.click(toggle)
+  expect(hero.getByText('Metroid')).toBeInTheDocument()
+  expect(all.queryByText('Portal')).not.toBeInTheDocument()
+  expect(all.getByText('Zelda')).toBeInTheDocument()
+  fireEvent.click(toggle)
+  expect(hero.getByText('Portal')).toBeInTheDocument()
+  expect(all.getByText('Portal')).toBeInTheDocument()
 })
 
 test('every section of the page, top to bottom, from the finished games', () => {

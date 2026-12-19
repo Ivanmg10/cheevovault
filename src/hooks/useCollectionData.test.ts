@@ -38,6 +38,21 @@ test('the games at 100% by the home rule, in the player order, with their days a
   expect(LATEST_SHOWN).toBe(5)
 })
 
+test('the platform limits every summary before the latest cutoff but keeps the full collection for ordering', () => {
+  const library = Array.from({ length: LATEST_SHOWN }, (_, id) => ({
+    id, title: 'Portal', achievementsLoaded: true, maxPossible: 10, numAwarded: 10, pctWon: 100, hasStats: true, lastUnlock: '2026-04-01T10:00:00Z',
+  }))
+  mocks({ steam: { library }, xbox: { libraryError: 'offline' } })
+  const { result } = renderHook(() => useCollectionData('ra'))
+  expect(result.current.allGames).toHaveLength(2 + LATEST_SHOWN)
+  expect(result.current.ordered.map((g) => g.key)).toEqual(['ra:2', 'ra:1'])
+  expect(result.current.dated).toHaveLength(2)
+  expect(result.current.latest.map((g) => g.key)).toEqual(['ra:2', 'ra:1'])
+  expect(result.current.counts).toMatchObject({ hc: 2, steam: 0 })
+  expect(result.current.games).toHaveLength(2)
+  expect(renderHook(() => useCollectionData('psn')).result.current).toMatchObject({ games: [], latest: [], error: false, failedSources: ['xbox'] })
+})
+
 test('it is loading while any linked platform, the awards or the library is', () => {
   for (const over of [{ ra: { isLoading: true } }, { awards: { isLoading: true } }, { steam: { libraryLoading: true } }, { psn: { libraryLoading: true } }, { xbox: { libraryLoading: true } }]) {
     mocks(over)

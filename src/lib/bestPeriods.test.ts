@@ -68,10 +68,11 @@ test('both reads add the platforms up and carry the same gates as the rankings a
   for (const [sql, params] of query.mock.calls) {
     expect(sql).toContain('psn_verified_at')
     expect(sql).toContain('SUM(')
+    expect(sql).not.toContain('stack_')
     expect(params).toEqual([4, false])
   }
   const sqls = query.mock.calls.map(([sql]) => sql as string)
-  const days = sqls.find((sql) => sql.includes('stack_factor'))!
+  const days = sqls.find((sql) => sql.includes('jsonb_array_elements'))!
   expect(days).toContain("flag IS DISTINCT FROM 'suspect'")
   expect(days).toContain('hidden')
   expect(sqls.find((sql) => sql.includes('FROM score_periods'))).toContain('points > 0')

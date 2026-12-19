@@ -63,7 +63,7 @@ function audience(scope: RankScope | 'self'): string {
 async function gameRows(scope: RankScope | 'self', viewerId: number, xbox: boolean): Promise<GameRow[]> {
   return queryRows<GameRow>(
     `SELECT u.id, u.username, u.avatar, (u.profile_public AND u.show_in_rankings) AS listed, g.source,
-            SUM(g.points * g.stack_factor)::float AS points,
+            SUM(g.points)::float AS points,
             COUNT(*) FILTER (WHERE g.completed)::int AS completed, SUM(g.earned)::int AS achievements
      FROM score_games g JOIN users u ON u.id = g.user_id
      WHERE g.flag IS DISTINCT FROM 'suspect' AND ${LINKED_ACCOUNT}
@@ -307,7 +307,7 @@ export async function takeWeeklySnapshot(now = new Date()): Promise<boolean> {
 export async function vaultTotals(userIds: number[], xbox: boolean): Promise<Map<number, number>> {
   if (userIds.length === 0) return new Map()
   const rows = await queryRows<{ id: number; points: number }>(
-    `SELECT g.user_id AS id, SUM(g.points * g.stack_factor)::float AS points
+    `SELECT g.user_id AS id, SUM(g.points)::float AS points
      FROM score_games g JOIN users u ON u.id = g.user_id
      WHERE g.user_id = ANY($1::int[]) AND g.flag IS DISTINCT FROM 'suspect' AND ${LINKED_ACCOUNT}
        AND ${notHidden('g')}
@@ -345,7 +345,7 @@ export type ProfileTeaser = {
  */
 export async function profileTeaser(username: string): Promise<ProfileTeaser | null> {
   const rows = await queryRows<{ username: string; avatar: string | null; source: GameSource | null; points: number | null; completed: number; achievements: number }>(
-    `SELECT u.username, u.avatar, g.source, SUM(g.points * g.stack_factor)::float AS points,
+    `SELECT u.username, u.avatar, g.source, SUM(g.points)::float AS points,
             COUNT(g.*) FILTER (WHERE g.completed)::int AS completed, COALESCE(SUM(g.earned), 0)::int AS achievements
      FROM users u
      LEFT JOIN score_games g ON g.user_id = u.id AND g.flag IS DISTINCT FROM 'suspect' AND g.source <> 'xbox' AND ${LINKED_ACCOUNT}

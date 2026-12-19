@@ -30,14 +30,15 @@ test('a success is announced politely, an error as an alert', () => {
   expect(screen.getByRole('alert')).toHaveTextContent('Could not delete the group')
 })
 
-test('success and failure differ by icon, not only by colour', () => {
+test('each tone is its deep shade, text only', () => {
   render(<Toaster />)
   act(() => {
     notify.success('ok')
     notify.error('ko')
   })
-  expect(screen.getByRole('status').querySelector('[data-testid="IconCircleCheck"]')).toBeInTheDocument()
-  expect(screen.getByRole('alert').querySelector('[data-testid="IconAlertCircle"]')).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveClass('bg-success-deep')
+  expect(screen.getByRole('alert')).toHaveClass('bg-danger-deep')
+  expect(screen.getByRole('status').querySelectorAll('svg')).toHaveLength(1)
 })
 
 test('a toast goes by itself; an error stays longer than a success', () => {
@@ -51,6 +52,19 @@ test('a toast goes by itself; an error stays longer than a success', () => {
   expect(screen.getByText('ko')).toBeInTheDocument()
   act(() => jest.advanceTimersByTime(TOAST_MS.error - TOAST_MS.success))
   expect(screen.queryByText('ko')).not.toBeInTheDocument()
+})
+
+test('an action stays available past four seconds and expires at ten', () => {
+  render(<Toaster />)
+  act(() => {
+    notify.success('Game removed', { action: { label: 'Undo', onClick: jest.fn() } })
+  })
+  act(() => jest.advanceTimersByTime(TOAST_MS.success))
+  expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
+  act(() => jest.advanceTimersByTime(9999 - TOAST_MS.success))
+  expect(screen.getByText('Game removed')).toBeInTheDocument()
+  act(() => jest.advanceTimersByTime(1))
+  expect(screen.queryByText('Game removed')).not.toBeInTheDocument()
 })
 
 test('it stays while the pointer is on it, and goes once it leaves', () => {

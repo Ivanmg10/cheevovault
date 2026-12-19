@@ -3,12 +3,15 @@
 import { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { IconArrowsSort } from '@tabler/icons-react'
-import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
+import type { GameSource } from '@/types/game'
 import { useLanguage } from '@/context/LanguageContext'
+import { useWhenChanged } from '@/hooks/useWhenChanged'
 import { useCollectionView, type CollectionView } from '@/hooks/useCollectionView'
 import { formatMonth } from '@/utils/dates'
+import { PLATFORM_NAME } from '@/utils/gameRef'
 import { plural } from '@/utils/utils'
 import { filterPerfects, groupPerfectsByMonth, groupPerfectsByYear, type PerfectFilter, type PerfectGame } from '@/utils/perfectGames'
+import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
 import BrowseSearchChips from '@/components/main-page/main-page-browse/browse-search-chips/BrowseSearchChips'
 import CollectionTile, { COLLECTION_GRID } from '@/components/main-page/main-page-collection/collection-tile/CollectionTile'
 import Button from '@/components/ui/Button'
@@ -29,6 +32,7 @@ type Group = { key: string; label: string; games: PerfectGame[] }
 export default function CollectionAllGames({
   games,
   allGames,
+  platform,
   dates,
   order,
   onSaveOrder,
@@ -37,14 +41,16 @@ export default function CollectionAllGames({
   games: PerfectGame[]
   /** Unordered, as the reorder modal expects. */
   allGames: PerfectGame[]
+  platform?: GameSource | null
   dates: Map<string, string>
   order: string[]
   onSaveOrder?: (order: string[]) => Promise<void>
 }) {
-  const { T, lang } = useLanguage()
-  const [view, setView] = useCollectionView()
   const [filter, setFilter] = useState<PerfectFilter>('all')
   const [editOpen, setEditOpen] = useState(false)
+  const { T, lang } = useLanguage()
+  const [view, setView] = useCollectionView()
+  useWhenChanged([platform], () => setFilter('all'))
 
   const shown = useMemo(() => filterPerfects(games, filter), [games, filter])
   const groups = useMemo<Group[]>(() => {
@@ -52,7 +58,13 @@ export default function CollectionAllGames({
     if (view === 'month') return groupPerfectsByMonth(shown, dates).map((g) => ({ key: String(g.month), label: g.month === null ? T.cards.undated : formatMonth(g.month, lang), games: g.games }))
     return []
   }, [view, shown, dates, lang, T.cards.undated])
-  const count = (f: PerfectFilter) => filterPerfects(games, f).length
+  const labels: Record<PerfectFilter, string> = {
+    all: T.cards.filterAll, raHc: T.cards.filterRaHc, raSc: T.cards.filterRaSc,
+    steam: PLATFORM_NAME.steam, psn: PLATFORM_NAME.psn, xbox: PLATFORM_NAME.xbox,
+  }
+  const filters: PerfectFilter[] = platform === 'ra' ? ['all', 'raHc', 'raSc']
+    : platform ? ['all', platform] : ['all', 'raHc', 'raSc', 'steam', 'psn']
+  if (!platform && games.some((g) => g.source === 'xbox')) filters.push('xbox')
 
   return (
     <div className="flex flex-col gap-4">
@@ -86,14 +98,7 @@ export default function CollectionAllGames({
         label={T.cards.sectionCollection}
         value={filter}
         onChange={setFilter}
-        options={[
-          { value: 'all', label: `${T.cards.filterAll} ${count('all')}` },
-          { value: 'raHc', label: `${T.cards.filterRaHc} ${count('raHc')}` },
-          { value: 'raSc', label: `${T.cards.filterRaSc} ${count('raSc')}` },
-          { value: 'steam', label: `Steam ${count('steam')}` },
-          { value: 'psn', label: `PlayStation ${count('psn')}` },
-          ...(count('xbox') > 0 ? [{ value: 'xbox' as const, label: `Xbox ${count('xbox')}` }] : []),
-        ]}
+        options={filters.map((value) => ({ value, label: `${labels[value]} ${filterPerfects(games, value).length.toLocaleString(lang)}` }))}
       />
 
       <div className="min-h-44">

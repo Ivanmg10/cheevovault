@@ -42,8 +42,9 @@ gameDifficulty  = 0.4 + 0.6 × min(1, log10(1 / rRel of the rarest achievement))
   needs hardcore. Under 50 players, shrink: `(unlocks + 20 × median) / (players + 20)`.
 - No rarity (Xbox 360, private Steam stats): rarity × 1.5, difficulty × 0.7, weight 100 % native,
   marked provisional.
-- Stacks (same normalised title, same platform): 2nd copy × 0.5, 3rd on × 0.1; the best copy
-  counts as the first. Not across platforms.
+- Copies of a game (another region, PS4 and PS5) each count whole, on the same platform as across
+  platforms: each trophy list is played from zero (the owner, 2026-12-17, #241; the ×0.5 / ×0.1
+  stack factor and `score_games.stack_factor` were dropped).
 - Measured on illustrative data: the same game completed on the four platforms lands within
   ±5 % (1,621–1,784); a one-hour platinum, an easy 1000 G and a 5,000-achievement Steam game get
   31–38 % of a demanding game, alike on every platform. With native weight at 100 % the "story

@@ -40,7 +40,7 @@ export async function GET(req: Request) {
     const [balance, flagged] = await Promise.all([
       queryRows<BalanceRow>(
         `WITH per_user AS (
-           SELECT source, user_id, SUM(points * stack_factor) AS points FROM score_games GROUP BY source, user_id
+           SELECT source, user_id, SUM(points) AS points FROM score_games GROUP BY source, user_id
          )
          SELECT g.source, COUNT(DISTINCT g.user_id)::int AS users, COUNT(*)::int AS games,
                 COUNT(*) FILTER (WHERE g.completed)::int AS completed,

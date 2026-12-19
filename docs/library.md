@@ -111,6 +111,8 @@ completion, while Steam/Xbox deliberately use full-current-set completion (user 
 
 **The collection page (`/coleccion`, #171) counts nothing of its own:** the games are `buildPerfectGames`' and their days `perfectDates`' (the table above), so a game with no reliable date is in the lists ("No date") and in no count by time (calendar, pace, growth, weekday, gaps, "first to last"), never given today's. Its days are the player's own calendar (`unlockDay`); "first to last" takes the game's first day from `score_games.unlocks` (`/api/collection/firsts`), a UTC day, so a game that ends the same local day it began may show 0 or 1 day.
 
+A platform tile in "Your numbers" narrows the whole page to that platform (#241): `useCollectionData(platform)` filters every derived list and still returns the unfiltered `allGames` for the reorder dialog; the tiles themselves always show every platform. Pressing the tile again, or "Show all", clears it.
+
 Collection grids keep undated games in their existing **Undated** group and library details omit
 **Finished** when the date is unknown. Activity feeds, `/racha` and charts still show DLC on its real
 unlock day. Vault's completion bonus uses the same date (timestamp 0 when unknown), with

@@ -18,7 +18,7 @@ export const LATEST_SHOWN = 5
  * day each got there, the latest ones and the counts. `isLoading` covers every linked platform, so the page lands whole.
  * Hidden games and consoles are already out of the libraries and the awards.
  */
-export function useCollectionData() {
+export function useCollectionData(platform: GameSource | null = null) {
   const ra = useGamesData()
   const steam = useSteamGamesData()
   const psn = usePsnGamesData()
@@ -26,14 +26,19 @@ export function useCollectionData() {
   const { awards, isLoading: awardsLoading, error: awardsError, refetch: refetchAwards } = useUserAwards()
   const { order, saveOrder, error: orderError, retry: retryOrder } = usePerfectGamesOrder()
 
-  const games = useMemo(() => buildPerfectGames(ra.all, steam.library, psn.library, xbox.library), [ra.all, steam.library, psn.library, xbox.library])
+  const all = useMemo(() => buildPerfectGames(ra.all, steam.library, psn.library, xbox.library), [ra.all, steam.library, psn.library, xbox.library])
+  const games = useMemo(() => platform ? all.filter((g) => g.source === platform) : all, [all, platform])
   const ordered = useMemo(() => applyPerfectOrder(games, order), [games, order])
   const counts = useMemo(() => countPerfectGames(games), [games])
   const dates = useMemo(() => perfectDates(awards?.VisibleUserAwards, steam.library, psn.library, xbox.library), [awards, steam.library, psn.library, xbox.library])
   const dated = useMemo(() => datedGames(games, dates), [games, dates])
-  const latest = useMemo(
-    () => latestPerfects(awards?.VisibleUserAwards, steam.library, LATEST_SHOWN, psn.library, xbox.library),
+  const recent = useMemo(
+    () => latestPerfects(awards?.VisibleUserAwards, steam.library, Infinity, psn.library, xbox.library),
     [awards, steam.library, psn.library, xbox.library],
+  )
+  const latest = useMemo(
+    () => (platform ? recent.filter((g) => g.source === platform) : recent).slice(0, LATEST_SHOWN),
+    [recent, platform],
   )
 
   // One platform that cannot be read leaves only itself out: the page shows the rest and says which one failed. Only
@@ -53,6 +58,7 @@ export function useCollectionData() {
   }
 
   return {
+    allGames: all,
     games,
     ordered,
     counts,
@@ -68,7 +74,7 @@ export function useCollectionData() {
     psnGames: psn.library,
     xboxGames: xbox.library,
     isLoading: ra.isLoading || awardsLoading || steam.libraryLoading || psn.libraryLoading || xbox.libraryLoading,
-    error: failedSources.length > 0 && games.length === 0,
+    error: failedSources.length > 0 && all.length === 0,
     failedSources,
     retry,
   }
