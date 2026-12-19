@@ -38,14 +38,14 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 **Did** — The "Your numbers" platform tiles on `/coleccion` filter the whole page (`CollectionNumbersTile`, state in
 `CollectionPage`, `useCollectionData(platform)`; a `role="status"` line "Only X across the page / Show all"; the home's
 strip has no buttons). Toasts are a card in the tone's deep shade (`--color-success-deep` / `--color-danger-deep` /
-`--color-on-deep`, `themes.test.ts` checks AA) with a solid "!" for errors, and 10 s when they carry an action
+`--color-on-deep`, `themes.test.ts` checks AA), text only, and 10 s when they carry an action
 (WCAG 2.2.1). Vault Points: `stackFactors` is gone, every copy of a game counts whole; migration `056` rebuilds
 `score_periods` and drops `score_games.stack_factor`. MainHeader's type-to-search ignores Space, which used to open
 search instead of pressing the focused button, site-wide.
 
 **Why** — Issue #241 (the owner's three points). The Space bug turned up in QA of the tiles.
 
-**Decisions** — Canvas https://claude.ai/artifact/YTZSjLAT9Qo7Ei9ME8nZBk (private): toast v4 "profundo" + v5 icon 4,
+**Decisions** — Canvas https://claude.ai/artifact/YTZSjLAT9Qo7Ei9ME8nZBk (private): toast v4 "profundo"; v5's solid "!" was built, then dropped on the real screen for text only (the owner),
 collection A v2 (tiles keep their bars and counts; the pressed one gets the accent ring and the "/"). `RULES_VERSION`
 not bumped (the owner). The deep shades are relative oklch (L x0.55; chroma x0.55 green, x0.8 red): a `color-mix`
 with black turned the red brown. "Show all" is the library's quiet button, not the canvas's accent link.

@@ -379,7 +379,7 @@ guard test (`src/components/ui/uiGuard.test.ts`) fails when one appears outside 
   `menuItemClass` (`ui/menu.ts`); the toasts are a card in the tone's deep shade (`--color-success-deep` /
   `--color-danger-deep`: the theme's own tone in relative oklch at 55 % of its lightness, chroma ×0.55 for green and ×0.8 for
   red, which turns brown with less; every theme gets its own;
-  `--color-on-deep` text; `themes.test.ts` checks AA), the icon in a 32 px tile (#241).
+  `--color-on-deep` text; `themes.test.ts` checks AA), text only: no icon, the message says what happened (#241).
 - **Labels, people and rows** (#120): `Kicker` / `kickerClass(tone, size)` (the small label, in sentence case: `xs` the
   home's chart heads, `sm` a panel's, `md` the welcome's; muted, accent, danger, warning, inherit), `SectionHead` (title, hint, an
   aside at the end; `md` a section, `lg` a streak card), `Tag` (tinted label; tones

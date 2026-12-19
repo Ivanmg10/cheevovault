@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { IconCheck, IconX } from '@tabler/icons-react'
+import { IconX } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { dismissToast, type Toast } from '@/lib/notify'
 
@@ -12,18 +12,9 @@ const TONE = {
   error: 'bg-danger-deep',
 } as const
 
-function SolidExclamation() {
-  return (
-    <svg data-icon="exclamation" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <rect x="10" y="3.5" width="4" height="11" rx="2" />
-      <circle cx="12" cy="19" r="2.2" />
-    </svg>
-  )
-}
-
 /**
  * One toast, on its tone's deep shade. It goes by itself after TOAST_MS, but not while the pointer is on it or it
- * has keyboard focus, so it can always be read to the end. The icon says success or failure as well as the colour.
+ * has keyboard focus, so it can always be read to the end.
  */
 export default function ToastItem({ toast }: { toast: Toast }) {
   const [paused, setPaused] = useState(false)
@@ -49,16 +40,8 @@ export default function ToastItem({ toast }: { toast: Toast }) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className={`relative overflow-hidden pointer-events-auto flex items-center gap-2.5 rounded-control p-2 pb-2.5 text-sm font-semibold text-on-deep shadow-2xl shadow-black/50 ${TONE[toast.kind]}`}
+      className={`relative overflow-hidden pointer-events-auto flex items-center gap-2.5 rounded-control py-3 pl-4 pr-2.5 text-sm font-semibold text-on-deep shadow-2xl shadow-black/50 ${TONE[toast.kind]}`}
     >
-      <motion.span
-        initial={reduceMotion ? false : { scale: 0.6 }}
-        animate={reduceMotion ? undefined : { scale: 1 }}
-        transition={{ type: 'spring', stiffness: 500, damping: 18, delay: 0.1 }}
-        className="size-8 shrink-0 grid place-items-center rounded-icon bg-white/12"
-      >
-        {toast.kind === 'success' ? <IconCheck size={18} stroke={2.4} aria-hidden="true" /> : <SolidExclamation />}
-      </motion.span>
       <p className="flex-1 min-w-0 break-words">{toast.message}</p>
       {toast.action && (
         <button

@@ -30,14 +30,15 @@ test('a success is announced politely, an error as an alert', () => {
   expect(screen.getByRole('alert')).toHaveTextContent('Could not delete the group')
 })
 
-test('success and failure differ by icon, not only by colour', () => {
+test('each tone is its deep shade, text only', () => {
   render(<Toaster />)
   act(() => {
     notify.success('ok')
     notify.error('ko')
   })
-  expect(screen.getByRole('status').querySelector('[data-testid="IconCheck"]')).toBeInTheDocument()
-  expect(screen.getByRole('alert').querySelector('[data-icon="exclamation"]')).toHaveAttribute('fill', 'currentColor')
+  expect(screen.getByRole('status')).toHaveClass('bg-success-deep')
+  expect(screen.getByRole('alert')).toHaveClass('bg-danger-deep')
+  expect(screen.getByRole('status').querySelectorAll('svg')).toHaveLength(1)
 })
 
 test('a toast goes by itself; an error stays longer than a success', () => {
