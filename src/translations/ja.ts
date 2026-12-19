@@ -1056,7 +1056,6 @@ export const ja: Translations = {
     cancel: 'キャンセル',
   },
   groups: {
-    openGroup: 'グループを開く',
     title: 'グループ',
     newGroup: '新しいグループ',
     editGroup: 'グループを編集',
@@ -1351,7 +1350,6 @@ export const ja: Translations = {
     pickGameHint: 'リストからゲームを選ぶと、ここに実績が表示されます。',
     platformFilter: 'プラットフォーム',
     slotsLabel: 'ショーケースの枠',
-    removePick: '{title}を外す',
   },
   friends: {
     leaderboard: 'ランキング',

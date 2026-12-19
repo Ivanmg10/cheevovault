@@ -3,7 +3,7 @@ import { formatDate } from '@/utils/dates'
 import ShowcaseDetail from './ShowcaseDetail'
 
 const item = {
-  id: 1, source: 'ra' as const, gameId: 2, achievementKey: '3', gameTitle: 'Zelda',
+  id: 1, position: 0, source: 'ra' as const, gameId: 2, achievementKey: '3', gameTitle: 'Zelda',
   title: 'Champion', description: 'Finish the game', badge: '/badge.png', earnedAt: '2026-01-02T00:00:00Z',
 }
 

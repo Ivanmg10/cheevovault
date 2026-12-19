@@ -45,14 +45,26 @@ describe('GET', () => {
 })
 
 describe('POST', () => {
-  test('adds an earned achievement at the end, while there are fewer than five', async () => {
+  test('adds an earned achievement in the first free place, while there are fewer than five', async () => {
     query.mockResolvedValueOnce({ rows: [{ id: 9 }] })
     const res = await POST(req('POST', '', ENTRY))
     expect((res as unknown as { data: unknown }).data).toEqual({ id: 9 })
     const [sql, params] = query.mock.calls[0]
     expect(sql).toContain('HAVING COUNT(*) < 5')
     expect(sql).toContain('ON CONFLICT (user_id, source, game_id, achievement_key) DO NOTHING')
-    expect(params).toEqual(['1', 'ra', 3, '42', 'Super Metroid', 'Sin daños', 'Derrota a Ridley sin daño.', ENTRY.badge, ENTRY.earnedAt])
+    expect(params).toEqual(['1', 'ra', 3, '42', 'Super Metroid', 'Sin daños', 'Derrota a Ridley sin daño.', ENTRY.badge, ENTRY.earnedAt, null])
+    expect(sql).toContain('MIN(g)')
+  })
+
+  test('uses the requested position', async () => {
+    query.mockResolvedValueOnce({ rows: [{ id: 9, position: 4 }] })
+    expect((await POST(req('POST', '', { ...ENTRY, position: 4 }))).status).toBe(200)
+    expect(query.mock.calls[0][1][9]).toBe(4)
+  })
+
+  test.each([7, -1, 'x', null, 1.5])('rejects position %p', async (position) => {
+    expect((await POST(req('POST', '', { ...ENTRY, position }))).status).toBe(400)
+    expect(query).not.toHaveBeenCalled()
   })
 
   test('already there: the existing one; full: 409', async () => {
@@ -82,12 +94,19 @@ describe('DELETE and PUT', () => {
     expect((await DELETE(req('DELETE', '?id=x'))).status).toBe(400)
   })
 
-  test('reorder by ids; a bad order is a 400', async () => {
+  test('sets zero-based places including gaps', async () => {
     query.mockResolvedValue({ rows: [] })
-    expect((await PUT(req('PUT', '', { order: [3, 1, 2] }))).status).toBe(200)
-    expect(query.mock.calls[0][1]).toEqual(['1', [3, 1, 2]])
-    expect((await PUT(req('PUT', '', { order: [1, 1] }))).status).toBe(400)
-    expect((await PUT(req('PUT', '', { order: [] }))).status).toBe(400)
+    const slots = [3, null, 1, null, 2]
+    expect((await PUT(req('PUT', '', { slots }))).status).toBe(200)
+    expect(query.mock.calls[0][1]).toEqual(['1', slots])
+    expect(query.mock.calls[0][0]).toContain('position = o.pos - 1')
+  })
+
+  test.each([
+    [1], [1, 1, null, null, null], Array(5).fill(null), [1, 2.5, 3, 4, 5], [0, 1, 2, 3, 4],
+  ])('rejects invalid slots starting with %p', async (...slots) => {
+    expect((await PUT(req('PUT', '', { slots }))).status).toBe(400)
+    expect(query).not.toHaveBeenCalled()
   })
 
   test('a failing query is a 500', async () => {

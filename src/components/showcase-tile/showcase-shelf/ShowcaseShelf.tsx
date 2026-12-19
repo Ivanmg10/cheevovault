@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from 'react'
 import { useScrollFade } from '@/hooks/useScrollFade'
-import { useWhenChanged } from '@/hooks/useWhenChanged'
 import { SHOWCASE_MAX, showcaseKey, type ShowcaseItem } from '@/utils/showcase'
 import { Skeleton } from '@/components/ui/Skeleton'
 import ShowcaseTile from '../ShowcaseTile'
@@ -25,7 +24,7 @@ export function ShowcaseShelfSkeleton() {
   )
 }
 
-type RenderSlot = (index: number, handle?: ReactNode, onRemove?: () => void, showControls?: boolean) => ReactNode
+type RenderSlot = (item: ShowcaseItem, handle?: ReactNode, onRemove?: () => void, showControls?: boolean) => ReactNode
 
 export default function ShowcaseShelf({
   items,
@@ -36,14 +35,12 @@ export default function ShowcaseShelf({
   subject?: string | null
   children?: (renderSlot: RenderSlot) => ReactNode
 }) {
-  const [selected, setSelected] = useState(0)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
   const { ref, fade } = useScrollFade()
-  // A removed item can leave the pick past the end: it moves to the last one, and stays there.
-  useWhenChanged([items.length], () => setSelected((s) => Math.min(s, Math.max(0, items.length - 1))))
-  const index = Math.min(selected, Math.max(0, items.length - 1))
+  const selected = items.find((item) => item.id === selectedId) ?? items[0]
 
-  const renderSlot: RenderSlot = (i, handle, onRemove, showControls) => (
-    <ShowcaseTile item={items[i]} selected={i === index} onSelect={() => setSelected(i)} handle={handle} showControls={showControls} onRemove={onRemove} />
+  const renderSlot: RenderSlot = (item, handle, onRemove, showControls) => (
+    <ShowcaseTile item={item} selected={item.id === selected?.id} onSelect={() => setSelectedId(item.id)} handle={handle} showControls={showControls} onRemove={onRemove} />
   )
 
   return (
@@ -51,11 +48,11 @@ export default function ShowcaseShelf({
       <div ref={ref} className={`${SHELF} ${fade}`}>
         {children ? children(renderSlot) : (
           <ul className="contents enter-cards">
-            {items.map((item, i) => <li key={showcaseKey(item)}>{renderSlot(i)}</li>)}
+            {items.map((item) => <li key={showcaseKey(item)}>{renderSlot(item)}</li>)}
           </ul>
         )}
       </div>
-      {items[index] && <ShowcaseDetail item={items[index]} subject={subject} />}
+      {selected && <ShowcaseDetail item={selected} subject={subject} />}
     </div>
   )
 }

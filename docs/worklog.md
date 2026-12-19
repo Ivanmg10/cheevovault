@@ -33,6 +33,28 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-19 — #242 round 4
+
+**Did** — Added five fixed showcase places across the API, home shelf and picker. Kept the public
+shelf compact, centered 64 px badges and removed the group link caption while keeping hover feedback.
+
+**Why** — The owner wanted to choose a precise destination even with earlier gaps and avoid enlarged badges.
+
+**Decisions** — Places are `showcase_achievements.position` 0..4 (`showcaseSlots` in `src/utils/showcase.ts` draws them;
+an out-of-range or repeated position falls into the next free place). POST takes an optional `position`, else the lowest
+free place; PUT takes `{ slots }` (five ids or nulls). The picker selects one place at a time (ring in `text-main`) and a pick
+lands there. A hidden game's achievement keeps its place: drawn empty, moved aside when another is dragged onto it, replaced
+when that place is filled. No `(user_id, position)` unique index: two tabs filling one place at once share it and the second
+is drawn in the next free place (a non-deferrable index would refuse PUT's swaps).
+
+**Open** — axe `label-content-name-mismatch` on the picker's disabled "In the showcase" tiles (`aria-label` "Title · En la
+vitrina"), older than this round; for #251.
+
+**Watch out** — Apply migration 055 once in pre and prod before deploying. Running it again would
+collapse intentional gaps. The mock loads it automatically before seeding.
+
+---
+
 ## 2026-12-19 — #242 round 3 (`feat/242-home-pins-showcase-groups`)
 
 **Did** — Reduced showcase badges, revealed controls on hover and focus, added picker replacements,

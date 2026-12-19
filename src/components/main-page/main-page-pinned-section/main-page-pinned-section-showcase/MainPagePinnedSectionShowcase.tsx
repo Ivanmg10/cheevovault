@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 import { IconPlus, IconReplace } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useOwnShowcase } from '@/context/ShowcaseContext'
-import { SHOWCASE_MAX, showcaseKey } from '@/utils/showcase'
+import { showcaseKey } from '@/utils/showcase'
 import ShowcaseShelf, { ShowcaseShelfSkeleton } from '@/components/showcase-tile/showcase-shelf/ShowcaseShelf'
 import IconButton from '@/components/ui/IconButton'
 import Button from '@/components/ui/Button'
@@ -21,16 +21,16 @@ const ShowcasePickerModal = dynamic(() => import('@/components/showcase-picker-m
  * The achievement showcase, at the top of the Pinned section: up to five
  * earned achievements the user shows off on their profile and to whoever
  * follows them. Drag a tile's grip to reorder it, its cross to take it out;
- * an empty slot opens the picker of the year's achievements.
+ * an empty slot opens the picker at that place.
  */
 export default function MainPagePinnedSectionShowcase() {
   const { T, lang } = useLanguage()
   const showcase = useOwnShowcase()
   const [editing, setEditing] = useState(false)
-  const [pickerOpen, setPickerOpen] = useState(false)
+  const [picker, setPicker] = useState<{ initialSlot?: number } | null>(null)
   if (!showcase) return null
-  const { items, isLoading, error, retry, remove, reorder } = showcase
-  const free = Math.max(0, SHOWCASE_MAX - items.length)
+  const { items, isLoading, error, retry, remove, slots, arrange } = showcase
+  const cells = slots.map((item, slot) => ({ slot, item }))
 
   return (
     <section aria-labelledby="showcase-title" className="flex flex-col gap-4">
@@ -42,8 +42,8 @@ export default function MainPagePinnedSectionShowcase() {
         {!isLoading && !error && (
           <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs text-text-secondary tabular-nums">{T.showcase.count.replace('{n}', items.length.toLocaleString(lang))}</span>
-            {free === 0 && (
-              <IconButton aria-label={T.showcase.pickerTitle} title={T.showcase.pickerTitle} onClick={() => setPickerOpen(true)}>
+            {slots.every(Boolean) && (
+              <IconButton aria-label={T.showcase.pickerTitle} title={T.showcase.pickerTitle} onClick={() => setPicker({})}>
                 <IconReplace size={18} aria-hidden="true" />
               </IconButton>
             )}
@@ -63,37 +63,33 @@ export default function MainPagePinnedSectionShowcase() {
       ) : (
         <ShowcaseShelf items={items}>
           {(renderSlot) => (
-            <>
-              {items.length > 0 && (
-                <MainPagePinnedSectionSortable
-                  items={items}
-                  idOf={showcaseKey}
-                  labelOf={(item) => item.title}
-                  onReorder={reorder}
-                  className="contents"
-                  renderItem={(item, handle, index, isDragging) => renderSlot(index, handle, () => remove(item), editing || isDragging)}
-                />
-              )}
-              {Array.from({ length: free }, (_, i) => (
+            <MainPagePinnedSectionSortable
+              items={cells}
+              idOf={({ item, slot }) => item ? showcaseKey(item) : 'empty-' + slot}
+              labelOf={({ item }) => item?.title ?? T.showcase.addSlot}
+              onReorder={(next) => arrange(next.map((cell) => cell.item))}
+              className="contents"
+              renderItem={({ item, slot }, handle, index, isDragging) => item ? (
+                renderSlot(item, handle, () => remove(item), editing || isDragging)
+              ) : (
                 <button
-                  key={i}
                   type="button"
-                  onClick={() => setPickerOpen(true)}
-                  className={`${SLOT} group text-sm text-text-secondary hover:text-accent rounded-tile focus-ring`}
+                  onClick={() => setPicker({ initialSlot: slot })}
+                  className={`${SLOT} mx-auto group text-sm text-text-secondary hover:text-accent rounded-tile focus-ring`}
                 >
                   <span className={`${SQUARE} ${GROW} group-focus-within:scale-105 border-2 border-dashed border-ink/15 group-hover:border-accent/50`}>
                     <IconPlus size={28} aria-hidden="true" />
                   </span>
                   {T.showcase.addSlot}
                 </button>
-              ))}
-            </>
+              )}
+            />
           )}
         </ShowcaseShelf>
       )}
 
-      <LazyWhenOpened open={pickerOpen}>
-        <ShowcasePickerModal isOpen={pickerOpen} onClose={() => setPickerOpen(false)} />
+      <LazyWhenOpened open={!!picker}>
+        <ShowcasePickerModal isOpen={!!picker} initialSlot={picker?.initialSlot} onClose={() => setPicker(null)} />
       </LazyWhenOpened>
     </section>
   )

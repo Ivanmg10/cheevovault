@@ -36,10 +36,10 @@ export default function ShowcaseTile({
         <span className={`${SQUARE} ${GROW} ${handle ? 'group-focus-within:scale-105' : ''} ${TINT[item.source]} ${selected ? 'ring-2 ring-accent' : ''}`}>
           {item.badge ? (
             <Image
-              src={item.badge} alt="" width={112} height={112} unoptimized
-              className={`size-20 sm:size-24 uhd:size-28 max-w-[80%] max-h-[80%] rounded-tile object-cover ${item.source === 'ra' ? '[image-rendering:pixelated]' : ''}`}
+              src={item.badge} alt="" width={64} height={64} unoptimized
+              className={`size-16 rounded-tile object-cover ${item.source === 'ra' ? '[image-rendering:pixelated]' : ''}`}
             />
-          ) : <IconTrophy size={40} aria-hidden="true" />}
+          ) : <IconTrophy size={32} aria-hidden="true" />}
         </span>
         <span className="text-sm font-bold line-clamp-2 text-center [overflow-wrap:anywhere]">
           <TabMark on={selected} /> {item.title}

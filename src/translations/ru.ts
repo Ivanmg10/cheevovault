@@ -1056,7 +1056,6 @@ export const ru: Translations = {
     cancel: 'Отмена',
   },
   groups: {
-    openGroup: 'Открыть группу',
     title: 'Группы',
     newGroup: 'Новая группа',
     editGroup: 'Редактировать группу',
@@ -1351,7 +1350,6 @@ export const ru: Translations = {
     pickGameHint: 'Выберите игру из списка, чтобы увидеть здесь её достижения.',
     platformFilter: 'Платформа',
     slotsLabel: 'Места витрины',
-    removePick: 'Убрать {title}',
   },
   friends: {
     leaderboard: 'Рейтинг',

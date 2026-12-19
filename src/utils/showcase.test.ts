@@ -1,4 +1,4 @@
-import { parseShowcaseEntry, raShowcaseEntry, showcaseChoices, showcaseKey } from './showcase'
+import { parseShowcaseEntry, raShowcaseEntry, showcaseChoices, showcaseKey, showcaseSlots } from './showcase'
 
 const NOW = Date.parse('2026-10-20T12:00:00Z')
 const OK = {
@@ -55,4 +55,14 @@ test('a game’s achievements as choices: earned first, newest first, then the r
   expect(choices[0].entry).toMatchObject({ source: 'steam', gameId: 620, achievementKey: 'C', gameTitle: 'Portal 2' })
   expect(choices[2].entry).toBeNull()
   expect(choices[3]).toMatchObject({ concealed: true, description: null, badge: null })
+})
+
+test.each([
+  [[0, 4], [1, null, null, null, 2]],
+  [[0, 0, 1], [1, 3, 2, null, null]],
+  [[9, 0, -1], [2, 1, 3, null, null]],
+  [[0, 1, 2, 3, 4, 5], [1, 2, 3, 4, 5]],
+])('places %j before assigning leftovers to gaps', (positions, expected) => {
+  const items = positions.map((position, i) => ({ ...OK, source: 'steam' as const, id: i + 1, position }))
+  expect(showcaseSlots(items).map((item) => item && item.id)).toEqual(expected)
 })

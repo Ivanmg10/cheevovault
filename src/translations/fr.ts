@@ -1056,7 +1056,6 @@ export const fr: Translations = {
     cancel: 'Annuler',
   },
   groups: {
-    openGroup: 'Ouvrir le groupe',
     title: 'Groupes',
     newGroup: 'Nouveau groupe',
     editGroup: 'Modifier le groupe',
@@ -1351,7 +1350,6 @@ export const fr: Translations = {
     pickGameHint: 'Choisis un jeu dans la liste pour voir ici ses succès.',
     platformFilter: 'Plateforme',
     slotsLabel: 'Places de la vitrine',
-    removePick: 'Retirer {title}',
   },
   friends: {
     leaderboard: 'Classement',

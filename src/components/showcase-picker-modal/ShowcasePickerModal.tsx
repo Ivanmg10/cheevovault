@@ -18,6 +18,8 @@ import Button from '@/components/ui/Button'
 import Facts from '@/components/ui/Facts'
 import Modal from '@/components/ui/Modal'
 
+const emptyDraft = () => Array<ShowcaseEntry | null>(SHOWCASE_MAX).fill(null)
+
 /**
  * Picks achievements for the showcase. From `lg` two panes: the user's games with something earned (those played
  * this year first) as rows, and the chosen game's achievements, earned ones selectable and the rest greyed. Below
@@ -25,7 +27,7 @@ import Modal from '@/components/ui/Modal'
  * places: what it holds, what is picked and what is left. The selection spans games, games holding selected
  * achievements stand out, and it goes into the showcase all at once, never more than fits.
  */
-export default function ShowcasePickerModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export default function ShowcasePickerModal({ isOpen, initialSlot, onClose }: { isOpen: boolean; initialSlot?: number; onClose: () => void }) {
   const { T, lang } = useLanguage()
   const showcase = useOwnShowcase()
   const { games, isLoading } = useProfileLibrary()
@@ -33,10 +35,10 @@ export default function ShowcasePickerModal({ isOpen, onClose }: { isOpen: boole
   const [game, setGame] = useState<LibraryGame | null>(null)
   const [query, setQuery] = useState('')
   const [platform, setPlatform] = useState<ShowcasePlatform>('all')
-  const [selected, setSelected] = useState<ShowcaseEntry[]>([])
-  const [replacing, setReplacing] = useState<number[]>([])
+  const [active, setActive] = useState(0)
+  const [draft, setDraft] = useState(emptyDraft)
   // Keep the tray stable while optimistic writes change the shared shelf.
-  const [saving, setSaving] = useState<ShowcaseItem[] | null>(null)
+  const [saving, setSaving] = useState<(ShowcaseItem | null)[] | null>(null)
   const { detail, list } = useStepFocus(game?.key ?? null)
 
   // Opening starts it over; state, so while rendering.
@@ -45,8 +47,8 @@ export default function ShowcasePickerModal({ isOpen, onClose }: { isOpen: boole
       setGame(null)
       setQuery('')
       setPlatform('all')
-      setSelected([])
-      setReplacing([])
+      setDraft(emptyDraft())
+      setActive(initialSlot ?? Math.max(0, showcase?.slots.indexOf(null) ?? -1))
       setSaving(null)
     }
   })
@@ -68,37 +70,38 @@ export default function ShowcasePickerModal({ isOpen, onClose }: { isOpen: boole
     [withEarned],
   )
 
-  const taken = saving ?? showcase?.items ?? []
-  const marked = taken.filter((item) => replacing.includes(item.id))
-  const free = SHOWCASE_MAX - taken.length + marked.length
-  const keys = useMemo(() => new Set(selected.map(showcaseKey)), [selected])
-  const perGame = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const e of selected) counts.set(gameKey(e.source, e.gameId), (counts.get(gameKey(e.source, e.gameId)) ?? 0) + 1)
-    return counts
-  }, [selected])
+  const cells = saving ?? showcase?.slots ?? []
+  const changes = draft.flatMap((entry, slot) => entry ? [{ slot, entry }] : [])
+  const free = cells.filter((item, slot) => !item && !draft[slot]).length
+  const perGame = new Map<string, number>()
+  for (const { entry } of changes) {
+    const key = gameKey(entry.source, entry.gameId)
+    perGame.set(key, (perGame.get(key) ?? 0) + 1)
+  }
+
+  function pickedSlot(entry: ShowcaseEntry) {
+    return draft.findIndex((pick) => pick && showcaseKey(pick) === showcaseKey(entry))
+  }
 
   function toggle(entry: ShowcaseEntry) {
     if (saving) return
-    const k = showcaseKey(entry)
-    setSelected((prev) => (prev.some((e) => showcaseKey(e) === k) ? prev.filter((e) => showcaseKey(e) !== k) : prev.length < free ? [...prev, entry] : prev))
+    const slot = pickedSlot(entry)
+    const next = [...draft]
+    if (slot >= 0) next[slot] = null
+    else next[active] = entry
+    setDraft(next)
   }
 
-  function toggleReplacement(id: number) {
+  function select(slot: number) {
     if (saving) return
-    if (replacing.includes(id)) {
-      setReplacing(replacing.filter((value) => value !== id))
-      setSelected(selected.slice(0, free - 1))
-    } else {
-      setReplacing([...replacing, id])
-    }
+    setActive(slot)
+    if (!cells[slot] && !draft[slot]) setGame(null)
   }
 
   async function save() {
-    if (!showcase || selected.length === 0) return
-    setSaving(taken)
-    if (marked.length) await showcase.replace(marked.slice(0, selected.length), selected)
-    else await showcase.addMany(selected)
+    if (!showcase || !changes.length || saving) return
+    setSaving(cells)
+    await showcase.fill(changes)
     onClose()
   }
 
@@ -113,24 +116,17 @@ export default function ShowcasePickerModal({ isOpen, onClose }: { isOpen: boole
       toolbar={<ShowcasePickerModalFilters isLoading={isLoading} query={query} onQuery={setQuery} platform={platform} onPlatform={setPlatform} counts={counts} />}
       footer={
         <>
-          <ShowcasePickerModalSlots
-            taken={taken}
-            replacing={replacing}
-            onReplace={toggleReplacement}
-            picked={selected}
-            onRemove={toggle}
-            onBrowse={() => setGame(null)}
-          />
+          <ShowcasePickerModalSlots cells={cells} draft={draft} active={active} onSelect={select} />
           <p role="status" className="text-xs text-text-secondary tabular-nums">
             <Facts
               items={[
-                T.showcase.selected.replace('{n}', selected.length.toLocaleString(lang)),
-                free - selected.length > 0 ? T.showcase.slotsLeft.replace('{n}', (free - selected.length).toLocaleString(lang)) : T.showcase.noSlots,
+                T.showcase.selected.replace('{n}', changes.length.toLocaleString(lang)),
+                free > 0 ? T.showcase.slotsLeft.replace('{n}', free.toLocaleString(lang)) : T.showcase.noSlots,
               ]}
             />
           </p>
-          <Button type="button" onClick={save} disabled={selected.length === 0 || saving !== null} className="shrink-0">
-            {marked.length ? T.showcase.saveChanges : T.showcase.addSelected}
+          <Button type="button" onClick={save} disabled={changes.length === 0 || saving !== null} className="shrink-0">
+            {changes.some(({ slot }) => cells[slot]) ? T.showcase.saveChanges : T.showcase.addSelected}
           </Button>
         </>
       }
@@ -150,9 +146,9 @@ export default function ShowcasePickerModal({ isOpen, onClose }: { isOpen: boole
         <div className={`${game ? 'flex' : 'hidden lg:flex'} flex-col gap-3 min-w-0 lg:min-h-0 lg:pl-4 lg:shadow-hairline-l`}>
           <ShowcasePickerModalDetail
             game={game}
-            isSelected={(e) => keys.has(showcaseKey(e))}
+            isSelected={(e) => pickedSlot(e) >= 0}
             inShowcase={(e) => showcase?.has(e) ?? false}
-            blocked={selected.length >= free}
+            blocked={false}
             onToggle={toggle}
             onBack={() => setGame(null)}
             headingRef={detail}

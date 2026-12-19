@@ -40,13 +40,13 @@ beforeEach(() => {
 
 test('names the group with its stored progress until its games are read, and links to it', () => {
   ;(useGroupDetail as jest.Mock).mockReturnValue({ group: null, isLoading: true, error: false })
-  render(<MainPageGroupFeature group={group()} />)
+  render(<MainPageGroupFeature group={group({ id: 1 })} />)
   expect(screen.getByRole('heading', { name: 'Pokémon' })).toBeInTheDocument()
   expect(screen.getByRole('img', { name: '20%' })).toBeInTheDocument()
-  const hero = screen.getByRole('link')
-  expect(hero).toHaveAttribute('href', '/groups/4')
+  const hero = screen.getByRole('link', { name: new RegExp(group().title) })
+  expect(hero).toHaveAttribute('href', '/groups/1')
   expect(hero).toContainElement(screen.getByRole('heading', { name: 'Pokémon' }))
-  expect(hero).toHaveTextContent(en.groups.openGroup)
+  expect(hero).not.toHaveTextContent('Open group')
 })
 
 test('reads progress like the group page: a Steam game from the live library', () => {

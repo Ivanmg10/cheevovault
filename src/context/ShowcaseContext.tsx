@@ -17,10 +17,10 @@ export function ShowcaseProvider({ children }: { children: ReactNode }) {
   const [wanted, setWanted] = useState(false)
   const request = useCallback(() => setWanted(true), [])
   const showcase = useShowcase(wanted)
-  const { items, isLoading, error, retry, has, add, addMany, replace, remove, reorder, full } = showcase
+  const { items, isLoading, error, retry, has, add, addMany, slots, fill, remove, arrange, full } = showcase
   const value = useMemo(
-    () => ({ items, isLoading, error, retry, has, add, addMany, replace, remove, reorder, full, request }),
-    [items, isLoading, error, retry, has, add, addMany, replace, remove, reorder, full, request],
+    () => ({ items, isLoading, error, retry, has, add, addMany, slots, fill, remove, arrange, full, request }),
+    [items, isLoading, error, retry, has, add, addMany, slots, fill, remove, arrange, full, request],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

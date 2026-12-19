@@ -1057,7 +1057,6 @@ export const en = {
     cancel: 'Cancel',
   },
   groups: {
-    openGroup: 'Open group',
     title: 'Groups',
     newGroup: 'New group',
     editGroup: 'Edit group',
@@ -1352,7 +1351,6 @@ export const en = {
     pickGameHint: 'Choose a game from the list to see its achievements here.',
     platformFilter: 'Platform',
     slotsLabel: 'Showcase slots',
-    removePick: 'Remove {title}',
   },
   friends: {
     leaderboard: 'Leaderboard',

@@ -4,7 +4,7 @@ import { MARK } from '@/components/ui/shape'
 import ShowcaseTile from './ShowcaseTile'
 
 const item = {
-  id: 1, source: 'ra' as const, gameId: 2, achievementKey: '3', gameTitle: 'Zelda',
+  id: 1, position: 0, source: 'ra' as const, gameId: 2, achievementKey: '3', gameTitle: 'Zelda',
   title: 'Champion', description: 'Finish the game', badge: '/badge.png', earnedAt: '2026-01-02T00:00:00Z',
 }
 
@@ -18,7 +18,7 @@ test('selection rings the square and marks the name, keeping RA pixel art', () =
   rerender(<ShowcaseTile item={item} selected onSelect={select} />)
   expect(button).toHaveAttribute('aria-pressed', 'true')
   expect(button.getElementsByClassName(MARK)).toHaveLength(1)
-  expect(button.querySelector('img')).toHaveClass('[image-rendering:pixelated]', 'size-20', 'sm:size-24', 'uhd:size-28')
+  expect(button.querySelector('img')).toHaveClass('[image-rendering:pixelated]', 'size-16')
   expect(button.querySelector('img')?.parentElement).toHaveClass('ring-2', 'ring-accent', 'size-28', 'sm:size-32', 'uhd:size-40', 'group-hover:scale-105')
 })
 

@@ -2,6 +2,7 @@ import { render, screen, fireEvent, within, act } from '@testing-library/react'
 import MainPagePinnedSectionShowcase from './MainPagePinnedSectionShowcase'
 import { useOwnShowcase } from '@/context/ShowcaseContext'
 import { useActivityHeatmapYear } from '@/context/ActivityHeatmapYearContext'
+import { showcaseSlots } from '@/utils/showcase'
 import { en } from '@/translations/en'
 
 jest.mock('@/context/ShowcaseContext', () => ({ useOwnShowcase: jest.fn() }))
@@ -9,14 +10,14 @@ jest.mock('@/context/ActivityHeatmapYearContext', () => ({ useActivityHeatmapYea
 jest.mock('@/hooks/useProfileLibrary', () => ({ useProfileLibrary: () => ({ games: [], isLoading: false }) }))
 
 const item = (k: string, id: number) => ({
-  id, source: 'ra', gameId: 1, achievementKey: k, gameTitle: 'Zelda', title: `Logro ${k}`, description: null, badge: null, earnedAt: '2026-10-01T00:00:00.000Z',
+  id, position: id - 1, source: 'ra' as const, gameId: 1, achievementKey: k, gameTitle: 'Zelda', title: `Logro ${k}`, description: null, badge: null, earnedAt: '2026-10-01T00:00:00.000Z',
 })
 const remove = jest.fn()
 const add = jest.fn()
 const addMany = jest.fn()
 const setup = (items: ReturnType<typeof item>[], over: Record<string, unknown> = {}) =>
   (useOwnShowcase as jest.Mock).mockReturnValue({
-    items, isLoading: false, error: false, retry: jest.fn(), remove, add, addMany, reorder: jest.fn(), full: items.length >= 5, has: () => false, ...over,
+    items, slots: showcaseSlots(items), isLoading: false, error: false, retry: jest.fn(), remove, add, addMany, arrange: jest.fn(), full: items.length >= 5, has: () => false, ...over,
   })
 
 beforeEach(() => {
@@ -59,8 +60,9 @@ test('a free slot opens the picker', async () => {
   render(<MainPagePinnedSectionShowcase />)
   const slots = screen.getAllByRole('button', { name: en.showcase.addSlot })
   expect(slots).toHaveLength(5)
-  fireEvent.click(screen.getAllByRole('button', { name: en.showcase.addSlot })[0])
+  fireEvent.click(slots[4])
   const dialog = await screen.findByRole('dialog', { name: en.showcase.pickerTitle })
+  expect(within(dialog).getAllByRole('button', { name: en.showcase.addSlot })[4]).toHaveAttribute('aria-pressed', 'true')
   expect(within(dialog).getByText(en.showcase.pickerNone)).toBeInTheDocument()
 })
 

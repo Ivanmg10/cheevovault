@@ -78,7 +78,7 @@ export default function MainPageGroupFeature({
       <div className="relative">
         <Link
           href={`/groups/${group.id}`}
-          className="group/hero block relative rounded-card overflow-hidden ring-1 ring-ink/5 bg-bg-main hover:ring-2 hover:ring-accent/50 transition-shadow focus-ring"
+          className="block relative rounded-card overflow-hidden ring-1 ring-ink/5 bg-bg-main hover:ring-2 hover:ring-accent/50 transition-shadow focus-ring"
         >
           {covers.length > 0 && (
             <div aria-hidden="true" className="absolute inset-0 grid opacity-25" style={{ gridTemplateColumns: `repeat(${covers.length}, minmax(0, 1fr))` }}>
@@ -114,10 +114,6 @@ export default function MainPageGroupFeature({
                 </ul>
               )}
             </div>
-            <span className="basis-full sm:basis-auto sm:ml-auto flex items-center gap-1.5 text-sm font-semibold text-text-secondary group-hover/hero:text-accent">
-              {T.groups.openGroup}
-              <IconArrowRight className="w-4 h-4" aria-hidden="true" />
-            </span>
           </div>
         </Link>
         {onEdit && (

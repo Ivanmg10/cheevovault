@@ -40,10 +40,11 @@ Live at [www.cheevovault.com](https://www.cheevovault.com) · pre-production at
   on, gaps and streaks, how long each took, and all of them by your order, year or month.
 - **Groups** — named collections of games, public or private, shareable.
 - **Social** — public profiles (opt-in), follow users, a following feed and
-  user search, compare a game with someone else's progress. An achievement
-  showcase (five earned achievements you choose) is what others see; your
-  achievements to get stay yours. The Following page shows each person's last
-  game, accounts, latest unlocks and showcase, and whether
+  user search, compare a game with someone else's progress. Your showcase has five
+  fixed places for earned achievements. You can leave gaps on your home shelf.
+  Visitors see the achievements in order. Your achievements to get stay private.
+  The Following page shows each person's last game, accounts, latest unlocks
+  and showcase, and whether
   they are online or when they were last seen (each user can stop sharing it).
 - **Rankings (beta)** — Vault Points, one score worth the same on every platform
   (rarity inside each game decides the value), with levels and tiers; rankings
