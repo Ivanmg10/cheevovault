@@ -33,6 +33,32 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-19 — #241 collection filter, deep toasts, copies count whole (`feat/241-collection-filter-toasts-copies`)
+
+**Did** — The "Your numbers" platform tiles on `/coleccion` filter the whole page (`CollectionNumbersTile`, state in
+`CollectionPage`, `useCollectionData(platform)`; a `role="status"` line "Only X across the page / Show all"; the home's
+strip has no buttons). Toasts are a card in the tone's deep shade (`--color-success-deep` / `--color-danger-deep` /
+`--color-on-deep`, `themes.test.ts` checks AA) with a solid "!" for errors, and 10 s when they carry an action
+(WCAG 2.2.1). Vault Points: `stackFactors` is gone, every copy of a game counts whole; migration `056` rebuilds
+`score_periods` and drops `score_games.stack_factor`. MainHeader's type-to-search ignores Space, which used to open
+search instead of pressing the focused button, site-wide.
+
+**Why** — Issue #241 (the owner's three points). The Space bug turned up in QA of the tiles.
+
+**Decisions** — Canvas https://claude.ai/artifact/YTZSjLAT9Qo7Ei9ME8nZBk (private): toast v4 "profundo" + v5 icon 4,
+collection A v2 (tiles keep their bars and counts; the pressed one gets the accent ring and the "/"). `RULES_VERSION`
+not bumped (the owner). The deep shades are relative oklch (L x0.55; chroma x0.55 green, x0.8 red): a `color-mix`
+with black turned the red brown. "Show all" is the library's quiet button, not the canvas's accent link.
+
+**Open** — Run `056` on pre when this reaches `develop`, on production only after the release is on `main`
+(production code reads the column until then; run early, every ranking read answers 500).
+
+**Watch out** — `056` rebuilds every user's weeks and months in SQL, the same rule as `rebuildPeriods`; checked on the
+mock (0 differences over 161 periods). Inactive users are not refreshed, so without that rebuild their periods kept
+the old factor.
+
+---
+
 ## 2026-12-19 — #242 round 5
 
 **Did** — Centred the production showcase cards on home and public profiles. Each card shows its own

@@ -1,19 +1,20 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import type { GameSource } from '@/types/game'
+import { useLanguage } from '@/context/LanguageContext'
 import { useCollectionData } from '@/hooks/useCollectionData'
 import { useCollectionFirsts } from '@/hooks/useCollectionFirsts'
 import { useCollectionCharts } from '@/hooks/useCollectionCharts'
 import { localDay } from '@/utils/dates'
 import { wallArt } from '@/utils/coverArt'
 import { calendarRows, growthByMonth, longestGap, monthRun, paceOf, spans, weekdayCounts, yearCounts } from '@/utils/collectionStats'
+import { PLATFORM_NAME } from '@/utils/gameRef'
+import { fill, listOf } from '@/utils/wrapText'
 import CollectionCard from './collection-card/CollectionCard'
 import { SectionFallback } from '@/components/ui/SectionFallback'
 import Button from '@/components/ui/Button'
 import Notice from '@/components/ui/Notice'
-import { useLanguage } from '@/context/LanguageContext'
-import { PLATFORM_NAME } from '@/utils/gameRef'
-import { fill, listOf } from '@/utils/wrapText'
 import CollectionNumbers from '@/components/main-page/main-page-collection/collection-numbers/CollectionNumbers'
 import CollectionHero from './collection-hero/CollectionHero'
 import CollectionCalendar from './collection-calendar/CollectionCalendar'
@@ -34,10 +35,11 @@ import CollectionPageSkeleton, { COLLECTION_FRAME } from './collection-page-skel
  * It lands whole, once every linked platform is in.
  */
 export default function CollectionPage() {
-  const { T, lang } = useLanguage()
-  const data = useCollectionData()
-  const firsts = useCollectionFirsts()
+  const [platform, setPlatform] = useState<GameSource | null>(null)
   const [today] = useState(() => localDay(new Date()))
+  const { T, lang } = useLanguage()
+  const data = useCollectionData(platform)
+  const firsts = useCollectionFirsts()
   const year = +today.slice(0, 4)
 
   const { dated } = data
@@ -65,12 +67,20 @@ export default function CollectionPage() {
         <CollectionHero latest={data.latest} arts={arts} counts={data.counts} total={data.games.length} thisYear={pace.count} year={year} />
 
         <CollectionCard>
-          <CollectionNumbers large awards={data.awards} steamGames={data.steamGames} psnGames={data.psnGames} xboxGames={data.xboxGames} />
+          <CollectionNumbers
+            large
+            awards={data.awards}
+            steamGames={data.steamGames}
+            psnGames={data.psnGames}
+            xboxGames={data.xboxGames}
+            selected={platform}
+            onSelect={(s) => setPlatform((p) => p === s ? null : s)}
+          />
         </CollectionCard>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
           <CollectionCard className="xl:col-span-2">
-            <CollectionCalendar rows={rows} dated={dated} thisYear={year} thisMonth={+today.slice(5, 7) - 1} />
+            <CollectionCalendar key={platform ?? 'all'} rows={rows} dated={dated} thisYear={year} thisMonth={+today.slice(5, 7) - 1} />
           </CollectionCard>
           <CollectionCard>
             <CollectionPace pace={pace} years={years} />
@@ -98,7 +108,7 @@ export default function CollectionPage() {
         <CollectionCard>
           {/* A failed read of the player's order must not pass for their order (the games would show in the default one). */}
           <SectionFallback error={data.orderError} onRefresh={data.retryOrder}>
-            <CollectionAllGames games={data.ordered} allGames={data.games} dates={data.dates} order={data.order} onSaveOrder={data.saveOrder} />
+            <CollectionAllGames games={data.ordered} allGames={data.allGames} platform={platform} dates={data.dates} order={data.order} onSaveOrder={data.saveOrder} />
           </SectionFallback>
         </CollectionCard>
       </SectionFallback>

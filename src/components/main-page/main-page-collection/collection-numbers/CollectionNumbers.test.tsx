@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import CollectionNumbers from './CollectionNumbers'
 import { en } from '@/translations/en'
 import type { UserAwards } from '@/types/types'
@@ -30,6 +30,19 @@ test('a tile per platform, each with its headline and its bar with counts', () =
   // Side by side, the distribution heading would repeat on every tile: it is left out, the counts stay.
   expect(steamTile).not.toHaveTextContent(en.charts.completionDistTitle)
   expect(steamTile).toHaveTextContent('100%1')
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  expect(screen.queryByRole('status')).not.toBeInTheDocument()
+})
+
+test('the selected platform is announced and can be cleared or switched', () => {
+  const onSelect = jest.fn()
+  render(<CollectionNumbers awards={awards} psnGames={[psnGameFixture()]} selected="psn" onSelect={onSelect} />)
+  expect(screen.getByRole('button', { name: 'PlayStation', pressed: true })).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Only PlayStation across the page')
+  fireEvent.click(screen.getByRole('button', { name: 'Show all' }))
+  expect(onSelect).toHaveBeenCalledWith('psn')
+  fireEvent.click(screen.getByRole('button', { name: 'RetroAchievements', pressed: false }))
+  expect(onSelect).toHaveBeenLastCalledWith('ra')
 })
 
 test('a platform with nothing to say is left out', () => {

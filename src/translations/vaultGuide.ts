@@ -62,7 +62,7 @@ const en: VaultGuideText = {
     points: [
       'Finishing a game (100 %) adds a fifth more.',
       'On RetroAchievements, softcore unlocks count half, and only hardcore finishes a game.',
-      'The same game listed again on one platform (another region, PS4 and PS5) counts half the second time, and a tenth after that.',
+      'The same game listed again (another region, PS4 and PS5) counts whole each time: each trophy list starts from zero.',
     ],
   },
   example: {
@@ -140,7 +140,7 @@ const es: VaultGuideText = {
     points: [
       'Completar un juego (100 %) suma una quinta parte más.',
       'En RetroAchievements, los logros en softcore cuentan la mitad, y solo el hardcore completa un juego.',
-      'El mismo juego repetido en una plataforma (otra región, PS4 y PS5) cuenta la mitad la segunda vez, y una décima parte a partir de ahí.',
+      'El mismo juego repetido (otra región, PS4 y PS5) cuenta entero cada vez: cada lista de trofeos empieza desde cero.',
     ],
   },
   example: {

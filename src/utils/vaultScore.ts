@@ -164,27 +164,3 @@ export function looksUnlockedByTool(list: ScoreAchievement[]): boolean {
   for (const t of times) counts.set(t, (counts.get(t) ?? 0) + 1)
   return Math.max(...counts.values()) / times.length >= 0.9
 }
-
-/** The same game listed again on one platform (regions, PS4/PS5, Vita): one title, whatever the suffixes. */
-export function stackKey(title: string): string {
-  return title
-    .toLowerCase()
-    .replace(/[™®©]/g, '')
-    .replace(/[([][^)\]]*[)\]]/g, ' ')
-    .replace(/\b(ps3|ps4|ps5|ps vita|vita|trophies|trophy set)\b/g, ' ')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
-}
-
-/** First copy whole, the second half, the rest a tenth; the best-scoring copy counts as the first. */
-export function stackFactors(games: { key: string; points: number }[]): number[] {
-  const order = games.map((g, i) => ({ ...g, i })).sort((a, b) => b.points - a.points || a.i - b.i)
-  const seen = new Map<string, number>()
-  const factors = new Array<number>(games.length).fill(1)
-  for (const g of order) {
-    const n = seen.get(g.key) ?? 0
-    seen.set(g.key, n + 1)
-    factors[g.i] = n === 0 ? 1 : n === 1 ? 0.5 : 0.1
-  }
-  return factors
-}

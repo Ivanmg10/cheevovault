@@ -62,7 +62,7 @@ export async function loadVaultMe(id: number, xbox: boolean): Promise<VaultMe> {
     ),
     queryRows<{ start: string; points: number }>(
       `SELECT to_char(to_timestamp((x->>0)::bigint) AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS start,
-              ROUND(SUM((x->>1)::numeric * g.stack_factor::numeric))::int AS points
+              ROUND(SUM((x->>1)::numeric))::int AS points
        FROM score_games g, jsonb_array_elements(g.unlocks) x
        WHERE g.user_id = $1 AND g.flag IS DISTINCT FROM 'suspect' AND ($3::boolean OR g.source <> 'xbox')
          AND ${notHidden('g')} AND ${psnVerifiedFor('g.source', 'g.user_id')}

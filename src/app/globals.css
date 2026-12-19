@@ -46,6 +46,11 @@
   --color-info: rgb(var(--info));
   --color-danger: rgb(var(--danger));
 
+  /* The toast ground uses the theme's own tone at 55% lightness. Red keeps more chroma or it turns brown. */
+  --color-success-deep: oklch(from rgb(var(--success)) calc(l * 0.55) calc(c * 0.55) h);
+  --color-danger-deep: oklch(from rgb(var(--danger)) calc(l * 0.55) calc(c * 0.8) h);
+  --color-on-deep: rgb(244 246 248);
+
   --color-chart-2: rgb(var(--chart-2));
 
   /* Progress bars: the theme's accent, and a darker step of it (RA softcore under hardcore). */

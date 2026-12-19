@@ -1,4 +1,8 @@
-import { contrast, mixOklab, tint } from './themeContrast'
+import { contrast, deepen, mixOklab, tint } from './themeContrast'
+
+test('deep red retains more chroma than a uniform darkening', () => {
+  expect(deepen('248 113 113', 0.55, 0.8)).toBe('125 26 34')
+})
 
 test('black on white is 21:1 and a colour on itself 1:1', () => {
   expect(contrast('0 0 0', '255 255 255')).toBeCloseTo(21, 5)

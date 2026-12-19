@@ -2,13 +2,16 @@ import { THEMES, type Theme } from '@/types/types'
 import { themeAccent } from '@/utils/themeIcon'
 import { STREAK_TIERS } from '@/utils/streakTier'
 import { WRAP_YEARS, hexTriplet, wrapStyle } from '@/utils/wrap'
-import { contrast, luminance, mixOklab, tint } from './themeContrast'
+import { contrast, deepen, luminance, mixOklab, tint } from './themeContrast'
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const css: string = require('fs').readFileSync(require('path').join(__dirname, 'globals.css'), 'utf8').replace(/\r\n/g, '\n')
 
 const BLOCK = /((?:\[data-theme="[^"]+"\],?\s*)+)\{([^}]*)\}/g
 const AA = 4.5
+const ON_DEEP = '244 246 248'
+const DEEP_LIGHTNESS = 0.55
+const DEEP_CHROMA = { '--success': 0.55, '--danger': 0.8 }
 
 /** A theme's tokens as the browser ends up with them: the blocks that name it, in order, over the base. */
 function tokens(theme: Theme) {
@@ -90,6 +93,10 @@ describe.each(THEMES)('%s reads', (theme) => {
   test.each(['--success', '--warning', '--info', '--danger'])('%s on a card and on its own notice tint', (meaning) => {
     expect(contrast(t[meaning], card)).toBeGreaterThanOrEqual(AA)
     expect(contrast(t[meaning], tint(t[meaning], NOTICE_TINT, card))).toBeGreaterThanOrEqual(AA)
+  })
+
+  test.each(Object.entries(DEEP_CHROMA))('toast text on deep %s', (meaning, chroma) => {
+    expect(contrast(ON_DEEP, deepen(t[meaning], DEEP_LIGHTNESS, chroma))).toBeGreaterThanOrEqual(AA)
   })
 
   test.each(['--hardcore', '--softcore'])('%s on a card', (mode) => {

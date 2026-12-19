@@ -122,9 +122,10 @@ What to use instead:
 
 `notify.success(T.toast.x)` / `notify.error(T.toast.y)` from `src/lib/notify.ts`,
 callable from components, hooks or contexts; `<Toaster />` (root layout) draws
-them bottom right: a dark card with the tone on its edge and icon (a check for success, an
-alert for an error) and a line that runs out with the time, gone after 4 s
-(errors 7 s), never while hovered or focused.
+them bottom right: a card in the tone's deep shade (`bg-success-deep` / `bg-danger-deep`, light
+`text-on-deep` text) with the icon in a tile (a check for success, a solid "!" for an error) and a
+line that runs out with the time, gone after 4 s (errors 7 s, a toast with an action 10 s), never
+while hovered or focused.
 
 - **Use a toast** for actions that happen outside a form — pin/unpin, reorder,
   delete, unlink — and for the success of a modal that closes on save.

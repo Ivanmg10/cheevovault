@@ -1,16 +1,20 @@
 'use client'
 
 import { useMemo } from 'react'
-import type { ReactNode } from 'react'
-import { useLanguage } from '@/context/LanguageContext'
-import { useRaPlaytime } from '@/hooks/useRaPlaytime'
+import type { GameSource } from '@/types/game'
 import type { UserAwards } from '@/types/types'
 import type { SteamGameProgress } from '@/types/steam'
 import type { PsnGameProgress } from '@/types/psn'
 import type { XboxGameProgress } from '@/types/xbox'
+import { useLanguage } from '@/context/LanguageContext'
+import { useRaPlaytime } from '@/hooks/useRaPlaytime'
+import { PLATFORM_NAME } from '@/utils/gameRef'
+import { fill } from '@/utils/wrapText'
 import { formatPlaytime, hasUnloadedProgress, summarizeSteamLibrary } from '@/utils/steamFeed'
 import { classifyPsnGame, totalPlaytime } from '@/utils/psnTitles'
 import { classifyXboxGame, totalXboxPlaytime, xboxHasAchievements } from '@/utils/xboxTitles'
+import Button from '@/components/ui/Button'
+import { MARK } from '@/components/ui/shape'
 import { Skeleton } from '@/components/ui/Skeleton'
 import SectionHead from '@/components/ui/SectionHead'
 import RaLogo from '@/components/ra-logo/RaLogo'
@@ -19,22 +23,7 @@ import PlaystationLogo from '@/components/playstation-logo/PlaystationLogo'
 import XboxLogo from '@/components/xbox-logo/XboxLogo'
 import CompletionDistribution from '@/components/completion-distribution/CompletionDistribution'
 import MasteryMix from '@/components/main-page/main-page-charts/mastery-mix/MasteryMix'
-
-/** One platform's tile in the strip: its name, its headline number and what it counts, then its bar. */
-function PlatformTile({ label, logo, value, valueClass, caption, children }: { label: string; logo: ReactNode; value: number; valueClass: string; caption: string; children: ReactNode }) {
-  return (
-    <section aria-label={label} className="flex flex-col gap-2 rounded-box bg-bg-main p-3 min-w-0">
-      <span className="flex items-center gap-2 text-xs text-text-secondary">
-        {logo} {label}
-      </span>
-      <p className="flex items-baseline gap-2 min-w-0">
-        <span className={`text-2xl font-bold tabular-nums leading-none ${valueClass}`}>{value}</span>
-        <span className="text-xs text-text-secondary truncate">{caption}</span>
-      </p>
-      {children}
-    </section>
-  )
-}
+import CollectionNumbersTile from '../collection-numbers-tile/CollectionNumbersTile'
 
 /**
  * The numbers behind the collection as one strip across the page: the total
@@ -52,6 +41,8 @@ export default function CollectionNumbers({
   psnGames = [],
   xboxGames = [],
   large = false,
+  selected,
+  onSelect,
 }: {
   awards: UserAwards | null
   steamGames?: SteamGameProgress[]
@@ -59,6 +50,8 @@ export default function CollectionNumbers({
   xboxGames?: XboxGameProgress[]
   /** The title at a page card's size (the collection page's), not the home strip's. */
   large?: boolean
+  selected?: GameSource | null
+  onSelect?: (source: GameSource) => void
 }) {
   const { T, lang } = useLanguage()
 
@@ -107,32 +100,69 @@ export default function CollectionNumbers({
 
       <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${WIDE_COLS[tiles] ?? '2xl:grid-cols-4'}`}>
         {awards && (
-          <PlatformTile
-            label="RetroAchievements"
+          <CollectionNumbersTile
+            pressed={selected === 'ra'}
+            onToggle={onSelect && (() => onSelect('ra'))}
+            label={PLATFORM_NAME.ra}
             logo={<RaLogo height={11} />}
             value={awards.MasteryAwardsCount ?? 0}
             valueClass="text-warning"
             caption={`${T.cards.mastered}${awards.TotalAwardsCount !== null ? ` · ${awards.TotalAwardsCount.toLocaleString(lang)} ${T.userStats.awards.toLowerCase()}` : ''}`}
           >
             <MasteryMix awards={awards} />
-          </PlatformTile>
+          </CollectionNumbersTile>
         )}
         {steamGames.length > 0 && (
-          <PlatformTile label="Steam" logo={<SteamLogo size={12} className="text-steam" aria-hidden="true" />} value={steam.perfect} valueClass="text-steam" caption={perfectOf(fractions.length)}>
+          <CollectionNumbersTile
+            pressed={selected === 'steam'}
+            onToggle={onSelect && (() => onSelect('steam'))}
+            label={PLATFORM_NAME.steam}
+            logo={<SteamLogo size={12} className="text-steam" aria-hidden="true" />}
+            value={steam.perfect}
+            valueClass="text-steam"
+            caption={perfectOf(fractions.length)}
+          >
             <CompletionDistribution fractions={fractions} tone="steam" showTitle={false} note={hasUnloadedProgress(steamGames) ? T.steam.partialProgressNote : undefined} />
-          </PlatformTile>
+          </CollectionNumbersTile>
         )}
         {psnGames.length > 0 && (
-          <PlatformTile label="PlayStation" logo={<PlaystationLogo size={12} className="text-psn" aria-hidden="true" />} value={psnPerfect} valueClass="text-psn" caption={perfectOf(psnGames.length)}>
+          <CollectionNumbersTile
+            pressed={selected === 'psn'}
+            onToggle={onSelect && (() => onSelect('psn'))}
+            label={PLATFORM_NAME.psn}
+            logo={<PlaystationLogo size={12} className="text-psn" aria-hidden="true" />}
+            value={psnPerfect}
+            valueClass="text-psn"
+            caption={perfectOf(psnGames.length)}
+          >
             <CompletionDistribution fractions={psnFractions} tone="psn" showTitle={false} />
-          </PlatformTile>
+          </CollectionNumbersTile>
         )}
         {xboxPlayable.length > 0 && (
-          <PlatformTile label="Xbox" logo={<XboxLogo size={12} className="text-success" aria-hidden="true" />} value={xboxPerfect} valueClass="text-success" caption={perfectOf(xboxPlayable.length)}>
+          <CollectionNumbersTile
+            pressed={selected === 'xbox'}
+            onToggle={onSelect && (() => onSelect('xbox'))}
+            label={PLATFORM_NAME.xbox}
+            logo={<XboxLogo size={12} className="text-success" aria-hidden="true" />}
+            value={xboxPerfect}
+            valueClass="text-success"
+            caption={perfectOf(xboxPlayable.length)}
+          >
             <CompletionDistribution fractions={xboxFractions} tone="xbox" showTitle={false} />
-          </PlatformTile>
+          </CollectionNumbersTile>
         )}
       </div>
+      {onSelect && (
+        <div role="status" className="min-h-7 flex items-center gap-1.5 text-[0.8125rem] text-text-secondary">
+          {selected && (
+            <>
+              <span aria-hidden="true" className={`${MARK} font-extrabold text-accent`} />
+              {fill(T.collectionPage.filterOnly, { platform: PLATFORM_NAME[selected] })}
+              <Button variant="quiet" size="sm" onClick={() => onSelect(selected)}>{T.collectionPage.filterClear}</Button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   )
 }

@@ -28,6 +28,17 @@ const draw = (canSave = true) =>
 
 beforeEach(() => window.localStorage.clear())
 
+test('changing platform resets the chip and only offers the current platform', () => {
+  const { rerender } = draw()
+  fireEvent.click(screen.getByRole('button', { name: 'Steam 1' }))
+  rerender(<CollectionAllGames platform="psn" games={[g('psn:9', 'Journey', false)]} allGames={GAMES} dates={DATES} order={[]} />)
+  const chips = within(screen.getByRole('group', { name: en.cards.sectionCollection }))
+  expect(chips.getAllByRole('button')).toHaveLength(2)
+  expect(chips.getByRole('button', { name: `${en.cards.filterAll} 1`, pressed: true })).toBeInTheDocument()
+  expect(chips.getByRole('button', { name: 'PlayStation 1' })).toBeInTheDocument()
+  expect(screen.getByText('Journey')).toBeInTheDocument()
+})
+
 test('opens in the player\'s order with the three ways to see them, the count on the head', () => {
   draw()
   expect(screen.getByRole('heading', { level: 2, name: en.collectionPage.all.title })).toBeInTheDocument()

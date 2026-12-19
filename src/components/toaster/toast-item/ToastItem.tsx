@@ -1,35 +1,41 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { IconAlertCircle, IconCircleCheck, IconX } from '@tabler/icons-react'
+import { IconCheck, IconX } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { dismissToast, type Toast } from '@/lib/notify'
 
-/** Errors stay longer: they usually need reading, and acting on. */
-export const TOAST_MS = { success: 4000, error: 7000 } as const
+/** Allow extra time to read an error or reach an action with the keyboard. */
+export const TOAST_MS = { success: 4000, error: 7000, action: 10000 } as const
 
-// A dark card on every theme; the tone is on the icon, the edge and the time line.
 const TONE = {
-  success: { icon: 'text-success', edge: 'bg-success' },
-  error: { icon: 'text-danger', edge: 'bg-danger' },
+  success: 'bg-success-deep',
+  error: 'bg-danger-deep',
 } as const
 
+function SolidExclamation() {
+  return (
+    <svg data-icon="exclamation" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="10" y="3.5" width="4" height="11" rx="2" />
+      <circle cx="12" cy="19" r="2.2" />
+    </svg>
+  )
+}
+
 /**
- * One toast. It goes by itself after TOAST_MS, but not while the pointer is on
- * it or it has keyboard focus, so it can always be read to the end. The icon
- * says success or failure as well as the colour does.
+ * One toast, on its tone's deep shade. It goes by itself after TOAST_MS, but not while the pointer is on it or it
+ * has keyboard focus, so it can always be read to the end. The icon says success or failure as well as the colour.
  */
 export default function ToastItem({ toast }: { toast: Toast }) {
+  const [paused, setPaused] = useState(false)
   const { T } = useLanguage()
   const reduceMotion = useReducedMotion()
-  const [paused, setPaused] = useState(false)
+  const duration = toast.action ? TOAST_MS.action : TOAST_MS[toast.kind]
 
   useEffect(() => {
     if (paused) return
-    const timer = setTimeout(() => dismissToast(toast.id), TOAST_MS[toast.kind])
+    const timer = setTimeout(() => dismissToast(toast.id), duration)
     return () => clearTimeout(timer)
-  }, [paused, toast.id, toast.kind])
-
-  const Icon = toast.kind === 'success' ? IconCircleCheck : IconAlertCircle
+  }, [paused, toast.id, duration])
 
   return (
     <motion.li
@@ -43,10 +49,16 @@ export default function ToastItem({ toast }: { toast: Toast }) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="relative overflow-hidden pointer-events-auto flex items-start gap-3 rounded-control pl-5 pr-3 py-3 text-sm bg-bg-header text-text-main ring-1 ring-ink/12 shadow-2xl shadow-black/50"
+      className={`relative overflow-hidden pointer-events-auto flex items-center gap-2.5 rounded-control p-2 pb-2.5 text-sm font-semibold text-on-deep shadow-2xl shadow-black/50 ${TONE[toast.kind]}`}
     >
-      <span aria-hidden="true" className={`absolute left-0 top-0 bottom-0 w-1 ${TONE[toast.kind].edge}`} />
-      <Icon size={20} className={`shrink-0 mt-px ${TONE[toast.kind].icon}`} aria-hidden="true" />
+      <motion.span
+        initial={reduceMotion ? false : { scale: 0.6 }}
+        animate={reduceMotion ? undefined : { scale: 1 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 18, delay: 0.1 }}
+        className="size-8 shrink-0 grid place-items-center rounded-icon bg-white/12"
+      >
+        {toast.kind === 'success' ? <IconCheck size={18} stroke={2.4} aria-hidden="true" /> : <SolidExclamation />}
+      </motion.span>
       <p className="flex-1 min-w-0 break-words">{toast.message}</p>
       {toast.action && (
         <button
@@ -54,7 +66,7 @@ export default function ToastItem({ toast }: { toast: Toast }) {
             toast.action!.onClick()
             dismissToast(toast.id)
           }}
-          className="shrink-0 -my-0.5 px-2 py-0.5 rounded-chip font-semibold text-accent hover:bg-accent/10 focus-ring"
+          className="shrink-0 px-2 py-0.5 rounded-chip font-semibold text-on-deep underline underline-offset-3 hover:bg-white/12 focus-ring"
         >
           {toast.action.label}
         </button>
@@ -62,14 +74,14 @@ export default function ToastItem({ toast }: { toast: Toast }) {
       <button
         onClick={() => dismissToast(toast.id)}
         aria-label={T.toast.close}
-        className="shrink-0 -mr-1 p-0.5 rounded-chip text-text-secondary hover:text-text-main focus-ring"
+        className="shrink-0 -mr-1 p-0.5 rounded-chip text-on-deep/75 hover:text-on-deep focus-ring"
       >
         <IconX size={16} aria-hidden="true" />
       </button>
       <span
         aria-hidden="true"
-        className={`absolute left-0 bottom-0 h-0.5 w-full origin-left opacity-60 animate-[toast-time_linear_forwards] motion-reduce:hidden ${TONE[toast.kind].edge}`}
-        style={{ animationDuration: `${TOAST_MS[toast.kind]}ms`, animationPlayState: paused ? 'paused' : 'running' }}
+        className="absolute left-0 bottom-0 h-0.5 w-full origin-left bg-on-deep opacity-35 animate-[toast-time_linear_forwards] motion-reduce:hidden"
+        style={{ animationDuration: `${duration}ms`, animationPlayState: paused ? 'paused' : 'running' }}
       />
     </motion.li>
   )

@@ -20,7 +20,7 @@ import type { SteamOwnedGamesResponse } from '@/types/steam'
 import type { TrophyCounts } from '@/types/psn'
 import { isConsoleShown } from '@/utils/consoleFilter'
 import { canUseXbox } from '@/utils/xboxAccess'
-import { RARITY_UNKNOWN, RULES_VERSION, looksUnlockedByTool, provisionalScore, scoreGame, stackFactors, stackKey, type GameScore, type ScoreUnlock } from '@/utils/vaultScore'
+import { RARITY_UNKNOWN, RULES_VERSION, looksUnlockedByTool, provisionalScore, scoreGame, type GameScore, type ScoreUnlock } from '@/utils/vaultScore'
 import { hiddenConsolesFrom, psnGradeShare, psnScoreInputs, raScoreInputs, steamScoreInputs, xboxScoreInputs } from '@/utils/vaultScoreInputs'
 import { monthStart, weekStart } from '@/utils/vaultLevel'
 import { latestFullSetCompletedAt, psnBaseCompletedAt, raAwardCompletedAt } from '@/utils/completionDates'
@@ -104,8 +104,6 @@ type Candidate = {
 type StoredRow = {
   game_id: string
   account: string
-  title: string
-  points: number
   change_key: string | null
   rules_version: number
   provisional: boolean
@@ -339,7 +337,7 @@ function toWrite(c: Candidate, score: GameScore, provisional: boolean, flag: str
 
 /**
  * One platform: read what moved (at the platform's pace), store it, drop what
- * left, settle the stack factors. Tells `report` how far it has got as it goes.
+ * left. Tells `report` how far it has got as it goes.
  */
 async function refreshSource(
   userId: number,
@@ -365,7 +363,7 @@ async function refreshSource(
     .sort((a, b) => b.changeKey.localeCompare(a.changeKey))
 
   const rows = await queryRows<StoredRow>(
-    `SELECT game_id, account, title, points, change_key, rules_version, provisional, flag, rarest, hardness, (total > 0 AND earned >= total) AS finished FROM score_games WHERE user_id = $1 AND source = $2`,
+    `SELECT game_id, account, change_key, rules_version, provisional, flag, rarest, hardness, (total > 0 AND earned >= total) AS finished FROM score_games WHERE user_id = $1 AND source = $2`,
     [userId, plan.source],
   )
   const stored = new Map(rows.map((r) => [Number(r.game_id), r]))
@@ -443,21 +441,6 @@ async function refreshSource(
   // Steam's years, a few games a pass (the store is rate limited); never holds the pass up.
   if (plan.source === 'steam' && !stopped) await recordSteamReleases(userId, deadline)
 
-  // The same title listed again on this platform counts less (see stackFactors).
-  const kept = await queryRows<{ game_id: string; title: string; points: number }>(
-    `SELECT g.game_id, g.title, g.points FROM score_games g
-     WHERE g.user_id = $1 AND g.source = $2
-       AND ${notHidden('g')}`,
-    [userId, plan.source],
-  )
-  const factors = stackFactors(kept.map((r) => ({ key: stackKey(r.title), points: r.points })))
-  await pool.query(
-    `UPDATE score_games g SET stack_factor = v.f
-     FROM jsonb_to_recordset($3::jsonb) AS v(game_id bigint, f real)
-     WHERE g.user_id = $1 AND g.source = $2 AND g.game_id = v.game_id AND g.stack_factor <> v.f`,
-    [userId, plan.source, JSON.stringify(kept.map((r, i) => ({ game_id: Number(r.game_id), f: factors[i] })))],
-  )
-
   // Every read failed: the platform is down, not a few odd games. Say so rather than call it done.
   const readNow = read.size
   if (skipped >= 4 && readNow === 0) return { ...progress, state: 'error', error: 'unavailable' }
@@ -472,8 +455,8 @@ async function refreshSource(
 
 /** Weeks and months, per platform, rebuilt from the stored games. */
 export async function rebuildPeriods(userId: number): Promise<void> {
-  const rows = await queryRows<{ source: string; unlocks: ScoreUnlock[]; stack_factor: number }>(
-    `SELECT g.source, g.unlocks, g.stack_factor FROM score_games g
+  const rows = await queryRows<{ source: string; unlocks: ScoreUnlock[] }>(
+    `SELECT g.source, g.unlocks FROM score_games g
      WHERE g.user_id = $1 AND g.flag IS DISTINCT FROM 'suspect'
        AND ${notHidden('g')}`,
     [userId],
@@ -489,8 +472,8 @@ export async function rebuildPeriods(userId: number): Promise<void> {
     for (const [t, p] of r.unlocks ?? []) {
       if (!t || !p) continue
       const date = new Date(t * 1000)
-      add(r.source, 'w', weekStart(date), p * r.stack_factor)
-      add(r.source, 'm', monthStart(date), p * r.stack_factor)
+      add(r.source, 'w', weekStart(date), p)
+      add(r.source, 'm', monthStart(date), p)
     }
   }
   const list = [...totals.values()].map((e) => ({ ...e, points: Math.round(e.points) })).filter((e) => e.points > 0)

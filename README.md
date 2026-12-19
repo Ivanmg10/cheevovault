@@ -37,7 +37,8 @@ Live at [www.cheevovault.com](https://www.cheevovault.com) · pre-production at
   perfect/almost-there games, completion distribution.
 - **Collection** (`/coleccion`, yours alone) — every game you took to 100 %: the latest in big,
   a year-by-month calendar, this year's pace, how the collection grew, the weekday you finish
-  on, gaps and streaks, how long each took, and all of them by your order, year or month.
+  on, gaps and streaks, how long each took, and all of them by your order, year or month; a platform's
+  tile in "Your numbers" narrows the whole page to it.
 - **Groups** — named collections of games, public or private, shareable.
 - **Social** — public profiles (opt-in), follow users, a following feed and
   user search, compare a game with someone else's progress. Your showcase has five

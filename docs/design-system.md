@@ -376,7 +376,10 @@ guard test (`src/components/ui/uiGuard.test.ts`) fails when one appears outside 
 - **Feedback**: `Notice` (tinted inline notice, `role="alert"` for errors, or for a warning with `alert`; `size="sm"` for a line in a card), `AlertStrip` (a warning floating at the very top of every page over the header, `z-[45]`: under dialogs and toasts; it pushes nothing; the guard refuses anything else `fixed inset-x-0 top-0` outside `ui/`, `NavigationProgress` apart; #230), `ErrorRetry` (a failed read: a
   danger `Notice` with what failed, an optional hint and a quiet retry `Button`), `Spinner` (an action on its
   way, in the text's colour; `Button loading` draws it), `TOOLTIP_SURFACE` (`ui/tooltip.ts`), `MENU_SURFACE` /
-  `menuItemClass` (`ui/menu.ts`); the toasts are the dark card.
+  `menuItemClass` (`ui/menu.ts`); the toasts are a card in the tone's deep shade (`--color-success-deep` /
+  `--color-danger-deep`: the theme's own tone in relative oklch at 55 % of its lightness, chroma ×0.55 for green and ×0.8 for
+  red, which turns brown with less; every theme gets its own;
+  `--color-on-deep` text; `themes.test.ts` checks AA), the icon in a 32 px tile (#241).
 - **Labels, people and rows** (#120): `Kicker` / `kickerClass(tone, size)` (the small label, in sentence case: `xs` the
   home's chart heads, `sm` a panel's, `md` the welcome's; muted, accent, danger, warning, inherit), `SectionHead` (title, hint, an
   aside at the end; `md` a section, `lg` a streak card), `Tag` (tinted label; tones

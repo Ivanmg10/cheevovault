@@ -125,7 +125,7 @@ decisions: `docs/rankings-plan.md`; layout: `docs/architecture.md` → Vault Poi
   plane of covers has a quiet switch of its own (All / RA / Steam / PSN).
 - **Best performance** (best day, week and month, **all platforms added up**) is **Vault Points over the whole history**, the
   same numbers as the rankings: UTC days, Monday-UTC weeks. `src/lib/bestPeriods.ts` reads `score_periods` (weeks, months) and
-  `score_games` (days, from the unlocks by day times the stack factor), with `psnVerifiedFor`, `notHidden` and the Xbox gate;
+  `score_games` (days, from the unlocks by day), with `psnVerifiedFor`, `notHidden` and the Xbox gate;
   `GET /api/me/best-periods`, database only, answers `{ day, week, month, recent }`. An unverified PSN adds nothing (the card
   shows `PsnUnverifiedLine`). `recent` is the points of the last 30 UTC days, 16 weeks and 12 months, the current one last
   (zeros filled in; `utils/periodRange.recentStarts`), so the card draws every record against its recent periods

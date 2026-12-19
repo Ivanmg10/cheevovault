@@ -117,8 +117,8 @@ Scores are worked out ahead of time, not when a page asks (plan and formula:
    `src/utils/completionDates.ts` supplies the separate nullable base-completion date used by the
    completion bonus. PSN/Xbox library responses are enriched through existing achievement caches;
    Steam uses `lastUnlock` and Xbox `unlockedAt` when the current set is complete.
-3. **Storage** — `score_games` (one row per game, points before the stack
-   factor, unlocks by day), `score_periods` (weeks and months, rebuilt per user),
+3. **Storage** — `score_games` (one row per game, its points and
+   unlocks by day), `score_periods` (weeks and months, rebuilt per user),
    `score_snapshots` (Monday ranks, for the arrows). `migrations/040`.
 4. **Reading** — `src/lib/rankings.ts`: `loadRanking` (global lists cached 5 min
    per instance), `weeklyTrend` (each row's last 8 weeks, from `score_periods`), `vaultTotals`

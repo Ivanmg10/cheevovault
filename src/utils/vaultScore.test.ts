@@ -8,8 +8,6 @@ import {
   rarityMultiplier,
   scoreGame,
   shrinkRarity,
-  stackFactors,
-  stackKey,
   type ScoreAchievement,
 } from './vaultScore'
 import { exampleScores } from './vaultExamples'
@@ -191,17 +189,6 @@ describe('looksUnlockedByTool', () => {
   it('leaves real play and short lists alone', () => {
     expect(looksUnlockedByTool(Array.from({ length: 12 }, (_, i) => at(`2026-01-${String(i + 1).padStart(2, '0')}T00:00:00Z`)))).toBe(false)
     expect(looksUnlockedByTool(Array.from({ length: 5 }, () => at('2026-01-01T00:00:00Z')))).toBe(false)
-  })
-})
-
-describe('stacks', () => {
-  it('reads regional and console copies as one title', () => {
-    expect(stackKey('Tales of Arise (PS4)')).toBe(stackKey('Tales of Arise™ PS5'))
-    expect(stackKey('Ratchet & Clank [EU]')).toBe(stackKey('Ratchet & Clank'))
-    expect(stackKey('Dark Souls')).not.toBe(stackKey('Dark Souls II'))
-  })
-  it('keeps the best copy whole, the second at half and the rest at a tenth', () => {
-    expect(stackFactors([{ key: 'a', points: 100 }, { key: 'a', points: 300 }, { key: 'b', points: 50 }, { key: 'a', points: 200 }])).toEqual([0.1, 1, 1, 0.5])
   })
 })
 
