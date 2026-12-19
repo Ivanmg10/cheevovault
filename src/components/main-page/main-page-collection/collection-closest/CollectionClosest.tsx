@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import type { GameSource } from '@/types/game'
 import type { RetroAchievementsGameCompleted } from '@/types/types'
 import type { SteamGameProgress } from '@/types/steam'
 import type { PsnGameProgress } from '@/types/psn'
@@ -16,11 +17,13 @@ import { raImageUrl } from '@/utils/raAssets'
 
 /** The started games nearest 100%, whichever platform they are on: beside the collection, what could join it next. */
 export default function CollectionClosest({
+  platform,
   inProgress = [],
   steamGames = [],
   psnGames = [],
   xboxGames = [],
 }: {
+  platform?: GameSource | null
   inProgress?: RetroAchievementsGameCompleted[]
   steamGames?: SteamGameProgress[]
   psnGames?: PsnGameProgress[]
@@ -73,8 +76,11 @@ export default function CollectionClosest({
         total: g.maxPossible,
         percent: g.pctWon,
       }))
-    return [...ra, ...st, ...ps, ...xb].sort((a, b) => b.percent - a.percent).slice(0, CLOSEST_SHOWN)
-  }, [inProgress, steamGames, psnGames, xboxGames, subject])
+    const games = [...ra, ...st, ...ps, ...xb]
+    return (platform ? games.filter((g) => g.key.startsWith(`${platform}:`)) : games)
+      .sort((a, b) => b.percent - a.percent)
+      .slice(0, CLOSEST_SHOWN)
+  }, [inProgress, steamGames, psnGames, xboxGames, subject, platform])
 
   // Nothing at all, not an empty card: the collection beside it then takes the row.
   if (closest.length === 0) return null

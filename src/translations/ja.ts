@@ -2149,6 +2149,7 @@ export const ja: Translations = {
   },
   collectionPage: {
     filterOnly: 'ページ全体で{platform}のみ表示',
+    filterOnlySection: 'このセクションは{platform}のみ表示',
     filterClear: 'すべて表示',
     partial: '{platforms}を読み込めませんでした。そのゲームを除いたコレクションを表示しています。',
     partialRetry: '再試行',

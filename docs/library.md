@@ -113,6 +113,10 @@ completion, while Steam/Xbox deliberately use full-current-set completion (user 
 
 A platform tile in "Your numbers" narrows the whole page to that platform (#241): `useCollectionData(platform)` filters every derived list and still returns the unfiltered `allGames` for the reorder dialog; the tiles themselves always show every platform. Pressing the tile again, or "Show all", clears it.
 
+On the home page, `MainPageCollection` limits the same filter to the Collection section. It filters the shelf
+and closest games before taking the first few results. The grid keeps the saved order and resets its chip to
+"All" when the platform changes. The shelf counts, platform tiles and reorder dialog cover the full collection.
+
 Collection grids keep undated games in their existing **Undated** group and library details omit
 **Finished** when the date is unknown. Activity feeds, `/racha` and charts still show DLC on its real
 unlock day. Vault's completion bonus uses the same date (timestamp 0 when unknown), with

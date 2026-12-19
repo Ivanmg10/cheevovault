@@ -3,9 +3,11 @@
 import { useMemo, useState } from 'react'
 import { IconEdit } from '@tabler/icons-react'
 import dynamic from 'next/dynamic'
-import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
+import type { GameSource } from '@/types/game'
 import { useLanguage } from '@/context/LanguageContext'
-import { filterPerfects, groupPerfectsByYear, PerfectFilter, PerfectGame } from '@/utils/perfectGames'
+import { useWhenChanged } from '@/hooks/useWhenChanged'
+import { filterPerfects, perfectFilterOptions, groupPerfectsByYear, PerfectFilter, PerfectGame } from '@/utils/perfectGames'
+import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
 import BrowseSearchChips from '@/components/main-page/main-page-browse/browse-search-chips/BrowseSearchChips'
 import CollectionTile, { COLLECTION_GRID } from '../collection-tile/CollectionTile'
 
@@ -23,6 +25,7 @@ type View = 'year' | 'order'
 export default function CollectionGrid({
   games,
   allGames,
+  platform,
   dates,
   order,
   onSaveOrder,
@@ -31,25 +34,26 @@ export default function CollectionGrid({
   games: PerfectGame[]
   /** Unordered, as the reorder modal expects. */
   allGames: PerfectGame[]
+  platform?: GameSource | null
   dates: Map<string, string>
   order: string[]
   /** Absent when the order is someone else's: it can be read, not changed. */
   onSaveOrder?: (order: string[]) => Promise<void>
 }) {
-  const { T } = useLanguage()
   const [filter, setFilter] = useState<PerfectFilter>('all')
   const [view, setView] = useState<View>('order')
   const [editOpen, setEditOpen] = useState(false)
+  const { T, lang } = useLanguage()
+  useWhenChanged([platform], () => setFilter('all'))
 
   const shown = useMemo(() => filterPerfects(games, filter), [games, filter])
   const groups = useMemo(() => groupPerfectsByYear(shown, dates), [shown, dates])
-  const count = (f: PerfectFilter) => filterPerfects(games, f).length
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h3 className="text-sm font-semibold text-text-main">
-          {T.cards.sectionCollection} <span className="text-text-secondary font-normal tabular-nums">· {games.length}</span>
+          {T.cards.sectionCollection} <span className="text-text-secondary font-normal tabular-nums">· {games.length.toLocaleString(lang)}</span>
         </h3>
         <div className="flex items-center gap-2">
           <BrowseSearchChips<View>
@@ -77,14 +81,7 @@ export default function CollectionGrid({
         label={T.cards.sectionCollection}
         value={filter}
         onChange={setFilter}
-        options={[
-          { value: 'all', label: `${T.cards.filterAll} ${count('all')}` },
-          { value: 'raHc', label: `${T.cards.filterRaHc} ${count('raHc')}` },
-          { value: 'raSc', label: `${T.cards.filterRaSc} ${count('raSc')}` },
-          { value: 'steam', label: `Steam ${count('steam')}` },
-          { value: 'psn', label: `PlayStation ${count('psn')}` },
-          ...(count('xbox') > 0 ? [{ value: 'xbox' as const, label: `Xbox ${count('xbox')}` }] : []),
-        ]}
+        options={perfectFilterOptions(games, platform, T, lang)}
       />
 
       {shown.length === 0 ? (
@@ -103,7 +100,7 @@ export default function CollectionGrid({
             <section key={group.year ?? 'undated'} className="flex flex-col gap-2">
               <h4 className="flex items-center gap-2 text-xs font-semibold text-text-secondary">
                 <span className="text-text-main">{group.year ?? T.cards.undated}</span>
-                <span className="tabular-nums">· {group.games.length}</span>
+                <span className="tabular-nums">· {group.games.length.toLocaleString(lang)}</span>
                 <span aria-hidden="true" className="h-px flex-1 bg-ink/[0.06]" />
               </h4>
               <ul className={`${COLLECTION_GRID} enter-cards`}>

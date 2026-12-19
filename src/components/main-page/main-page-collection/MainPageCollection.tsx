@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import type { GameSource } from '@/types/game'
 import type { RetroAchievementsGameCompleted, UserAwards } from '@/types/types'
 import type { SteamGameProgress } from '@/types/steam'
 import type { PsnGameProgress } from '@/types/psn'
@@ -42,14 +43,20 @@ export default function MainPageCollection({
   inProgress?: RetroAchievementsGameCompleted[]
   isLoading?: boolean
 }) {
+  const [platform, setPlatform] = useState<GameSource | null>(null)
   const { order, saveOrder, error: orderError, retry: retryOrder } = usePerfectGamesOrder()
   const raw = useMemo(() => buildPerfectGames(games, steamGames, psnGames, xboxGames), [games, steamGames, psnGames, xboxGames])
   const ordered = useMemo(() => applyPerfectOrder(raw, order), [raw, order])
+  const filtered = useMemo(() => platform ? ordered.filter((g) => g.source === platform) : ordered, [ordered, platform])
   const counts = useMemo(() => countPerfectGames(raw), [raw])
   const dates = useMemo(() => perfectDates(awards?.VisibleUserAwards, steamGames, psnGames, xboxGames), [awards, steamGames, psnGames, xboxGames])
-  const latest = useMemo(
-    () => latestPerfects(awards?.VisibleUserAwards, steamGames, SHELF, psnGames, xboxGames),
+  const recent = useMemo(
+    () => latestPerfects(awards?.VisibleUserAwards, steamGames, Infinity, psnGames, xboxGames),
     [awards, steamGames, psnGames, xboxGames],
+  )
+  const latest = useMemo(
+    () => (platform ? recent.filter((g) => g.source === platform) : recent).slice(0, SHELF),
+    [recent, platform],
   )
 
   if (isLoading) {
@@ -67,17 +74,25 @@ export default function MainPageCollection({
       </ChartCard>
       {/* The numbers as a strip across: stacked beside the collection they ran far taller than it. */}
       <ChartCard>
-        <CollectionNumbers awards={awards} steamGames={steamGames} psnGames={psnGames} xboxGames={xboxGames} />
+        <CollectionNumbers
+          awards={awards}
+          steamGames={steamGames}
+          psnGames={psnGames}
+          xboxGames={xboxGames}
+          scope="section"
+          selected={platform}
+          onSelect={(s) => setPlatform((p) => (p === s ? null : s))}
+        />
       </ChartCard>
       {/* What could join the collection next, beside it; with nothing near 100% the collection takes the row. */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <ChartCard className="xl:col-span-2 xl:last:col-span-3">
           {/* A failed read of the user's order must not pass for their order (the games would show in the default one). */}
           <SectionFallback error={orderError} onRefresh={retryOrder}>
-            <CollectionGrid games={ordered} allGames={raw} dates={dates} order={order} onSaveOrder={saveOrder} />
+            <CollectionGrid games={filtered} allGames={raw} platform={platform} dates={dates} order={order} onSaveOrder={saveOrder} />
           </SectionFallback>
         </ChartCard>
-        <CollectionClosest inProgress={inProgress} steamGames={steamGames} psnGames={psnGames} xboxGames={xboxGames} />
+        <CollectionClosest platform={platform} inProgress={inProgress} steamGames={steamGames} psnGames={psnGames} xboxGames={xboxGames} />
       </div>
     </RememberedHeight>
   )
