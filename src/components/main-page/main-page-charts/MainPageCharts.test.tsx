@@ -46,14 +46,18 @@ jest.mock('./main-page-month-compare/MainPageMonthCompare', () => mockProbe('mon
 jest.mock('./main-page-habits/MainPageHabits', () => mockProbe('habits'))
 jest.mock('../main-page-browse/main-page-console-nav/MainPageConsoleNav', () => mockProbe('nav'))
 jest.mock('../main-page-groups-section/MainPageGroupsSection', () => mockProbe('groups'))
-jest.mock('../main-page-pinned-section/MainPagePinnedSection', () => mockProbe('favorites'))
+jest.mock('../main-page-pinned-section/MainPagePinnedSection', () => ({
+  __esModule: true,
+  default: ({ gamesReady }: { gamesReady: boolean }) => <div data-testid="favorites">{gamesReady && <div data-testid="games" />}</div>,
+}))
 jest.mock('../main-page-friends/MainPageFriends', () => ({
   __esModule: true,
   default: ({ active }: { active: boolean }) => <div data-testid="friends" data-active={String(active)} />,
 }))
 jest.mock('../main-page-browse/main-page-steam-nav/MainPageSteamNav', () => mockProbe('steam-nav'))
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { useRememberedSection } from '@/hooks/useRememberedSection'
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react'
 import MainPageCharts from './MainPageCharts'
 import { useRecentAchievements } from '@/hooks/useRecentAchievements'
 import { useActivityHeatmapYear } from '@/hooks/useActivityHeatmapYear'
@@ -73,6 +77,9 @@ function platform(p: 'ra' | 'steam') {
 }
 
 beforeEach(() => {
+  const initial = renderHook(() => useRememberedSection('own', 'overview', ['overview']))
+  act(() => initial.result.current[1]('overview'))
+  initial.unmount()
   ;(useHomeLayout as jest.Mock).mockReturnValue(['classic', jest.fn()])
   ;(useRecentAchievements as jest.Mock).mockReturnValue({ achievements: [{ Title: 'Recent RA', Date: '2024-01-20 10:00:00' }], isLoading: false })
   ;(useSteamRecentAchievements as jest.Mock).mockReturnValue({ achievements: [STEAM_UNLOCK], isLoading: false })
@@ -333,4 +340,35 @@ test('the PlayStation 60 days come from the year, without a second request (#101
   render(<MainPageCharts />)
   expect(screen.getByTestId('daily')).toHaveTextContent('Recent PSN')
   expect(screen.getByTestId('daily')).not.toHaveTextContent('Old PSN')
+})
+
+test('idle preload waits for a visit before mounting pinned games', () => {
+  jest.useFakeTimers()
+  try {
+    platform('ra')
+    render(<MainPageCharts />)
+    act(() => jest.advanceTimersByTime(2000))
+    expect(screen.getByTestId('favorites')).toBeInTheDocument()
+    expect(screen.queryByTestId('games')).toBeNull()
+    expect(screen.getByTestId('daily').closest('[aria-hidden="true"]')).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: 'Pinned' }))
+    expect(screen.getByTestId('games')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('tab', { name: 'Overview' }))
+    expect(screen.getByTestId('games')).toBeInTheDocument()
+  } finally {
+    jest.useRealTimers()
+  }
+})
+
+test('returning to Pinned mounts its games immediately without scrolling', () => {
+  platform('ra')
+  const first = render(<MainPageCharts />)
+  fireEvent.click(screen.getByRole('tab', { name: 'Pinned' }))
+  first.unmount()
+  const scroll = jest.fn()
+  Element.prototype.scrollIntoView = scroll
+  render(<MainPageCharts />)
+  expect(screen.getByRole('tab', { name: 'Pinned', selected: true })).toBeInTheDocument()
+  expect(within(screen.getByRole('tabpanel')).getByTestId('games')).toBeInTheDocument()
+  expect(scroll).not.toHaveBeenCalled()
 })

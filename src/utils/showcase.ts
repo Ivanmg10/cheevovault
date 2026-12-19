@@ -23,7 +23,17 @@ export type ShowcaseEntry = {
   earnedAt: string
 }
 
-export type ShowcaseItem = ShowcaseEntry & { id: number }
+export type ShowcaseItem = ShowcaseEntry & { id: number; position: number }
+
+export function showcaseSlots(items: ShowcaseItem[]): (ShowcaseItem | null)[] {
+  const cells = Array<ShowcaseItem | null>(SHOWCASE_MAX).fill(null)
+  const leftovers: ShowcaseItem[] = []
+  for (const item of items) {
+    if (cells[item.position] === null) cells[item.position] = item
+    else leftovers.push(item)
+  }
+  return cells.map((item) => item ?? leftovers.shift() ?? null)
+}
 
 const DAY = 86400000
 

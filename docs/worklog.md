@@ -33,6 +33,121 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-19 — #242 round 5
+
+**Did** — Centred the production showcase cards on home and public profiles. Each card shows its own
+64 px badge, name, game link and earned date. Removed selection and the shared detail line.
+
+**Why** — The owner preferred production's tile to the v3 proposals and wanted the text easier to scan.
+
+**Decisions** — Reserve two lines for each name to align the footers. Keep the five fixed places, dashed
+empty buttons and hover, focus, drag and touch editing controls on home. Public profiles omit gaps.
+Then, on the owner's word, the tiles stand 32 px apart from `sm` (`sm:gap-x-8` in `SHELF`; 12 px was too tight).
+
+**Watch out** — The sortable list uses `display: contents`. Apply `SLOT` to each sortable `li` so its
+mobile percentage resolves against the shelf and the drag target covers the whole tile.
+
+---
+
+## 2026-12-19 — #242 round 4
+
+**Did** — Added five fixed showcase places across the API, home shelf and picker. Kept the public
+shelf compact, centered 64 px badges and removed the group link caption while keeping hover feedback.
+
+**Why** — The owner wanted to choose a precise destination even with earlier gaps and avoid enlarged badges.
+
+**Decisions** — Places are `showcase_achievements.position` 0..4 (`showcaseSlots` in `src/utils/showcase.ts` draws them;
+an out-of-range or repeated position falls into the next free place). POST takes an optional `position`, else the lowest
+free place; PUT takes `{ slots }` (five ids or nulls). The picker selects one place at a time (ring in `text-main`) and a pick
+lands there. A hidden game's achievement keeps its place: drawn empty, moved aside when another is dragged onto it, replaced
+when that place is filled. No `(user_id, position)` unique index: two tabs filling one place at once share it and the second
+is drawn in the next free place (a non-deferrable index would refuse PUT's swaps).
+
+**Open** — axe `label-content-name-mismatch` on the picker's disabled "In the showcase" tiles (`aria-label` "Title · En la
+vitrina"), older than this round; for #251.
+
+**Watch out** — Migration 055 was applied to pre and prod on 2026-12-19, ahead of the code. Running it again would
+collapse intentional gaps. The mock loads it automatically before seeding.
+
+---
+
+## 2026-12-19 — #242 round 3 (`feat/242-home-pins-showcase-groups`)
+
+**Did** — Reduced showcase badges, revealed controls on hover and focus, added picker replacements,
+restored the group list beside the selected group and remembered the Stats & Activity tab during navigation.
+
+**Why** — The owner saw pixelated badges and wanted quicker edits, the previous group layout and a way
+to return to the same section.
+
+**Decisions** — A full shelf has its own picker button. Only matched slots are replaced. Group creation
+selects and refreshes after initial games. Own and visitor tabs live separately in memory until reload
+(`useRememberedSection`, a module-level map: never storage). With a mouse the "Edit showcase" toggle is hidden
+(`pointer-fine:hidden`); touch screens keep it. The picker's taken places are toggles named "Replace «title»" in both states.
+
+**Watch out** — QA in the mock (Chromium 1600/2560/390/1280×800 touch, Firefox 1600): a replace kept its position
+after a reload; client navigation away and back kept Groups, a reload went to Overview. With two groups the list's
+"New group" tile stretches to fill the card's height (the old layout, rows sharing the height).
+
+Built by: Codex implemented; lead reviewed, relabelled the tray toggles and ran the QA.
+
+---
+
+## 2026-12-18 — Home and public profile, #242 round 2 (`feat/242-home-pins-showcase-groups`)
+
+**Did** — After trying the first version, the owner chose showcase C. `ShowcaseShelf` shares the selection,
+detail and skeleton across both pages. Only the owner can reveal the reorder and remove controls.
+Recently played keeps a screen-reader heading and gives the rows the space. Group covers auto-fill from
+7rem above phone widths. Opening or closing a pinned game scrolls back to the section.
+
+**Why** — The owner's four notes after trying round 1 on localhost: no "Recently played" title (rows a bit taller
+instead), showcase C rather than B, smaller group covers, and the page following a pinned game when it opens.
+
+**Decisions** — Both recent lists cover the same area, including accounts without RA; the title stays as an `sr-only`
+h2. The scroll margin accounts for the sticky tabs below lg, their larger touch targets and the header scrolling away
+on short screens. A removed showcase item moves the pick to the last slot (`useWhenChanged`), it does not jump back
+when the slot is refilled. `showcase.featured` is gone and `showcase.hint` is back to its pre-#242 text.
+
+**Watch out** — On a touch screen the grip in edit mode has a 44 px box that covers the badge's corner; it only shows
+while editing. QA (mock, Chromium 390/800×450/1280×800/1600/2560 and Firefox 1600): no new axe findings.
+
+Built by: Codex implemented; lead reviewed, fixed the shelf's setState in render and ran the QA.
+
+---
+
+## 2026-12-18 — Home: pinned games in one place, a featured showcase, groups as tabs (`feat/242-home-pins-showcase-groups`)
+
+**Did** — #242, from the canvas the owner approved (pins **B**, showcase **B**, groups **A v2**; `docs/designs.md`).
+Pinned games live only in Stats & Activity's Pinned tab: `MainViewContext` and `main-view-toggle/` are gone, the home's
+left column is always Recently played, and `MainPagePinnedGames` became the tab's card (the old `-section-games` and
+`-game-tile` folders deleted). The showcase's first item is featured (`showcase-tile/showcaseLayout.ts`: `SHOWCASE_GRID`,
+`showcaseSlot`; `ShowcaseTile featured`), on the home and the public profile alike. Groups are one card: `Tabs` with
+each group's %, `MainPageGroupsNew` (create), "View all groups"; the group's header is one link to its page (the
+edit pencil sits beside it, never inside), covers in 4/6/8/12 columns, "Add games" once as the last tile.
+Also the home's `sr-only` h1 (`T.mainPage.homeTitle`) and the daily chart without `aria-hidden` (the #251 axe findings).
+
+**Why** — The owner's request in #242: pinned games were in two places, the showcase was five equal tiles that broke at
+390 px, and the groups section was a feature plus a list that said the same thing twice.
+
+**Decisions** — Pinned panels mount hidden at idle, but the games card only mounts once the Pinned tab was opened
+(`seen` in `MainPageCharts`, `gamesReady`): each RA row reads `getGameProgression`, and the idle preload would have
+paid it on every home visit. "Featured" is position 0, no column. After Codex's review: the group tabs control a real
+`tabpanel`, the pencil and the showcase ✕ are `tap-target`, the group counts go through `toLocaleString(lang)`, and
+creating a group refreshes the list. QA moved two things: on a phone the group name wraps to two lines (it was cut to
+"Weekend pi…") and at `uhd` the covers are 12 columns (8 made RA's 96 px icons 272 px).
+
+**Open** — Creating the *first* group with initial games can show it empty until a reload: the feature mounts and reads
+the group before the games are added (it did before #242 too). axe still reports, outside this change: a `<main>`
+inside the layout's `<main>`, `label-content-name-mismatch` on the header's streak and settings and on Recently
+played's toggles, and on the public profile the `dl` of preferences and `text-psn` contrast.
+
+**Watch out** — An arbitrary `min-[…px]:` loses to `xl:` in Tailwind v4 (it sorts first): use `uhd:` for 2560.
+The Playwright MCP browser sent no mouse or keyboard events this session; QA ran from a script with
+`~/.dev-workflow/tools`' Playwright and `scripts/mock/playwright-art.mjs`.
+
+Built by: lead (Opus) spec, canvas, brief, review and QA; Codex implemented and did the first review; OpenCode explored.
+
+---
+
 ## 2026-12-18 — Mock accounts: short names, own passwords, platform pictures in any browser (`fix/249-mock-accounts`)
 
 **Did** — #249 follow-up. The personas lose the `mock_` prefix (`nuevo`, `ivanxmarine`, `vacio`, `fallos`, `amigo`); all use

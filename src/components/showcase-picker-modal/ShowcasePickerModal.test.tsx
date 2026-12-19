@@ -20,13 +20,14 @@ const choicesOf = (gameId: number, title: string) =>
     { key: `${gameId}2`, title: `${title} won too`, earnedAt: '2026-09-01T00:00:00Z' },
     { key: `${gameId}3`, title: `${title} locked`, earnedAt: null },
   ])
-const addMany = jest.fn()
+const fill = jest.fn()
+const tray = () => within(screen.getByRole('list', { name: en.showcase.slotsLabel })).getAllByRole('button')
 const row = (name: RegExp) => within(screen.getByRole('list', { name: en.showcase.gamesLabel })).getByRole('button', { name })
 const setup = (inShowcase = 0) =>
   (useOwnShowcase as jest.Mock).mockReturnValue({
-    items: Array.from({ length: inShowcase }, (_, i) => ({ id: i + 1, source: 'ra', gameId: 90 + i, achievementKey: `k${i}`, title: `Held ${i}`, badge: null })),
+    slots: Array.from({ length: 5 }, (_, i) => i >= inShowcase ? null : ({ position: i, id: i + 1, source: 'ra', gameId: 90 + i, achievementKey: `k${i}`, title: `Held ${i}`, badge: null })),
     has: () => false,
-    addMany,
+    fill,
   })
 
 beforeEach(() => {
@@ -59,28 +60,31 @@ test('the selection spans games: back to the list, the game says how many; add t
   fireEvent.click(screen.getByRole('button', { name: 'Metroid won' }))
   fireEvent.click(screen.getByRole('button', { name: en.showcase.back }))
 
+  fireEvent.click(tray()[4])
   expect(row(/Metroid/)).toHaveTextContent(en.showcase.selected.replace('{n}', '1'))
   fireEvent.click(row(/Zelda/))
   fireEvent.click(screen.getByRole('button', { name: 'Zelda won too' }))
   expect(screen.getByRole('status')).toHaveTextContent(en.showcase.selected.replace('{n}', '2'))
 
   fireEvent.click(screen.getByRole('button', { name: en.showcase.addSelected }))
-  expect(addMany).toHaveBeenCalledWith([
-    expect.objectContaining({ gameId: 2, achievementKey: '21' }),
-    expect.objectContaining({ gameId: 1, achievementKey: '12' }),
+  expect(fill).toHaveBeenCalledWith([
+    { slot: 0, entry: expect.objectContaining({ gameId: 2, achievementKey: '21' }) },
+    { slot: 4, entry: expect.objectContaining({ gameId: 1, achievementKey: '12' }) },
   ])
 })
 
-test('never more than fits: with 4 in the showcase, one can be selected and the rest wait', () => {
+test('a second pick replaces the draft in the same slot and can be unpicked', () => {
   setup(4)
   render(<ShowcasePickerModal isOpen onClose={jest.fn()} />)
   fireEvent.click(row(/Zelda/))
   fireEvent.click(screen.getByRole('button', { name: 'Zelda won' }))
-  expect(screen.getByRole('button', { name: 'Zelda won too' })).toBeDisabled()
+  const other = screen.getByRole('button', { name: 'Zelda won too' })
+  fireEvent.click(other)
+  expect(screen.getByRole('button', { name: 'Zelda won' })).toHaveAttribute('aria-pressed', 'false')
   expect(screen.getByRole('status')).toHaveTextContent(en.showcase.noSlots)
-  // Unselecting frees the place again.
-  fireEvent.click(screen.getByRole('button', { name: 'Zelda won' }))
-  expect(screen.getByRole('button', { name: 'Zelda won too' })).toBeEnabled()
+  expect(tray()[4]).toHaveAccessibleName(en.showcase.replaceThis.replace('{title}', 'Zelda won too'))
+  fireEvent.click(other)
+  expect(screen.getByRole('button', { name: en.showcase.addSelected })).toBeDisabled()
 })
 
 test('each achievement says what it asks for (shown on hover), but a hidden one not earned gives nothing away', () => {
@@ -133,20 +137,18 @@ test('the platform chips filter the games, and only show when there is more than
   expect(within(screen.getByRole('list', { name: en.showcase.gamesLabel })).getAllByRole('button')).toHaveLength(2)
 })
 
-test('the footer draws the places: what the showcase holds is taken, a pick fills a place and can be taken out', () => {
+test('opening resets the draft and selects the requested slot or the first free one', () => {
   setup(2)
-  render(<ShowcasePickerModal isOpen onClose={jest.fn()} />)
-  const slots = screen.getByRole('list', { name: en.showcase.slotsLabel })
-  expect(within(slots).getAllByRole('img')).toHaveLength(2)
-  expect(within(slots).getByRole('img', { name: `Held 0 · ${en.showcase.inShowcase}` })).toBeInTheDocument()
-  expect(within(slots).getAllByRole('button', { name: en.showcase.addSlot })).toHaveLength(3)
-
+  const onClose = jest.fn()
+  const { rerender } = render(<ShowcasePickerModal isOpen initialSlot={4} onClose={onClose} />)
+  expect(tray()[4]).toHaveAttribute('aria-pressed', 'true')
   fireEvent.click(row(/Zelda/))
   fireEvent.click(screen.getByRole('button', { name: 'Zelda won' }))
-  expect(within(slots).getAllByRole('button', { name: en.showcase.addSlot })).toHaveLength(2)
-  fireEvent.click(within(slots).getByRole('button', { name: en.showcase.removePick.replace('{title}', 'Zelda won') }))
-  expect(screen.getByRole('button', { name: 'Zelda won' })).toHaveAttribute('aria-pressed', 'false')
-  expect(within(slots).getAllByRole('button', { name: en.showcase.addSlot })).toHaveLength(3)
+  expect(screen.getByRole('status')).toHaveTextContent(en.showcase.slotsLeft.replace('{n}', '2'))
+  rerender(<ShowcasePickerModal isOpen={false} onClose={onClose} />)
+  rerender(<ShowcasePickerModal isOpen onClose={onClose} />)
+  expect(tray()[2]).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: en.showcase.addSelected })).toBeDisabled()
 })
 
 test('an empty place goes back to the games', () => {
@@ -173,4 +175,16 @@ test('opening a game moves the focus to its title, and back returns it to the ga
   expect(screen.getByRole('heading', { name: /Metroid/ })).toHaveFocus()
   fireEvent.click(screen.getByRole('button', { name: en.showcase.back }))
   expect(row(/Metroid/)).toHaveFocus()
+})
+
+test('a full tray starts at zero and replaces only the selected place', () => {
+  setup(5)
+  render(<ShowcasePickerModal isOpen onClose={jest.fn()} />)
+  expect(tray()[0]).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(row(/Zelda/))
+  fireEvent.click(tray()[3])
+  fireEvent.click(screen.getByRole('button', { name: 'Zelda won' }))
+  expect(tray().filter((button) => button.getAttribute('aria-pressed') === 'true')).toEqual([tray()[3]])
+  fireEvent.click(screen.getByRole('button', { name: en.showcase.saveChanges }))
+  expect(fill).toHaveBeenCalledWith([{ slot: 3, entry: expect.objectContaining({ achievementKey: '11' }) }])
 })

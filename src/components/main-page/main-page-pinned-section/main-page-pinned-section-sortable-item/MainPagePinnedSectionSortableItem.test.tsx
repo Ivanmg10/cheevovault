@@ -23,5 +23,5 @@ test('hands the tile a grip named after what it moves; the tile stays clickable'
   )
   expect(screen.getByRole('listitem')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'tile' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: `${en.cards.dragToReorder}: Back in Time` })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: `${en.cards.dragToReorder}: Back in Time` })).toHaveAttribute('tabindex', '0')
 })

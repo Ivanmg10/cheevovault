@@ -112,9 +112,11 @@ describe('creating', () => {
 
   test('the games picked are added to it', async () => {
     ;(globalThis as { __games?: unknown[] }).__games = [{ id: 1 }, { id: 2 }]
-    render(<MainPageGroups {...props} />)
+    const onCreated = jest.fn()
+    render(<MainPageGroups {...props} onCreated={onCreated} />)
     await open()
-    await waitFor(() => expect(addGamesToGroup).toHaveBeenCalledWith(99, [{ id: 1 }, { id: 2 }]))
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith(99))
+    expect(addGamesToGroup).toHaveBeenCalledWith(99, [{ id: 1 }, { id: 2 }])
     expect(notify.success).toHaveBeenCalledWith(en.toast.groupCreated)
   })
 

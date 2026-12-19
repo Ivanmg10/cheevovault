@@ -10,7 +10,6 @@ import Kicker from '@/components/ui/Kicker'
 import MainPageProfileFoldSkeleton from '../../main-page-profile-fold/main-page-profile-fold-skeleton/MainPageProfileFoldSkeleton'
 
 const ROWS = 6
-const PINS = 4
 const STATS = 6
 const SECTIONS = 7
 const NO_ACHIEVEMENTS: never[] = []
@@ -23,7 +22,7 @@ const NO_ACHIEVEMENTS: never[] = []
  * charts are the real ones in their loading state: a skeleton of its own here
  * would show first, and then be swapped for theirs.
  */
-export default function MainPageSkeletonBody({ cover, pinned, label }: { cover: boolean; pinned: boolean; label: string }) {
+export default function MainPageSkeletonBody({ cover, label }: { cover: boolean; label: string }) {
   const { T } = useLanguage()
 
   return (
@@ -46,20 +45,11 @@ export default function MainPageSkeletonBody({ cover, pinned, label }: { cover: 
 
         <div className="home-fit-main flex flex-col min-h-0 min-w-0 lg:col-start-1 lg:row-start-1">
           <div className="m-3 bg-bg-card rounded-tile p-4 flex flex-col flex-1 min-h-0 gap-2">
-            <Skeleton className="h-[1.875rem] sm:h-[2.125rem] w-48 max-w-full shrink-0" />
-            {pinned ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {Array.from({ length: PINS }, (_, i) => (
-                  <GameRowSkeleton key={i} />
-                ))}
-              </div>
-            ) : (
-              <div className="home-fit-scroll flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
-                {Array.from({ length: ROWS }, (_, i) => (
-                  <GameRowSkeleton key={i} className="flex-1 min-h-[116px] lg:min-h-0" />
-                ))}
-              </div>
-            )}
+            <div className="home-fit-scroll flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
+              {Array.from({ length: ROWS }, (_, i) => (
+                <GameRowSkeleton key={i} className="flex-1 min-h-[116px] lg:min-h-0" />
+              ))}
+            </div>
           </div>
         </div>
       </div>

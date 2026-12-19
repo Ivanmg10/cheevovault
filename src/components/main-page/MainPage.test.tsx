@@ -3,11 +3,6 @@ jest.mock('@/components/main-page/main-page-profile/MainPageProfile', () => ({
   default: () => <div data-testid="profile">Profile</div>,
 }))
 
-jest.mock('@/components/main-page/main-page-pinned-games/MainPagePinnedGames', () => ({
-  __esModule: true,
-  default: () => <div data-testid="pinned-games">PinnedGames</div>,
-}))
-
 jest.mock('@/components/connect-accounts/ConnectAccounts', () => ({
   __esModule: true,
   default: () => <div data-testid="connect">NoRa</div>,
@@ -30,7 +25,7 @@ jest.mock('@/components/main-page/main-page-charts/MainPageCharts', () => ({
 
 jest.mock('@/components/recently-played-feed/RecentlyPlayedFeed', () => ({
   __esModule: true,
-  default: () => null,
+  default: () => <div data-testid="recent" />,
 }))
 
 jest.mock('@/components/main-page/main-page-profile-fold/MainPageProfileFold', () => ({
@@ -38,11 +33,6 @@ jest.mock('@/components/main-page/main-page-profile-fold/MainPageProfileFold', (
   default: ({ open, onToggle, controls }: { open: boolean; onToggle: () => void; controls: string }) => (
     <button type="button" aria-expanded={open} aria-controls={controls} onClick={onToggle}>fold</button>
   ),
-}))
-
-jest.mock('@/context/MainViewContext', () => ({
-  useMainView: () => ({ view: 'pinned' }),
-  MainViewProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
 jest.mock('@/hooks/useSessionRecovery', () => ({ useSessionRecovery: jest.fn() }))
@@ -74,13 +64,14 @@ test('holds the skeleton during recovery when the browser lost the session', () 
   session.mockRestore()
 })
 
-test('renders the pinned games section when view is "pinned"', () => {
+test('renders the home heading and recent games', () => {
   ;(useSession as jest.Mock).mockReturnValue({
     status: 'authenticated',
     data: { user: { raUser: { User: 'Ivan' }, rausername: 'Ivan', raLinked: true } },
   })
   render(<MainPage />)
-  expect(screen.getByTestId('pinned-games')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toHaveClass('sr-only')
+  expect(screen.getByTestId('recent')).toBeInTheDocument()
 })
 
 test('shows the page skeleton, not a full-screen loader, while the session loads', () => {

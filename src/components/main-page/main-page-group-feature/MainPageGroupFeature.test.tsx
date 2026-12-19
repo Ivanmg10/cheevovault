@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import MainPageGroupFeature from './MainPageGroupFeature'
+import MainPageGroupFeature, { GRID } from './MainPageGroupFeature'
 import { en } from '@/translations/en'
 import { useGroupDetail } from '@/hooks/useGroupDetail'
 import { useSteamGamesData } from '@/context/SteamGamesDataContext'
@@ -40,10 +40,13 @@ beforeEach(() => {
 
 test('names the group with its stored progress until its games are read, and links to it', () => {
   ;(useGroupDetail as jest.Mock).mockReturnValue({ group: null, isLoading: true, error: false })
-  render(<MainPageGroupFeature group={group()} />)
+  render(<MainPageGroupFeature group={group({ id: 1 })} />)
   expect(screen.getByRole('heading', { name: 'Pokémon' })).toBeInTheDocument()
   expect(screen.getByRole('img', { name: '20%' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: new RegExp(en.cards.viewGroup) })).toHaveAttribute('href', '/groups/4')
+  const hero = screen.getByRole('link', { name: new RegExp(group().title) })
+  expect(hero).toHaveAttribute('href', '/groups/1')
+  expect(hero).toContainElement(screen.getByRole('heading', { name: 'Pokémon' }))
+  expect(hero).not.toHaveTextContent('Open group')
 })
 
 test('reads progress like the group page: a Steam game from the live library', () => {
@@ -62,10 +65,10 @@ test('points to the game closest to done', () => {
   expect(screen.getByRole('link', { name: /1 left in Kirby/ })).toHaveAttribute('href', '/gameInfo/102')
 })
 
-test('a big group: its first eleven games as covers, each linking to its page, and a tile with the rest', () => {
-  detail(Array.from({ length: 14 }, (_, i) => item(i)))
+test('a big group: its first fourteen games as covers, each linking to its page, and a tile with the rest', () => {
+  detail(Array.from({ length: 17 }, (_, i) => item(i)))
   render(<MainPageGroupFeature group={group()} />)
-  expect(screen.getAllByRole('link', { name: /^Game \d/ })).toHaveLength(11)
+  expect(screen.getAllByRole('link', { name: /^Game \d/ })).toHaveLength(14)
   expect(screen.getByRole('link', { name: /^Game 0/ })).toHaveAttribute('href', '/gameInfo/100')
   expect(screen.getByRole('link', { name: '+3 more' })).toHaveAttribute('href', '/groups/4')
 })
@@ -106,7 +109,9 @@ test('the group can be edited from here, and saving says so', async () => {
   detail([item(1)])
   const onEdit = jest.fn().mockResolvedValue({})
   render(<MainPageGroupFeature group={group()} onEdit={onEdit} />)
-  fireEvent.click(screen.getByRole('button', { name: en.groups.editGroup }))
+  const edit = screen.getByRole('button', { name: en.groups.editGroup })
+  expect(edit.closest('a')).toBeNull()
+  fireEvent.click(edit)
   fireEvent.click(await screen.findByTestId('edit-modal'))
   await waitFor(() => expect(onEdit).toHaveBeenCalledWith({ title: 'Renamed', description: undefined, icon: undefined, is_public: true }))
   await waitFor(() => expect(notify.success).toHaveBeenCalledWith(en.toast.groupSaved))
@@ -116,4 +121,17 @@ test('no edit button without a way to save', () => {
   detail([item(1)])
   render(<MainPageGroupFeature group={group()} />)
   expect(screen.queryByRole('button', { name: en.groups.editGroup })).not.toBeInTheDocument()
+})
+
+test('the last cover slot opens add games', async () => {
+  detail([item(1)])
+  render(<MainPageGroupFeature group={group()} />)
+  const button = screen.getByRole('button', { name: en.groups.addGames })
+  expect(button.closest('li')).toBe(button.closest('ul')?.lastElementChild)
+  fireEvent.click(button)
+  expect(await screen.findByTestId('add-modal')).toHaveTextContent('Pokémon')
+})
+
+test('fits as many seven-rem covers as possible above phone widths', () => {
+  expect(GRID).toBe('grid gap-3 grid-cols-4 sm:grid-cols-[repeat(auto-fill,minmax(7rem,1fr))]')
 })

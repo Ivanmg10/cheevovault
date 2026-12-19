@@ -6,7 +6,7 @@ import { dataOwner, requireSession } from '@/lib/apiAuth'
 import { canUseXbox, sourceAllowed } from '@/utils/xboxAccess'
 import { parseShowcaseEntry, SHOWCASE_MAX } from '@/utils/showcase'
 
-const COLUMNS = `id, source, game_id AS "gameId", achievement_key AS "achievementKey", game_title AS "gameTitle",
+const COLUMNS = `id, position, source, game_id AS "gameId", achievement_key AS "achievementKey", game_title AS "gameTitle",
   title, description, badge, earned_at AS "earnedAt"`
 
 /** The achievement showcase, in its order: the user's own, or, with `?user=`, that public profile's (see dataOwner). */
@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
 }
 
 /**
- * Adds an earned achievement at the end, while there are fewer than five.
+ * Adds an earned achievement in the requested or first free place, while there are fewer than five.
  * Adding one already there is fine; a full showcase answers 409 `showcase-full`.
  */
 export async function POST(req: NextRequest) {
@@ -37,20 +37,29 @@ export async function POST(req: NextRequest) {
     const auth = await requireSession()
     if (!auth.ok) return auth.response
 
-    const entry = parseShowcaseEntry(await req.json().catch(() => null))
-    if (!entry) return NextResponse.json({ error: 'invalid' }, { status: 400 })
+    const body = await req.json().catch(() => null)
+    const entry = parseShowcaseEntry(body)
+    const position = body?.position
+    if (!entry || (position !== undefined && (!Number.isInteger(position) || position < 0 || position >= SHOWCASE_MAX))) {
+      return NextResponse.json({ error: 'invalid' }, { status: 400 })
+    }
     if (!sourceAllowed(entry.source, auth.user.admin)) return NextResponse.json({ error: 'forbidden' }, { status: 403 })
 
     // ponytail: two adds racing past the count can make six; harmless, and the next add says full.
+    // ponytail: two tabs filling one place can share a position; showcaseSlots draws the second in the next free place.
+    // A (user_id, position) unique index would need to be deferrable for the swaps PUT makes.
     const inserted = await pool.query(
       `INSERT INTO showcase_achievements
          (user_id, source, game_id, achievement_key, game_title, title, description, badge, earned_at, position)
-       SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE(MAX(position) + 1, 0)
+       SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE($10::int, (
+         SELECT MIN(g) FROM generate_series(0, ${SHOWCASE_MAX - 1}) g
+         WHERE NOT EXISTS (SELECT 1 FROM showcase_achievements x WHERE x.user_id = $1 AND x.position = g)
+       ), 0)
        FROM showcase_achievements WHERE user_id = $1
        HAVING COUNT(*) < ${SHOWCASE_MAX}
        ON CONFLICT (user_id, source, game_id, achievement_key) DO NOTHING
        RETURNING ${COLUMNS}`,
-      [auth.id, entry.source, entry.gameId, entry.achievementKey, entry.gameTitle, entry.title, entry.description, entry.badge, entry.earnedAt],
+      [auth.id, entry.source, entry.gameId, entry.achievementKey, entry.gameTitle, entry.title, entry.description, entry.badge, entry.earnedAt, position ?? null],
     )
     if (inserted.rows[0]) return NextResponse.json(inserted.rows[0])
 
@@ -83,28 +92,28 @@ export async function DELETE(req: NextRequest) {
   }
 }
 
-/** Puts the showcase in the order given, as row ids. Ids that are not the user's are ignored. */
+/** Sets each owned row to its zero-based slot. Nulls leave gaps and foreign ids are ignored. */
 export async function PUT(req: NextRequest) {
   try {
     const auth = await requireSession()
     if (!auth.ok) return auth.response
 
-    const order = (await req.json().catch(() => null))?.order
+    const slots = (await req.json().catch(() => null))?.slots
+    const ids = Array.isArray(slots) ? slots.filter((id) => id !== null) : []
     if (
-      !Array.isArray(order) ||
-      order.length === 0 ||
-      order.length > SHOWCASE_MAX * 2 ||
-      !order.every((id) => Number.isInteger(id) && id > 0) ||
-      new Set(order).size !== order.length
+      slots?.length !== SHOWCASE_MAX ||
+      !ids.length ||
+      !ids.every((id) => Number.isInteger(id) && id > 0) ||
+      new Set(ids).size !== ids.length
     ) {
       return NextResponse.json({ error: 'invalid' }, { status: 400 })
     }
 
     await pool.query(
-      `UPDATE showcase_achievements s SET position = o.pos
+      `UPDATE showcase_achievements s SET position = o.pos - 1
        FROM unnest($2::int[]) WITH ORDINALITY AS o(id, pos)
        WHERE s.id = o.id AND s.user_id = $1`,
-      [auth.id, order],
+      [auth.id, slots],
     )
     return NextResponse.json({ ok: true })
   } catch (err) {

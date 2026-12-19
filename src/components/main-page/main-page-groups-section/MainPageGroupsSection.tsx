@@ -8,16 +8,17 @@ import MainPageGroups from '@/components/main-page/main-page-charts/MainPageGrou
 import MainPageGroupFeature from '@/components/main-page/main-page-group-feature/MainPageGroupFeature'
 import MainPageGroupsSectionSkeleton from './main-page-groups-section-skeleton/MainPageGroupsSectionSkeleton'
 
-/**
- * The Groups section: one group shown in full on the left, its games as a
- * list, and every group on the right to switch which one that is (and to
- * create one; deleting is on the group's page). The groups are asked for once, here. It opens on the first group, in the user's order.
- */
+/** One shared read for the selected group on the left and the list on the right. */
 export default function MainPageGroupsSection() {
   const { groups, isLoading, error, createGroup, updateGroup, fetchGroups } = useGroups()
   const [picked, setPicked] = useState<number | null>(null)
   // The pick only counts while that group still exists (it may have just been deleted).
   const featured = groups.find((g) => g.id === picked) ?? groups[0] ?? null
+
+  function handleCreated(id: number) {
+    setPicked(id)
+    fetchGroups()
+  }
 
   if (isLoading) return <MainPageGroupsSectionSkeleton />
 
@@ -40,7 +41,7 @@ export default function MainPageGroupsSection() {
         </ChartCard>
       )}
       <ChartCard className={featured ? '' : 'xl:col-span-3'}>
-        <MainPageGroups groups={groups} isLoading={isLoading} createGroup={createGroup} selectedId={featured?.id ?? null} onSelect={setPicked} />
+        <MainPageGroups groups={groups} isLoading={isLoading} createGroup={createGroup} selectedId={featured?.id ?? null} onSelect={setPicked} onCreated={handleCreated} />
       </ChartCard>
     </div>
   )

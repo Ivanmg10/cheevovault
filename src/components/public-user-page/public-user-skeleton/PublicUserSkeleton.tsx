@@ -31,9 +31,8 @@ export default function PublicUserSkeleton() {
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-4">
           <div className="bg-bg-card rounded-tile p-4 flex flex-col gap-2 min-h-[26rem] lg:min-h-[692px]">
-            <Skeleton className="h-8 w-48" />
             {[0, 1, 2, 3, 4, 5].map((i) => (
-              <GameRowSkeleton key={i} />
+              <GameRowSkeleton key={i} className="flex-1" />
             ))}
           </div>
           <MainPageProfileSkeleton label="" />

@@ -160,18 +160,27 @@ Two different things; do not mix them up again.
   show off. Its own table, `showcase_achievements` (`migrations/039`), one shape for every
   platform (`achievement_key`: RA id, Steam apiname, PSN trophy id, Xbox id; text and
   badge copied in). `/api/showcase` (GET own or `?user=`, POST adds while < 5 and answers
-  `409 showcase-full`, DELETE `?id=`, PUT order). Earned is the client's word plus a
+  `409 showcase-full`, DELETE `?id=`, PUT five row ids or nulls in `slots`). Earned is the client's word plus a
   required `earnedAt` (`parseShowcaseEntry`). **It is what others see**: the public
   profile (`PublicUserAchievementShowcase`), Following cards and the home's friend cards
   (overview → `showcase`).
 - **Achievements to get** ("Logros por conseguir", the old "Logros fijados"): the user's
   own goals, `pinned_achievements`, `/api/favorites`. **Private**: GET ignores `?user=`,
   and nothing shows them to anyone else. Do not add a place that does.
+- **The showcase is a shelf** with five fixed places (0 to 4, migration 055). Removing an item leaves a gap.
+  Dragging moves the gaps too. Home and public profiles centre production's tiles in a wrapping row. Each tile
+  shows a 64 px badge, two lines reserved for the name, a game link to that profile's progress and the earned date.
+  There is no selection or separate detail line. On the user's own home, hover or keyboard focus reveals the grip
+  and remove cross. They stay visible on the dragged tile, and "Edit showcase" reveals all controls on touch.
+  The public profile shows only occupied places in order without editing controls.
 - Managed in the Pinned section (showcase block on top, `MainPagePinnedSectionShowcase`).
-  Its "+" opens `ShowcasePickerModal`: the user's games with something earned
+  Its "+" (or the picker button when full) opens `ShowcasePickerModal`: the user's games with something earned
   (`useProfileLibrary`, those with an unlock this year first), then a game's achievements
   (`useShowcaseGameChoices`, through the routes its game page uses; earned first, the rest
-  greyed, hidden unearned ones concealed), with a way back; the selection spans games and
-  goes in at once (`addMany`), never more than fits. Also added from any earned
-  achievement through `ShowcaseToggleButton` in `AchievementModal` (RA) and
+  greyed, hidden unearned ones concealed), with a way back. The tray selects one place, initially the
+  clicked place, the first gap or the first place on a full shelf. Picks stay in their chosen places
+  across games. Picking the same achievement again clears it. Saving through `useShowcase.fill`
+  deletes each replaced row before posting its replacement with that position. A partial failure
+  triggers a fresh read. Adding without a position uses the first gap, as when adding through
+  `ShowcaseToggleButton` in `AchievementModal` (RA) and
   `AchievementDetailModal` (Steam, PSN, Xbox). One shared state: `ShowcaseProvider`.

@@ -4,64 +4,75 @@ import type { ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { IconTrophy, IconX } from '@tabler/icons-react'
-import { useLanguage } from '@/context/LanguageContext'
-import { gameHref, PLATFORM_NAME } from '@/utils/gameRef'
 import type { ShowcaseItem } from '@/utils/showcase'
+import { useLanguage } from '@/context/LanguageContext'
 import { formatDate } from '@/utils/dates'
+import { gameHref, PLATFORM_NAME } from '@/utils/gameRef'
 import PlatformLogo from '@/components/platform-logo/PlatformLogo'
+import { GROW } from './showcaseLayout'
 
-/**
- * One achievement of a showcase: its badge large, its name, its game (which it
- * opens) and when it was earned. On the user's own showcase it brings a
- * button to take it out and the grip to move it (`handle`); on someone's
- * profile, `subject` makes the game link open their progress.
- */
 export default function ShowcaseTile({
   item,
   subject,
-  onRemove,
   handle,
+  showControls,
+  onRemove,
 }: {
   item: ShowcaseItem
   subject?: string | null
-  onRemove?: () => void
+  showControls?: boolean
   handle?: ReactNode
+  onRemove?: () => void
 }) {
   const { T, lang } = useLanguage()
-  const date = formatDate(item.earnedAt, lang)
+
+  const controls = showControls ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:pointer-events-none pointer-coarse:group-focus-within:pointer-events-auto'
 
   return (
-    <article className="relative h-full bg-bg-main rounded-tile p-3 flex flex-col items-center gap-2 text-center ring-1 ring-ink/5">
-      {handle && <span className="absolute left-1.5 top-1.5">{handle}</span>}
-      {onRemove && (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={`${T.showcase.remove}: ${item.title}`}
-          className="absolute right-1.5 top-1.5 p-1 rounded-box-md text-text-secondary hover:text-text-main hover:bg-ink/10 transition-colors focus-ring"
-        >
-          <IconX size={14} aria-hidden="true" />
-        </button>
-      )}
-      {item.badge ? (
-        <Image src={item.badge} alt="" width={64} height={64} className="w-16 h-16 rounded-tile object-cover shadow-lg shadow-black/30" unoptimized />
-      ) : (
-        <span aria-hidden="true" className="w-16 h-16 rounded-tile bg-ink/10 flex items-center justify-center text-text-secondary">
-          <IconTrophy size={26} />
+    <div className="group relative h-full w-full">
+      <article className={`relative h-full w-full bg-bg-main rounded-tile p-3 flex flex-col items-center gap-2 text-center ring-1 ring-ink/5 ${GROW}`}>
+        {item.badge ? (
+          <Image
+            src={item.badge} alt="" width={64} height={64} unoptimized
+            className={`mt-1 w-16 h-16 shrink-0 rounded-tile object-cover shadow-lg shadow-black/30 ${item.source === 'ra' ? '[image-rendering:pixelated]' : ''}`}
+          />
+        ) : (
+          <span aria-hidden="true" className="mt-1 w-16 h-16 shrink-0 rounded-tile bg-ink/10 flex items-center justify-center text-text-secondary">
+            <IconTrophy size={26} aria-hidden="true" />
+          </span>
+        )}
+        <span className="text-sm font-bold leading-tight line-clamp-2 min-h-[2.5em] [overflow-wrap:anywhere]">
+          {item.title}
         </span>
+        <footer className="mt-auto w-full pt-2 shadow-hairline-t flex flex-col items-center gap-0.5 min-w-0">
+          <Link
+            href={gameHref(item.source, item.gameId, subject)}
+            className="flex items-center gap-1 max-w-full text-xs leading-none text-text-secondary hover:text-text-main hover:underline rounded focus-ring"
+          >
+            <PlatformLogo source={item.source} size={10} label={PLATFORM_NAME[item.source]} />
+            <span className="truncate">{item.gameTitle}</span>
+          </Link>
+          <span className="text-[11px] leading-none text-text-secondary tabular-nums">{formatDate(item.earnedAt, lang)}</span>
+        </footer>
+        {item.description && <span className="sr-only">{item.description}</span>}
+      </article>
+      {handle && (
+        <div className={`absolute left-1.5 top-1.5 flex rounded-box-md bg-bg-card/90 [&>button]:p-1 any-pointer-coarse:[&>button]:p-3.5 transition-opacity ${controls}`}>
+          {handle}
+        </div>
       )}
-      <span className="flex flex-col gap-0.5 min-w-0 w-full">
-        <span className="text-sm font-semibold leading-tight line-clamp-2">{item.title}</span>
-        <Link
-          href={gameHref(item.source, item.gameId, subject)}
-          className="flex items-center justify-center gap-1 text-[11px] text-text-secondary hover:text-text-main hover:underline min-w-0 rounded focus-ring"
-        >
-          <PlatformLogo source={item.source} size={10} label={PLATFORM_NAME[item.source]} />
-          <span className="truncate">{item.gameTitle}</span>
-        </Link>
-        <span className="text-[10px] text-text-secondary tabular-nums">{date}</span>
-      </span>
-      {item.description && <span className="sr-only">{item.description}</span>}
-    </article>
+      {onRemove && (
+        <div className={`absolute right-1.5 top-1.5 flex transition-opacity ${controls}`}>
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`${T.showcase.remove}: ${item.title}`}
+            className="relative tap-target p-1 rounded-box-md bg-bg-card/90 text-text-secondary hover:text-text-main transition-colors focus-ring"
+          >
+            <IconX size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
   )
 }

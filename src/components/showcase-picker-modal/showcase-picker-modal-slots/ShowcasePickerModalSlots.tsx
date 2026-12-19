@@ -1,12 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { IconPlus, IconTrophy, IconX } from '@tabler/icons-react'
+import { IconPlus, IconTrophy } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
-import { SHOWCASE_MAX, showcaseKey, type ShowcaseEntry } from '@/utils/showcase'
-import DropSlot from '@/components/ui/DropSlot'
-
-const SLOT = 'size-12'
+import type { ShowcaseEntry, ShowcaseItem } from '@/utils/showcase'
 
 function Badge({ entry }: { entry: Pick<ShowcaseEntry, 'badge'> }) {
   return entry.badge ? (
@@ -18,58 +15,44 @@ function Badge({ entry }: { entry: Pick<ShowcaseEntry, 'badge'> }) {
   )
 }
 
-/**
- * The showcase's places, drawn: what it already holds shows as taken, each achievement picked fills the next
- * place and can be taken out, and the places left are empty (the way back to the games, to pick more).
- */
 export default function ShowcasePickerModalSlots({
-  taken,
-  picked,
-  onRemove,
-  onBrowse,
+  cells,
+  draft,
+  active,
+  onSelect,
 }: {
-  /** What the showcase holds already. */
-  taken: ShowcaseEntry[]
-  picked: ShowcaseEntry[]
-  onRemove: (entry: ShowcaseEntry) => void
-  /** An empty place was clicked: back to the games. */
-  onBrowse: () => void
+  cells: (ShowcaseItem | null)[]
+  draft: (ShowcaseEntry | null)[]
+  active: number
+  onSelect: (slot: number) => void
 }) {
   const { T } = useLanguage()
-  const empty = Math.max(0, SHOWCASE_MAX - taken.length - picked.length)
 
   return (
-    <ul aria-label={T.showcase.slotsLabel} className="flex items-center gap-2 mr-auto">
-      {taken.slice(0, SHOWCASE_MAX).map((entry) => (
-        <li key={showcaseKey(entry)} className={`${SLOT} relative opacity-60`}>
-          <span role="img" aria-label={`${entry.title} · ${T.showcase.inShowcase}`} title={`${entry.title} · ${T.showcase.inShowcase}`} className="block size-full ring-1 ring-ink/15 rounded-tile">
-            <Badge entry={entry} />
-          </span>
-        </li>
-      ))}
-      {picked.map((entry) => (
-        <li key={showcaseKey(entry)} className={`${SLOT} relative`}>
-          <button
-            type="button"
-            onClick={() => onRemove(entry)}
-            aria-label={T.showcase.removePick.replace('{title}', entry.title)}
-            title={entry.title}
-            className="group block size-full rounded-tile ring-2 ring-accent focus-ring"
-          >
-            <Badge entry={entry} />
-            <span aria-hidden="true" className="absolute inset-0 rounded-tile bg-bg-main/70 flex items-center justify-center text-text-main opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
-              <IconX size={16} />
-            </span>
-          </button>
-        </li>
-      ))}
-      {Array.from({ length: empty }, (_, i) => (
-        <li key={`empty-${i}`} className={SLOT}>
-          <DropSlot label={T.showcase.addSlot} onClick={onBrowse}>
-            <IconPlus size={16} aria-hidden="true" />
-          </DropSlot>
-        </li>
-      ))}
+    <ul aria-label={T.showcase.slotsLabel} className="flex flex-wrap items-center gap-2 mr-auto">
+      {cells.map((item, slot) => {
+        const entry = draft[slot] ?? item
+        const title = entry ? T.showcase.replaceThis.replace('{title}', entry.title) : T.showcase.addSlot
+        const ring = active === slot
+          ? 'ring-2 ring-text-main ring-offset-2 ring-offset-bg-header'
+          : draft[slot] ? 'ring-2 ring-accent' : item ? 'ring-1 ring-ink/15' : ''
+        return (
+          <li key={slot}>
+            <button
+              type="button"
+              aria-pressed={slot === active}
+              title={title}
+              aria-label={title}
+              onClick={() => onSelect(slot)}
+              className={`flex size-12 items-center justify-center rounded-tile focus-ring ${ring} ${entry ? '' : 'border-2 border-dashed border-ink/20'}`}
+            >
+              {entry ? (
+                <span className={`size-full ${draft[slot] ? '' : 'opacity-60'}`}><Badge entry={entry} /></span>
+              ) : <IconPlus size={16} aria-hidden="true" />}
+            </button>
+          </li>
+        )
+      })}
     </ul>
   )
 }

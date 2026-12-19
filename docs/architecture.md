@@ -141,7 +141,7 @@ Scores are worked out ahead of time, not when a page asks (plan and formula:
 
 - **Contexts** (`src/context/`): library data per platform (`GamesDataContext`,
   `SteamGamesDataContext`, `PsnGamesDataContext`, `XboxGamesDataContext`), recent achievements,
-  pinned/hidden games, theme, language, which platform/view is shown, and
+  pinned/hidden games, theme, language, which platform is shown, and
   `SubjectContext` (whose profile is being looked at).
 - **What a page asks for** (#101): each data context loads on its first reader (`request()`;
   `{ passive: true }` reads `isLinked` without loading), so a route pays only for what it shows. At

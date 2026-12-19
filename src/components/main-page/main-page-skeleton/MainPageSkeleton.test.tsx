@@ -1,13 +1,5 @@
 import { render, screen } from '@testing-library/react'
 import MainPageSkeleton from './MainPageSkeleton'
-import { useOptionalMainView } from '@/context/MainViewContext'
-
-jest.mock('@/context/MainViewContext', () => ({ useOptionalMainView: jest.fn() }))
-
-const setView = (view: string | null) => (useOptionalMainView as jest.Mock).mockReturnValue(view ? { view } : null)
-
-beforeEach(() => setView('recent'))
-
 test('announces loading once and hides the shapes', () => {
   const { container } = render(<MainPageSkeleton />)
   expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Loading your achievements')
@@ -30,13 +22,9 @@ test('draws both layouts, each in its own box, for the CSS to show one before Re
   expect(cover.querySelector('.home-fit-side [role="status"]')).toBeNull()
 })
 
-test('the pinned view draws the grid; signed out, with no providers, the plain list', () => {
-  setView('pinned')
-  const { container, rerender } = render(<MainPageSkeleton />)
-  expect(container.querySelector('.home-fit-scroll')).toBeNull()
-  setView(null)
-  rerender(<MainPageSkeleton />)
-  expect(container.querySelector('.home-fit-scroll')).toBeInTheDocument()
+test('shows recently played without a provider', () => {
+  const { container } = render(<MainPageSkeleton />)
+  expect(container.querySelectorAll('.home-fit-scroll:only-child')).toHaveLength(2)
 })
 
 test('the skeleton keeps the same space above the stats as the page', () => {

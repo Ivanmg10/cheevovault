@@ -40,7 +40,7 @@ beforeEach(() => {
 
 test('lists recent Steam games under a heading', () => {
   render(<RecentGamesList />)
-  expect(screen.getByRole('heading', { name: en.cards.recentlyPlayed })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: en.cards.recentlyPlayed })).toHaveClass('sr-only')
   expect(screen.getByRole('button', { name: 'Portal 2' })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Hades' })).toBeInTheDocument()
 })

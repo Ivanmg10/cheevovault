@@ -4,7 +4,7 @@ import { useLanguage } from '@/context/LanguageContext'
 import { useSubject } from '@/context/SubjectContext'
 import { notify } from '@/lib/notify'
 import { withSubject } from '@/utils/withSubject'
-import { SHOWCASE_MAX, showcaseKey, type ShowcaseEntry, type ShowcaseItem } from '@/utils/showcase'
+import { SHOWCASE_MAX, showcaseKey, showcaseSlots, type ShowcaseEntry, type ShowcaseItem } from '@/utils/showcase'
 import { useHiddenGames } from '@/context/HiddenGamesContext'
 
 /**
@@ -18,6 +18,31 @@ const NONE: ShowcaseItem[] = []
 // A shared answer is shared by reference: copied before it is kept.
 const copied = (data: unknown) => (Array.isArray(data) ? [...(data as ShowcaseItem[])] : NONE)
 
+async function deleteItem(item: ShowcaseItem) {
+  const res = await fetch(`/api/showcase?id=${item.id}`, { method: 'DELETE' })
+  if (!res.ok) throw new Error(`Failed to take out of the showcase (${res.status})`)
+}
+
+async function saveOrder(cells: (ShowcaseItem | null)[]) {
+  const res = await fetch('/api/showcase', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ slots: cells.map((c) => c && c.id > 0 ? c.id : null) }),
+  })
+  if (!res.ok) throw new Error(`Failed to save the showcase order (${res.status})`)
+}
+
+async function postEntry(entry: ShowcaseEntry, position?: number): Promise<ShowcaseItem | null> {
+  const res = await fetch('/api/showcase', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...entry, position }),
+  })
+  if (res.status === 409) return null
+  if (!res.ok) throw new Error(`Failed to add to the showcase (${res.status})`)
+  return await res.json()
+}
+
 export function useShowcase(enabled = true) {
   const { T } = useLanguage()
   const subject = useSubject()
@@ -30,7 +55,7 @@ export function useShowcase(enabled = true) {
   const has = useCallback((e: Pick<ShowcaseEntry, 'source' | 'gameId' | 'achievementKey'>) => items.some((i) => showcaseKey(i) === showcaseKey(e)), [items])
 
   /**
-   * Adds several at once (the picker's selection), in the order given and only as
+   * Adds several at once, in the order given and only as
    * many as fit; each is saved in turn, and one message says how it went.
    */
   const addMany = useCallback(
@@ -41,25 +66,19 @@ export function useShowcase(enabled = true) {
         notify.error(T.toast.showcaseFull)
         return
       }
-      const temps: ShowcaseItem[] = fresh.slice(0, SHOWCASE_MAX - items.length).map((e) => ({ ...e, id: tempId.current-- }))
+      const free = showcaseSlots(items).flatMap((item, slot) => item ? [] : [slot])
+      const temps = fresh.slice(0, free.length).map((entry, i) => ({ ...entry, id: tempId.current--, position: free[i] }))
       setItems((prev) => [...(prev ?? NONE), ...temps])
       let full = false
       let failed = false
-      for (const temp of temps) {
-        const { id: tempKey, ...entry } = temp
+      for (const [index, { id: tempKey }] of temps.entries()) {
         try {
-          const res = await fetch('/api/showcase', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(entry),
-          })
-          if (res.status === 409) {
+          const saved = await postEntry(fresh[index])
+          if (!saved) {
             full = true
             setItems((prev) => (prev ?? NONE).filter((i) => i.id !== tempKey))
             continue
           }
-          if (!res.ok) throw new Error(`Failed to add to the showcase (${res.status})`)
-          const saved = (await res.json()) as ShowcaseItem
           setItems((prev) => (prev ?? NONE).map((i) => (i.id === tempKey ? saved : i)))
         } catch (err) {
           console.error('[useShowcase] add', err)
@@ -76,13 +95,52 @@ export function useShowcase(enabled = true) {
 
   const add = useCallback((entry: ShowcaseEntry) => addMany([entry]), [addMany])
 
+  const visible = useMemo(() => hiddenLoading ? [] : items.filter((item) => !isHidden(item.gameId, item.source))
+    .sort((a, b) => a.position - b.position), [items, isHidden, hiddenLoading])
+  // Places come from every row: a hidden game's achievement keeps its place, drawn as empty (hidden is a listing
+  // preference); filling that place replaces it.
+  const allSlots = useMemo(() => showcaseSlots([...items].sort((a, b) => a.position - b.position)), [items])
+  const slots = useMemo(() => allSlots.map((item) => item && visible.includes(item) ? item : null), [allSlots, visible])
+
+  const fill = useCallback(
+    async (changes: { slot: number; entry: ShowcaseEntry }[]) => {
+      if (!changes.length) return
+      const edits = changes.map(({ slot, entry }) => ({
+        slot, entry, previous: allSlots[slot], temp: { ...entry, id: tempId.current--, position: slot },
+      }))
+      const kept = items.filter((item) => !edits.some(({ previous }) => previous?.id === item.id))
+      setItems([...kept, ...edits.map(({ temp }) => temp)])
+
+      // A partial write cannot be undone locally. Read back what actually persisted.
+      try {
+        const saved = new Map<number, ShowcaseItem>()
+        for (const { slot, entry, previous, temp } of edits) {
+          if (previous && previous.id > 0) await deleteItem(previous)
+          const row = await postEntry(entry, slot)
+          if (!row) {
+            retry()
+            notify.error(T.toast.showcaseFull)
+            return
+          }
+          saved.set(temp.id, row)
+        }
+        setItems((prev) => (prev ?? NONE).map((item) => saved.get(item.id) ?? item))
+        notify.success(T.toast.showcaseUpdated)
+      } catch (err) {
+        console.error('[useShowcase] fill', err)
+        retry()
+        notify.error(T.toast.showcaseFailed)
+      }
+    },
+    [items, allSlots, T, setItems, retry],
+  )
+
   const remove = useCallback(
     async (item: ShowcaseItem) => {
       const before = items
       setItems((prev) => (prev ?? NONE).filter((i) => i.id !== item.id))
       try {
-        const res = await fetch(`/api/showcase?id=${item.id}`, { method: 'DELETE' })
-        if (!res.ok) throw new Error(`Failed to take out of the showcase (${res.status})`)
+        await deleteItem(item)
         notify.success(T.toast.showcaseUpdated)
       } catch (err) {
         console.error('[useShowcase] remove', err)
@@ -93,26 +151,27 @@ export function useShowcase(enabled = true) {
     [items, T, setItems],
   )
 
-  const reorder = useCallback(
-    async (next: ShowcaseItem[]) => {
+  const arrange = useCallback(
+    async (cells: (ShowcaseItem | null)[]) => {
       const before = items
-      setItems(next)
+      // Hidden games are not in the cells: each keeps its place, or takes the first free one if it was moved onto.
+      const full = [...cells]
+      allSlots.forEach((item, slot) => {
+        if (!item || visible.includes(item)) return
+        const at = full[slot] === null ? slot : full.indexOf(null)
+        if (at >= 0) full[at] = item
+      })
+      setItems(full.flatMap((item, position) => item ? [{ ...item, position }] : []))
       try {
-        const res = await fetch('/api/showcase', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ order: next.map((i) => i.id).filter((id) => id > 0) }),
-        })
-        if (!res.ok) throw new Error(`Failed to save the showcase order (${res.status})`)
+        await saveOrder(full)
       } catch (err) {
-        console.error('[useShowcase] reorder', err)
+        console.error('[useShowcase] arrange', err)
         setItems(before)
         notify.error(T.toast.orderFailed)
       }
     },
-    [items, T, setItems],
+    [items, allSlots, visible, T, setItems],
   )
 
-  const visible = useMemo(() => hiddenLoading ? [] : items.filter((item) => !isHidden(item.gameId, item.source)), [items, isHidden, hiddenLoading])
-  return { items: visible, isLoading: hiddenLoading || !enabled || read.isLoading, error: read.error, retry, has, add, addMany, remove, reorder, full: items.length >= SHOWCASE_MAX }
+  return { items: visible, isLoading: hiddenLoading || !enabled || read.isLoading, error: read.error, retry, has, add, addMany, slots, fill, remove, arrange, full: items.length >= SHOWCASE_MAX }
 }

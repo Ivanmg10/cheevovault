@@ -5,7 +5,6 @@ import { useAuthSession } from '@/hooks/useAuthSession'
 import { useSessionRecovery } from '@/hooks/useSessionRecovery'
 
 import MainPageSkeleton from './main-page-skeleton/MainPageSkeleton'
-import MainPagePinnedGames from './main-page-pinned-games/MainPagePinnedGames'
 import MainPageProfile from './main-page-profile/MainPageProfile'
 import ConnectAccounts from '@/components/connect-accounts/ConnectAccounts'
 import MainPageWithoutRa from './main-page-without-ra/MainPageWithoutRa'
@@ -13,7 +12,7 @@ import MainPageCharts from './main-page-charts/MainPageCharts'
 import WrapEntryBanner from '@/components/wrap-entry/wrap-entry-banner/WrapEntryBanner'
 import RaKeyInvalidNotice from '@/components/ra-key-invalid-notice/RaKeyInvalidNotice'
 import RecentlyPlayedFeed from '@/components/recently-played-feed/RecentlyPlayedFeed'
-import { useMainView } from '@/context/MainViewContext'
+import { useLanguage } from '@/context/LanguageContext'
 import { useSubject } from '@/context/SubjectContext'
 import { useRaLinked } from '@/hooks/useRaLinked'
 import { canUseXbox } from '@/utils/xboxAccess'
@@ -24,6 +23,7 @@ import MainPagePortadaSide from '@/components/main-page/main-page-portada-side/M
 import MainPageProfileFold from '@/components/main-page/main-page-profile-fold/MainPageProfileFold'
 
 export default function MainPage() {
+  const { T } = useLanguage()
   const { status, data: session } = useAuthSession()
   const raLinked = useRaLinked()
   useSessionRecovery(status === 'unauthenticated')
@@ -45,6 +45,7 @@ export default function MainPage() {
 
   return (
     <main ref={homeFit} className="home-fit flex flex-col min-h-full text-text-main">
+      <h1 className="sr-only">{T.mainPage.homeTitle}</h1>
       <RaKeyInvalidNotice />
       <WrapEntryBanner />
       <MainPageBody />
@@ -53,12 +54,11 @@ export default function MainPage() {
 }
 
 /**
- * The page itself: profile column, recently played (or pinned games) and the
+ * The page itself: profile column, recently played and the
  * stats below. Shared with another user's public page, which wraps it in
  * that user's data (see SubjectProviders); there it never shows the viewer's pins.
  */
 export function MainPageBody() {
-  const { view } = useMainView()
   const visitor = useSubject() !== null
   const [layout] = useHomeLayout()
   // On a phone (#134) or a screen held sideways below lg (#115) your profile starts folded to one line, so your games come first; elsewhere it is always open.
@@ -77,15 +77,10 @@ export function MainPageBody() {
           {/* The cover puts your level, streak and last achievements here; the classic home, the platform profiles. */}
           {layout === 'cover' && !visitor ? <MainPagePortadaSide /> : <MainPageProfile />}
         </div>
-        {/* Left column: either pinned games or recently played */}
         <div className="home-fit-main flex flex-col min-h-0 min-w-0 lg:col-start-1 lg:row-start-1">
-          {view === 'pinned' && !visitor ? (
-            <MainPagePinnedGames />
-          ) : (
-            <div className="m-3 bg-bg-card rounded-tile p-4 flex flex-col flex-1 min-h-0">
-              <RecentlyPlayedFeed skipLatest={layout === 'cover' && !visitor} />
-            </div>
-          )}
+          <div className="m-3 bg-bg-card rounded-tile p-4 flex flex-col flex-1 min-h-0">
+            <RecentlyPlayedFeed skipLatest={layout === 'cover' && !visitor} />
+          </div>
         </div>
       </div>
 

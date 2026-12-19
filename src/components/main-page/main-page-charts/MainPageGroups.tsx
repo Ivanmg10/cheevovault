@@ -14,16 +14,19 @@ import { SkeletonRow } from '@/components/ui/SkeletonList'
 import { relativeTime } from '@/utils/dates'
 import { kickerClass } from '@/components/ui/Kicker'
 import Facts from '@/components/ui/Facts'
-
-// Downloaded the first time it is opened, not with the page.
-const GroupModal = dynamic(() => import('@/components/groups/GroupModal'), { loading: () => null })
 import { plural } from '@/utils/utils'
 import EmptyState from '@/components/empty-state/EmptyState'
 import GroupIcon from '@/components/groups/group-icon/GroupIcon'
 import GroupProgressBar from '@/components/groups/group-progress-bar/GroupProgressBar'
 import MainPageGroupsRow from './main-page-groups-row/MainPageGroupsRow'
 import { notify } from '@/lib/notify'
+import IconButton from '@/components/ui/IconButton'
+import DropSlot from '@/components/ui/DropSlot'
+import { GROUPS_PER_USER_MAX } from '@/utils/groupValidation'
 import Button from '@/components/ui/Button'
+
+// Downloaded the first time it is opened, not with the page.
+const GroupModal = dynamic(() => import('@/components/groups/GroupModal'), { loading: () => null })
 
 /**
  * The user's groups as a list, with creating one at hand (deleting is on the
@@ -38,16 +41,18 @@ export default function MainPageGroups({
   createGroup,
   selectedId,
   onSelect,
+  onCreated,
 }: {
   groups: GameGroup[]
   isLoading: boolean
   createGroup: ReturnType<typeof useGroups>['createGroup']
   selectedId?: number | null
+  onCreated?: (id: number) => void
   onSelect?: (id: number) => void
 }) {
   const { T, lang } = useLanguage()
   const [modalOpen, setModalOpen] = useState(false)
-  
+
   async function handleCreate(data: {
     title: string
     description: string
@@ -65,6 +70,7 @@ export default function MainPageGroups({
     const failed = data.initialGames?.length ? await addGamesToGroup(group.id, data.initialGames) : []
     if (failed.length) notify.error(T.toast.someGamesFailed)
     else notify.success(T.toast.groupCreated)
+    onCreated?.(group.id)
   }
 
   return (
@@ -72,18 +78,14 @@ export default function MainPageGroups({
       <div className="flex items-center justify-between">
         <Link
           href="/groups"
-          className={`${kickerClass()} hover:text-text-main transition-colors`}
+          className={`${kickerClass()} relative tap-target focus-ring hover:text-text-main transition-colors`}
         >
           {T.groups.title}
         </Link>
-        {!isLoading && groups.length < 10 && (
-          <button
-            onClick={() => setModalOpen(true)}
-            className="p-1 rounded-box hover:bg-bg-main transition-colors text-text-secondary hover:text-text-main focus:outline-none focus:ring-2 focus:ring-accent/70"
-            aria-label={T.groups.newGroup}
-          >
-            <IconPlus className="w-4 h-4" aria-hidden />
-          </button>
+        {!isLoading && groups.length < GROUPS_PER_USER_MAX && (
+          <IconButton size="sm" onClick={() => setModalOpen(true)} aria-label={T.groups.newGroup}>
+            <IconPlus size={16} aria-hidden="true" />
+          </IconButton>
         )}
       </div>
 
@@ -96,7 +98,7 @@ export default function MainPageGroups({
       ) : groups.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center gap-1 py-4">
           <EmptyState
-            icon={<IconFolder className="w-6 h-6" />}
+            icon={<IconFolder className="w-6 h-6" aria-hidden="true" />}
             title={T.groups.noGroups}
             subtitle={T.groups.noGroupsSub}
             size="compact"
@@ -138,19 +140,14 @@ export default function MainPageGroups({
                 <IconFolder className="w-4 h-4 text-text-secondary" aria-hidden />
               </div>
               <span className="text-xs text-text-secondary hover:text-text-main transition-colors">
-                {T.cards.moreMatches.replace('{n}', String(groups.length - 4))} →
+                {T.cards.moreMatches.replace('{n}', (groups.length - 4).toLocaleString(lang))} →
               </span>
             </Link>
-          ) : groups.length < 10 && (
-            <button
-              onClick={() => setModalOpen(true)}
-              className="flex items-center gap-2 bg-bg-main/50 border border-dashed border-ink/10 rounded-box p-2 hover:border-accent/40 hover:bg-bg-main transition-colors text-text-secondary hover:text-text-main focus:outline-none focus:ring-2 focus:ring-accent/70"
-            >
-              <div className="w-9 h-9 rounded-box bg-bg-card flex items-center justify-center shrink-0">
-                <IconPlus className="w-4 h-4" aria-hidden />
-              </div>
+          ) : groups.length < GROUPS_PER_USER_MAX && (
+            <DropSlot label={T.groups.newGroup} onClick={() => setModalOpen(true)} className="p-2">
+              <IconPlus size={16} aria-hidden="true" />
               <span className="text-xs">{T.groups.newGroup}</span>
-            </button>
+            </DropSlot>
           )}
         </div>
       )}
@@ -165,4 +162,3 @@ export default function MainPageGroups({
     </div>
   )
 }
-
