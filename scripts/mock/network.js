@@ -1,3 +1,5 @@
+const { readFile } = require('node:fs/promises')
+const { artFile, isArtUrl } = require('./art.js')
 const steam = require('./platforms/steam.js')
 const igdb = require('./platforms/igdb.js')
 const routers = new Map([
@@ -18,6 +20,9 @@ function mockFetch(send, log) {
       // A local redirect must not turn into a native fetch to an external site.
       return send(input, { ...init, redirect: 'manual' })
     }
+    const file = artFile(url.href)
+    if (file) return new Response(await readFile(file), { headers: { 'content-type': 'image/webp' } })
+    if (isArtUrl(url)) return new Response(null, { status: 404 })
     const response = routers.get(hostname)?.(url)
     if (response) {
       log('[mock] fixture ' + response.status + ' ' + hostname + pathname)

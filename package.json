@@ -1,10 +1,12 @@
 {
   "name": "cheevovault",
-  "version": "1.9.30",
+  "version": "1.9.31",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
     "dev:mock": "node scripts/mock/start.mjs",
+    "local": "node scripts/local/local.mjs",
+    "local:stop": "node scripts/local/local.mjs --stop",
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",

@@ -7,10 +7,17 @@ import { en } from '@/translations/en'
 beforeEach(() => jest.useFakeTimers())
 
 afterEach(() => {
+  jest.restoreAllMocks()
   act(() => {
     for (const t of getToasts()) dismissToast(t.id)
   })
   jest.useRealTimers()
+})
+
+test.each([['1', 'bottom-16'], ['0', 'bottom-4']])('clears the pill only in mock mode (%s)', (mock, offset) => {
+  jest.replaceProperty(process, 'env', { ...process.env, NEXT_PUBLIC_MOCK: mock })
+  render(<Toaster />)
+  expect(screen.getByRole('list')).toHaveClass(offset)
 })
 
 test('a live region is always there, empty until something happens', () => {

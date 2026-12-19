@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import CookieBanner from '@/components/cookie-banner/CookieBanner'
 import Toaster from '@/components/toaster/Toaster'
+import MockPillSlot from '@/components/mock-pill/MockPillSlot'
 import GoogleAnalytics from '@/components/google-analytics/GoogleAnalytics'
 import "./globals.css";
 import Providers from "./providers";
@@ -53,6 +54,7 @@ export default function RootLayout({
           {children}
           <CookieBanner />
           <Toaster />
+          <MockPillSlot />
         </Providers>
         {/* Loads only after the visitor accepts cookies in the banner. */}
         <GoogleAnalytics />

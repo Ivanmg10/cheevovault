@@ -6,7 +6,7 @@ function player(steamid) {
   const user = personas.find(u => u.steam === steamid)
   const avatar = forUser('steam', user?.username)
   return {
-    steamid, personaname: user?.username ?? personas[1].username,
+    steamid, personaname: user?.username ?? personas[0].username,
     communityvisibilitystate: 3, profilestate: 1, personastate: 1,
     ...(avatar ? { avatar, avatarmedium: avatar, avatarfull: avatar } : { avatarfull: steam[0].cover }),
   }
@@ -15,9 +15,9 @@ function player(steamid) {
 const response = data => Response.json({ response: data })
 const earned = a => a.days !== null
 const owned = steam.map(g => ({
-  appid: g.appId, name: g.title, has_community_visible_stats: true,
+  appid: g.appId, name: g.title, has_community_visible_stats: g.total > 0,
   playtime_forever: g.hours * 60, playtime_2weeks: (g.recentHours ?? 0) * 60,
-  rtime_last_played: seconds(g.played), img_icon_url: '',
+  rtime_last_played: g.hours ? seconds(g.played) : 0, img_icon_url: '',
 })).sort((a, b) => b.rtime_last_played - a.rtime_last_played)
 
 module.exports = function steamRouter({ hostname, pathname, searchParams: q }) {
@@ -37,7 +37,7 @@ module.exports = function steamRouter({ hostname, pathname, searchParams: q }) {
   }
   const input = JSON.parse(q.get('input_json') || '{}')
   const id = q.get('steamid') ?? q.get('steamids') ?? input.steamid
-  const p = personas.find(p => p.steam && p.steam === id) ?? personas[1]
+  const p = personas.find(p => p.steam && p.steam === id) ?? personas[0]
   const empty = p.username === 'vacio'
   const game = steam.find(g => g.appId === Number(q.get('appid') ?? q.get('gameid')))
   const list = game?.achievements ?? []

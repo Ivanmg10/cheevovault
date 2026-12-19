@@ -6,6 +6,7 @@ Index of the docs: `docs/README.md`. Before working in an area, read its doc:
 
 | Area | Doc |
 |---|---|
+| Local servers, worktrees, mock personas and screenshots | [`docs/local-dev.md`](docs/local-dev.md) |
 | The look: tokens, the library, entrances, favicon, progress bars | `docs/design-system.md` |
 | How UI work is done (canvas first) and every design made | `docs/design-process.md`, `docs/designs.md` |
 | Sign-up, sessions, email, the admin panel, Steam and RA sign-in | `docs/accounts.md` |
@@ -19,6 +20,12 @@ Index of the docs: `docs/README.md`. Before working in an area, read its doc:
 | Milestones, release gates, environments, migrations | `docs/releases.md` |
 | What is pending | `docs/roadmap.md` |
 | Where things live | `docs/architecture.md` |
+
+## Running it locally
+
+Start servers only with `npm run local`. Run it once at the end of a task, never once per
+message. It reuses healthy servers in this worktree. Never start `npm run dev` or
+`npm run dev:mock` as a child of an agent shell. See [Local development](docs/local-dev.md).
 
 ## Project
 Multi-user RetroAchievements companion. Public tracker with groups,

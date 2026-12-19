@@ -17,13 +17,6 @@ for (const key of ['DATABASE_URL', 'PREVIEW_DATABASE_URL']) {
 
 globalThis.fetch = require('./network.js').mockFetch(globalThis.fetch, console.log)
 
-if (process.send && process.argv[1] === require.resolve('next/dist/bin/next')) {
-  process.on('message', message => {
-    if (message === 'mock:stop') process.emit('SIGTERM')
-  })
-  process.channel.unref()
-}
-
 // pg can split a parameterized query over multiple socket writes. PGlite has
 // one unnamed portal, so keep each app pool on a single connection.
 const pg = require('pg')

@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { once } from 'node:events'
+import { waitForNext } from './child.js'
 import { copyFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { PGlite } from '@electric-sql/pglite'
@@ -18,10 +18,11 @@ function readPort(name, fallback) {
 
 const port = String(readPort('MOCK_PORT', 3100))
 const dbPort = readPort('MOCK_DB_PORT', 54329)
-const url = 'http://localhost:' + port
+const url = 'http://127.0.0.1:' + port
 const database = 'postgres://postgres:mock@127.0.0.1:' + dbPort + '/postgres'
 const env = {
   ...process.env,
+  ...accounts.mockEnv,
   DATABASE_URL: database, PREVIEW_DATABASE_URL: database,
   NEXTAUTH_SECRET: accounts.secret, NEXTAUTH_URL: url, NEXTAUTH_URL_INTERNAL: url,
   STEAM_API_KEY: 'mock', OPENXBL_API_KEY: 'mock', TWITCH_CLIENT_ID: 'mock',
@@ -45,20 +46,16 @@ try {
   await server.start()
   listening = true
   console.log('[mock]', count, 'migrations, in memory at 127.0.0.1:' + dbPort, url)
+  console.log('[mock] Use 127.0.0.1 for the mock and localhost for the app. Cookies are shared across ports on the same host.')
   console.table(accounts.personas.map(({ username, password, shows }) => ({ username, password, shows })))
-  const child = spawn(process.execPath, [here('../../node_modules/next/dist/bin/next'), 'dev', '--turbopack', '-p', port, '-H', 'localhost'], {
-    env, stdio: ['inherit', 'inherit', 'inherit', 'ipc'],
+  const child = spawn(process.execPath, [here('../../node_modules/next/dist/bin/next'), 'dev', '--turbopack', '-p', port, '-H', '127.0.0.1'], {
+    env, stdio: 'inherit', detached: process.platform !== 'win32',
   })
-  const stop = () => {
-    // Let Next's own signal handler stop its worker, including on Windows.
-    if (child.connected) child.send('mock:stop', error => { if (error) child.kill() })
-    else child.kill('SIGTERM')
-  }
-  process.once('SIGINT', stop)
-  process.once('SIGTERM', stop)
-  const [code] = await once(child, 'exit')
-  process.exitCode = code ?? 0
+  process.exitCode = await waitForNext(child)
 } finally {
-  if (listening) await server.stop()
-  await db.close()
+  try {
+    if (listening) await server.stop()
+  } finally {
+    await db.close()
+  }
 }

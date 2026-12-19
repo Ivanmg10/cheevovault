@@ -251,7 +251,16 @@ Scores are worked out ahead of time, not when a page asks (plan and formula:
 
 ## Tooling
 
-- `scripts/mock/` runs Next with an in-memory PGlite database, seeded personas, a server fetch preload and offline Playwright art routes.
+- [Local development](local-dev.md) starts in `scripts/local/local.mjs`. It checks the listener,
+  this worktree's Next lock and HTTP health. `helpers.js` decides whether to start, reuse or
+  restart each detached server. `next.config.ts` reads `NEXT_DIST_DIR` so the app (`.next`)
+  and mock (`.next-mock`) have separate locks and build output.
+- `scripts/mock/start.mjs` seeds in-memory PGlite and starts Next with a server fetch preload.
+  `network.js` and `playwright-art.mjs` share the image lookup in `art.js`.
+- The root layout mounts `src/components/mock-pill/MockPillSlot.tsx` next to the toaster.
+  Only `NEXT_PUBLIC_MOCK=1` loads the pill in the browser. `src/hooks/useMockPersona.ts`
+  reconciles the stored choice with NextAuth on the client. The mock supplies five accounts
+  through `NEXT_PUBLIC_MOCK_PERSONAS`. Missing or invalid data leaves only Signed out.
 
 - `.githooks/pre-commit` bumps the patch in `src/lib/version.ts` and syncs
   `package.json`; `.githooks/commit-msg` enforces Conventional Commits.

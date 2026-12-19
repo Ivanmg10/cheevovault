@@ -45,6 +45,7 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
   // The build type-checks the app, not the tests: from Next 16.3 it would check
   // everything tsconfig.json includes, and the tests are Jest's to run.

@@ -6,6 +6,7 @@ What to read, and when.
 |---|---|
 | [`../CLAUDE.md`](../CLAUDE.md) | Always, first. The rules every task obeys, one line each, with a link to the doc of each area below. |
 | [`worklog.md`](worklog.md) | At the start of a session (the last few entries), and at the end (add yours). |
+| [`local-dev.md`](local-dev.md) | To start or stop local servers, switch mock personas or take Playwright screenshots. |
 | [`architecture.md`](architecture.md) | When you need to find where something lives, or how a request travels from a page to RA/Steam/PSN/Xbox and back. |
 | [`accounts.md`](accounts.md) | Before touching sign-up, sign-in (form, Steam, RetroAchievements), sessions, email or the admin panel. |
 | [`platforms/`](platforms) | Before touching a platform's calls: [`ra.md`](platforms/ra.md), [`steam.md`](platforms/steam.md), [`psn.md`](platforms/psn.md), [`xbox.md`](platforms/xbox.md), and how each one fails ([`README.md`](platforms/README.md)). |
