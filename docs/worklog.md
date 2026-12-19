@@ -33,6 +33,21 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-19 — #242 round 5
+
+**Did** — Centred the production showcase cards on home and public profiles. Each card shows its own
+64 px badge, name, game link and earned date. Removed selection and the shared detail line.
+
+**Why** — The owner preferred production's tile to the v3 proposals and wanted the text easier to scan.
+
+**Decisions** — Reserve two lines for each name to align the footers. Keep the five fixed places, dashed
+empty buttons and hover, focus, drag and touch editing controls on home. Public profiles omit gaps.
+
+**Watch out** — The sortable list uses `display: contents`. Apply `SLOT` to each sortable `li` so its
+mobile percentage resolves against the shelf and the drag target covers the whole tile.
+
+---
+
 ## 2026-12-19 — #242 round 4
 
 **Did** — Added five fixed showcase places across the API, home shelf and picker. Kept the public

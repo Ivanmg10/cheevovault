@@ -16,6 +16,7 @@ export default function MainPagePinnedSectionSortable<T>({
   labelOf,
   onReorder,
   className,
+  itemClassName,
   renderItem,
 }: {
   items: T[]
@@ -23,6 +24,7 @@ export default function MainPagePinnedSectionSortable<T>({
   labelOf: (item: T) => string
   onReorder: (next: T[]) => void
   className: string
+  itemClassName?: string
   renderItem: (item: T, handle: ReactNode, index: number, isDragging: boolean) => ReactNode
 }) {
   const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
@@ -38,7 +40,7 @@ export default function MainPagePinnedSectionSortable<T>({
       <SortableContext items={ids} strategy={rectSortingStrategy}>
         <ul className={`${className} enter-cards`}>
           {items.map((item, index) => (
-            <MainPagePinnedSectionSortableItem key={idOf(item)} id={idOf(item)} label={labelOf(item)}>
+            <MainPagePinnedSectionSortableItem key={idOf(item)} id={idOf(item)} label={labelOf(item)} className={itemClassName}>
               {(handle, isDragging) => renderItem(item, handle, index, isDragging)}
             </MainPagePinnedSectionSortableItem>
           ))}

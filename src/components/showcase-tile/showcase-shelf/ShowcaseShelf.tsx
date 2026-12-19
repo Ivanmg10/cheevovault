@@ -1,25 +1,17 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
-import { useScrollFade } from '@/hooks/useScrollFade'
+import type { ReactNode } from 'react'
 import { SHOWCASE_MAX, showcaseKey, type ShowcaseItem } from '@/utils/showcase'
 import { Skeleton } from '@/components/ui/Skeleton'
 import ShowcaseTile from '../ShowcaseTile'
-import ShowcaseDetail from '../showcase-detail/ShowcaseDetail'
-import { SHELF, SLOT, SQUARE } from '../showcaseLayout'
+import { SHELF, SLOT } from '../showcaseLayout'
 
 export function ShowcaseShelfSkeleton() {
   return (
-    <div aria-busy="true" className="flex flex-col gap-3">
-      <div className={SHELF}>
-        {Array.from({ length: SHOWCASE_MAX }, (_, i) => (
-          <div key={i} className={SLOT}>
-            <Skeleton radius="tile" className={SQUARE} />
-            <Skeleton className="h-5 w-2/3" />
-          </div>
-        ))}
-      </div>
-      <Skeleton className="min-h-11 w-full" />
+    <div aria-busy="true" className={SHELF}>
+      {Array.from({ length: SHOWCASE_MAX }, (_, i) => (
+        <Skeleton key={i} radius="tile" className={SLOT} />
+      ))}
     </div>
   )
 }
@@ -35,24 +27,17 @@ export default function ShowcaseShelf({
   subject?: string | null
   children?: (renderSlot: RenderSlot) => ReactNode
 }) {
-  const [selectedId, setSelectedId] = useState<number | null>(null)
-  const { ref, fade } = useScrollFade()
-  const selected = items.find((item) => item.id === selectedId) ?? items[0]
-
   const renderSlot: RenderSlot = (item, handle, onRemove, showControls) => (
-    <ShowcaseTile item={item} selected={item.id === selected?.id} onSelect={() => setSelectedId(item.id)} handle={handle} showControls={showControls} onRemove={onRemove} />
+    <ShowcaseTile item={item} subject={subject} handle={handle} onRemove={onRemove} showControls={showControls} />
   )
 
+  if (children) return <div className={SHELF}>{children(renderSlot)}</div>
+
   return (
-    <div className="flex flex-col gap-3 min-w-0">
-      <div ref={ref} className={`${SHELF} ${fade}`}>
-        {children ? children(renderSlot) : (
-          <ul className="contents enter-cards">
-            {items.map((item) => <li key={showcaseKey(item)}>{renderSlot(item)}</li>)}
-          </ul>
-        )}
-      </div>
-      {selected && <ShowcaseDetail item={selected} subject={subject} />}
-    </div>
+    <ul className={`${SHELF} enter-cards`}>
+      {[...items].sort((a, b) => a.position - b.position).map((item) => (
+        <li key={showcaseKey(item)} className={SLOT}>{renderSlot(item)}</li>
+      ))}
+    </ul>
   )
 }

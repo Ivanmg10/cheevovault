@@ -9,7 +9,7 @@ import { showcaseKey } from '@/utils/showcase'
 import ShowcaseShelf, { ShowcaseShelfSkeleton } from '@/components/showcase-tile/showcase-shelf/ShowcaseShelf'
 import IconButton from '@/components/ui/IconButton'
 import Button from '@/components/ui/Button'
-import { GROW, SLOT, SQUARE } from '@/components/showcase-tile/showcaseLayout'
+import { SLOT } from '@/components/showcase-tile/showcaseLayout'
 import { SectionFallback } from '@/components/ui/SectionFallback'
 import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
 import MainPagePinnedSectionSortable from '../main-page-pinned-section-sortable/MainPagePinnedSectionSortable'
@@ -69,17 +69,16 @@ export default function MainPagePinnedSectionShowcase() {
               labelOf={({ item }) => item?.title ?? T.showcase.addSlot}
               onReorder={(next) => arrange(next.map((cell) => cell.item))}
               className="contents"
+              itemClassName={SLOT}
               renderItem={({ item, slot }, handle, index, isDragging) => item ? (
                 renderSlot(item, handle, () => remove(item), editing || isDragging)
               ) : (
                 <button
                   type="button"
                   onClick={() => setPicker({ initialSlot: slot })}
-                  className={`${SLOT} mx-auto group text-sm text-text-secondary hover:text-accent rounded-tile focus-ring`}
+                  className="h-full w-full rounded-tile border-2 border-dashed border-ink/15 text-text-secondary hover:text-accent hover:border-accent/50 flex flex-col items-center justify-center gap-2 text-xs transition-colors focus-ring"
                 >
-                  <span className={`${SQUARE} ${GROW} group-focus-within:scale-105 border-2 border-dashed border-ink/15 group-hover:border-accent/50`}>
-                    <IconPlus size={28} aria-hidden="true" />
-                  </span>
+                  <IconPlus size={22} aria-hidden="true" />
                   {T.showcase.addSlot}
                 </button>
               )}

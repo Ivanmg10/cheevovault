@@ -27,13 +27,17 @@ beforeEach(() => {
   })
 })
 
-test('selecting shows detail and hover or focus reveals controls, with a touch edit toggle', () => {
-  setup([item('1', 1), item('2', 2), item('3', 3)])
+test('five centred places with gaps and hover or focus reveals controls, with a touch edit toggle', () => {
+  setup([item('1', 1), item('2', 2), item('3', 5)])
   render(<MainPagePinnedSectionShowcase />)
   expect(screen.getByRole('heading', { name: en.showcase.title })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Logro 1', pressed: true })).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: 'Logro 2' }))
-  expect(screen.getByText('Zelda').closest('[aria-live="polite"]')).toHaveTextContent('Logro 2')
+  expect(screen.getByRole('list').parentElement).toHaveClass('justify-center', 'flex-wrap')
+  const cells = screen.getAllByRole('listitem')
+  expect(cells).toHaveLength(5)
+  for (const cell of cells) expect(cell).toHaveClass('w-[calc(50%-0.375rem)]', 'sm:w-40', 'h-44')
+  expect(within(cells[4]).getByRole('article')).toHaveTextContent('Logro 3')
+  expect(within(cells[2]).getByRole('button')).toHaveClass('border-dashed', 'h-full', 'w-full')
+  expect(screen.getAllByRole('link', { name: /Zelda/ })).toHaveLength(3)
   expect(screen.getAllByRole('button', { name: en.showcase.addSlot })).toHaveLength(2)
   const grip = { name: en.cards.dragToReorder + ': Logro 1' }
   const handle = screen.getByRole('button', grip)

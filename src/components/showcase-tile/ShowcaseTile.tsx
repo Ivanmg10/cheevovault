@@ -2,49 +2,60 @@
 
 import type { ReactNode } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { IconTrophy, IconX } from '@tabler/icons-react'
-import type { GameSource } from '@/types/game'
 import type { ShowcaseItem } from '@/utils/showcase'
 import { useLanguage } from '@/context/LanguageContext'
-import { TabMark } from '@/components/ui/Tabs'
-import { GROW, SLOT, SQUARE } from './showcaseLayout'
-
-const TINT: Record<GameSource, string> = { ra: 'bg-ra/15', steam: 'bg-steam/15', psn: 'bg-psn/20', xbox: 'bg-xbox/20' }
+import { formatDate } from '@/utils/dates'
+import { gameHref, PLATFORM_NAME } from '@/utils/gameRef'
+import PlatformLogo from '@/components/platform-logo/PlatformLogo'
+import { GROW } from './showcaseLayout'
 
 export default function ShowcaseTile({
   item,
-  selected,
-  onSelect,
+  subject,
   handle,
   showControls,
   onRemove,
 }: {
   item: ShowcaseItem
-  selected: boolean
-  onSelect: () => void
+  subject?: string | null
   showControls?: boolean
   handle?: ReactNode
   onRemove?: () => void
 }) {
-  const { T } = useLanguage()
+  const { T, lang } = useLanguage()
 
   const controls = showControls ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:pointer-events-none pointer-coarse:group-focus-within:pointer-events-auto'
 
   return (
-    <div className={`group relative mx-auto ${SLOT}`}>
-      <button type="button" aria-pressed={selected} onClick={onSelect} className="w-full flex flex-col items-center gap-2 rounded-tile focus-ring">
-        <span className={`${SQUARE} ${GROW} ${handle ? 'group-focus-within:scale-105' : ''} ${TINT[item.source]} ${selected ? 'ring-2 ring-accent' : ''}`}>
-          {item.badge ? (
-            <Image
-              src={item.badge} alt="" width={64} height={64} unoptimized
-              className={`size-16 rounded-tile object-cover ${item.source === 'ra' ? '[image-rendering:pixelated]' : ''}`}
-            />
-          ) : <IconTrophy size={32} aria-hidden="true" />}
+    <div className="group relative h-full w-full">
+      <article className={`relative h-full w-full bg-bg-main rounded-tile p-3 flex flex-col items-center gap-2 text-center ring-1 ring-ink/5 ${GROW}`}>
+        {item.badge ? (
+          <Image
+            src={item.badge} alt="" width={64} height={64} unoptimized
+            className={`mt-1 w-16 h-16 shrink-0 rounded-tile object-cover shadow-lg shadow-black/30 ${item.source === 'ra' ? '[image-rendering:pixelated]' : ''}`}
+          />
+        ) : (
+          <span aria-hidden="true" className="mt-1 w-16 h-16 shrink-0 rounded-tile bg-ink/10 flex items-center justify-center text-text-secondary">
+            <IconTrophy size={26} aria-hidden="true" />
+          </span>
+        )}
+        <span className="text-sm font-bold leading-tight line-clamp-2 min-h-[2.5em] [overflow-wrap:anywhere]">
+          {item.title}
         </span>
-        <span className="text-sm font-bold line-clamp-2 text-center [overflow-wrap:anywhere]">
-          <TabMark on={selected} /> {item.title}
-        </span>
-      </button>
+        <footer className="mt-auto w-full pt-2 shadow-hairline-t flex flex-col items-center gap-0.5 min-w-0">
+          <Link
+            href={gameHref(item.source, item.gameId, subject)}
+            className="flex items-center gap-1 max-w-full text-xs leading-none text-text-secondary hover:text-text-main hover:underline rounded focus-ring"
+          >
+            <PlatformLogo source={item.source} size={10} label={PLATFORM_NAME[item.source]} />
+            <span className="truncate">{item.gameTitle}</span>
+          </Link>
+          <span className="text-[11px] leading-none text-text-secondary tabular-nums">{formatDate(item.earnedAt, lang)}</span>
+        </footer>
+        {item.description && <span className="sr-only">{item.description}</span>}
+      </article>
       {handle && (
         <div className={`absolute left-1.5 top-1.5 flex rounded-box-md bg-bg-card/90 [&>button]:p-1 any-pointer-coarse:[&>button]:p-3.5 transition-opacity ${controls}`}>
           {handle}

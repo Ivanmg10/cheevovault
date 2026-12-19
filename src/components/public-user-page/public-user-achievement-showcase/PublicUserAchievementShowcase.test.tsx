@@ -14,12 +14,11 @@ const setup = (over: Record<string, unknown>) =>
 test('their showcase, each opening their progress in its game, with nothing to change', () => {
   setup({ items: [ITEM] })
   render(<PublicUserAchievementShowcase />)
-  expect(screen.queryByRole('button', { name: en.showcase.edit })).toBeNull()
-  expect(screen.getAllByRole('button')).toHaveLength(1)
+  expect(screen.queryByRole('button')).toBeNull()
   expect(useSubject).toHaveBeenCalled()
-  expect(screen.getByRole('button', { name: ITEM.title, pressed: true })).toBeInTheDocument()
+  expect(screen.getByRole('list')).toHaveClass('justify-center')
+  expect(screen.getByRole('article')).toHaveTextContent(ITEM.title)
   expect(screen.getByRole('link', { name: /Super Metroid/ })).toHaveAttribute('href', '/user/luna/ra/3')
-  expect(screen.queryByRole('button', { name: new RegExp(en.showcase.remove) })).not.toBeInTheDocument()
 })
 
 test('empty, says so', () => {

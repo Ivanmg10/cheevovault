@@ -168,10 +168,11 @@ Two different things; do not mix them up again.
   own goals, `pinned_achievements`, `/api/favorites`. **Private**: GET ignores `?user=`,
   and nothing shows them to anyone else. Do not add a place that does.
 - **The showcase is a shelf** with five fixed places (0 to 4, migration 055). Removing an item leaves a gap.
-  Dragging moves the gaps too. Badges stay at 64 px. The detail follows the selected id or falls back to the first item.
-  The selection is local view state and is never saved. On the user's own home, hovering or focusing a slot
-  reveals its grip and remove cross. They stay visible during a drag. Touch users can also toggle "Edit showcase"
-  to reveal all controls. The public profile shows only occupied places in order without editing controls.
+  Dragging moves the gaps too. Home and public profiles centre production's tiles in a wrapping row. Each tile
+  shows a 64 px badge, two lines reserved for the name, a game link to that profile's progress and the earned date.
+  There is no selection or separate detail line. On the user's own home, hover or keyboard focus reveals the grip
+  and remove cross. They stay visible on the dragged tile, and "Edit showcase" reveals all controls on touch.
+  The public profile shows only occupied places in order without editing controls.
 - Managed in the Pinned section (showcase block on top, `MainPagePinnedSectionShowcase`).
   Its "+" (or the picker button when full) opens `ShowcasePickerModal`: the user's games with something earned
   (`useProfileLibrary`, those with an unlock this year first), then a game's achievements

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { en } from '@/translations/en'
-import { MARK } from '@/components/ui/shape'
+import { formatDate } from '@/utils/dates'
 import ShowcaseTile from './ShowcaseTile'
 
 const item = {
@@ -8,28 +8,33 @@ const item = {
   title: 'Champion', description: 'Finish the game', badge: '/badge.png', earnedAt: '2026-01-02T00:00:00Z',
 }
 
-test('selection rings the square and marks the name, keeping RA pixel art', () => {
-  const select = jest.fn()
-  const { rerender } = render(<ShowcaseTile item={item} selected={false} onSelect={select} />)
-  const button = screen.getByRole('button', { name: item.title, pressed: false })
-  expect(button.getElementsByClassName(MARK)).toHaveLength(0)
-  fireEvent.click(button)
-  expect(select).toHaveBeenCalledTimes(1)
-  rerender(<ShowcaseTile item={item} selected onSelect={select} />)
-  expect(button).toHaveAttribute('aria-pressed', 'true')
-  expect(button.getElementsByClassName(MARK)).toHaveLength(1)
-  expect(button.querySelector('img')).toHaveClass('[image-rendering:pixelated]', 'size-16')
-  expect(button.querySelector('img')?.parentElement).toHaveClass('ring-2', 'ring-accent', 'size-28', 'sm:size-32', 'uhd:size-40', 'group-hover:scale-105')
+test('shows the badge, achievement, game link and local date together', () => {
+  render(<ShowcaseTile item={item} />)
+  const article = screen.getByRole('article')
+  expect(article).toHaveClass('group-hover:scale-105')
+  const badge = article.querySelector(':scope > img')
+  expect(badge).toHaveClass('[image-rendering:pixelated]', 'w-16', 'h-16')
+  expect(badge).toHaveAttribute('width', '64')
+  expect(badge).toHaveAttribute('height', '64')
+  expect(screen.getByText(item.title)).toHaveClass('line-clamp-2', 'min-h-[2.5em]')
+  expect(screen.getByText(item.description)).toHaveClass('sr-only')
+  expect(screen.getByRole('link', { name: /Zelda/ })).toHaveAttribute('href', '/gameInfo/2')
+  expect(screen.getByText(formatDate(item.earnedAt, 'en'))).toBeInTheDocument()
 })
 
-test('the grip and remove action are outside the selection button', () => {
+test('the grip and remove action appear on hover, focus or edit', () => {
   const remove = jest.fn()
-  const select = jest.fn()
-  render(<ShowcaseTile item={{ ...item, badge: null }} selected onSelect={select} handle={<button>Drag</button>} onRemove={remove} />)
-  const button = screen.getByRole('button', { name: item.title })
-  expect(button.querySelector('button')).toBeNull()
-  expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
-  fireEvent.click(screen.getByRole('button', { name: en.showcase.remove + ': ' + item.title }))
+  const props = { item: { ...item, badge: null }, handle: <button>Drag</button>, onRemove: remove }
+  const { rerender } = render(<ShowcaseTile {...props} />)
+  expect(screen.getByRole('article').querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  const grip = screen.getByRole('button', { name: 'Drag' })
+  const cross = screen.getByRole('button', { name: en.showcase.remove + ': ' + item.title })
+  expect(cross).toHaveClass('relative', 'tap-target')
+  for (const control of [grip, cross]) {
+    expect(control.parentElement).toHaveClass('opacity-0', 'group-hover:opacity-100', 'group-focus-within:opacity-100')
+  }
+  rerender(<ShowcaseTile {...props} showControls />)
+  for (const control of [grip, cross]) expect(control.parentElement).toHaveClass('opacity-100')
+  fireEvent.click(cross)
   expect(remove).toHaveBeenCalledTimes(1)
-  expect(select).not.toHaveBeenCalled()
 })
