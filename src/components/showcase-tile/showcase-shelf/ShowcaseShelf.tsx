@@ -25,7 +25,7 @@ export function ShowcaseShelfSkeleton() {
   )
 }
 
-type RenderSlot = (index: number, handle?: ReactNode, onRemove?: () => void) => ReactNode
+type RenderSlot = (index: number, handle?: ReactNode, onRemove?: () => void, showControls?: boolean) => ReactNode
 
 export default function ShowcaseShelf({
   items,
@@ -42,8 +42,8 @@ export default function ShowcaseShelf({
   useWhenChanged([items.length], () => setSelected((s) => Math.min(s, Math.max(0, items.length - 1))))
   const index = Math.min(selected, Math.max(0, items.length - 1))
 
-  const renderSlot: RenderSlot = (i, handle, onRemove) => (
-    <ShowcaseTile item={items[i]} selected={i === index} onSelect={() => setSelected(i)} handle={handle} onRemove={onRemove} />
+  const renderSlot: RenderSlot = (i, handle, onRemove, showControls) => (
+    <ShowcaseTile item={items[i]} selected={i === index} onSelect={() => setSelected(i)} handle={handle} showControls={showControls} onRemove={onRemove} />
   )
 
   return (

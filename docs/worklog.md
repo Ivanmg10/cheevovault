@@ -33,6 +33,27 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 ---
 
+## 2026-12-19 — #242 round 3 (`feat/242-home-pins-showcase-groups`)
+
+**Did** — Reduced showcase badges, revealed controls on hover and focus, added picker replacements,
+restored the group list beside the selected group and remembered the Stats & Activity tab during navigation.
+
+**Why** — The owner saw pixelated badges and wanted quicker edits, the previous group layout and a way
+to return to the same section.
+
+**Decisions** — A full shelf has its own picker button. Only matched slots are replaced. Group creation
+selects and refreshes after initial games. Own and visitor tabs live separately in memory until reload
+(`useRememberedSection`, a module-level map: never storage). With a mouse the "Edit showcase" toggle is hidden
+(`pointer-fine:hidden`); touch screens keep it. The picker's taken places are toggles named "Replace «title»" in both states.
+
+**Watch out** — QA in the mock (Chromium 1600/2560/390/1280×800 touch, Firefox 1600): a replace kept its position
+after a reload; client navigation away and back kept Groups, a reload went to Overview. With two groups the list's
+"New group" tile stretches to fill the card's height (the old layout, rows sharing the height).
+
+Built by: Codex implemented; lead reviewed, relabelled the tray toggles and ran the QA.
+
+---
+
 ## 2026-12-18 — Home and public profile, #242 round 2 (`feat/242-home-pins-showcase-groups`)
 
 **Did** — After trying the first version, the owner chose showcase C. `ShowcaseShelf` shares the selection,

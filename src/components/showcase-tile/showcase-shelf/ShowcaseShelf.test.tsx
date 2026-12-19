@@ -18,6 +18,6 @@ test('selection clamps when a slot disappears and stays there when refilled', ()
 
 test('reserves five slots and a detail line while loading', () => {
   const { container } = render(<ShowcaseShelfSkeleton />)
-  expect(container.querySelectorAll('.size-32')).toHaveLength(5)
+  expect(container.querySelectorAll('.w-28 .size-28')).toHaveLength(5)
   expect(container.querySelector('.min-h-11')).toBeInTheDocument()
 })

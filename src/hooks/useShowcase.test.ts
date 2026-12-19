@@ -91,3 +91,39 @@ test('adds several at once, only as many as fit, with one message', async () => 
   expect(result.current.items).toHaveLength(5)
   expect(notify.success).toHaveBeenCalledTimes(1)
 })
+
+test('replaces in place immediately, appends extra picks and saves the real ids in order', async () => {
+  const before = [item('1', 1), item('2', 2), item('3', 3), item('6', 6)]
+  ;(fetchWithRetry as jest.Mock).mockResolvedValue(before)
+  const { result } = renderHook(() => useShowcase())
+  await waitFor(() => expect(result.current.items).toHaveLength(4))
+  const request = jest.fn().mockResolvedValue({ ok: true })
+    .mockResolvedValueOnce({ ok: true })
+    .mockResolvedValueOnce({ ok: true })
+    .mockResolvedValueOnce({ ok: true, json: async () => item('4', 9) })
+    .mockResolvedValueOnce({ ok: true, json: async () => item('5', 10) })
+    .mockResolvedValueOnce({ ok: true, json: async () => item('7', 11) })
+  global.fetch = request
+  let saving!: Promise<void>
+  act(() => { saving = result.current.replace([before[1], before[3]], [entry('4'), entry('5'), entry('7')]) })
+  expect(result.current.items.map((i) => i.id)).toEqual([1, -1, 3, -2, -3])
+  await act(() => saving)
+  expect(result.current.items.map((i) => i.id)).toEqual([1, 9, 3, 10, 11])
+  expect(request.mock.calls.map(([, options]) => options.method)).toEqual(['DELETE', 'DELETE', 'POST', 'POST', 'POST', 'PUT'])
+  expect(request.mock.calls[0][0]).toBe('/api/showcase?id=2')
+  expect(JSON.parse(request.mock.calls[5][1].body)).toEqual({ order: [1, 9, 3, 10, 11] })
+  expect(notify.success).toHaveBeenCalledWith(en.toast.showcaseUpdated)
+})
+
+test.each([500, 409])('reads back the server after a replacement POST fails with %i', async (status) => {
+  const old = item('1', 1)
+  ;(fetchWithRetry as jest.Mock).mockResolvedValueOnce([old]).mockResolvedValue([])
+  const { result } = renderHook(() => useShowcase())
+  await waitFor(() => expect(result.current.items).toEqual([old]))
+  global.fetch = jest.fn().mockResolvedValueOnce({ ok: true }).mockResolvedValue({ ok: false, status })
+  await act(() => result.current.replace([old], [entry('2')]))
+  await waitFor(() => expect(result.current.items).toEqual([]))
+  expect(fetchWithRetry).toHaveBeenCalledTimes(2)
+  expect(notify.error).toHaveBeenCalledWith(status === 409 ? en.toast.showcaseFull : en.toast.showcaseFailed)
+  expect(notify.success).not.toHaveBeenCalled()
+})

@@ -18,8 +18,8 @@ test('selection rings the square and marks the name, keeping RA pixel art', () =
   rerender(<ShowcaseTile item={item} selected onSelect={select} />)
   expect(button).toHaveAttribute('aria-pressed', 'true')
   expect(button.getElementsByClassName(MARK)).toHaveLength(1)
-  expect(button.querySelector('img')).toHaveClass('[image-rendering:pixelated]')
-  expect(button.querySelector('img')?.parentElement).toHaveClass('ring-2', 'ring-accent')
+  expect(button.querySelector('img')).toHaveClass('[image-rendering:pixelated]', 'size-20', 'sm:size-24', 'uhd:size-28')
+  expect(button.querySelector('img')?.parentElement).toHaveClass('ring-2', 'ring-accent', 'size-28', 'sm:size-32', 'uhd:size-40', 'group-hover:scale-105')
 })
 
 test('the grip and remove action are outside the selection button', () => {

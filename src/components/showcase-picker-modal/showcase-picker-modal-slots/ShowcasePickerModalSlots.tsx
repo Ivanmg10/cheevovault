@@ -1,9 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { IconPlus, IconTrophy, IconX } from '@tabler/icons-react'
+import { IconPlus, IconReplace, IconTrophy, IconX } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
-import { SHOWCASE_MAX, showcaseKey, type ShowcaseEntry } from '@/utils/showcase'
+import { SHOWCASE_MAX, showcaseKey, type ShowcaseEntry, type ShowcaseItem } from '@/utils/showcase'
 import DropSlot from '@/components/ui/DropSlot'
 
 const SLOT = 'size-12'
@@ -24,12 +24,16 @@ function Badge({ entry }: { entry: Pick<ShowcaseEntry, 'badge'> }) {
  */
 export default function ShowcasePickerModalSlots({
   taken,
+  replacing,
+  onReplace,
   picked,
   onRemove,
   onBrowse,
 }: {
   /** What the showcase holds already. */
-  taken: ShowcaseEntry[]
+  taken: ShowcaseItem[]
+  replacing: number[]
+  onReplace: (id: number) => void
   picked: ShowcaseEntry[]
   onRemove: (entry: ShowcaseEntry) => void
   /** An empty place was clicked: back to the games. */
@@ -39,14 +43,24 @@ export default function ShowcasePickerModalSlots({
   const empty = Math.max(0, SHOWCASE_MAX - taken.length - picked.length)
 
   return (
-    <ul aria-label={T.showcase.slotsLabel} className="flex items-center gap-2 mr-auto">
-      {taken.slice(0, SHOWCASE_MAX).map((entry) => (
-        <li key={showcaseKey(entry)} className={`${SLOT} relative opacity-60`}>
-          <span role="img" aria-label={`${entry.title} · ${T.showcase.inShowcase}`} title={`${entry.title} · ${T.showcase.inShowcase}`} className="block size-full ring-1 ring-ink/15 rounded-tile">
-            <Badge entry={entry} />
-          </span>
-        </li>
-      ))}
+    <ul aria-label={T.showcase.slotsLabel} className="flex flex-wrap items-center gap-2 mr-auto">
+      {taken.map((entry) => {
+        const marked = replacing.includes(entry.id)
+        const title = T.showcase.replaceThis.replace('{title}', entry.title)
+        return (
+          <li key={showcaseKey(entry)} className={SLOT}>
+            <button
+              type="button" aria-pressed={marked} title={title}
+              aria-label={title}
+              onClick={() => onReplace(entry.id)}
+              className={`relative block size-full rounded-tile focus-ring ${marked ? 'border-2 border-dashed border-accent' : 'ring-1 ring-ink/15'}`}
+            >
+              <span className={`block size-full ${marked ? 'opacity-30' : 'opacity-60'}`}><Badge entry={entry} /></span>
+              {marked && <IconReplace aria-hidden="true" className="absolute inset-0 m-auto text-accent" />}
+            </button>
+          </li>
+        )
+      })}
       {picked.map((entry) => (
         <li key={showcaseKey(entry)} className={`${SLOT} relative`}>
           <button

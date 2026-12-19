@@ -1057,7 +1057,6 @@ export const pl: Translations = {
   },
   groups: {
     openGroup: 'Otwórz grupę',
-    viewAll: 'Zobacz wszystkie grupy',
     title: 'Grupy',
     newGroup: 'Nowa grupa',
     editGroup: 'Edytuj grupę',
@@ -1329,7 +1328,9 @@ export const pl: Translations = {
     addSlot: 'Dodaj osiągnięcie',
     pickerTitle: 'Wybierz osiągnięcia do gabloty',
     pickerSearch: 'Szukaj gry',
-    pickerHint: 'Wybierz zdobyte osiągnięcia z jednej lub kilku gier i dodaj je wszystkie naraz.',
+    pickerHint: 'Wybierz zdobyte osiągnięcia z jednej lub kilku gier i dodaj je wszystkie naraz. Dotknij osiągnięcia w gablocie poniżej, aby je wymienić.',
+    replaceThis: 'Wymień „{title}”',
+    saveChanges: 'Zapisz gablotę',
     pickerNoMatch: 'Żadna gra nie pasuje.',
     pickerNone: 'Nie masz jeszcze gier ze zdobytymi osiągnięciami.',
     inShowcase: 'W gablocie',

@@ -1057,7 +1057,6 @@ export const ja: Translations = {
   },
   groups: {
     openGroup: 'グループを開く',
-    viewAll: 'すべてのグループを見る',
     title: 'グループ',
     newGroup: '新しいグループ',
     editGroup: 'グループを編集',
@@ -1329,7 +1328,9 @@ export const ja: Translations = {
     addSlot: '実績を追加',
     pickerTitle: 'ショーケースの実績を選択',
     pickerSearch: 'ゲームを検索',
-    pickerHint: '1つまたは複数のゲームから獲得済みの実績を選び、まとめて追加できます。',
+    pickerHint: '1つまたは複数のゲームから獲得済みの実績を選び、まとめて追加できます。下のショーケースの実績をタップすると、入れ替えられます。',
+    replaceThis: '「{title}」を入れ替える',
+    saveChanges: 'ショーケースを保存',
     pickerNoMatch: '一致するゲームはありません。',
     pickerNone: '獲得済みの実績があるゲームはまだありません。',
     inShowcase: 'ショーケースに追加済み',

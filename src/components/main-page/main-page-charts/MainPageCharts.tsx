@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { IconActivity, IconAward, IconCompass, IconFolders, IconLayoutDashboard, IconPin, IconUsers } from '@tabler/icons-react'
 import { useRecentAchievements } from '@/hooks/useRecentAchievements'
+import { useRememberedSection } from '@/hooks/useRememberedSection'
 import { useSectionScroll } from '@/hooks/useSectionScroll'
 import { useConsoleVisibility } from '@/hooks/useConsoleVisibility'
 import { useStreakData } from '@/hooks/useStreakData'
@@ -56,8 +57,22 @@ export default function MainPageCharts() {
   const { T } = useLanguage()
   // Someone else's page: their numbers, without the viewer's own pins, groups and library browser.
   const visitor = useSubject() !== null
-  const [section, setSection] = useState('overview')
-  const [seen, setSeen] = useState(() => new Set(['overview']))
+  const sections: StatsSection[] = [
+    { id: 'overview', label: T.cards.sectionOverview, icon: <IconLayoutDashboard size={18} /> },
+    { id: 'activity', label: T.cards.sectionActivity, icon: <IconActivity size={18} /> },
+    { id: 'collection', label: T.cards.sectionCollection, icon: <IconAward size={18} /> },
+    ...(visitor
+      ? []
+      : [
+          { id: 'pinned', label: T.cards.sectionPinned, icon: <IconPin size={18} /> },
+          { id: 'groups', label: T.cards.sectionGroups, icon: <IconFolders size={18} /> },
+          { id: 'friends', label: T.cards.sectionFriends, icon: <IconUsers size={18} /> },
+          { id: 'browse', label: T.cards.sectionBrowse, icon: <IconCompass size={18} /> },
+        ]),
+  ]
+
+  const [section, setSection] = useRememberedSection(visitor ? 'visitor' : 'own', 'overview', sections.map(({ id }) => id))
+  const [seen, setSeen] = useState(() => new Set([section]))
   const [activitySince] = useState(() => new Date(Date.now() - 60 * 86_400_000).toISOString())
   const idPrefix = useId().replace(/:/g, '')
   const reduceMotion = useReducedMotion()
@@ -106,20 +121,6 @@ export default function MainPageCharts() {
 
   // Xbox's best periods open from the year it already loaded (Vault Points' own lists come from the server).
   const xboxYearRecent = useMemo(() => xboxYear.map(xboxToRecentAchievement).filter(isShown), [xboxYear, isShown])
-
-  const sections: StatsSection[] = [
-    { id: 'overview', label: T.cards.sectionOverview, icon: <IconLayoutDashboard size={18} /> },
-    { id: 'activity', label: T.cards.sectionActivity, icon: <IconActivity size={18} /> },
-    { id: 'collection', label: T.cards.sectionCollection, icon: <IconAward size={18} /> },
-    ...(visitor
-      ? []
-      : [
-          { id: 'pinned', label: T.cards.sectionPinned, icon: <IconPin size={18} /> },
-          { id: 'groups', label: T.cards.sectionGroups, icon: <IconFolders size={18} /> },
-          { id: 'friends', label: T.cards.sectionFriends, icon: <IconUsers size={18} /> },
-          { id: 'browse', label: T.cards.sectionBrowse, icon: <IconCompass size={18} /> },
-        ]),
-  ]
 
   const panels: Record<string, ReactNode> = {
     overview: (

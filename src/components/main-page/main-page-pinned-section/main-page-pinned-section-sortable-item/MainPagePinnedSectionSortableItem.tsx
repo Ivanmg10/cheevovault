@@ -20,7 +20,7 @@ export default function MainPagePinnedSectionSortableItem({
   id: string
   /** What is being moved, for the grip's accessible name. */
   label: string
-  children: (handle: ReactNode) => ReactNode
+  children: (handle: ReactNode, isDragging: boolean) => ReactNode
 }) {
   const { T } = useLanguage()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
@@ -44,7 +44,7 @@ export default function MainPagePinnedSectionSortableItem({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`relative h-full ${isDragging ? 'z-10 opacity-70 shadow-2xl' : ''}`}
     >
-      {children(handle)}
+      {children(handle, isDragging)}
     </li>
   )
 }

@@ -18,6 +18,31 @@ const NONE: ShowcaseItem[] = []
 // A shared answer is shared by reference: copied before it is kept.
 const copied = (data: unknown) => (Array.isArray(data) ? [...(data as ShowcaseItem[])] : NONE)
 
+async function deleteItem(item: ShowcaseItem) {
+  const res = await fetch(`/api/showcase?id=${item.id}`, { method: 'DELETE' })
+  if (!res.ok) throw new Error(`Failed to take out of the showcase (${res.status})`)
+}
+
+async function saveOrder(next: ShowcaseItem[]) {
+  const res = await fetch('/api/showcase', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ order: next.map((i) => i.id).filter((id) => id > 0) }),
+  })
+  if (!res.ok) throw new Error(`Failed to save the showcase order (${res.status})`)
+}
+
+async function postEntry(entry: ShowcaseEntry): Promise<ShowcaseItem | null> {
+  const res = await fetch('/api/showcase', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(entry),
+  })
+  if (res.status === 409) return null
+  if (!res.ok) throw new Error(`Failed to add to the showcase (${res.status})`)
+  return await res.json()
+}
+
 export function useShowcase(enabled = true) {
   const { T } = useLanguage()
   const subject = useSubject()
@@ -48,18 +73,12 @@ export function useShowcase(enabled = true) {
       for (const temp of temps) {
         const { id: tempKey, ...entry } = temp
         try {
-          const res = await fetch('/api/showcase', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(entry),
-          })
-          if (res.status === 409) {
+          const saved = await postEntry(entry)
+          if (!saved) {
             full = true
             setItems((prev) => (prev ?? NONE).filter((i) => i.id !== tempKey))
             continue
           }
-          if (!res.ok) throw new Error(`Failed to add to the showcase (${res.status})`)
-          const saved = (await res.json()) as ShowcaseItem
           setItems((prev) => (prev ?? NONE).map((i) => (i.id === tempKey ? saved : i)))
         } catch (err) {
           console.error('[useShowcase] add', err)
@@ -76,13 +95,47 @@ export function useShowcase(enabled = true) {
 
   const add = useCallback((entry: ShowcaseEntry) => addMany([entry]), [addMany])
 
+  const replace = useCallback(
+    async (out: ShowcaseItem[], entries: ShowcaseEntry[]) => {
+      if (!entries.length) return
+      const targets = out.slice(0, entries.length)
+      const temps = entries.map((entry) => ({ ...entry, id: tempId.current-- }))
+      let next = items.map((item) => {
+        const index = targets.findIndex((target) => target.id === item.id)
+        return index < 0 ? item : temps[index]
+      }).concat(temps.slice(targets.length))
+      setItems(next)
+
+      // A partial write cannot be undone locally. Read back what actually persisted.
+      try {
+        for (const target of targets) await deleteItem(target)
+        for (const [index, entry] of entries.entries()) {
+          const saved = await postEntry(entry)
+          if (!saved) {
+            retry()
+            notify.error(T.toast.showcaseFull)
+            return
+          }
+          next = next.map((item) => item.id === temps[index].id ? saved : item)
+        }
+        await saveOrder(next)
+        setItems(next)
+        notify.success(T.toast.showcaseUpdated)
+      } catch (err) {
+        console.error('[useShowcase] replace', err)
+        retry()
+        notify.error(T.toast.showcaseFailed)
+      }
+    },
+    [items, T, setItems, retry],
+  )
+
   const remove = useCallback(
     async (item: ShowcaseItem) => {
       const before = items
       setItems((prev) => (prev ?? NONE).filter((i) => i.id !== item.id))
       try {
-        const res = await fetch(`/api/showcase?id=${item.id}`, { method: 'DELETE' })
-        if (!res.ok) throw new Error(`Failed to take out of the showcase (${res.status})`)
+        await deleteItem(item)
         notify.success(T.toast.showcaseUpdated)
       } catch (err) {
         console.error('[useShowcase] remove', err)
@@ -98,12 +151,7 @@ export function useShowcase(enabled = true) {
       const before = items
       setItems(next)
       try {
-        const res = await fetch('/api/showcase', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ order: next.map((i) => i.id).filter((id) => id > 0) }),
-        })
-        if (!res.ok) throw new Error(`Failed to save the showcase order (${res.status})`)
+        await saveOrder(next)
       } catch (err) {
         console.error('[useShowcase] reorder', err)
         setItems(before)
@@ -114,5 +162,5 @@ export function useShowcase(enabled = true) {
   )
 
   const visible = useMemo(() => hiddenLoading ? [] : items.filter((item) => !isHidden(item.gameId, item.source)), [items, isHidden, hiddenLoading])
-  return { items: visible, isLoading: hiddenLoading || !enabled || read.isLoading, error: read.error, retry, has, add, addMany, remove, reorder, full: items.length >= SHOWCASE_MAX }
+  return { items: visible, isLoading: hiddenLoading || !enabled || read.isLoading, error: read.error, retry, has, add, addMany, replace, remove, reorder, full: items.length >= SHOWCASE_MAX }
 }

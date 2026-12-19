@@ -1058,7 +1058,6 @@ export const en = {
   },
   groups: {
     openGroup: 'Open group',
-    viewAll: 'See all groups',
     title: 'Groups',
     newGroup: 'New group',
     editGroup: 'Edit group',
@@ -1330,7 +1329,9 @@ export const en = {
     addSlot: 'Add an achievement',
     pickerTitle: 'Choose achievements for your showcase',
     pickerSearch: 'Search a game',
-    pickerHint: 'Pick earned achievements from one game or several, and add them all at once.',
+    pickerHint: 'Pick earned achievements from one game or several, and add them all at once. Tap an achievement in your showcase below to replace it.',
+    replaceThis: 'Replace “{title}”',
+    saveChanges: 'Save showcase',
     pickerNoMatch: 'No game matches.',
     pickerNone: 'You have no games with earned achievements yet.',
     inShowcase: 'In the showcase',

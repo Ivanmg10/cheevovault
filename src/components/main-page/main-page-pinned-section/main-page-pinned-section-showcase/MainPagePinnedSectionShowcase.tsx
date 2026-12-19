@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
-import { IconPlus } from '@tabler/icons-react'
+import { IconPlus, IconReplace } from '@tabler/icons-react'
 import { useLanguage } from '@/context/LanguageContext'
 import { useOwnShowcase } from '@/context/ShowcaseContext'
 import { SHOWCASE_MAX, showcaseKey } from '@/utils/showcase'
 import ShowcaseShelf, { ShowcaseShelfSkeleton } from '@/components/showcase-tile/showcase-shelf/ShowcaseShelf'
+import IconButton from '@/components/ui/IconButton'
 import Button from '@/components/ui/Button'
-import { SLOT, SQUARE } from '@/components/showcase-tile/showcaseLayout'
+import { GROW, SLOT, SQUARE } from '@/components/showcase-tile/showcaseLayout'
 import { SectionFallback } from '@/components/ui/SectionFallback'
 import LazyWhenOpened from '@/components/lazy-when-opened/LazyWhenOpened'
 import MainPagePinnedSectionSortable from '../main-page-pinned-section-sortable/MainPagePinnedSectionSortable'
@@ -39,9 +40,14 @@ export default function MainPagePinnedSectionShowcase() {
           <p className="text-xs text-text-secondary">{T.showcase.hint}</p>
         </div>
         {!isLoading && !error && (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs text-text-secondary tabular-nums">{T.showcase.count.replace('{n}', items.length.toLocaleString(lang))}</span>
-            <Button variant="secondary" size="sm" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+            {free === 0 && (
+              <IconButton aria-label={T.showcase.pickerTitle} title={T.showcase.pickerTitle} onClick={() => setPickerOpen(true)}>
+                <IconReplace size={18} aria-hidden="true" />
+              </IconButton>
+            )}
+            <Button variant="secondary" size="sm" className="pointer-fine:hidden" aria-pressed={editing} onClick={() => setEditing(!editing)}>
               {editing ? T.cards.done : T.showcase.edit}
             </Button>
           </div>
@@ -65,7 +71,7 @@ export default function MainPagePinnedSectionShowcase() {
                   labelOf={(item) => item.title}
                   onReorder={reorder}
                   className="contents"
-                  renderItem={(item, handle, index) => editing ? renderSlot(index, handle, () => remove(item)) : renderSlot(index)}
+                  renderItem={(item, handle, index, isDragging) => renderSlot(index, handle, () => remove(item), editing || isDragging)}
                 />
               )}
               {Array.from({ length: free }, (_, i) => (
@@ -75,7 +81,7 @@ export default function MainPagePinnedSectionShowcase() {
                   onClick={() => setPickerOpen(true)}
                   className={`${SLOT} group text-sm text-text-secondary hover:text-accent rounded-tile focus-ring`}
                 >
-                  <span className={`${SQUARE} border-2 border-dashed border-ink/15 group-hover:border-accent/50 transition-colors`}>
+                  <span className={`${SQUARE} ${GROW} group-focus-within:scale-105 border-2 border-dashed border-ink/15 group-hover:border-accent/50`}>
                     <IconPlus size={28} aria-hidden="true" />
                   </span>
                   {T.showcase.addSlot}

@@ -168,14 +168,17 @@ Two different things; do not mix them up again.
   own goals, `pinned_achievements`, `/api/favorites`. **Private**: GET ignores `?user=`,
   and nothing shows them to anyone else. Do not add a place that does.
 - **The showcase is a shelf** of up to five slots in the user's order. Picking one shows its detail below the shelf.
-  The selection is local view state and is never saved. On the user's own home the grip and cross appear only in
-  edit mode ("Edit showcase"). The public profile shares the same shelf (`showcaseLayout.ts`, `ShowcaseShelf`).
-  Design C was the owner's pick on 2026-12-18 (#242).
+  The selection is local view state and is never saved. On the user's own home, hovering or focusing a slot
+  reveals its grip and remove cross. They stay visible during a drag. Touch users can also toggle "Edit showcase"
+  to reveal all controls. The public profile shares the shelf without editing controls.
 - Managed in the Pinned section (showcase block on top, `MainPagePinnedSectionShowcase`).
-  Its "+" opens `ShowcasePickerModal`: the user's games with something earned
+  Its "+" (or the picker button when full) opens `ShowcasePickerModal`: the user's games with something earned
   (`useProfileLibrary`, those with an unlock this year first), then a game's achievements
   (`useShowcaseGameChoices`, through the routes its game page uses; earned first, the rest
   greyed, hidden unearned ones concealed), with a way back; the selection spans games and
-  goes in at once (`addMany`), never more than fits. Also added from any earned
+  goes in at once (`addMany`), never more than fits. Tapping existing achievements in the tray marks
+  places to replace. Picks fill marked places in shelf order, then append. Unmatched marks keep their
+  achievements. After a partial failure, `useShowcase.replace` reads the saved list again.
+  Also added from any earned
   achievement through `ShowcaseToggleButton` in `AchievementModal` (RA) and
   `AchievementDetailModal` (Steam, PSN, Xbox). One shared state: `ShowcaseProvider`.

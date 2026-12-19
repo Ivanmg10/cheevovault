@@ -1057,7 +1057,6 @@ export const fr: Translations = {
   },
   groups: {
     openGroup: 'Ouvrir le groupe',
-    viewAll: 'Voir tous les groupes',
     title: 'Groupes',
     newGroup: 'Nouveau groupe',
     editGroup: 'Modifier le groupe',
@@ -1329,7 +1328,9 @@ export const fr: Translations = {
     addSlot: 'Ajouter un succès',
     pickerTitle: 'Choisis des succès pour ta vitrine',
     pickerSearch: 'Chercher un jeu',
-    pickerHint: 'Choisis des succès obtenus dans un ou plusieurs jeux et ajoute-les tous d’un coup.',
+    pickerHint: 'Choisis des succès obtenus dans un ou plusieurs jeux et ajoute-les tous d’un coup. Touche un succès de ta vitrine en bas pour le remplacer.',
+    replaceThis: 'Remplacer « {title} »',
+    saveChanges: 'Enregistrer la vitrine',
     pickerNoMatch: 'Aucun jeu ne correspond.',
     pickerNone: 'Tu n’as pas encore de jeux avec des succès obtenus.',
     inShowcase: 'Dans la vitrine',

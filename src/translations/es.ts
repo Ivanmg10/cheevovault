@@ -1057,7 +1057,6 @@ export const es: Translations = {
   },
   groups: {
     openGroup: 'Abrir grupo',
-    viewAll: 'Ver todos los grupos',
     title: 'Grupos',
     newGroup: 'Nuevo grupo',
     editGroup: 'Editar grupo',
@@ -1329,7 +1328,9 @@ export const es: Translations = {
     addSlot: 'Añadir un logro',
     pickerTitle: 'Elige logros para tu vitrina',
     pickerSearch: 'Buscar juego',
-    pickerHint: 'Elige logros conseguidos de uno o varios juegos y añádelos todos de una vez.',
+    pickerHint: 'Elige logros conseguidos de uno o varios juegos y añádelos todos de una vez. Toca uno de tu vitrina, abajo, para cambiarlo.',
+    replaceThis: 'Cambiar «{title}»',
+    saveChanges: 'Guardar la vitrina',
     pickerNoMatch: 'Ningún juego coincide.',
     pickerNone: 'Aún no tienes juegos con logros conseguidos.',
     inShowcase: 'En la vitrina',

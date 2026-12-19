@@ -1057,7 +1057,6 @@ export const pt: Translations = {
   },
   groups: {
     openGroup: 'Abrir grupo',
-    viewAll: 'Ver todos os grupos',
     title: 'Grupos',
     newGroup: 'Novo grupo',
     editGroup: 'Editar grupo',
@@ -1329,7 +1328,9 @@ export const pt: Translations = {
     addSlot: 'Adicionar uma conquista',
     pickerTitle: 'Escolhe conquistas para a tua vitrine',
     pickerSearch: 'Procurar jogo',
-    pickerHint: 'Escolhe conquistas obtidas de um ou vários jogos e adiciona-as todas de uma vez.',
+    pickerHint: 'Escolhe conquistas obtidas de um ou vários jogos e adiciona-as todas de uma vez. Toca numa conquista da tua vitrine em baixo para a trocar.',
+    replaceThis: 'Trocar «{title}»',
+    saveChanges: 'Guardar a vitrine',
     pickerNoMatch: 'Nenhum jogo corresponde.',
     pickerNone: 'Ainda não tens jogos com conquistas obtidas.',
     inShowcase: 'Na vitrine',

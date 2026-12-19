@@ -1057,7 +1057,6 @@ export const it: Translations = {
   },
   groups: {
     openGroup: 'Apri gruppo',
-    viewAll: 'Vedi tutti i gruppi',
     title: 'Gruppi',
     newGroup: 'Nuovo gruppo',
     editGroup: 'Modifica gruppo',
@@ -1329,7 +1328,9 @@ export const it: Translations = {
     addSlot: 'Aggiungi un obiettivo',
     pickerTitle: 'Scegli obiettivi per la tua vetrina',
     pickerSearch: 'Cerca un gioco',
-    pickerHint: 'Scegli obiettivi ottenuti da uno o più giochi e aggiungili tutti in una volta.',
+    pickerHint: 'Scegli obiettivi ottenuti da uno o più giochi e aggiungili tutti in una volta. Tocca un obiettivo nella tua vetrina in basso per sostituirlo.',
+    replaceThis: 'Sostituisci «{title}»',
+    saveChanges: 'Salva la vetrina',
     pickerNoMatch: 'Nessun gioco corrisponde.',
     pickerNone: 'Non hai ancora giochi con obiettivi ottenuti.',
     inShowcase: 'In vetrina',

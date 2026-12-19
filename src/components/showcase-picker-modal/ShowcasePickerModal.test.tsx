@@ -20,13 +20,14 @@ const choicesOf = (gameId: number, title: string) =>
     { key: `${gameId}2`, title: `${title} won too`, earnedAt: '2026-09-01T00:00:00Z' },
     { key: `${gameId}3`, title: `${title} locked`, earnedAt: null },
   ])
+const replace = jest.fn()
 const addMany = jest.fn()
 const row = (name: RegExp) => within(screen.getByRole('list', { name: en.showcase.gamesLabel })).getByRole('button', { name })
 const setup = (inShowcase = 0) =>
   (useOwnShowcase as jest.Mock).mockReturnValue({
     items: Array.from({ length: inShowcase }, (_, i) => ({ id: i + 1, source: 'ra', gameId: 90 + i, achievementKey: `k${i}`, title: `Held ${i}`, badge: null })),
     has: () => false,
-    addMany,
+    addMany, replace,
   })
 
 beforeEach(() => {
@@ -137,8 +138,8 @@ test('the footer draws the places: what the showcase holds is taken, a pick fill
   setup(2)
   render(<ShowcasePickerModal isOpen onClose={jest.fn()} />)
   const slots = screen.getByRole('list', { name: en.showcase.slotsLabel })
-  expect(within(slots).getAllByRole('img')).toHaveLength(2)
-  expect(within(slots).getByRole('img', { name: `Held 0 · ${en.showcase.inShowcase}` })).toBeInTheDocument()
+  expect(within(slots).getAllByRole('button', { pressed: false })).toHaveLength(2)
+  expect(within(slots).getByRole('button', { name: en.showcase.replaceThis.replace('{title}', 'Held 0') })).toBeInTheDocument()
   expect(within(slots).getAllByRole('button', { name: en.showcase.addSlot })).toHaveLength(3)
 
   fireEvent.click(row(/Zelda/))
@@ -173,4 +174,29 @@ test('opening a game moves the focus to its title, and back returns it to the ga
   expect(screen.getByRole('heading', { name: /Metroid/ })).toHaveFocus()
   fireEvent.click(screen.getByRole('button', { name: en.showcase.back }))
   expect(row(/Metroid/)).toHaveFocus()
+})
+
+test('marks free slots, unmarking trims the last pick and only matched slots are replaced in shelf order', () => {
+  setup(5)
+  render(<ShowcasePickerModal isOpen onClose={jest.fn()} />)
+  fireEvent.click(row(/Zelda/))
+  const won = screen.getByRole('button', { name: 'Zelda won' })
+  const other = screen.getByRole('button', { name: 'Zelda won too' })
+  expect(won).toBeDisabled()
+  const held = (n: number) => screen.getByRole('button', { name: new RegExp('Held ' + n) })
+  fireEvent.click(held(3))
+  expect(held(3)).toHaveAttribute('aria-pressed', 'true')
+  expect(held(3)).toHaveAttribute('title', en.showcase.replaceThis.replace('{title}', 'Held 3'))
+  expect(held(3)).toHaveAccessibleName(en.showcase.replaceThis.replace('{title}', 'Held 3'))
+  expect(screen.getByRole('status')).toHaveTextContent(en.showcase.slotsLeft.replace('{n}', '1'))
+  fireEvent.click(held(1))
+  fireEvent.click(won)
+  fireEvent.click(other)
+  fireEvent.click(held(1))
+  expect(other).toHaveAttribute('aria-pressed', 'false')
+  expect(won).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(held(1))
+  fireEvent.click(screen.getByRole('button', { name: en.showcase.saveChanges }))
+  expect(replace).toHaveBeenCalledWith([expect.objectContaining({ id: 2 })], [expect.objectContaining({ achievementKey: '11' })])
+  expect(addMany).not.toHaveBeenCalled()
 })
