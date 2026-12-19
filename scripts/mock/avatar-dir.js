@@ -29,4 +29,18 @@ function avatarDir({ env = process.env, local = join(__dirname, 'avatars'), exec
   return shared && hasImages(shared) ? shared : local
 }
 
-module.exports = { avatarDir }
+// Every picture the mock shows: each persona's but nuevo's (a new account has none yet) and the
+// four platform ones. They are not in git (the repo is public), so start.mjs refuses to start
+// with only some of them; a folder with none at all only warns (a fresh clone of someone else).
+function missingAvatars(dir, usernames) {
+  const names = [...usernames.filter(name => name !== 'nuevo'), ...['ra', 'steam', 'psn', 'xbox'].map(p => 'platform-' + p)]
+  let files = []
+  try {
+    files = readdirSync(dir)
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  return names.filter(name => !['png', 'jpg', 'webp'].some(ext => files.includes(name + '.' + ext)))
+}
+
+module.exports = { avatarDir, hasImages, missingAvatars }

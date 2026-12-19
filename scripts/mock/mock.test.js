@@ -2,7 +2,7 @@
 const { execFileSync, spawnSync } = require('node:child_process')
 const fs = require('node:fs')
 const { tmpdir } = require('node:os')
-const { avatarDir } = require('./avatar-dir')
+const { avatarDir, missingAvatars } = require('./avatar-dir')
 const path = require('node:path')
 const preload = path.join(__dirname, 'fetch-preload.js')
 const local = 'postgres://localhost:54329/postgres'
@@ -46,6 +46,14 @@ describe('mock avatar directory', () => {
     exec.mockImplementation(() => { throw new Error('no Git') })
     expect(avatarDir({ env: {}, local: folder, exec })).toBe(folder)
   })
+})
+
+test('missingAvatars names every persona and platform picture not in the folder', () => {
+  const dir = fs.mkdtempSync(path.join(tmpdir(), 'mock-avatars-'))
+  for (const f of ['amigo.webp', 'platform-ra.png', 'platform-steam.webp', 'platform-psn.jpg']) fs.writeFileSync(path.join(dir, f), '')
+  expect(missingAvatars(dir, ['amigo', 'nuevo', 'vacio'])).toEqual(['vacio', 'platform-xbox'])
+  expect(missingAvatars(path.join(dir, 'none'), ['amigo'])).toEqual(['amigo', 'platform-ra', 'platform-steam', 'platform-psn', 'platform-xbox'])
+  fs.rmSync(dir, { recursive: true })
 })
 
 test('the actual preload answers requests, including when Next wraps a Request object', () => {

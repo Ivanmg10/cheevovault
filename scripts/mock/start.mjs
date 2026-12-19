@@ -8,6 +8,7 @@ import { schema } from './schema.mjs'
 import { seed } from './seed.mjs'
 import accounts from './personas.js'
 import platformAvatars from './platform-avatars.js'
+import { hasImages, missingAvatars } from './avatar-dir.js'
 
 const here = path => fileURLToPath(new URL(path, import.meta.url))
 function readPort(name, fallback) {
@@ -34,6 +35,14 @@ const env = {
   NEXT_FONT_GOOGLE_MOCKED_RESPONSES: here('fonts.js'),
   NODE_OPTIONS: '--require "' + here('fetch-preload.js').replaceAll('\\', '/') + '"',
 }
+
+const missing = missingAvatars(platformAvatars.dir, accounts.personas.map(p => p.username))
+if (missing.length && hasImages(platformAvatars.dir)) {
+  console.error('[mock] missing pictures in ' + platformAvatars.dir + ': ' + missing.join(', '))
+  console.error('[mock] add them there (png, jpg or webp) or point MOCK_AVATARS_DIR at a folder that has them')
+  process.exit(1)
+}
+if (missing.length) console.warn('[mock] WARNING: no pictures in ' + platformAvatars.dir + ', the mock shows initials')
 
 const db = new PGlite()
 const server = new PGLiteSocketServer({ db, host: '127.0.0.1', port: dbPort, maxConnections: 10 })

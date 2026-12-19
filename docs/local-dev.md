@@ -103,6 +103,10 @@ or Next exit, the mock cleans up the child processes and closes the socket and d
   Use `<username>.png`, `.jpg` or `.webp` up to 512 KiB.
   For the admin's platform avatars use `platform-ra.webp`, `platform-steam.webp`,
   `platform-psn.webp` and `platform-xbox.webp`. Startup copies those into `public/mock-avatars/`.
+- **The mock refuses to start with some pictures missing** (`missingAvatars`): every persona but
+  `nuevo` and the four platform pictures. It names the missing ones and the folder. A folder with no
+  pictures at all only warns (a fresh clone shows initials). They stay out of git on purpose: the
+  repository is public and the pictures are not ours to publish.
 
 ## Playwright screenshots
 
