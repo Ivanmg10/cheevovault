@@ -42,6 +42,7 @@ than it to `archive/worklog-<from>-to-<to>.md` (the first cut is
 
 **Decisions** — Reserve two lines for each name to align the footers. Keep the five fixed places, dashed
 empty buttons and hover, focus, drag and touch editing controls on home. Public profiles omit gaps.
+Then, on the owner's word, the tiles stand 32 px apart from `sm` (`sm:gap-x-8` in `SHELF`; 12 px was too tight).
 
 **Watch out** — The sortable list uses `display: contents`. Apply `SLOT` to each sortable `li` so its
 mobile percentage resolves against the shelf and the drag target covers the whole tile.
